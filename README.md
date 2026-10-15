@@ -6,12 +6,16 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue?logo=windows" alt="Platform: Windows">
-  <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter" alt="Flutter">
+  <img src="https://img.shields.io/badge/Rust-重构进行中-dea584?logo=rust" alt="Rust Rewrite">
+  <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri" alt="Tauri 2">
   <img src="https://img.shields.io/badge/Version-v1.8.166-brightgreen" alt="Version">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
   <img src="https://img.shields.io/badge/Status-Stable-blueviolet" alt="Status">
-  <img src="https://img.shields.io/badge/Languages-11-important" alt="Languages">
 </p>
+
+> 🔧 **Rust 重构进行中（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 重写（一次性重写策略）。
+> 任务拆分与里程碑见 **[docs/tasks.md §0](docs/tasks.md)**，路线图见 [docs/ROADMAP.md](docs/ROADMAP.md)。
+> 当前仓库主线仍为 Flutter/Dart 实现（v1.8.x，稳定可用）；重构期间 `lib/` 只读冻结、仅修 P0 缺陷。
 
 ---
 
@@ -138,22 +142,30 @@ flutter build windows --release
 
 产物位于 `build\windows\x64\runner\Release\sysmaster_pro.exe`。
 
+> **Rust 重构完成后**（v2.0）构建方式将切换为 `cargo tauri build`（详见 [docs/tasks.md §0.4](docs/tasks.md) MS-4 里程碑）。
+
 ---
 
 ## 技术栈
 
-| 领域 | 技术 |
-|------|------|
-| 框架 | Flutter (Dart) |
-| 目标平台 | Windows 10/11 64 位 |
-| 状态管理 | Provider (ChangeNotifier) |
-| 本地存储 | SharedPreferences + JSON 文件 |
-| 系统交互 | Windows API / PowerShell 命令 |
-| 持续集成 | GitHub Actions（analyze + test + build） |
+| 领域 | 当前（v1.8.x 主线） | 重构目标（v2.0，进行中） |
+|------|---------------------|--------------------------|
+| 系统语言 | Dart 3.x | **Rust**（`windows-rs` 原生 API） |
+| UI 框架 | Flutter 3.x | **Tauri 2** |
+| 前端 | —（Flutter Widget） | **React 18 + TypeScript + Vite** |
+| 状态管理 | Provider (ChangeNotifier) | Zustand（前端）+ Tauri 命令/事件通道 |
+| 本地存储 | SharedPreferences + JSON 文件 | JSON 文件（`serde`）+ Tauri store |
+| 系统交互 | Windows API / PowerShell 命令 | windows-rs 原生调用（PowerShell 仅保留无法原生化者） |
+| 目标平台 | Windows 10/11 64 位 | Windows 10/11 64 位（不变） |
+| 持续集成 | GitHub Actions（analyze + test + build） | GitHub Actions（clippy + fmt + test + tsc + vitest + build） |
+
+> 详细选型与迁移方案见 [docs/tasks.md §0](docs/tasks.md)。
 
 ---
 
 ## 项目架构
+
+> 以下为 **当前 v1.8.x（Flutter）主线** 的目录结构；重构目标结构（`src/` + `crates/`）见 [docs/tasks.md §0.1](docs/tasks.md)。
 
 ```
 SysMaster-Pro/

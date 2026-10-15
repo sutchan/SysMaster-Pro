@@ -1,7 +1,18 @@
 # CI/CD 架构与流水线说明
 
-> 适用版本：v1.8.138 | 最后更新：2026-09-15
+> 适用版本：v1.8.166 | 最后更新：2026-10-15
 > 覆盖文件：`.github/workflows/build.yml`、`release.yml`、`pages.yml`、`scripts/*.mjs`、`scripts/*.dart`
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；v2.0 切换后按 Rust 工序收口。
+
+## Rust/Tauri CI 切换（M-22/M-24，进行中）
+
+- `build.yml` 将由 `flutter analyze/test/build` 切为：
+  `cargo fmt --check` + `cargo clippy --workspace -- -D warnings` + `cargo test --workspace` + `pnpm typecheck` + `pnpm test` + `cargo tauri build`。
+- `release.yml` 校验 tag 与 `Cargo.toml`/`tauri.conf.json` 版本一致性（替代 `pubspec.yaml`），
+  产物改为 **MSI/NSIS 安装包 + SHA256**。
+- 新增 `cargo deny` 依赖审计。
+- 原有三条流水线（build / release / pages）结构不变，仅替换工序与产物。
 
 ## 1. 项目架构速览
 

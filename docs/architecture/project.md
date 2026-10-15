@@ -1,20 +1,27 @@
 # 项目定义
 
+> **🟢 Rust 重构（2026-10-15 启动）**：本文描述项目定义与规范。**技术栈、目录结构、构建与环境章节以「当前（v1.8.x Flutter）」与「目标（v2.0 Rust/Tauri）」双态呈现**；重构任务拆分见 [../tasks.md §0](../tasks.md)。v2.0 切换后删除当前态内容。
+
 ## 项目概览
 
-SysMaster-Pro 是一个**仅适用于 Windows 平台（Windows 10/11，64 位）**的专业系统性能与优化工具，专注于监控系统资源（CPU、内存、磁盘、网络）与执行系统清理 / 优化（临时文件与缓存清理、启动项管理、内存优化、系统优化等）。本项目使用 Flutter 框架开发，底层依赖 Windows 系统 API 与 PowerShell，不支持非 Windows 平台，是一个特色鲜明、功能全面的系统优化工具。
+SysMaster-Pro 是一个**仅适用于 Windows 平台（Windows 10/11，64 位）**的专业系统性能与优化工具，专注于监控系统资源（CPU、内存、磁盘、网络）与执行系统清理 / 优化（临时文件与缓存清理、启动项管理、内存优化、系统优化等），底层依赖 Windows 系统 API（v2.0 起以 Rust `windows-rs` 原生调用为主），不支持非 Windows 平台，是一个特色鲜明、功能全面的系统优化工具。
 
 ## 技术栈
 
-- **开发框架**: Flutter 3.x
-- **开发语言**: Dart 3.x
-- **目标平台**: Windows 10/11
-- **状态管理**: Provider（未使用 Riverpod）
-- **UI 设计**: Material Design 3
+| 领域 | 当前（v1.8.x 主线） | 目标（v2.0，Rust 重写中） |
+|------|---------------------|---------------------------|
+| 开发语言 | Dart 3.x | **Rust**（stable） |
+| UI 框架 | Flutter 3.x | **Tauri 2** |
+| 前端 | Flutter Widget | **React 18 + TypeScript + Vite** |
+| 状态管理 | Provider（未使用 Riverpod） | **Zustand**（前端）+ Tauri commands/events |
+| UI 设计 | Material Design 3 | 沿用设计令牌（`docs/design/design_system.md`），CSS 变量化 |
+| 目标平台 | Windows 10/11 | Windows 10/11（不变） |
 
 ## 目录结构规范
 
-### 主要目录说明
+### 主要目录说明（当前 v1.8.x，Flutter）
+
+> 重构目标目录（`src/` + `crates/` workspace）见 [../tasks.md §0.1](../tasks.md)；v2.0 切换后本节替换为目标结构。
 
 ```
 ├── docs/             # 项目文档（规范/设计/指南/特性）
@@ -53,6 +60,8 @@ SysMaster-Pro 是一个**仅适用于 Windows 平台（Windows 10/11，64 位）
 
 ## 命名规范
 
+> Rust 对照（v2.0 起生效）：文件 `snake_case.rs`、类型 `UpperCamelCase`、函数/变量 `snake_case`、常量 `SCREAMING_SNAKE_CASE`、布尔 `is_/has_` 前缀——与下述 Dart 规范同构，`clippy` 负责强制。
+
 ### 文件命名
 
 - 文件名使用小写蛇形命名法（snake_case），符合 Dart 官方规范，例如：`performance_monitor.dart`、`system_cleanup.dart`
@@ -71,6 +80,8 @@ SysMaster-Pro 是一个**仅适用于 Windows 平台（Windows 10/11，64 位）
 - 布尔变量使用 `is` 或 `has` 开头，例如：`isEnabled`、`hasPermission`
 
 ## 代码风格规范
+
+> Rust 对照（v2.0 起生效）：缩进与格式由 `cargo fmt`（rustfmt 默认 4 空格、行宽 100）统一，不手工套用下述 2 空格规则；注释仍用中文、文档注释用 `///`。
 
 ### 缩进与换行
 
@@ -148,8 +159,8 @@ SysMaster-Pro 是一个**仅适用于 Windows 平台（Windows 10/11，64 位）
 
 ### 测试命名
 
-- 测试文件以 `_test.dart` 结尾，例如：`performanceMonitor_test.dart`
-- 测试方法名以 `test` 开头，描述测试场景，例如：`testPerformanceMonitoring()`
+- 当前（v1.8.x，Dart）：测试文件以 `_test.dart` 结尾；测试方法名以 `test` 开头，描述测试场景
+- 目标（v2.0）：Rust 测试内联于 `crates/*/tests/` 或 `#[cfg(test)]` 模块，函数名描述场景（`assert` 断言）；前端测试 `*.test.tsx`（vitest + Testing Library）
 
 ## 版本控制规范
 
@@ -171,9 +182,8 @@ SysMaster-Pro 是一个**仅适用于 Windows 平台（Windows 10/11，64 位）
 
 ### 构建流程
 
-- 开发环境：使用 `flutter` 命令运行
-- 测试环境：使用 `flutter build windows --debug` 构建
-- 生产环境：使用 `flutter build windows --release` 构建
+- 当前（v1.8.x）：开发环境 `flutter run`；测试环境 `flutter build windows --debug`；生产环境 `flutter build windows --release`
+- 目标（v2.0）：开发环境 `cargo tauri dev`；生产环境 `cargo tauri build`（MSI/NSIS 安装包 + 签名，见 [../tasks.md §0.4](../tasks.md) MS-4）
 
 ### 发布版本
 
@@ -206,29 +216,29 @@ SysMaster-Pro 是一个**仅适用于 Windows 平台（Windows 10/11，64 位）
 
 ## 工具与环境
 
-- **开发工具**: Visual Studio Code、Android Studio
-- **Flutter SDK**: 3.0+
-- **Dart SDK**: 3.0+
+- **开发工具**: Visual Studio Code（当前）；Rust 重构后另需 rustup + Tauri 2 CLI
+- **当前工具链**: Flutter SDK 3.0+、Dart SDK 3.0+
+- **目标工具链（v2.0）**: Rust stable（`rust-toolchain.toml`）、Node.js 20+（pnpm/npm）、Tauri CLI 2
 - **版本控制**: Git
 - **CI/CD**: GitHub Actions
 
 ## 常用命令
 
 ```bash
-# 运行应用
-flutter run
+# ── 当前（v1.8.x，Flutter）─────────────────────
+flutter run                      # 运行应用
+flutter build windows --release  # 构建发布版本
+flutter test                     # 运行测试
+flutter analyze                  # 代码分析
 
-# 构建发布版本
-flutter build windows --release
-
-# 运行测试
-flutter test
-
-# 代码格式化
-flutter format .
-
-# 分析代码
-flutter analyze
+# ── 目标（v2.0，Rust/Tauri）────────────────────
+cargo tauri dev                  # 开发运行（前端 + Rust 热重载）
+cargo tauri build                # 构建发布安装包
+cargo test --workspace           # 运行全部 Rust 测试
+cargo clippy --workspace -- -D warnings  # 代码检查（门禁）
+cargo fmt --all --check          # 格式检查（门禁）
+pnpm test                        # 前端测试（vitest）
+pnpm typecheck                   # TypeScript 检查（tsc --noEmit）
 ```
 
 ## 愿景与目标

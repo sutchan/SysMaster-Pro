@@ -2,6 +2,15 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [Unreleased] - 2026-10-15
+
+### 文档 (docs)
+- **启动 Rust 全面重构（R-13）并完成文档阶段**：技术栈决策 **Rust + Tauri 2 + React 18/TS/Vite，一次性重写**（与用户确认）。`docs/tasks.md` 新增 **§0「Rust 重构任务拆分」**：目标架构（`src/` + `crates/` workspace）与 Flutter 分层映射、6 条迁移原则（吸收 10 轮审查教训）、**M-01~M-24 任务清单**（P0 基础设施 / P1 系统能力 / P2 逐屏 UI / P3 质量护栏）、MS-1~MS-4 里程碑门禁
+- `README.md` / `docs/INDEX.md` / `docs/ROADMAP.md`：新增 R-13（进行中）、技术栈双态化、重构横幅与徽章
+- `docs/architecture/`（README、tech-stack、project、architecture.md）：目标技术栈表、目录/构建/环境双态化、Rust 命名与格式对照
+- 全量文档横幅：`docs/standards/`、`development/`、`technical/`、`testing/`、`features/`、`design/`、`build/`、`installation/`、`operations/`、`openspec/`（13 份 spec 行为契约不变）、`.github/`；历史审查报告（code_review/*-audit-*、code-review-*）保持原样
+- 说明：本轮为文档阶段，M 任务开发未开工；Flutter 主线只读冻结、仅修 P0 缺陷；v2.0 切换时按 M-24 收口
+
 ## [1.8.166] - 2026-10-15
 
 ### 修复 (fix)

@@ -3,7 +3,7 @@
 **文档版本**: 1.8.166（审查基准；与产品版本对齐）  
 **更新日期**: 2026-10-15  
 **最后更新时间戳**: 2026-10-15 (UTC+8)  
-**项目状态**: ✅ **全部完成（24/24）**。✅ **第 10 轮治理（2026-10-15，v1.8.166）**：审查第 9 轮「接入真实采集」的产出，查出**三个功能在真机上 100% 从未成功执行过**（自启项脚本作用域错误 / 大文件超时预算差一个数量级 / JSON 转义方向写反）+ **1 项可直接利用的 PowerShell 命令注入**，共 9 项全部已修复并**实跑验证**。详见 §4
+**项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；🟢 **Rust 重构已启动（2026-10-15）**——技术栈转向 **Rust + Tauri 2 + React/TS**（一次性重写），任务拆分见 **§0（M-01~M-24，唯一进行中任务来源）**。✅ **第 10 轮治理（2026-10-15，v1.8.166）**：审查第 9 轮「接入真实采集」的产出，查出**三个功能在真机上 100% 从未成功执行过**（自启项脚本作用域错误 / 大文件超时预算差一个数量级 / JSON 转义方向写反）+ **1 项可直接利用的 PowerShell 命令注入**，共 9 项全部已修复并**实跑验证**。详见 §4
 
 > **🔴 第 10 轮审查（2026-10-15，审于 v1.8.165）头号发现：v1.8.164 声称「接入真实采集」的三个功能，真机上 100% 无法工作**
 >
@@ -316,6 +316,129 @@
 > **历史说明（T-12 / T-13 / T-13-R2）**：经代码级复核确认 **T-12** 的真实硬件采集（`hardware_service` 条件导出 + PowerShell/WMI + Web 桩 + `about_screen` 异步加载）此前已落地，此前"UI 占位"判断已过期；**T-13** 完成智能空闲感知触发器真实化（`IdleTriggerService` 调度核心 + `SystemLoadService` CPU 采样 + 全局输入事件接入），并修复 `hardware_service_real.dart` 编译错误；**T-13-R2** 将四类 mock 维护逻辑抽离为无头 `MaintenanceExecutor` service 供空闲触发器真实调度。
 >
 > **T-13-R2 范围澄清**：本项目「垃圾清理 / 内存整理 / 自启巡检 / 日志归档」四类维护能力**当前仍为模拟实现**——逻辑集中在 `main.dart` 私有 State 方法与 `MaintenanceExecutor` 中，无任何真实系统 API 调用；仪表盘指标亦由 `_startMetricsSimulation()` 随机模拟。T-13-R2 的"使空闲触发真正执行清理动作而非仅登记"= **将 mock 维护逻辑抽为无头 service 并让 `IdleTriggerService.onTrigger` 真实调用它**；是否进一步接入真实 Windows API（EmptyWorkingSet / 删除临时文件 / 读注册表 Run 键 / 日志落盘）属独立特性，已单列为 **T-16**。
+
+---
+
+## 0. Rust 重构任务拆分（2026-10-15 启动 · 本文件新增核心章节）
+
+> **🟢 重构决策（2026-10-15，与用户共同确认）**：SysMaster-Pro 全面转用 **Rust** 重构。
+>
+> | 决策项 | 选型 | 理由 |
+> |--------|------|------|
+> | 系统语言 | **Rust** | 内存安全、无 GC 停顿、原生 Windows API 可达性（`windows-rs` crate），消除 PowerShell 外部进程依赖 |
+> | UI 框架 | **Tauri 2** | 官方 Rust 桌面壳，体积小（~10MB vs Flutter ~50MB）、内存低、安全默认（CSP/权限模型）、托盘/窗口/提权配套完善 |
+> | 前端栈 | **React 18 + TypeScript + Vite** | 复用现有复杂仪表盘/多路由交互模式，生态与图表库（Recharts/ECharts）最丰富 |
+> | 迁移策略 | **一次性重写** | 避免 Dart/Rust 双栈长期共存的 FFI 维护成本；按里程碑分批交付、每批可独立验证 |
+> | 提权代理 | **Rust `elevate.exe`**（保留 asInvoker 最小权限架构） | 重写现有 C++ `elevated_helper`，改用 Rust `windows` crate 直接调用服务控制管理器（SCM），契约与白名单不变 |
+> | 状态管理 | **Zustand（前端）+ tokio 事件总线（后端）** | Tauri 推荐范式：Rust 侧命令（commands）+ 事件（events）双向通道，替代 Provider/ChangeNotifier |
+>
+> **任务编号约定**：M-xx = Rust Migration 任务（本章节），与既有 T-xx（Flutter 时代遗留/审查任务）、ROADMAP 的 R-xx（中长期方向）互不冲突。
+
+### 0.1 目标架构（Rust 后重写目标）
+
+```
+SysMaster-Pro/
+├── src/                     # React + TS 前端（Vite 构建）
+│   ├── screens/             # 页面（对齐现有 18 路由）
+│   ├── components/          # 通用组件（对齐 lib/widgets/）
+│   ├── stores/              # Zustand 状态（对齐 lib/controllers/ + lib/providers/）
+│   ├── services/ipc.ts      # Tauri invoke 封装（对齐 lib/services/ 的调用面）
+│   └── theme/               # 设计令牌（对齐 lib/theme/app_theme.dart）
+├── crates/                  # Cargo workspace
+│   ├── sm-core/             # 业务编排（对齐 lib/modules/ + lib/controllers/）
+│   ├── sm-sys/              # 系统能力（对齐 lib/services/*_io.dart，windows-rs / PowerShell 通道）
+│   ├── sm-elevate/          # 高权限代理（对齐 windows/elevated_helper/，requireAdministrator）
+│   └── sm-app/              # Tauri 宿主（命令注册、事件、窗口/托盘/快捷键）
+├── tests/                   # Rust 集成测试（对齐 test/ 的契约用例）
+├── docs/  openspec/  prototype/   # 文档与规范（保持不变）
+└── tauri.conf.json          # Tauri 配置（窗口、CSP、签名）
+```
+
+**分层映射（Flutter → Rust/Tauri）**：
+
+| Flutter/Dart 层 | 目标层 | 说明 |
+|---|---|---|
+| `lib/screens/` `lib/ui/` `lib/widgets/` | `src/`（React 组件） | UI 行为以 openspec spec + `prototype/` 为契约 |
+| `lib/controllers/` + `lib/providers/` | `src/stores/`（Zustand） | 状态不变量（如不可变视图、dispose 取消定时器）随迁 |
+| `lib/modules/` | `crates/sm-core/` | 业务编排（MaintenanceExecutor、IdleTrigger 等） |
+| `lib/services/*_io.dart`（PowerShell） | `crates/sm-sys/` | **优先改为原生 windows-rs 调用**；PowerShell 仅保留无法原生化者 |
+| `lib/services/*_web.dart`（Web 桩） | **删除** | Tauri 是桌面壳，无 Web 目标，桩代码随一次性重写消失 |
+| `lib/mock/seed_data.dart` | **删除** | T-21 已真实化的数据源不再保留种子数据 |
+| `windows/elevated_helper/`（C++） | `crates/sm-elevate/`（Rust） | 白名单 op 与握手协议保持兼容 |
+| `lib/services/elevated/elevated_channel.dart` | `crates/sm-app/` 提权通道 | 保留一次性 token 握手与参数严格校验 |
+| `test/`（Dart，67+ 用例） | `crates/*/tests/` + `tests/` | **逐条移植为契约断言**，禁止直接丢弃 |
+
+### 0.2 迁移原则（防重蹈 Flutter 时代审查教训）
+
+1. **规范先行**：每个 M 任务动工前先更新对应 `docs/openspec/specs/<feature>/spec.md` 与模块文档，任务完成即文档同步（不重复"文档滞后于代码"的旧问题）。
+2. **行为对齐优先于代码对齐**：以 openspec Scenario + 验证清单（§3）为行为契约；UI 逐屏对照 `prototype/prototype.html`。
+3. **实跑验证为唯一完成标准**：`cargo clippy -- -D warnings` + `cargo fmt --check` + `cargo test` + `tsc --noEmit` + `vitest` 全绿才算完成；**禁止**"未经工具链验证"的提交（第 7 轮审查的系统性教训）。
+4. **护栏随迁**：`build/`、`scripts/` 的护栏（大文件门禁、版本一致性、重复声明扫描、快捷键契约扫描）改为扫描 Rust/TS 目标或在 CI 中等价重建。
+5. **安全契约不回退**：SEC-001~010 基线（命令注入 0 容忍、base64 参数通道、提权白名单、日志脱敏）在 Rust 实现中逐条重验证；**Rust 原生调用能消除的 PowerShell 拼接面必须消除**。
+6. **一次性重写 ≠ 推倒重来**：`lib/` 在全部 M 任务验收通过前保留为行为参照（只读冻结，仅修 P0 缺陷），新旧并行期以 `feature/rust-rewrite` 分支开发。
+
+### 0.3 任务清单（M-01 ~ M-24）
+
+#### 阶段 P0 · 基础设施（骨架可运行）
+
+| 编号 | 任务 | 内容与验收标准 | 依赖 | 优先级 |
+|------|------|----------------|------|--------|
+| **M-01** | Rust 工具链与 workspace 初始化 | `rust-toolchain.toml`（stable + MSRV 钉死）、Cargo workspace 四 crate 骨架、`cargo clippy/fmt/test` 空跑全绿 | — | P0 |
+| **M-02** | Tauri 2 宿主骨架 | `sm-app` 壳可启动，窗口标题/尺寸/最小化托盘就绪；`tauri.conf.json` 含 CSP、单实例锁 | M-01 | P0 |
+| **M-03** | React + TS + Vite 前端骨架 | `src/` 路由（18 条路由占位）、主题令牌迁入（dark/light/highContrast 三套）、`tsc --noEmit` 与 ESLint 清零 | M-01 | P0 |
+| **M-04** | IPC 契约层定义 | 定义 `invoke` 命令面与 `event` 事件面的 TS 类型（Rust `serde` 结构 ↔ TS interface 单一真源生成或双侧手写 + 契约测试锁定） | M-02, M-03 | P0 |
+| **M-05** | 窗口状态持久化 | 对齐 `WindowStateService`：尺寸/位置防抖保存、最大化/最小化保护、`Documents/window_state.json` 格式兼容 | M-02 | P0 |
+
+#### 阶段 P1 · 系统能力层（sm-sys 真实采集/执行）
+
+| 编号 | 任务 | 内容与验收标准 | 依赖 | 优先级 |
+|------|------|----------------|------|--------|
+| **M-06** | 指标采集原生化 | CPU/逐核/内存/磁盘/网络吞吐经 `windows-rs`（PDH/GlobalMemoryStatusEx/Performance Counter）原生采集，**消除 PowerShell 往返**；指标可空语义保留（无来源= `None`） | M-04 | P0 |
+| **M-07** | 进程与网络连接 | 进程表（Toolhelp32）、TCP/UDP 连接（GetExtendedTcpTable）、状态名归一化、按进程流量——对齐 T-21 已验收行为与第 4~10 轮审查修复 | M-06 | P0 |
+| **M-08** | 启动项四源枚举 | 注册表 Run/RunOnce（含 Wow6432Node）、启动文件夹 .lnk、系统服务、计划任务——移植 §3「82 项实跑」口径；单元素序列化退化、路径截断两坑不得回归 | M-06 | P1 |
+| **M-09** | 垃圾清理（回收站软删） | SHFileOperation/IFileOperation 回收站移动；白名单范围不变；**结构性消除注入面**（不再拼接命令行）；实跑 `MARKER_EXISTS=False` 类验证 | M-06 | P0 |
+| **M-10** | 内存整理 | `EmptyWorkingSet` 原生 P/Invoke；成功进程计数口径保留（为 0 ⇒ `ok=false`，不伪造释放量） | M-06 | P1 |
+| **M-11** | 大文件/磁盘分析 | 异步全盘枚举（walkdir，流式进度事件推送），超时预算 ≥ 420s 等价或取消语义；孤儿进程问题随进程内实现消失 | M-06 | P1 |
+| **M-12** | 提权代理 Rust 化 | `sm-elevate`（manifest requireAdministrator）：白名单 op 五类不变、参数严格校验、一次性 token 握手；`sm-app` 侧 asInvoker 保持最小权限 | M-01 | P0 |
+| **M-13** | 硬件/SMART 采集 | CPU/GPU/主板/内存/OS/NVMe SMART 对齐 T-12 行为；优先原生（SetupAPI/WMI COM），空值如实返回 | M-06 | P2 |
+| **M-14** | 日志/归档/维护执行器 | `sm-core` 的 MaintenanceExecutor、IdleTrigger（空闲阈值/CPU 门限/节流/重入守卫）、LogManager（脱敏 SEC-009 保留）、LogArchive 只读化 | M-06 | P1 |
+
+#### 阶段 P2 · 业务模块 UI（逐屏重写）
+
+| 编号 | 任务 | 内容与验收标准 | 依赖 | 优先级 |
+|------|------|----------------|------|--------|
+| **M-15** | 导航壳 + 命令面板 + 快捷键 | MainShell 等价物（IndexedStack 态保持→React 保活路由）、Ctrl+K 面板、**快捷键契约四件套全量迁移并重建 `shortcut_contract_scan`**（含 Shift 判别）、键盘活动喂入空闲基准 | M-03, M-04 | P0 |
+| **M-16** | 仪表盘 + 性能监控屏 | 核心指标卡/健康分/逐核瀑布/趋势图；真实数据 + 可空态（`null` 显示"未接入"不编数）；窄视口（800×600）不溢出（T-18） | M-15, M-06 | P1 |
+| **M-17** | 清理类屏（内存/C 盘/历史/优化器） | 软删除语义、清理前快照、真实进度（无伪进度动画——第 8 轮教训）、Game Turbo / 快速优化对话框真实接线 | M-15, M-09, M-10, M-11 | P1 |
+| **M-18** | 进程 + 启动项 + 网络屏 | 结束进程白名单保护、Unlocker、网络连接表 + DNS/Winsock 工具箱、启动项三 Tab；全部走真实采集 | M-15, M-07, M-08 | P1 |
+| **M-19** | 设置 + 日志 + 任务 + 关于屏 | 设置持久化（对齐 `AppSettings` 分组/默认路由归一化）、日志查看器接真实 LogManager、计划/维护任务 + 空闲触发、关于页硬件透视 | M-15, M-13, M-14 | P1 |
+| **M-20** | 界面模式（简单/专家）+ 设计系统 | 双界面模式即时切换与持久化、专家页自动回仪表盘；设计令牌/组件库对齐 `docs/design/*` | M-15 | P2 |
+
+#### 阶段 P3 · 质量与护栏
+
+| 编号 | 任务 | 内容与验收标准 | 依赖 | 优先级 |
+|------|------|----------------|------|--------|
+| **M-21** | 测试移植 | Dart 67+ 用例逐条移植（契约断言不放松）：core 单测 ≥85% 行覆盖、组件/交互测试（vitest + Testing Library）、IPC 契约测试 | M-14, M-16~19 | P0 |
+| **M-22** | 护栏与 CI 切换 | `build.yml` 改为 Rust 工序（clippy/fmt/test + tsc + vitest + `cargo deny` 依赖审计）；大文件门禁（Rust/TS 阈值）、版本一致性、快捷键契约扫描等价重建 | M-01 | P0 |
+| **M-23** | 安全回归 | SEC-001~010 逐条重验证：注入面清单（原生调用消除项/保留项）、提权握手、日志脱敏、CSP/Tauri 权限（`capabilities/` 最小化） | M-09, M-12, M-22 | P0 |
+| **M-24** | 全量文档同步 + 切换发布 | `docs/`（本章节之外的 Flutter 表述按"已完成"态收口）、README、`.trae/rules/project_rules.md`、CONTRIBUTING 全量切 Rust；`release.yml` 打包 MSI/NSIS + 签名；删除 `lib/`、`windows/`、`pubspec.yaml` | 全部 | P0 |
+
+### 0.4 里程碑与门禁
+
+| 里程碑 | 覆盖任务 | 出口条件（全部满足） |
+|--------|----------|----------------------|
+| **MS-1 骨架** | M-01~M-05 | Tauri 窗口可启动、IPC 往返 echo 通过、三套主题渲染、窗口状态持久化实测 |
+| **MS-2 系统层** | M-06~M-14 | 本机实跑采集（指标/进程/连接/启动项/清理/内存整理）与 Flutter 版口径对照一致，安全回归 M-23 阶段结论 |
+| **MS-3 全功能** | M-15~M-21 | 18 路由全接入、openspec 13 spec Scenario 逐条对齐、测试全绿且核心覆盖 ≥85% |
+| **MS-4 发布** | M-22~M-24 | CI 全绿、安全报告更新、Flutter 代码移除、v2.0.0 发布（**重构发布按 SemVer 升 MAJOR**） |
+
+> **进度追踪**：每完成一个 M 任务，在本表状态列更新为 ✅ 并在 `tasks-done.md` 追加记录；阶段出口不满足不得进入下一阶段。
+
+### 0.5 与既有任务的关系
+
+- **T-01~T-24**：均为 Flutter 时代任务，已完成者不重开；未完成的收尾项（如 T-24 大文件门禁）并入 **M-22** 在 Rust/TS 目标上等价实现。
+- **ROADMAP R-01~R-12**：Rust 重构本身记为 **R-13（Rust/Tauri 重写）**，状态 🔵 进行中；R-11 跨平台在 Rust 架构下顺延至 v2.x 再评估（Tauri 天然跨平台，但本项目定位仍仅 Windows）。
+- **审查驱动项（§4 及以后各轮）**：历史缺陷修复经验（伪进度、跨文件语义一致性、护栏自证纪律）已吸收进 §0.2 原则。
 
 ---
 

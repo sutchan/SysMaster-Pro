@@ -1,9 +1,11 @@
 # SysMaster-Pro 文档导航
 
-**文档版本**: 1.8.153
-**更新日期**: 2026-10-05
+**文档版本**: 1.8.166
+**更新日期**: 2026-10-15
 **作者**: Sut
-**对应应用版本**: 1.8.153
+**对应应用版本**: 1.8.166
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写。重构任务拆分（M-01~M-24）、目标架构与迁移原则见 **[tasks.md §0](tasks.md)**；路线图 R-13 见 [ROADMAP.md](ROADMAP.md)。本索引中描述 Flutter/Dart 实现的文档在重构完成前仍描述 v1.8.x 主线，v2.0 切换时按 M-24 统一收口。
 
 > 2026-10-01 目录结构重构：docs/ 子目录索引文档统一改名为 `README.md`（原 `spec.md`，避免与 `openspec/specs/*/spec.md` 同名歧义），规范类文档集中到 `docs/standards/`，docs 根目录只保留 `INDEX.md` / `ROADMAP.md` / `docs-changelog.md` 三个索引级文件。
 
@@ -16,7 +18,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 - **监控的系统资源**：CPU、内存、磁盘、网络的实时使用情况，以及进程、启动项等系统运行状态。
 - **清理与优化范围**：临时文件 / 缓存清理、启动项管理、内存优化、系统优化（系统服务 / 网络适配器 / 虚拟内存）、磁盘空间分析与系统维护。
 
-基于 Flutter 框架开发，界面美观、操作高效。底层依赖 Windows 系统 API 与 PowerShell，**不支持 macOS / Linux 等非 Windows 平台**。
+基于 Flutter 框架开发（v1.8.x 主线），界面美观、操作高效。底层依赖 Windows 系统 API 与 PowerShell，**不支持 macOS / Linux 等非 Windows 平台**。**v2.0 起切换为 Rust + Tauri 2 实现（重构进行中，见 [tasks.md §0](tasks.md)）**。
 
 ### 1.1 主要功能
 
@@ -188,7 +190,7 @@ OpenSpec 规范体系索引见 [openspec/README.md](openspec/README.md)，包含
 | 文档 | 说明 |
 |------|------|
 | [发展路线图](ROADMAP.md) | 带状态机的中长期规划（与 OpenSpec/Issue 关联） |
-| [任务清单](tasks.md) | **唯一任务来源**（剩余/未完成任务 SSOT） |
+| [任务清单](tasks.md) | **唯一任务来源**；§0 = Rust 重构任务拆分（M-01~M-24，进行中），§1~ = Flutter 时代任务与审查记录 |
 | [CI/CD 与发布分发](build/ci-cd.md) | GitHub Actions 流水线、产物与签名策略 |
 
 ---

@@ -1,9 +1,27 @@
 # SysMaster-Pro 技术栈文档
-**文档版本**: 1.8.89
-**对应应用版本**: 1.8.89
+**文档版本**: 1.8.166
+**对应应用版本**: 1.8.166
+
+> **🟢 Rust 重构目标技术栈（2026-10-15 确立，进行中）**
+>
+> 项目正全面转用 Rust 一次性重写（R-13），v2.0 起目标技术栈如下；**§1~§10 描述当前 v1.8.x（Flutter/Dart）主线**，在重构完成前仍有效，切换时按 [tasks.md §0](../tasks.md) M-24 收口。
+>
+> | 领域 | 目标技术 | 说明 |
+> |------|----------|------|
+> | 系统语言 | **Rust**（stable，MSRV 钉死于 `rust-toolchain.toml`） | `windows-rs` 原生 API，消除 PowerShell 外部进程依赖 |
+> | UI 框架 | **Tauri 2** | Rust 桌面壳：窗口/托盘/快捷键/单实例/CSP 权限模型 |
+> | 前端 | **React 18 + TypeScript + Vite** | `src/` 目录，路由对齐现有 18 条 |
+> | 状态管理 | **Zustand（前端）+ Tauri commands/events（IPC）** | 替代 Provider/ChangeNotifier |
+> | 图表 | Recharts 或 ECharts（前端） | 替代 fl_chart |
+> | 持久化 | JSON 文件（`serde`/`serde_json`）+ Tauri store | 替代 SharedPreferences + path_provider |
+> | 系统交互 | `windows` crate（PDH/SCM/Toolhelp32/IFileOperation 等） | 仅无法原生化者保留 PowerShell |
+> | 提权 | Rust `sm-elevate`（manifest requireAdministrator） | 重写 C++ `elevated_helper`，契约不变 |
+> | 测试 | `cargo test` + `cargo clippy -D warnings` + `cargo fmt --check` + vitest + tsc | 门禁见 [tasks.md §0.3 M-22](../tasks.md) |
+>
+> 完整选型理由、目录映射与里程碑见 **[tasks.md §0](../tasks.md)**。
 
 ## 1. 项目概览
-SysMaster-Pro 是基于 Flutter 开发的、**仅适用于 Windows 平台（Windows 10/11，64 位）**的系统性能优化工具，专注于监控系统资源（CPU、内存、磁盘、网络）与执行系统清理 / 优化（临时文件与缓存清理、启动项管理、内存优化、系统优化等）。底层依赖 Windows 系统 API 与 PowerShell，不支持非 Windows 平台。
+SysMaster-Pro 是系统性能优化工具（**仅适用于 Windows 平台，Windows 10/11，64 位**），专注于监控系统资源（CPU、内存、磁盘、网络）与执行系统清理 / 优化（临时文件与缓存清理、启动项管理、内存优化、系统优化等），不支持非 Windows 平台。当前实现（v1.8.x 主线）基于 Flutter/Dart，底层依赖 Windows 系统 API 与 PowerShell；**Rust/Tauri 2 重写（R-13）进行中，v2.0 起以 Rust 原生 API 为主**。
 ## 2. 核心技术栈
 ### 2.1 基础框架
 | 技术              | 版本 | 用途                          | 来源 |
@@ -136,21 +154,21 @@ Windows Registry + Startup Folders (System Interaction)
 - 集成测试：测试模块间的交互
 - UI 测试：测试用户界面的交互和表现
 ## 8. 未来技术规划
-1. **性能优化**：
-   - 优化系统命令调用频率
-   - 实现更高效率的数据处理算法
-2. **功能扩展**：
+1. **Rust/Tauri 重写（R-13，已立项，最高优先级）**：
+   - 系统能力 Rust 原生化（`windows-rs`），消除 PowerShell 拼接与注入面
+   - UI 切换 Tauri 2 + React/TS，任务拆分见 [tasks.md §0](../tasks.md)
+2. **性能优化**：
+   - 优化系统调用频率，实现更高效率的数据处理算法
+3. **功能扩展**：
    - 添加更多系统优化功能
    - 支持更多系统信息监控
    - 进程监控功能已实现（进程管理模块）
-3. **技术升级**：
-   - 升级到 Flutter 4.x
-   - 维持使用 Provider 状态管理（当前技术选型稳定，无迁移 Riverpod 计划）
-   - 实现 CI/CD 流水线
 4. **用户体验**：
    - 优化界面设计
    - 提高响应速度
    - 支持更多个性化设置
+
+> 原「升级到 Flutter 4.x / 维持 Provider / 实现 CI/CD 流水线」规划中，前两项随 R-13 失效；CI/CD 流水线已落地并将在 M-22 切换为 Rust 工序。
 ## 9. 依赖关系图
 ```
 Flutter SDK  ──┬─── flutter_localizations
@@ -177,6 +195,6 @@ Flutter SDK  ──┬─── flutter_localizations
 | pubspec.yaml | 项目依赖配置 |
 | docs/openspec/ | 项目规范文档 |
 ---
-**文档版本**: 1.8.27
-**更新日期**：2026-08-20
+**文档版本**: 1.8.166
+**更新日期**：2026-10-15
 **作者**：Sut

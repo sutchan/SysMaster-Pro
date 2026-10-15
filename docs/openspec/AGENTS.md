@@ -1,5 +1,9 @@
 # OpenSpec 协作指南（AGENTS）
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；v2.0 切换后按 Rust 工序收口。
+
+> openspec spec 是行为契约、跨技术栈不变；实现锚点从 Flutter 文件路径改为 `crates/` + `src/` 映射（[tasks.md §0.1](../tasks.md)），v2.0 时统一更新 spec 内的实现锚点。
+
 本文件为跨会话协作（含 AI 代理）提供 OpenSpec 规范的编写与对齐 SOP。规范格式权威定义见 [README.md](README.md)。
 
 ## 1. 目录约定

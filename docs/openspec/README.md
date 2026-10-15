@@ -1,5 +1,9 @@
 # OpenSpec 规范体系索引
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；v2.0 切换后按 Rust 工序收口。
+
+> openspec spec 是行为契约、跨技术栈不变；实现锚点从 Flutter 文件路径改为 `crates/` + `src/` 映射（[tasks.md §0.1](../tasks.md)），v2.0 时统一更新 spec 内的实现锚点。
+
 **项目**：SysMaster-Pro（**仅适用于 Windows 平台**的 Flutter 系统优化工具：监控系统资源 CPU/内存/磁盘/网络，执行系统清理与优化）
 **建立日期**：2026-07-21
 **规范格式**：OpenSpec（每个 feature 一个目录 `specs/<feature>/spec.md`，含 `## Requirements`，需求下含 `#### Scenario: <Given/When/Then>`）

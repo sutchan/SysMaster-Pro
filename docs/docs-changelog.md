@@ -1,6 +1,15 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.138**（对应应用版本 v1.8.138，更新日期 2026-10-02）
+> 当前文档版本：**1.8.166**（对应应用版本 v1.8.166，更新日期 2026-10-15）
+
+## 1.8.166 (2026-10-15)
+**主要更新（Rust 重构文档化，R-13 启动）**：
+- **`docs/tasks.md` 新增 §0「Rust 重构任务拆分」**：技术选型决策表（Rust + Tauri 2 + React 18/TS/Vite + 一次性重写，2026-10-15 与用户确认）、目标架构（src/ + crates/ workspace）与 Flutter 分层映射、6 条迁移原则（吸收 10 轮审查教训）、**M-01~M-24 任务清单（P0 基础设施 / P1 系统能力 / P2 逐屏 UI / P3 质量护栏）**、MS-1~MS-4 里程碑门禁、与 T-xx / R-xx 编号关系
+- `README.md`：徽章切换（Rust 重构进行中 / Tauri 2）、技术栈表双态化（当前 vs v2.0 目标）、顶部重构横幅
+- `docs/INDEX.md`、`docs/ROADMAP.md`：新增 R-13（Rust/Tauri 全面重写，🔵 进行中）；R-11 跨平台改 ⏸（v2.0 后评估）；非目标中 Provider/Riverpod 条目随栈失效（改 Zustand）
+- `docs/architecture/`：README（§11.2 技术栈演进改为 Rust 重写）、tech-stack（目标技术栈表 + §8 规划重写）、project（技术栈/目录/构建/环境双态化 + Rust 命名与格式对照）、architecture.md（重构横幅）
+- `docs/standards/`、`docs/development/`、`docs/technical/`、`docs/testing/`、`docs/features/`、`docs/design/`、`docs/build/`、`docs/installation/`、`docs/operations/`、`docs/openspec/`（13 份 spec）、`.github/`：全量插入 Rust 重构横幅与 v2.0 对照说明，历史审查报告（code_review/code-review-*、audit-*）保持原样
+- 说明：本轮为**文档阶段**（M 任务开发尚未开工）；Flutter 主线代码只读冻结、仅修 P0 缺陷
 
 ## 1.8.138 (2026-10-02)
 **主要更新**：

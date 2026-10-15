@@ -1,5 +1,16 @@
 # 构建C盘清理工具 - 解决方案
 
+> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；v2.0 切换后按 Rust 工序收口。
+
+## Rust/Tauri CI 切换（M-22/M-24，进行中）
+
+- `build.yml` 将由 `flutter analyze/test/build` 切为：
+  `cargo fmt --check` + `cargo clippy --workspace -- -D warnings` + `cargo test --workspace` + `pnpm typecheck` + `pnpm test` + `cargo tauri build`。
+- `release.yml` 校验 tag 与 `Cargo.toml`/`tauri.conf.json` 版本一致性（替代 `pubspec.yaml`），
+  产物改为 **MSI/NSIS 安装包 + SHA256**。
+- 新增 `cargo deny` 依赖审计。
+- 原有三条流水线（build / release / pages）结构不变，仅替换工序与产物。
+
 ## 问题分析
 
 **构建失败原因**：Flutter 要求特定的 MSVC 版本 (v142/VS 2019)，但系统只安装了 VS 2026 (v144)。
