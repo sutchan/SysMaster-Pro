@@ -33,14 +33,20 @@
 // - 选项 20 = 不显示进度框(4) + 对所有对话框点"是"(16)，抑制 UI 与确认弹窗；
 // - COM 失败时如实反映（fileCount 可能小于输入数），不伪造释放量。
 String junkCleanScript(String payloadB64) {
-  return r'''
+  // 用占位符替换而非字符串拼接：
+  // ① 原写法 `''' + "'" + p + "'" + r'''` 触发 prefer_adjacent_string_concatenation
+  //    与 prefer_interpolation_to_compose_strings 两条 lint，且可读性差；
+  // ② 模板内 `'__PAYLOAD_B64__'` 两侧的单引号在 `'''` 块内无定界符歧义，
+  //    不必再把引号拆成独立字面量；
+  // ③ 占位符含下划线 `_`，**不属于** base64 字母表（A-Za-z0-9+/=），
+  //    故替换不可能误伤负载内容，注入面与 v1.8.166 的 base64 通道等价。
+  return _scriptTemplate.replaceAll('__PAYLOAD_B64__', payloadB64);
+}
+
+const String _scriptTemplate = r'''
 $ErrorActionPreference = 'SilentlyContinue'
 $files = @()
-$decoded = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(''' +
-      "'" +
-      payloadB64 +
-      "'" +
-      r'''))
+$decoded = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__PAYLOAD_B64__'))
 foreach ($p in ($decoded | ConvertFrom-Json)) {
   if (Test-Path $p -PathType Container) {
     Get-ChildItem -Path $p -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $files += $_.FullName }
@@ -67,6 +73,4 @@ try {
 $result = New-Object PSObject
 $result | Add-Member -MemberType NoteProperty -Name 'fileCount' -Value $count
 $result | Add-Member -MemberType NoteProperty -Name 'freedBytes' -Value $total
-$result | ConvertTo-Json -Compress
-''';
-}
+$result | ConvertTo-Json -Compress''';
