@@ -4,12 +4,22 @@
 
 ## [Unreleased] - 2026-10-15
 
+## [1.8.167] - 2026-10-15
+
+### 新增 (feat)
+- **M-01 Rust 工具链与 Cargo workspace 初始化**（`Cargo.toml` + `rust-toolchain.toml` + `crates/{sm-core,sm-sys,sm-elevate,sm-app}`）：四 crate 骨架与依赖方向 `sm-core ← sm-sys ← sm-app` 就位；工具链固定 stable + MSRV 1.77；release profile 启用 `opt-level="s"` / LTO / `strip`。⚠️ **本机无 Rust 工具链，`cargo clippy/fmt/test` 尚未实跑**，M-01 验证待补（tasks §0.2 原则 3：工具链实跑方可标完成）
+
+### 改进 (ci)
+- `.gitignore`：新增 `/target/`（Cargo 产物）与 `!Cargo.lock`（锁文件须入库以保证可复现构建——原 `*.lock` 通配会误排除）
+- `scripts/check_version_consistency.mjs`：门禁新增第 14 项「Rust workspace 版本」（`Cargo.toml` 的 `[workspace.package] version`），确立 Cargo 为第二个版本权威
+- 版本一致性门禁同步至 v1.8.167（14 个检查项）
+
 ### 文档 (docs)
 - **启动 Rust 全面重构（R-13）并完成文档阶段**：技术栈决策 **Rust + Tauri 2 + React 18/TS/Vite，一次性重写**（与用户确认）。`docs/tasks.md` 新增 **§0「Rust 重构任务拆分」**：目标架构（`src/` + `crates/` workspace）与 Flutter 分层映射、6 条迁移原则（吸收 10 轮审查教训）、**M-01~M-24 任务清单**（P0 基础设施 / P1 系统能力 / P2 逐屏 UI / P3 质量护栏）、MS-1~MS-4 里程碑门禁
 - `README.md` / `docs/INDEX.md` / `docs/ROADMAP.md`：新增 R-13（进行中）、技术栈双态化、重构横幅与徽章
 - `docs/architecture/`（README、tech-stack、project、architecture.md）：目标技术栈表、目录/构建/环境双态化、Rust 命名与格式对照
 - 全量文档横幅：`docs/standards/`、`development/`、`technical/`、`testing/`、`features/`、`design/`、`build/`、`installation/`、`operations/`、`openspec/`（13 份 spec 行为契约不变）、`.github/`；历史审查报告（code_review/*-audit-*、code-review-*）保持原样
-- 说明：本轮为文档阶段，M 任务开发未开工；Flutter 主线只读冻结、仅修 P0 缺陷；v2.0 切换时按 M-24 收口
+- 说明：文档阶段结论已冻结，M-01 代码骨架已开工（工具链实跑验证待补）；Flutter 主线只读冻结、仅修 P0 缺陷；v2.0 切换时按 M-24 收口
 
 ## [1.8.166] - 2026-10-15
 
