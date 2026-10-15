@@ -1,4 +1,4 @@
-// lib/controllers/app_controller_handlers.dart v1.8.164
+// lib/controllers/app_controller_handlers.dart v1.8.166
 // 动作分片：各交互动作的真实执行逻辑（原 main.dart 的 _handleXxx 系列）。
 // 所有 UI 提示改走基类 onMessage 通道；所有 setState 改 notifyListeners。
 //
@@ -63,11 +63,29 @@ mixin AppControllerHandlers on AppControllerBase {
     final JunkCleanResult result = await JunkCleanService.clean(selectedIds);
     if (!isActive) return;
     if (result.ok) {
+      // ⚠️ v1.8.166 修复「虚假成功」：只标记**真的有目录映射**的分类。
+      // 原实现把所有选中分类一律置 isCleaned=true，而 c4（回收站残留）/
+      // c5（应用日志）刻意没有映射、**从未被清理**——只要同批的 c1 成功，
+      // 这两项就会在界面上显示成绿色「已清理」，把「没做」谎报成「做了」。
+      // 这正是本项目「如实说明本身是假话」家族：文案改了，行为没改。
+      final unsupported = selectedIds
+          .where((id) => !JunkCleanService.isSupportedCategory(id))
+          .toList();
       for (final cat in cleanCategories) {
-        if (selectedIds.contains(cat.id)) cat.isCleaned = true;
+        if (selectedIds.contains(cat.id) && !unsupported.contains(cat.id)) {
+          cat.isCleaned = true;
+        }
       }
       cumulativeDiskCleanedGB += result.freedGB;
       notifyListeners();
+      if (unsupported.isNotEmpty) {
+        addLog(
+          LogLevel.warning,
+          '磁盘清理',
+          '以下分类无安全目录映射、未执行任何删除，仍显示为待清理：'
+              '${unsupported.join("、")}',
+        );
+      }
     }
     addLog(
       result.ok ? LogLevel.success : LogLevel.warning,

@@ -1,4 +1,4 @@
-// lib/ui/main_shell_layout.dart v1.8.165
+// lib/ui/main_shell_layout.dart v1.8.166
 // 主壳脚手架构建（T-23）：从 _MainShellState.build 抽出，让 main_shell.dart
 // 的状态类保持在 200 行内。仅负责 ListenableBuilder → Listener → Scaffold 的
 // 组装；索引兜底与挂载判断仍留在状态类（需要 BuildContext/WidgetsBinding）。
@@ -68,7 +68,7 @@ Widget buildShellScaffold({
                   isDark: isDark,
                   uiMode: uiMode,
                   themeMode: themeMode,
-                  appVersion: 'v1.8.165',
+                  appVersion: 'v1.8.166',
                   onOpenCommandPalette: openCommandPalette,
                   onQuickOptimize: quickOptimize,
                   onUiModeChanged: onUiModeChanged,

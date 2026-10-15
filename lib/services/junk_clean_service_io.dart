@@ -1,5 +1,5 @@
 // 垃圾清理 · Windows 原生实现（回收站软删除）
-// path: lib/services/junk_clean_service_io.dart v1.8.164
+// path: lib/services/junk_clean_service_io.dart v1.8.166
 //
 // 设计要点（与 process_service 一致，并落实 T-20 软删决策）：
 // - **只移入回收站，绝不永久删除**：用 Shell.Application COM 的回收站命名空间
@@ -43,6 +43,12 @@ class JunkCleanService {
         return null;
     }
   }
+
+  /// 该分类 id 是否有已知安全目录映射（c4 / c5 刻意无映射）。
+  ///
+  /// 供调用方判断「哪些分类真的被清理过」——**不能**因为整体 ok=true 就把
+  /// 所有选中分类都标记为已清理（见 [AppControllerHandlers.handleClean]）。
+  static bool isSupportedCategory(String id) => _resolveDirs(id) != null;
 
   /// 按选中的分类 id 真实软删垃圾文件（移入回收站）。
   static Future<JunkCleanResult> clean(List<String> categoryIds) async {
@@ -103,11 +109,16 @@ class JunkCleanService {
 
     String out;
     try {
-      // 受信路径（本工具推导，非用户输入）拼成 JSON 数组传入脚本。
-      final String payload = <String>[
-        ...dirs,
-        ...files,
-      ].map((e) => '"${e.replaceAll('"', '\\"')}"').join(',');
+      // ⚠️ v1.8.166 安全修复：路径经 **base64(UTF-8(JSON))** 传入，不再明文拼接。
+      // 上一版只把 `"` 换成 `\"` 就拼进 -Command，实测存在两个缺陷：
+      // ① 路径含 `$(...)` 时 PowerShell 会在双引号内先展开子表达式 ⇒ 命令注入
+      //    （文件名来自磁盘枚举，攻击者放一个 `x$(...).iso` 即可触发）；
+      // ② JSON 要求 `\` → `\\`，上一版方向写反 ⇒ ConvertFrom-Json 必然抛
+      //    「无法识别的转义序列」，清理功能 100% 失效。
+      // base64 字母表 `A-Za-z0-9+/=` 在 PowerShell 中无语义，两个问题一并消除。
+      final String payloadB64 = base64Encode(
+        utf8.encode(jsonEncode(<String>[...dirs, ...files])),
+      );
       final ProcessResult result = await Process.run(
         'powershell',
         <String>[
@@ -116,7 +127,7 @@ class JunkCleanService {
           '-ExecutionPolicy',
           'Bypass',
           '-Command',
-          junkCleanScript('[$payload]'),
+          junkCleanScript(payloadB64),
         ],
         runInShell: false,
       ).timeout(const Duration(seconds: 60));

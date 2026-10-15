@@ -72,7 +72,9 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
     setState(() {
       _isScanning = true;
       _progress = 0.0;
-      _statusMessage = '正在载入内置演示数据（不访问磁盘）...';
+      _statusMessage = widget.largeFileListOk
+          ? '正在载入已采集的大文件列表（真实磁盘枚举）...'
+          : '正在载入内置演示数据（大文件尚未采集，本步不访问磁盘）...';
     });
 
     for (int i = 1; i <= 10; i++) {
@@ -80,17 +82,24 @@ class _CleanerScreenState extends State<CleanerScreen> with SingleTickerProvider
       if (!mounted) return;
       setState(() {
         _progress = i / 10.0;
-        _statusMessage =
-            '当前列表为内置演示数据（${widget.categories.length} 个分类 / '
-            '${widget.largeFiles.length} 个大文件条目），非本机实测结果...';
+        _statusMessage = widget.largeFileListOk
+            ? '已载入本机大文件 ${widget.largeFiles.length} 项（>1GB，真实枚举）；'
+                '下方分类体积为内置演示数据（${widget.categories.length} 个分类）...'
+            : '当前列表为内置演示数据（${widget.categories.length} 个分类 / '
+                '${widget.largeFiles.length} 个大文件条目），非本机实测结果...';
       });
     }
 
     if (!mounted) return;
     setState(() {
       _isScanning = false;
-      _statusMessage = '载入完成。注意：以上条目为内置演示数据，'
-          '并非扫描本机磁盘所得；真实磁盘枚举尚未接入，本次未读取任何文件。';
+      // v1.8.166：原文案称「本次未读取任何文件」，但大文件 Tab 已在 T-21
+      // 收尾接入**真实磁盘枚举**（LargeFileListService）。两个 Tab 数据来源
+      // 不同，必须分别说明——笼统说「未读取任何文件」会与事实矛盾。
+      _statusMessage =
+          '载入完成。「大文件透视」为真实磁盘枚举结果（>1GB，限量前 200）；'
+          '「常规垃圾分类」的体积数字仍为内置演示数据，非本机实测。'
+          '清理将把选中文件移入回收站（可恢复）。';
     });
   }
 

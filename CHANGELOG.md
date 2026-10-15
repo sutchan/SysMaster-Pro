@@ -2,6 +2,32 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.166] - 2026-10-15
+
+### 修复 (fix)
+- **【严重·安全】修复回收站软删除的 PowerShell 命令注入**（`lib/services/junk_clean_service_io.dart` + `junk_clean_script.dart`）：Dart 侧原只做 `e.replaceAll('"', '\\"')` 就把磁盘路径拼进 `-Command` 脚本文本，而 PowerShell 在**双引号内先做子表达式展开**。实跑证明可执行任意命令：文件名 `x$(New-Item -ItemType File -Path ...).iso` 中的 `$(...)` 被求值，标记文件被创建（`MARKER_EXISTS=True`）。文件名来自真实磁盘枚举，攻击者只需在用户下载目录放置一个 >1GB 的此类文件，用户点一次「删除选中大文件」即触发。现改用 **base64(UTF-8(JSON))** 通道 —— base64 字母表在 PowerShell 中无语义。修复后实跑：脚本正常返回 `{"fileCount":0,"freedBytes":0}` 且 `MARKER_EXISTS=False`
+- **【严重】修复 JSON 转义方向写反导致垃圾清理功能 100% 失效**（同上）：JSON 规范要求 `\` 写作 `\\`，原代码却把 `"` 写作 `\"`——两者恰好写反。实跑任何真实 Windows 路径都抛「无法认出的转义序列」，`$files` 恒为空，`fileCount=0`，**该功能从未成功执行过一次**。随上项一并改用 `jsonEncode` + base64
+- **【严重】修复自启动项采集脚本累加器作用域错误导致功能 100% 失效**（`lib/services/startup_service_script.dart`）：`$arr = @()` 配函数内 `$arr += $o`，而 PowerShell 的 `+=` 会先复制到**函数本地作用域**再赋值，父作用域 `$arr` 恒空。实跑从 Dart 源码提取脚本执行，输出为空字符串（`OUT_LEN=0`）⇒ 启动项页永远显示「未采集」，而本机实测有 3 个注册表自启项、61 个 Automatic 服务、18 个 Logon 计划任务。现改用引用类型 `[System.Collections.ArrayList]` + `[void]$arr.Add()`。修复后实跑：**82 项**（注册表 3 / 服务 61 / 计划任务 18）
+- **【严重】修复大文件枚举超时预算不足一个数量级导致功能 100% 失效**（`lib/services/large_file_service_io.dart`）：`.timeout(60s)` 而本机全盘 `Get-ChildItem -Recurse` 实测需 **314.6 秒** ⇒ 该功能在任何真实机器上必然超时失败。现放宽至 420s
+- **【严重】修复 PowerShell 单元素数组退化为对象导致「枚举到 1 个文件反而报解析失败」**（`startup_service_script.dart` / `large_file_service_io.dart`）：PS 5.1 中 `$arr | ConvertTo-Json` 在 `$arr` 只有 1 个元素时输出 `{"name":...}`（对象）而非数组，Dart 侧 `as List<dynamic>` 抛 `TypeError`。本机大文件恰为 1 个（`C:\Windows\MEMORY.DMP` 1.46GB），即便修好超时仍会失败。脚本侧改用 `ConvertTo-Json -InputObject @($arr)` 强制数组形状，Dart 侧再加一层防御
+- **【重要】修复注册表自启项路径在空格处被截断**（`startup_service_script.dart`）：`($t -split '\s+')[0]` 对 `C:\Program Files\...\foo.exe -flag` 这类未加引号且含空格的命令行会截断成 `C:\Program`。实测本机 WorkBuddy 自启项即为此形态，界面「路径」列显示一个**不存在的路径**。现改为正则匹配到可执行扩展名边界，实跑结果 `C:\Program Files\WorkBuddy\WorkBuddy.exe`
+- **【重要·虚假成功】修复 c4 / c5 分类从未被清理却显示为「已清理」**（`lib/controllers/app_controller_handlers.dart`）：`handleClean` 在 `result.ok` 时把所有选中分类一律置 `isCleaned = true`，而 c4（回收站残留）/ c5（应用日志）刻意无目录映射、**从未被删除**——只要同批的 c1 成功，这两项就在界面上显示为绿色「已清理」，把「没做」谎报成「做了」。现新增 `JunkCleanService.isSupportedCategory(id)`，仅标记有映射的分类，并对无映射者写warning 审计日志
+- **【一般】修复清理页扫描状态文案与已接入真实枚举的事实矛盾**（`lib/screens/cleaner_screen.dart`）：原文案称「本次未读取任何文件」，但大文件 Tab 已在 v1.8.164 接入真实磁盘枚举。现按 Tab 分别说明数据来源
+
+### 改进 (ci)
+- **修复 `build/shortcut_contract_scan.cjs` 的护栏自身缺陷**（**第 8 次实证「验证工具自身的缺陷伪装成代码缺陷」**）：脚本对**整份** `docs/tasks.md` 跑正则，而该文档 §4 起大量记录历史审查结论，其中「`Ctrl+Shift+Q` 因未判别 Shift 误触发」是在**描述一个已修复的缺陷**而非当前契约 ⇒ 产出 2 条**全假警报**（与 v1.8.156 提取白名单常量时混入注释完全同构，照单去「修」会把正确的快捷键实现改坏）。现只取 §3「关键功能验证清单」中「快捷键响应验证」小节
+
+### 验证工具自身的缺陷（本轮 3 次）
+- 修复 C-1 时第一版把 base64 **不加引号**拼接，PowerShell 5.1 因base64 结尾的 `=` padding 报「方法调用中缺少")"」，脚本输出为空——只看代码会误判为「修复无效」而再次改错。已在脚本注释中固化「base64 必须单引号包裹」约束
+- 验证脚本 `if (-lt 0)` 漏写 `$i` 导致无限循环卡死；PowerShell 函数返回数组被自动展开使 `$segs[0]` 取到字符而非数组（`TEMPLATE_LEN=74` 实为字符 `'J'` 的编码）
+
+### 验证
+- 全部 PowerShell 脚本**实跑验证**（从 Dart 源码正则提取脚本正文后执行）：自启项 82 项 / 耗时 4.9s；回收站脚本返回合法 JSON 且注入被阻断；大文件全盘枚举 314.6s
+- ⚠️ **验证边界**：本机**无 Flutter/Dart 工具链**（第 7 次探测确认），本轮 6 个 Dart 文件改动**未经 `flutter analyze` / `flutter test`**，以 CI（`build.yml`）结果为准
+
+### chore
+- 版本一致性门禁同步至 v1.8.166（13 个检查项）
+
 ## [1.8.165] - 2026-10-14
 
 ### 修复 (fix)

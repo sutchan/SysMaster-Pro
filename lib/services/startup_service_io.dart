@@ -1,5 +1,5 @@
 // 自启动项采集 · Windows 原生实现（注册表 / 启动文件夹 / 计划任务 / 服务）
-// path: lib/services/startup_service_io.dart v1.8.164
+// path: lib/services/startup_service_io.dart v1.8.166
 //
 // 设计要点（与 process_service 一致）：
 // - **真实枚举**：注册表 Run 键、启动文件夹、计划任务（Logon 触发）、
@@ -65,10 +65,16 @@ class StartupListService {
   }
 
   /// 解析 JSON 数组为自启动项列表。
+  ///
+  /// 容忍 PowerShell 单元素退化为对象（`{"name":...}`）——脚本侧已用
+  /// `-InputObject @()` 修正，此处再做一层防御。
   static StartupListResult _parse(String out) {
     if (out.isEmpty) return kStartupListUnavailable;
     try {
-      final List<dynamic> arr = jsonDecode(out) as List<dynamic>;
+      final Object? decoded = jsonDecode(out);
+      final List<dynamic> arr = decoded is List<dynamic>
+          ? decoded
+          : <dynamic>[if (decoded is Map<String, dynamic>) decoded];
       final List<StartupItem> items = <StartupItem>[];
       for (final dynamic e in arr) {
         final Map<String, dynamic> m = e as Map<String, dynamic>;
