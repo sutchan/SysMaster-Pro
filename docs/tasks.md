@@ -383,11 +383,16 @@ SysMaster-Pro/
 
 | 任务 | 状态 | 说明 |
 |------|------|------|
-| **M-01** | 🟡 进行中（验证阻塞） | 脚手架已落盘：workspace 四 crate `sm-core`/`sm-sys`/`sm-elevate`/`sm-app`（依赖方向 `sm-core ← sm-sys ← sm-app`，`sm-core` 零 UI 依赖）+ `rust-toolchain.toml`（stable / MSRV 1.77 / clippy+rustfmt）+ 各 crate 清单与 `lib.rs`；release profile `opt-level="s"`/LTO/strip；`.gitignore` 增 `/target/` 与 `!Cargo.lock`；版本同步 v1.8.167（门禁 14 项全绿）。**⛔ `cargo clippy/fmt/test` 未实跑——本机无 Rust 工具链**，按 §0.2 原则 3 不得标 ✅ |
+| **M-01** | 🟡 进行中（验证阻塞） | 脚手架已落盘：workspace 四 crate `sm-core`/`sm-sys`/`sm-elevate`/`sm-app`（依赖方向 `sm-core ← sm-sys ← sm-app`，`sm-core` 零 UI 依赖）+ `rust-toolchain.toml`（stable / MSRV 1.77 / clippy+rustfmt）+ 各 crate 清单与 `lib.rs`；release profile `opt-level="s"`/LTO/strip；`.gitignore` 增 `/target/` 与 `!Cargo.lock`；版本同步 v1.8.167（门禁 14 项全绿）。**✅ 本地实跑 3/4 全绿**：`cargo fmt --all --check` / `cargo clippy --workspace --all-targets -- -D warnings` / `cargo build --workspace`（cargo 1.99.0 · rustc 1.99.0 · stable-x86_64-pc-windows-msvc）；**⛔ `cargo test` 因本机缺 Windows SDK（`kernel32.lib` 不可得，LNK1181）无法链接测试二进制**——属**环境缺口非代码缺陷**，须由 CI（`windows-latest` 自带 SDK）或安装 Win10/11 SDK 后闭合。按 §0.2 原则 3，待 test 绿后方可标 ✅ |
 | **M-02 ~ M-24** | ⬜ 未开始 | 依赖 M-01 验证通过后启动 |
 
-> **🔴 P0 阶段当前阻塞（2026-10-15）**：本机**无 Rust 工具链**（`cargo`/`rustup` 均不存在，rustup 安装未完成），而 M-01 DoD 要求 `cargo clippy -- -D warnings` + `cargo fmt --check` + `cargo test` 全绿（§0.2 原则 3：实跑验证为唯一完成标准，禁止未经工具链验证的提交）。⇒ **需先安装 Rust 工具链并实跑三门禁**，方可验证 M-01、推进 M-02；M-03 另需 Node/**npm**（Q5 决策：沿用现有 package-lock，不引入 pnpm）安装前端依赖以跑 `tsc --noEmit` / vitest。
+> **🟡 P0 阶段当前状态（2026-10-15 更新）**：**Rust 工具链已就绪**——此前转后台的 rustup 安装**实际已完成**：`C:\Users\Admin\.cargo\bin` 下有 `cargo` / `rustc` **1.99.0**（`stable-x86_64-pc-windows-msvc`），但**未加入 PATH**，需显式 `set "PATH=C:\Users\Admin\.cargo\bin;%PATH%"` 调用（此前误判为「无工具链」即因只查了 PATH）。
+> **本地实跑结果**：`fmt --check` ✅ / `clippy -- -D warnings` ✅ / `build --workspace` ✅ / `test` ⛔。
+> **`cargo test` 失败原因（环境缺口，非代码缺陷）**：本机**未安装 Windows SDK**（`C:\Program Files (x86)\Windows Kits` 仅有残缺的 `8.1` 目录、无 `Lib`），MSVC 链接 `kernel32.lib` 报 `LNK1181`。
+> **闭合路径**：① **CI 优先**——`.github/workflows/build.yml` 的 `rust` job 跑在 `windows-latest`（自带 VS + SDK），会实跑 `cargo test --locked` 并判定 M-01；② 本机安装 Win10/11 SDK 后本地复跑。M-03 另需 Node/**npm**（Q5 决策：沿用现有 package-lock，不引入 pnpm）安装前端依赖以跑 `tsc --noEmit` / vitest。
 > **✅ 缓解（M-22 前置落地）**：`.github/workflows/build.yml` 已加入 `rust` job（`cargo fmt --check` / `clippy -- -D warnings` / `build --locked` / `test --locked` / `cargo-deny`，与 `flutter` job 双栈并行），且 `node scripts/check_workflows.mjs` 实跑通过 ⇒ **下次 push 即可由 CI 实跑三门禁并判定 M-01**，本机无工具链时的验证通道已存在。
+>
+> **📐 规范先行（§0.2 原则 1）**：迁移规格已新增 **§13（P0 组 M-02~M-05）**、**§14（P1 组 M-06~M-14）**、**§15（P2/P3 组 M-15~M-24）** 三节行为契约 ⇒ **M-02~M-24 开工前的契约已全部固化**（见 `docs/rust-migration/rust-migration-plan.md`），重点锁定前 10 轮审查的「不得回归」红线（三态/可空、状态名归一化、PID 0 与 PID 复用、路径空格截断、单元素退化、注入面、伪进度与死开关、死开关消费点、键盘活动喂空闲基准、刻度单一真源等）。
 
 #### 阶段 P0 · 基础设施（骨架可运行）
 
