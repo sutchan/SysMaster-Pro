@@ -67,6 +67,16 @@ jobs:
           if ($pubspec -ne $version) {
             throw "标签 $version 与 pubspec.yaml 的 $pubspec 不一致。请先 bump 版本并提交，再打 tag。"
           }
+          # M-01 引入第二个版本权威（Cargo workspace）。pubspec 仍是发布产物
+          # （Dart 侧）的权威源；两者一致性已由 check_version_consistency.mjs 的
+          # 第 14 项统一校验，此处在发布链路再断言一次，避免门禁脚本被改动时静默放过。
+          $cm = [regex]::Match((Get-Content Cargo.toml -Raw), '(?s)\[workspace\.package\].*?\r?\nversion\s*=\s*"([^"]+)"')
+          if (-not $cm.Success) { throw "无法解析 Cargo.toml 的 [workspace.package].version" }
+          $cargoVer = $cm.Groups[1].Value
+          if ($cargoVer -ne $pubspec) {
+            throw "Cargo workspace 版本 $cargoVer 与 pubspec.yaml 的 $pubspec 不一致。两个版本权威必须对齐后才能发布。"
+          }
+          Write-Host "版本权威一致：pubspec.yaml = Cargo workspace = $pubspec"
           $isPre = $version.Contains('-')
           "version=$version" >> $env:GITHUB_OUTPUT
           "tag=v$version" >> $env:GITHUB_OUTPUT
@@ -89,6 +99,10 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Workflow structure check
+        # 与 build.yml 保持同一门禁：发布链路同样依赖工作流可被正确解析
+        run: node scripts/check_workflows.mjs
+
       - name: Version consistency check
         run: node scripts/check_version_consistency.mjs
 
@@ -101,6 +115,32 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+      # ── Rust 工作区门禁（M-22）───────────────────────────────────────────
+      # 发布产物目前仍是 Flutter 构建结果，但 Rust 工作区已属仓库正式组成部分：
+      # 工作区编译不过 / clippy 红 / 测试失败都意味着主干不健康，必须阻断发布。
+      # 门禁项与 build.yml 的 rust job 保持一致，避免「CI 绿、发布红」的分叉。
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Rust format check
+        run: cargo fmt --all --check
+
+      - name: Rust clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Rust build
+        run: cargo build --workspace --locked
+
+      - name: Rust test
+        run: cargo test --workspace --locked
+
+      # ── Rust 门禁结束 ───────────────────────────────────────────────────
 
       - name: Build Windows release
         run: flutter build windows --release

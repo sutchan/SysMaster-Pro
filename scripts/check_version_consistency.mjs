@@ -49,6 +49,10 @@ const CHECKS = [
   ['落地页 APP_VERSION', 'site/app.js', /APP_VERSION\s*=\s*'([\d.]+)'/],
   ['Node 包版本', 'package.json', /^\s*"version":\s*"([\d.]+)"/m],
   ['Node lock 根包版本', 'package-lock.json', /"version":\s*"([\d.]+)"/, true],
+  // Rust workspace 版本（M-01 引入第二个版本权威）。
+  // 正则锚定 [workspace.package] 段：crate 级 manifest 用 `version.workspace = true`，
+  // 不会被此处的 `^version = "x.y.z"` 命中，故只取 workspace 自身声明的那一个。
+  ['Rust workspace 版本', 'Cargo.toml', /\[workspace\.package\][\s\S]*?\nversion = "([\d.]+)"/],
 ];
 
 const errors = [];
