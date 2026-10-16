@@ -6,3 +6,7 @@ rust-version.workspace = true
 description = "SysMaster-Pro 核心层：数据契约、AppState、采样调度、维护编排（零 UI 依赖）"
 
 [dependencies]
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

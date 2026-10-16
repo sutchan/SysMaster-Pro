@@ -11,3 +11,7 @@
 
 /// crate 名占位常量（M-01 骨架锚点）。
 pub const CRATE_NAME: &str = "sm-core";
+
+pub mod window_state;
+
+pub use window_state::{WindowStateData, WindowStateService};

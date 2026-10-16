@@ -1,9 +1,9 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
 **文档版本**: 1.8.167（审查基准；与产品版本对齐）  
-**更新日期**: 2026-10-15  
-**最后更新时间戳**: 2026-10-15 (UTC+8)　·　本次更新：Rust 重构 M-01 脚手架落盘 + 版本同步 v1.8.167（🟡 验证待 Rust 工具链）  
-**项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；🟡 **Rust 重构进行中：M-01 脚手架已落盘、验证待 Rust 工具链（0/24 完成，2026-10-15 启动）**——技术栈转向 **Rust + Tauri 2 + React/TS**（一次性重写），任务拆分见 **§0（M-01~M-24，唯一进行中任务来源）**。✅ **第 10 轮治理（2026-10-15，v1.8.166）**：审查第 9 轮「接入真实采集」的产出，查出**三个功能在真机上 100% 从未成功执行过**（自启项脚本作用域错误 / 大文件超时预算差一个数量级 / JSON 转义方向写反）+ **1 项可直接利用的 PowerShell 命令注入**，共 9 项全部已修复并**实跑验证**。详见 §4
+**更新日期**: 2026-10-16  
+**最后更新时间戳**: 2026-10-16 (UTC+8)　·　本次更新：M-01 已推送 e74ecd1（CI 实跑 cargo test 待结果）；本机 cargo 1.99 在位但未入 PATH，fmt/clippy/build 复跑仍全绿（🟡 test 待 CI / Win SDK）  
+**项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；🟡 **Rust 重构进行中：M-01 脚手架落盘并已推送 e74ecd1、CI 实跑 cargo test 待结果（本地 fmt/clippy/build 全绿；0/24 归档，2026-10-16）**——技术栈转向 **Rust + Tauri 2 + React/TS**（一次性重写），任务拆分见 **§0（M-01~M-24，唯一进行中任务来源）**。✅ **第 10 轮治理（2026-10-15，v1.8.166）**：审查第 9 轮「接入真实采集」的产出，查出**三个功能在真机上 100% 从未成功执行过**（自启项脚本作用域错误 / 大文件超时预算差一个数量级 / JSON 转义方向写反）+ **1 项可直接利用的 PowerShell 命令注入**，共 9 项全部已修复并**实跑验证**。详见 §4
 
 > **🔴 第 10 轮审查（2026-10-15，审于 v1.8.165）头号发现：v1.8.164 声称「接入真实采集」的三个功能，真机上 100% 无法工作**
 >
@@ -379,17 +379,18 @@ SysMaster-Pro/
 
 ### 0.3 任务清单（M-01 ~ M-24）
 
-#### 当前进度快照（2026-10-15 · v1.8.167）
+#### 当前进度快照（2026-10-16 · v1.8.167）
 
 | 任务 | 状态 | 说明 |
 |------|------|------|
 | **M-01** | 🟡 进行中（验证阻塞） | 脚手架已落盘：workspace 四 crate `sm-core`/`sm-sys`/`sm-elevate`/`sm-app`（依赖方向 `sm-core ← sm-sys ← sm-app`，`sm-core` 零 UI 依赖）+ `rust-toolchain.toml`（stable / MSRV 1.77 / clippy+rustfmt）+ 各 crate 清单与 `lib.rs`；release profile `opt-level="s"`/LTO/strip；`.gitignore` 增 `/target/` 与 `!Cargo.lock`；版本同步 v1.8.167（门禁 14 项全绿）。**✅ 本地实跑 3/4 全绿**：`cargo fmt --all --check` / `cargo clippy --workspace --all-targets -- -D warnings` / `cargo build --workspace`（cargo 1.99.0 · rustc 1.99.0 · stable-x86_64-pc-windows-msvc）；**⛔ `cargo test` 因本机缺 Windows SDK（`kernel32.lib` 不可得，LNK1181）无法链接测试二进制**——属**环境缺口非代码缺陷**，须由 CI（`windows-latest` 自带 SDK）或安装 Win10/11 SDK 后闭合。按 §0.2 原则 3，待 test 绿后方可标 ✅ |
 | **M-02 ~ M-24** | ⬜ 未开始 | 依赖 M-01 验证通过后启动 |
 
-> **🟡 P0 阶段当前状态（2026-10-15 更新）**：**Rust 工具链已就绪**——此前转后台的 rustup 安装**实际已完成**：`C:\Users\Admin\.cargo\bin` 下有 `cargo` / `rustc` **1.99.0**（`stable-x86_64-pc-windows-msvc`），但**未加入 PATH**，需显式 `set "PATH=C:\Users\Admin\.cargo\bin;%PATH%"` 调用（此前误判为「无工具链」即因只查了 PATH）。
+> **🟡 P0 阶段当前状态（2026-10-16 更新）**：**Rust 工具链已就绪**——此前转后台的 rustup 安装**实际已完成**：`C:\Users\Admin\.cargo\bin` 下有 `cargo` / `rustc` **1.99.0**（`stable-x86_64-pc-windows-msvc`），但**未加入 PATH**，需显式 `set "PATH=C:\Users\Admin\.cargo\bin;%PATH%"` 调用（此前误判为「无工具链」即因只查了 PATH）。
 > **本地实跑结果**：`fmt --check` ✅ / `clippy -- -D warnings` ✅ / `build --workspace` ✅ / `test` ⛔。
 > **`cargo test` 失败原因（环境缺口，非代码缺陷）**：本机**未安装 Windows SDK**（`C:\Program Files (x86)\Windows Kits` 仅有残缺的 `8.1` 目录、无 `Lib`），MSVC 链接 `kernel32.lib` 报 `LNK1181`。
 > **闭合路径**：① **CI 优先**——`.github/workflows/build.yml` 的 `rust` job 跑在 `windows-latest`（自带 VS + SDK），会实跑 `cargo test --locked` 并判定 M-01；② 本机安装 Win10/11 SDK 后本地复跑。M-03 另需 Node/**npm**（Q5 决策：沿用现有 package-lock，不引入 pnpm）安装前端依赖以跑 `tsc --noEmit` / vitest。
+> **📤 已推送（2026-10-15）**：M-01 全部改动已提交至 `e74ecd1` 并 `git push origin main`（7113a76..e74ecd1），CI 的 `rust` job 应已触发 `cargo test --locked`。**本机无法读取 CI 结论**（无 `gh` CLI，且私有仓库 GitHub API 查 Actions 返回 404）——**cargo test 是否绿须由用户回传**；绿了即标 ✅ 并归档 `tasks-done.md`。
 > **✅ 缓解（M-22 前置落地）**：`.github/workflows/build.yml` 已加入 `rust` job（`cargo fmt --check` / `clippy -- -D warnings` / `build --locked` / `test --locked` / `cargo-deny`，与 `flutter` job 双栈并行），且 `node scripts/check_workflows.mjs` 实跑通过 ⇒ **下次 push 即可由 CI 实跑三门禁并判定 M-01**，本机无工具链时的验证通道已存在。
 >
 > **📐 规范先行（§0.2 原则 1）**：迁移规格已新增 **§13（P0 组 M-02~M-05）**、**§14（P1 组 M-06~M-14）**、**§15（P2/P3 组 M-15~M-24）** 三节行为契约 ⇒ **M-02~M-24 开工前的契约已全部固化**（见 `docs/rust-migration/rust-migration-plan.md`），重点锁定前 10 轮审查的「不得回归」红线（三态/可空、状态名归一化、PID 0 与 PID 复用、路径空格截断、单元素退化、注入面、伪进度与死开关、死开关消费点、键盘活动喂空闲基准、刻度单一真源等）。
