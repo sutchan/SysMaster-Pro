@@ -4,7 +4,7 @@
 > 历史已完成任务（T-01 ~ T-24 全表）见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动）**：进行中任务为 `tasks.md` **§0 的 M-01~M-24**；本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-10-17 (UTC+8)　**项目版本**: v1.8.171　**当前进度**: Flutter 任务 24/24 完成 · Rust 重构 **19/24 代码完成（待 CI）**（M-01~M-13、M-15~M-20）· 5/24 待续（M-14/M-21~M-24）
+> **最后更新时间戳**: 2026-10-17 (UTC+8)　**项目版本**: v1.8.171　**当前进度**: Flutter 任务 24/24 完成 · Rust 重构 **20/24 代码完成（待 CI）**（M-01~M-20）· M-23 审计文档完成（动态验证待真机）· 3/24 待续（M-21/M-22/M-24）
 
 ---
 
@@ -119,3 +119,40 @@
 ### 验证
 - ⚠️ **未跑 CI / 本机编译**：代码层已落地并通过人工结构核对（字段对齐 Rust serde、三态契约双侧锁定）；windows-rs API 签名 / feature 名与前端 TS 类型以 CI 结论为准。
 - 安全红线已守住：回收站 / 清理禁命令拼接；ping 目标独立传参；指标缺测一律 `null`（前端渲染「未接入」）。
+
+---
+
+## M-14 · 维护执行器 / 空闲触发 / 日志脱敏（第 15 轮，v1.8.171，2026-10-17）
+
+- **状态**: ✅ 代码完成（🟡 待 `cargo test`/CI 验证——本机 cargo 审批超时未跑）
+- **优先级**: P0
+- **完成人**: 第 15 轮
+
+### 完成项
+- **MaintenanceExecutor**（`sm-core/src/maintenance/mod.rs`）：注入式 `MaintenanceProbe` + 重入守卫 + 结果聚合；**修正旧 `run_maintenance`「计数 0 恒 ok」口径**（现 `trimmed_count/file_count == 0 ⇒ ok=false`，不伪造释放量）；MB/bytes→GB 换算与 Dart 同口径。
+- **IdleTrigger**（`idle.rs`）：纯函数判定（空闲阈值 + CPU 门限 + 重入守卫 + 单调性保护禁时钟回拨）；时间以参数注入，便于单测。
+- **LogManager**（`log.rs`，SEC-009）：`Users\<name>` → `Users\***`、base64 长令牌（≥24）→ `<REDACTED>`；`contains_sensitive` 检测。
+- **LogArchive**（`log.rs`）：只读归档索引 + 体积合计。
+- **接线**：`sm-sys/src/maintenance_probe.rs`（`NativeMaintenanceProbe` 适配原生 clean/trim）；`sm-app/collection.rs::run_maintenance` 改用执行器 + 探针。
+- **单测**：动作解析/往返、MB→GB、0⇒非 ok、垃圾 bytes→GB、重入拒绝、空闲阈值/CPU 门限/单调性、脱敏（用户目录/base64/短令牌不动）、归档合计。
+
+### 遗留 / 缺口（如实）
+- **未经 `cargo test`**：本机 cargo 命令审批超时，未能亲跑；sm-core 为纯逻辑 crate（无 windows-rs），应可在根 workspace 本地或 CI 验证。
+- `LogArchive` 与宿主 `LogManager` **写入侧**（真实日志落盘 / 归档执行）未接；M-19 日志/任务子页仍占位。
+
+---
+
+## M-23 · 安全回归审计文档（第 15 轮，v1.8.171，2026-10-17）
+
+- **状态**: ✅ 审计文档完成（🟡 动态验证待真机）
+- **优先级**: P0
+- **完成人**: 第 15 轮
+
+### 完成项
+- 新增 `docs/security-regression.md`：SEC-001~010 逐条对照 Rust/Tauri 实现。
+  - 代码层已缓解：SEC-001 命令注入（原生 + ping 独立传参）、SEC-002 base64 通道（结构消除）、SEC-004 回收站白名单、SEC-006 PID 复用（结束前复核 + 跳过系统/pid≤4）、SEC-007 XSS、SEC-008/009 日志脱敏（LogManager）、SEC-010 CSP/权限最小化。
+  - SEC-003 提权白名单逻辑已实现，`runas` 拉起待接线；SEC-005 路径穿越部分（elevate 已校验）。
+- 附「维护执行器安全」与「待验证」两节，明确未验证项不得记为已防护。
+
+### 遗留 / 缺口（如实）
+- **动态验证未执行**：真机跑采集/清理/提权、CI（rust + 前端）均待完成，须在 MS-2 出口前补齐。

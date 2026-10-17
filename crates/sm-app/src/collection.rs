@@ -1,4 +1,4 @@
-//! crates/sm-app/src/collection.rs v1.8.170
+//! crates/sm-app/src/collection.rs v1.8.171
 //!
 //! 采集用例门面（M-06~M-14 命令的业务编排）：把 `sm-sys` 原生采集结果映射为
 //! `PlatformCall<T>` 三态，供 Tauri 宿主 `#[tauri::command]` 直接返回。
@@ -83,36 +83,24 @@ pub fn collect_hardware() -> PlatformCall<HardwareInfo> {
     }
 }
 
-/// 维护动作（M-14，业务编排：聚合 clean_junk / trim_memory）。
+/// 维护动作（M-14）：经 `MaintenanceExecutor` + 注入探针编排，修正「计数 0 恒 ok」口径，
+/// 并带重入守卫。执行器逻辑在 sm-core 可单测（假探针），本层只负责注入原生探针。
 pub fn run_maintenance(action: String) -> PlatformCall<MaintenanceResult> {
-    let inner = match action.as_str() {
-        "clean_junk" => match sm_sys::clean_junk() {
-            Ok(c) => MaintenanceResult {
-                action: action.clone(),
-                ok: true,
-                detail: c.message,
-                freed_ram_gb: 0.0,
-                freed_disk_gb: c.cleaned_bytes as f64 / 1e9,
-            },
-        },
-        "trim_memory" => match sm_sys::trim_memory() {
-            Ok(t) => MaintenanceResult {
-                action: action.clone(),
-                ok: true,
-                detail: t.message,
-                freed_ram_gb: t.freed_mb / 1024.0,
-                freed_disk_gb: 0.0,
-            },
-        },
-        _ => MaintenanceResult {
-            action: action.clone(),
+    use sm_core::maintenance::{MaintenanceAction, MaintenanceExecutor};
+    match MaintenanceAction::parse(&action) {
+        Some(act) => {
+            let mut executor = MaintenanceExecutor::new();
+            let mut probe = sm_sys::maintenance_probe::NativeMaintenanceProbe;
+            PlatformCall::ok(executor.run(act, &mut probe))
+        }
+        None => PlatformCall::ok(MaintenanceResult {
+            action,
             ok: false,
-            detail: format!("未知维护动作：{action}"),
+            detail: "未知维护动作（仅支持 clean_junk / trim_memory）".to_string(),
             freed_ram_gb: 0.0,
             freed_disk_gb: 0.0,
-        },
-    };
-    PlatformCall::ok(inner)
+        }),
+    }
 }
 
 /// CollectList → PlatformCall：成功透传，失败转为 `Failed`（不把空列表当数据）。

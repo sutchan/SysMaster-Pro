@@ -3,6 +3,11 @@
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
 ## [Unreleased] - 2026-10-17
+## [1.8.172] - 2026-10-17
+
+### 新增 (feat)
+- **【第 15 轮】M-14 维护执行器 + M-23 安全审计**：`sm-core` 新增 `maintenance` 模块（MaintenanceExecutor 注入式探针 + 重入守卫 + 0⇒`ok=false`、IdleTrigger 纯函数 + 单调性 + CPU 门限、LogManager SEC-009 脱敏、LogArchive 只读索引）及单测；`sm-sys` 原生维护探针 + `sm-app::run_maintenance` 改用执行器（修正「计数 0 恒 ok」口径）；新增 `docs/security-regression.md`（SEC-001~010 逐条对照）。⚠️ sm-core 纯逻辑单测本机因 cargo 审批超时未跑，待本地/CI 验证；native 与前端 TS 仍待 CI
+
 ## [1.8.171] - 2026-10-17
 
 ### 新增 (feat)

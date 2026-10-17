@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/lib.rs v1.8.170
+//! crates/sm-sys/src/lib.rs v1.8.171
 //!
 //! SysMaster-Pro **系统交互层**：对应 Dart 侧 `lib/services/*_io.dart` 的 12 个采集服务
 //! （指标 / 进程 / 连接 / 硬件 / ping / 内存整理 / 自启项 / 大文件 / 回收站清理 /
@@ -21,6 +21,7 @@ pub mod connections;
 pub mod connections_native;
 pub mod hardware;
 pub mod large_file;
+pub mod maintenance_probe;
 pub mod metrics;
 pub mod process;
 pub mod startup;
