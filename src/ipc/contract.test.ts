@@ -92,7 +92,7 @@ describe('invokePlatform 宿主未注入', () => {
       value: { cpuUsage: null },
       message: '',
       degradedFields: ['disk'],
-    }));
+    }) as never);
     const r = await invokePlatform<{ cpuUsage: number | null }>('collect_metrics');
     expect(r.status).toBe('fallback');
     expect(r.degradedFields).toEqual(['disk']);
@@ -106,7 +106,7 @@ describe('invokePlatform 宿主未注入', () => {
       value: null,
       message: '',
       degradedFields: [],
-    }));
+    }) as never);
     await expect(invokePlatform<number>('collect_metrics')).rejects.toThrow('value');
   });
 });
@@ -138,7 +138,11 @@ describe('subscribeEvent 宿主已注入', () => {
     const unlisten = vi.fn();
     setEventBinder(async (channel, handler) => {
       handlers.set(channel, handler);
-      return unlisten;
+      // 取消订阅须移除 handler（模拟宿主真实退订）；否则「取消后不得再投递」断言失效
+      return () => {
+        handlers.delete(channel);
+        unlisten();
+      };
     });
 
     const received: unknown[] = [];

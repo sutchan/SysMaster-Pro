@@ -185,7 +185,8 @@ fn repeated_save_overwrites_existing_file() {
     svc.save_to(&path, &WindowStateData::new(1.0, 2.0, 800.0, 600.0, false))
         .expect("首次保存");
     let second = WindowStateData::new(3.0, 4.0, 1024.0, 768.0, false);
-    svc.save_to(&path, &second).expect("覆盖保存（Windows 上需先删旧文件）");
+    svc.save_to(&path, &second)
+        .expect("覆盖保存（Windows 上需先删旧文件）");
 
     let back = svc.load_from(&path).expect("加载").expect("有状态");
     assert_eq!(back, second, "第二次保存的内容必须生效");

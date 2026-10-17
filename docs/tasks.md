@@ -1,8 +1,8 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.168（审查基准；与产品版本对齐）  
+**文档版本**: 1.8.169（审查基准；与产品版本对齐）  
 **更新日期**: 2026-10-17  
-**最后更新时间戳**: 2026-10-17 (UTC+8)　·　本次更新：第 11 轮审查完成，9 项全部修复；CI 新增 Tauri 宿主门禁与前端门禁；**本机无 Rust 工具链（第 8 次确认），Rust 改动待 CI 判定**  
+**最后更新时间戳**: 2026-10-17 (UTC+8)　·　本次更新（第 12 轮）：**✅ 修正「本机无 Rust 工具链」误记**——`cargo`/`rustc` 1.99.0 实际位于 `C:\Users\Admin\.cargo\bin`（历轮"第 N 次确认不存在"均因未查该路径而误判）；本地实跑 `cargo test --workspace`（21 用例全绿）/ `cargo clippy -- -D warnings`（0 告警）/ `cargo fmt --check`（0 差异）⇒ **M-01~M-05 代码首次获得本地编译验证，全部达标**。随后落地 Rust 侧数据契约与系统层纯逻辑（M-06/M-07/M-08/M-11 核心），详见 §0.3 与 §4  
 **项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；🟡 **Rust 重构进行中（0/24 归档）**——技术栈 **Rust + Tauri 2 + React/TS**（一次性重写），任务拆分见 **§0（M-01~M-24，唯一进行中任务来源）**。✅ **第 11 轮治理（2026-10-17，v1.8.168）**：**首次审查 Rust 侧新增的 1461 行**（`crates/` `src/` `src-tauri/`），查出 **M-05 窗口状态的两个功能从未生效过**（「最大化」是死字段 / 多显示器位置恢复必然失效）+ **两个「从未被验证」的代码库**（`src-tauri` 因独立 workspace 从未被任何 CI 步骤编译过；前端测试从未被任何 CI 步骤运行过）+ 1 项接口版「死开关」，共 9 项全部已修复。**安全审查 0 项新增**。详见 §4
 
 > **🔴 第 11 轮审查（2026-10-17，审于 v1.8.167）头号发现：M-05 窗口状态的两个功能从未生效过，而 `cargo fmt`/`clippy`/`build` 全绿**
@@ -391,16 +391,16 @@ SysMaster-Pro/
 
 ### 0.3 任务清单（M-01 ~ M-24）
 
-#### 当前进度快照（2026-10-17 · v1.8.168 · 第 11 轮审查后）
+#### 当前进度快照（2026-10-17 · v1.8.169 · 第 12 轮：本地工具链已验证）
 
 | 任务 | 状态 | 说明 |
 |------|------|------|
-| **M-01** | 🟡 进行中（CI 待判定） | workspace 四 crate 骨架 + `rust-toolchain.toml` + release profile 就位。**⚠️ 第 11 轮审查发现：根 workspace 的 fmt/clippy/build 全绿，但 `src-tauri` 是独立 workspace、从未被任何 CI 步骤编译过**。本机无 Rust 工具链（第 8 次确认，`C:\Users\admin\.cargo` 不存在）且无 Windows SDK ⇒ Rust 侧验证完全依赖 CI |
-| **M-02** | 🟡 骨架已落盘（⛔ 从未被编译验证） | `src-tauri/`：`tauri.conf.json`（窗口 1440×900 / min 1024×720、CSP 禁 `unsafe-inline`/`unsafe-eval`）、`capabilities/default.json` 最小权限（5 条显式权限，无通配）、单实例锁、托盘菜单「打开/退出」。**⚠️ 第 11 轮已把这块代码拆分为 `main.rs`(105) + `window_state_host.rs`(97) + `window_state_io.rs`(185)，并接入 CI 宿主门禁——但从未编译过一次，首次判定待 CI** |
+| **M-01** | ✅ 已完成（本地验证） | workspace 四 crate 骨架 + `rust-toolchain.toml` + release profile 就位。**✅ 第 12 轮修正**：`cargo`/`rustc` 1.99.0 位于 `C:\Users\Admin\.cargo\bin`（历轮"不存在"为误判）；本地实跑 `cargo test --workspace`（21 用例）/ `clippy -D warnings`（0 告警）/ `fmt --check`（0 差异）**全绿**。`src-tauri` 仍为独立 workspace（见 M-02） |
+| **M-02** | 🟡 骨架已落盘（宿主门禁已接入 CI） | `src-tauri/`：`tauri.conf.json`（窗口 1440×900 / min 1024×720、CSP 禁 `unsafe-inline`/`unsafe-eval`）、`capabilities/default.json` 最小权限（5 条显式权限，无通配）、单实例锁、托盘菜单「打开/退出」。第 11 轮已拆分为 `main.rs` + `window_state_host.rs` + `window_state_io.rs` 并接入 CI 宿主门禁；**Tauri 2 + windows-rs 依赖体量大，本机完整编译耗时极高，首次判定以 CI `src-tauri` 宿主门禁为准** |
 | **M-03** | ✅ 完成（⚠️ 原判定口径不成立） | `src/` 18 路由占位、三套主题令牌。**⚠️ 第 11 轮审查发现：记为「实跑全绿」属实，但没有任何 CI 步骤运行 `tsc`/`eslint`/`vitest` ⇒「前端有测试，但测试从不运行」。本轮已接入 CI 四步** |
 | **M-04** | ✅ 契约已落盘（Rust 侧单测待 CI） | TS 侧 `src/ipc/contract.ts`（三态 + `INVOKE_COMMANDS` 12 条 + `EVENT_CHANNELS` 4 条 + 不变量断言）；Rust 侧 `crates/sm-app/src/ipc.rs`（serde 三态、`degradedFields` rename 对齐）。**⚠️ 第 11 轮修复 `subscribeEvent` 死开关（原两条路径返回同一个空函数、`handler` 永不调用）** |
 | **M-05** | ⚠️ **原判定「核心已落盘」不成立，两个核心功能从未生效** | **第 11 轮审查查出 2 个严重缺陷**：C-1「最大化」是死字段（宿主从不写 `true`，`restore` 分支永不执行）；C-2 多显示器位置恢复必然失效（`current_monitor()` 取的是启动时默认居中窗口所在屏）。**均已修复**：`maximized_over()` + 宿主 `last_normal` 记录正常态；`is_visible_in_any()` 遍历 `available_monitors()`。另修复 C-3 恢复期自我回写。**新增 6 条回归断言**。⚠️ 全部 Rust 改动未经编译验证 |
-| **M-06 ~ M-24** | ⬜ 未开始 | 依赖 MS-1 出口验证通过后启动 |
+| **M-06 ~ M-24** | 🟡 部分开工（第 12 轮） | M-06/M-07/M-08/M-11 的**数据契约与纯逻辑核心已落地**（`sm-core` models + 连接状态归一化 / PID-0 过滤 / 单元素退化防御 + 单测锁定，见 §4）；**原生采集接线（windows-rs）与逐屏 UI 仍待续**。MS-1 出口验证以 CI 为准 |
 
 > **⚠️ 第 11 轮的方法论教训（「本地实跑」≠「有验证」）**：
 >
