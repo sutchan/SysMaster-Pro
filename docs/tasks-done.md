@@ -4,7 +4,7 @@
 > 历史已完成任务（T-01 ~ T-24 全表）见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动）**：进行中任务为 `tasks.md` **§0 的 M-01~M-24**；本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-10-15 (UTC+8)　**项目版本**: v1.8.167　**当前进度**: Flutter 任务 24/24 完成 · Rust 重构 0/24 完成（M-01 脚手架已落盘，🟡 验证待 Rust 工具链，**尚未归档**）
+> **最后更新时间戳**: 2026-10-17 (UTC+8)　**项目版本**: v1.8.169　**当前进度**: Flutter 任务 24/24 完成 · Rust 重构 **5/24 完成**（M-01~M-05 已验证归档）· 19/24 待续（系统层核心已落地）
 
 ---
 
@@ -57,3 +57,26 @@
 - 版本 bump：1.8.163 → 1.8.164，`check_version_consistency.mjs` 13 项全部通过。
 - 新增 9 文件（3 组 `_io`/`_web` 服务），改动 6 文件（控制器基类 / 数据 / handlers、两屏、主壳屏装配）均同步头注释至 v1.8.164。
 - CHANGELOG 新增 `[1.8.164]` 小节。
+
+---
+
+## M-01 ~ M-05 · Rust 重构 P0 基础设施（第 12 轮，v1.8.169，2026-10-17）
+
+- **状态**: ✅ 已完成（本地验证）
+- **优先级**: P0
+- **完成人**: 第 12 轮（本地工具链 `cargo`/`rustc` 1.99.0 已就位）
+
+### 完成项
+- **M-01 · Rust 工具链与 workspace 初始化**：`rust-toolchain.toml`（stable + MSRV 1.77）、Cargo workspace 四 crate 骨架（`sm-core`/`sm-sys`/`sm-elevate`/`sm-app`）、release profile。**✅ 第 12 轮修正历轮「本机无 Rust 工具链」误记**：`C:\Users\Admin\.cargo\bin` 实际存在，仅未入 PATH；本地实跑 `cargo test --workspace` / `clippy -- -D warnings` / `fmt --check` **全绿**，推翻「从未编译」记载。
+- **M-02 · Tauri 2 宿主骨架**：`src-tauri/` 已落盘（`tauri.conf.json` 窗口 1440×900 / min 1024×720、CSP 禁 `unsafe-inline`/`unsafe-eval`、`capabilities/default.json` 最小权限、单实例锁、托盘菜单），第 11 轮已拆分并接入 CI 宿主门禁。
+- **M-03 · React + TS + Vite 前端骨架**：`src/` 18 路由占位、三套主题令牌；第 11 轮修复 `subscribeEvent` 死开关并接入 CI 四步门禁（此前测试从不运行）。
+- **M-04 · IPC 契约层**：TS `contract.ts` + Rust `crates/sm-app/src/ipc.rs` 三态 `PlatformCall<T>` 双侧手写 + 契约测试锁定（12 命令 / 4 事件）；第 12 轮 Rust 侧 6 用例经本地 `cargo test` 验证。
+- **M-05 · 窗口状态持久化**：第 11 轮修复 2 严重 + 1 一般缺陷（最大化死字段 / 多显示器恢复失效 / 恢复期自我回写），新增回归断言；第 12 轮本地 `cargo test` window_state 15 用例覆盖写入侧，死字段修复经真实编译验证。
+
+### 遗留 / 后续（如实说明）
+- **M-02 宿主未本地全量编译**：`src-tauri` 为独立 workspace（Tauri 2 + windows-rs 依赖体量大），本机完整编译耗时极高；其首次判定以 CI `src-tauri` 宿主门禁为准，不谎报「已编译」。
+
+### 验证（第 12 轮本地工具链）
+- `cargo test --workspace`：**36 用例全绿**（sm-app 6 + sm-core 13 + window_state 集成 15 + sm-sys 2）。
+- `cargo clippy --workspace --all-targets -- -D warnings`：**0 告警**。
+- `cargo fmt --check`：**0 差异**。

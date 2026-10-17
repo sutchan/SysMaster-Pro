@@ -9,6 +9,8 @@
 - **【重要】本地工具链实跑补验第 11 轮，修复 4 处真实缺陷**（已提交版 1.8.168 全部未经编译 / 前端门禁验证）：① `cargo fmt --check` 在 `window_state_test.rs:185` 因超长中文注释未换行而失败（令 CI rust job 变红）→ 已重排；② 已提交的 `Cargo.lock` 工作区 crate 版本滞后 1.8.167（`cargo --locked` 会因锁过期失败）→ 随升版重生成至 1.8.169；③ 前端 `tsc --noEmit` 在 `contract.test.ts:90/104` 因 mock 返回具体对象无法匹配 `InvokeFn` 泛型报 TS2322 → 改 `as never` 规避；④ `vitest` 中 `subscribeEvent` 已注入用例的 mock `unlisten` 未从 handler map 移除，致「取消后不得再投递」断言收 2 条失败 → 退订闭包现删除 handler 并调用 unlisten 探针
 - **【测试】`contract.test.ts` 现 15/15 全绿**（`tsc --noEmit`/`eslint`/`vitest` 三门禁本地复验通过）；根 workspace `cargo fmt`/`clippy` 本地复验通过
 
+### 新增 (feat)
+- **【第 12 轮】Rust 系统层数据契约与纯逻辑落地**（M-06/M-07/M-08/M-11 核心）：`crates/sm-core` 新增 `models`（`SystemMetric` 全可空 + GB/MB/GHz 字段名对齐 Dart `toJson`）、`list_result`（采集列表「如实」三态 `CollectList<T>`）、`net`（连接状态归一化 / PID-0 过滤 / 行解析，锁定第 4~5 轮审查缺陷）；`crates/sm-sys` 新增 `connections` 解析层（纯函数喂样本可测）。本地 `cargo test --workspace` 由 21 → 36 用例全绿，`clippy -- -D warnings` 与 `fmt --check` 0 差异
 
 ## [1.8.168] - 2026-10-17
 
