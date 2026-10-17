@@ -2,8 +2,8 @@ name: Release
 
 # 发布链路：打 v* tag → 构建 Windows Release → 打包 + 校验和 → 发布 GitHub Release。
 # 触发方式：
-#   1) git tag v1.8.138 && git push origin v1.8.138（tag 推送不触发 build.yml，本工作流自带完整门禁）
-#   2) Actions 面板手动运行（workflow_dispatch，需填 tag，且必须与 pubspec.yaml 版本一致）
+#   1) git tag v1.8.172 && git push origin v1.8.172（tag 推送不触发 build.yml，本工作流自带完整门禁）
+#   2) Actions 面板手动运行（workflow_dispatch，需填 tag，且必须与 Cargo.toml 版本一致）
 on:
   push:
     tags:
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '发布标签，如 v1.8.138；须与 pubspec.yaml 的 version 完全一致'
+        description: '发布标签，如 v1.8.172；须与 Cargo.toml 的 [workspace.package].version 完全一致'
         required: true
         type: string
 
@@ -21,14 +21,9 @@ permissions:
 # 发布不可中途取消（避免 Release 只上传一半产物）
 #
 # 分组键必须「输入 tag 优先」，不能「ref_name 优先」：workflow_dispatch 手动触发时
-# github.ref_name 是触发时选定的分支名（如 main）且恒非空，若把 ref_name 写在前面
-# （旧写法 release-${{ github.ref_name || github.event.inputs.tag }}），inputs.tag
-# 将永远取不到——同一版本经「tag 推送 + 手动 dispatch」两种渠道发布会分别落进
-# release-v1.8.x 与 release-main 两个分组各跑一次，即同一版本出现两条发布运行；
-# 且不同版本经同一分支手动发布也会全部挤进 release-main 一个分组里排队，
-# 失去按版本隔离的意义。
-# 调整后：tag 推送事件取 ref_name（即 tag 名），手动 dispatch 取 inputs.tag，
-# 同一版本在两种触发源下得到相同分组，后触发者排队而非并行重复执行。
+# github.ref_name 是触发时选定的分支名（如 main）且恒非空，若把 ref_name 写在前面，
+# inputs.tag 将永远取不到——同一版本经「tag 推送 + 手动 dispatch」两种渠道发布会
+# 分别落进两个分组各跑一次，即同一版本出现两条发布运行。
 concurrency:
   group: release-${{ github.event.inputs.tag || github.ref_name }}
   cancel-in-progress: false
@@ -50,7 +45,7 @@ jobs:
         shell: pwsh
         # tag 必须经 env 传入，不能用 ${{ }} 直接内插进脚本正文：
         # 表达式替换发生在脚本执行之前，若内插，`${{ }}` 的内容会在下方校验之前
-        # 就被 PowerShell 当作代码执行。正则同时补 $ 结尾锚定，拒绝 `v1.2.3; cmd` 之类尾部载荷。
+        # 就被 PowerShell 当作代码执行。正则同时补 $ 结尾锚定，拒绝尾部载荷。
         env:
           INPUT_TAG: ${{ github.event.inputs.tag }}
           REF_NAME: ${{ github.ref_name }}
@@ -58,25 +53,23 @@ jobs:
           $tag = $env:INPUT_TAG
           if ([string]::IsNullOrWhiteSpace($tag)) { $tag = $env:REF_NAME }
           if ($tag -notmatch '^v?\d+\.\d+\.\d+$') {
-            throw "标签格式非法：$tag（应为 v<major>.<minor>.<patch>，如 v1.8.152）"
+            throw "标签格式非法：$tag（应为 v<major>.<minor>.<patch>，如 v1.8.172）"
           }
           $version = $tag.TrimStart('v')
-          $m = [regex]::Match((Get-Content pubspec.yaml -Raw), '(?m)^version:\s*([^\s#]+)')
-          if (-not $m.Success) { throw "无法解析 pubspec.yaml 的 version 字段" }
-          $pubspec = $m.Groups[1].Value
-          if ($pubspec -ne $version) {
-            throw "标签 $version 与 pubspec.yaml 的 $pubspec 不一致。请先 bump 版本并提交，再打 tag。"
-          }
-          # M-01 引入第二个版本权威（Cargo workspace）。pubspec 仍是发布产物
-          # （Dart 侧）的权威源；两者一致性已由 check_version_consistency.mjs 的
-          # 第 14 项统一校验，此处在发布链路再断言一次，避免门禁脚本被改动时静默放过。
+          # 权威源：Cargo.toml [workspace.package].version（pubspec.yaml 已随 Dart 栈删除）。
           $cm = [regex]::Match((Get-Content Cargo.toml -Raw), '(?s)\[workspace\.package\].*?\r?\nversion\s*=\s*"([^"]+)"')
           if (-not $cm.Success) { throw "无法解析 Cargo.toml 的 [workspace.package].version" }
           $cargoVer = $cm.Groups[1].Value
-          if ($cargoVer -ne $pubspec) {
-            throw "Cargo workspace 版本 $cargoVer 与 pubspec.yaml 的 $pubspec 不一致。两个版本权威必须对齐后才能发布。"
+          if ($cargoVer -ne $version) {
+            throw "标签 $version 与 Cargo.toml 的 $cargoVer 不一致。请先 bump 版本并提交，再打 tag。"
           }
-          Write-Host "版本权威一致：pubspec.yaml = Cargo workspace = $pubspec"
+          # 前端包版本（package.json）应与权威源对齐，否则门禁脚本会单独捕获；
+          # 此处再断言一次，避免门禁脚本被改动时静默放过。
+          $pm = [regex]::Match((Get-Content package.json -Raw), '(?m)"version":\s*"([^"]+)"')
+          if ($pm.Success -and $pm.Groups[1].Value -ne $cargoVer) {
+            throw "package.json 版本 $($pm.Groups[1].Value) 与 Cargo.toml 的 $cargoVer 不一致。"
+          }
+          Write-Host "版本权威一致：Cargo.toml = package.json = $cargoVer"
           $isPre = $version.Contains('-')
           "version=$version" >> $env:GITHUB_OUTPUT
           "tag=v$version" >> $env:GITHUB_OUTPUT
@@ -89,37 +82,18 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.38.5"
-          channel: "stable"
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
       - name: Workflow structure check
-        # 与 build.yml 保持同一门禁：发布链路同样依赖工作流可被正确解析
         run: node scripts/check_workflows.mjs
 
       - name: Version consistency check
         run: node scripts/check_version_consistency.mjs
 
       - name: Large file monitor
-        # 与 build.yml 保持同一门禁，避免发布链路漏检超长文件
         run: node scripts/check_large_files.mjs
 
-      - name: Static analysis
-        run: flutter analyze
-
-      - name: Run tests
-        run: flutter test
-
-      # ── Rust 工作区门禁（M-22）───────────────────────────────────────────
-      # 发布产物目前仍是 Flutter 构建结果，但 Rust 工作区已属仓库正式组成部分：
+      # ── Rust 工作区门禁 ───────────────────────────────────────────────────
+      # 发布产物目前为 Tauri 宿主构建结果，但 Rust 工作区已属仓库正式组成部分：
       # 工作区编译不过 / clippy 红 / 测试失败都意味着主干不健康，必须阻断发布。
-      # 门禁项与 build.yml 的 rust job 保持一致，避免「CI 绿、发布红」的分叉。
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -140,10 +114,13 @@ jobs:
       - name: Rust test
         run: cargo test --workspace --locked
 
-      # ── Rust 门禁结束 ───────────────────────────────────────────────────
-
-      - name: Build Windows release
-        run: flutter build windows --release
+      # ── Tauri 宿主构建（发布产物）────────────────────────────────────────
+      # Flutter 构建已随 Dart 栈移除；现以 Tauri 宿主为发布产物。
+      # 临时以 `cargo build --release` 产出可执行文件打包（Tauri bundle 待接入 M-24 收尾）。
+      - name: Build Tauri host (release)
+        shell: pwsh
+        working-directory: src-tauri
+        run: cargo build --release
 
       - name: Package artifact & checksum
         id: package
@@ -151,7 +128,7 @@ jobs:
         env:
           APP_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          $src = 'build\windows\x64\runner\Release'
+          $src = 'src-tauri\target\release'
           $exe = Join-Path $src 'sysmaster_pro.exe'
           if (-not (Test-Path $exe)) { throw "未找到主程序 $exe，构建产物不完整。" }
 
@@ -185,7 +162,6 @@ jobs:
 
       - name: Extract release notes
         # 从 CHANGELOG.md 抽取本版本小节；缺失时脚本生成降级说明，不阻断发布
-        # 版本号同样经 env 传入，避免内插到命令行
         env:
           APP_VERSION: ${{ steps.version.outputs.version }}
         run: node scripts/extract_release_notes.mjs $env:APP_VERSION --output build/dist/release-notes.md

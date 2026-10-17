@@ -1,38 +1,17 @@
 name: Windows Build
 
 on:
-  # 触发源按分支职责单一化：push 只负责主干落地验证，PR 负责各分支验证。
-  #
-  # ⚠️ 两个触发源必须**互斥**，否则同一提交会出现两条「Windows Build」运行：
-  # 其中一条会被下方并发分组取消，但 cancelled 记录仍留在面板上，看起来就是
-  # 「两个重复的工作流」。concurrency 只能取消、无法阻止第二条被创建，
-  # 故真正的修复必须在触发源层面做到互斥。
-  #
-  # 互斥推导：
-  #   - push 只对 main 生效；
-  #   - pull_request 的 branches 过滤的是**基分支**（base），不是 head；
-  #   - 同一提交同时命中两者的唯一情形 = 「head 分支为 main 的 PR」，
-  #     即 main → dev 的反向同步 PR：该提交被推到 main 触发 push，
-  #     同时作为 PR head 触发 pull_request，两者 SHA 相同 ⇒ 两条运行。
-  #
-  # 故 pull_request 只保留 main（原含 dev）：
-  #   - 基分支为 dev 的 PR 不再触发。dev 已落后 main 281 个提交、分支内
-  #     根本没有 .github/workflows/ 目录，该分支实际无 CI 价值；
-  #   - 基分支为 main 的 PR，其 head 必不为 main（base ≠ head），
-  #     也就不会命中 push 的 [main] 过滤器 ⇒ 两个触发源彻底互斥，
-  #     重复运行不再产生。
-  #   若日后要恢复 dev 的 PR 门禁，必须同时解决上述重叠，否则重复运行复现。
+  # push 只负责主干落地验证，PR 负责各分支验证。
+  # 两个触发源互斥，避免同一提交出现两条「Windows Build」运行：
+  # pull_request 只保留 main（基分支为 dev 的 PR 不再触发，dev 已严重落后且无 CI 价值）。
   push:
     branches: [main]
   pull_request:
     branches: [main]
-    # 显式声明类型：closed 不在默认集合内，合并时不会额外产生一次运行。
     types: [opened, synchronize, reopened]
 
-# 并发分组保留作为**纵深防御**：触发源已互斥，但连续快速推送同一分支时
-# 仍可能有两条在途运行，取消旧的可以省 runner 时长。
-# 分组键仍用提交 SHA 而非 ref——push 的 ref 是 refs/heads/<branch>，
-# PR 的 ref 是 refs/pull/<n>/merge，两者恒不相同，用 ref 永远不会互相取消。
+# 并发分组保留作为纵深防御：触发源已互斥，但连续快速推送同一分支时仍可能有两条在途
+# 运行，取消旧的可以省 runner 时长。分组键用提交 SHA 而非 ref，确保 push/PR 互相取消。
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: true
@@ -42,30 +21,21 @@ permissions:
   contents: read
 
 # ============================================================================
-# 双栈并行门禁（M-22 · Rust 重构期）
+# 单栈门禁（Flutter/Dart 栈移除后 · M-24）
 #
-# 本仓库当前处于「Dart 为唯一可发布实现、Rust 为已初始化骨架」的过渡态：
-#   - lib/ + test/  11.7k 行 Dart，84 用例，产出 Windows 可执行程序（**现役产物**）
-#   - crates/       4 个 crate 共 30 行骨架（M-01 已完成，M-02~M-24 未开始）
+# 仓库已完成从 Flutter/Dart 到 Rust(crates) + Tauri 2(src-tauri) + React/TS(src)
+# 的迁移：lib/、test/、windows/、web/、pubspec.yaml、analysis_options.yaml 等
+# Dart 栈已删除，CI 不再依赖 Flutter 工具链。
 #
-# 因此**不能**把 CI 直接切成 Rust-only：那样既失去对现役 Dart 代码的验证覆盖，
-# Rust 侧也尚无可测内容。此处按两套独立 job 并行，任一失败即整体失败：
-#
-#   rust     → Rust 工作区门禁（fmt / clippy / build / test / 依赖审计）
-#   flutter  → Dart 工作区门禁（Node 脚本门禁 / analyze / test / windows 构建）
-#
-# 两栈互不依赖故并行，既避免串行叠加触发 timeout，也让 Actions 面板一眼看出
-# 迁移进度。M-02（tauri.conf.json）与 M-03（src/ + package.json）落地后，
-# 在 rust job 中追加 `cargo tauri build` 与 `tsc --noEmit` / `vitest` 即可，
-# 待 M-24 删除 lib/ 后再把 flutter job 整体摘除。
+# 现按一套 job 覆盖全部门禁：
+#   - Rust 工作区门禁（fmt / clippy / build / test / cargo-deny 依赖审计）
+#   - Tauri 宿主门禁（src-tauri 独立 workspace）
+#   - 前端门禁（Node 脚本 / tsc / eslint / vitest）
 # ============================================================================
 
 jobs:
-  # --------------------------------------------------------------------------
-  # Rust 工作区门禁
-  # --------------------------------------------------------------------------
   rust:
-    name: Rust workspace gates
+    name: Rust + frontend gates
     runs-on: windows-latest
     timeout-minutes: 20
 
@@ -75,14 +45,13 @@ jobs:
 
       - name: Set up Rust
         # 对应 rust-toolchain.toml 的 `channel = "stable"` + components。
-        # 这里显式声明而非依赖工具链文件自动探测，是为了让「装了什么」在
-        # workflow 里自解释；rust-toolchain.toml 仍是本地开发的唯一真源。
+        # 这里显式声明而非依赖工具链文件自动探测，让「装了什么」在 workflow 里自解释；
+        # rust-toolchain.toml 仍是本地开发的唯一真源。
         uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
 
       - name: Cache cargo
-        # 缓存 ~/.cargo 与 target/，避免每次运行重编全部依赖
         uses: Swatinem/rust-cache@v2
 
       - name: Verify toolchain & record MSRV
@@ -92,18 +61,14 @@ jobs:
           rustc --version
           cargo clippy --version
           cargo fmt --version
-          # MSRV 由 Cargo.toml [workspace.package].rust-version 钉死，
-          # 仅作记录与漂移可见（CI 用 stable，故 MSRV 违约无法在此直接检出；
-          # 真正卡 MSRV 的门禁应在 MSRV 专用 job 上跑 `cargo +1.77 check`）。
+          # MSRV 由 Cargo.toml [workspace.package].rust-version 钉死，仅作记录。
           $msrv = (Select-String -Path Cargo.toml -Pattern '^rust-version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
           Write-Host "MSRV (declared): $msrv"
 
       - name: Format check
-        # 门禁：格式不合规即失败，不自动改写（`cargo fmt --all` 会静默重排代码）
         run: cargo fmt --all --check
 
       - name: Clippy
-        # 门禁：warning 升级为 error
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Build workspace
@@ -113,21 +78,13 @@ jobs:
         run: cargo test --workspace --locked
 
       - name: Dependency audit (cargo-deny)
-        # M-22 要求的依赖审计：漏洞公告 / 许可证 / 重复依赖 / 来源。
-        # ⚠️ 尚未提供 deny.toml，当前走 cargo-deny 默认策略；四 crate 现无外部
-        # 依赖，故本步为平凡通过。M-06 起引入 windows-rs 等依赖后，
-        # 应补 deny.toml 固化白名单，避免上游许可证变更突然阻断 CI。
         uses: EmbarkStudios/cargo-deny-action@v2
 
       # ------------------------------------------------------------------
       # Tauri 宿主门禁（v1.8.168 新增 · 第 11 轮审查 C-4）
       #
-      # src-tauri/Cargo.toml 声明了自己的 [workspace]，**不是**本 workspace 的
-      # 成员 ⇒ 上面所有 `cargo --workspace` 步骤都**不会**编译 src-tauri。
-      # 在补上本段之前，M-02 的 240 行宿主代码（含托盘、单实例、窗口恢复、
-      # 防抖线程）从未被任何 CI 步骤编译过一次——「crates 全绿」并不代表
-      # 宿主能编译，更不代表它能启动。
-      #
+      # src-tauri/Cargo.toml 声明了自己的 [workspace]，**不是**本 workspace 的成员
+      # ⇒ 上面所有 `cargo --workspace` 步骤都**不会**编译 src-tauri。
       # 依赖审计同理只覆盖根 workspace，不覆盖宿主的 Tauri 依赖树。
       # ------------------------------------------------------------------
       - name: Tauri host gates (src-tauri)
@@ -136,10 +93,8 @@ jobs:
         run: |
           cargo fmt --all --check
           cargo clippy --all-targets -- -D warnings
-          # ⚠️ 此处**故意不用** --locked：src-tauri/Cargo.lock 尚未入库
-          # （M-02 落地时本机无 Rust 工具链，无法生成）。加 --locked 会让
-          # 首次运行直接失败。待本机或本地跑通一次 `cargo build` 生成后，
-          # 应立即提交该锁文件并把本行改回 `--locked`——与根 workspace 对齐。
+          # 此处**故意不用** --locked：src-tauri/Cargo.lock 尚未入库。
+          # 待本机或本地跑通一次 `cargo build` 生成后，应立即提交该锁文件并把本行改回 `--locked`。
           cargo build
           if (Test-Path Cargo.lock) {
             Write-Host "src-tauri/Cargo.lock 已生成，请提交以启用 --locked"
@@ -152,12 +107,7 @@ jobs:
 
       # ------------------------------------------------------------------
       # 前端门禁（v1.8.168 新增 · 第 11 轮审查 C-5）
-      #
-      # M-03 落地了 src/ 与 package.json，tasks.md 记为「tsc / eslint / vitest
-      # 全绿（2026-10-16 实跑）」，但**没有任何 CI 步骤跑过它们**——
-      # flutter job 只做 Dart 门禁，rust job 只做 Rust 门禁。
-      # 即「前端有测试，但测试从不运行」。本段把三条命令接入 CI。
-      # 放在 rust job：其 checkout 已就绪，只需补 Node。
+      # M-03 落地了 src/ 与 package.json，此前没有任何 CI 步骤跑过它们。
       # ------------------------------------------------------------------
       - name: Set up Node (frontend gates)
         uses: actions/setup-node@v7
@@ -177,68 +127,17 @@ jobs:
       - name: Frontend tests
         run: npm run test
 
-  # --------------------------------------------------------------------------
-  # Dart / Flutter 工作区门禁（现役可发布实现）
-  # --------------------------------------------------------------------------
-  flutter:
-    name: Flutter workspace gates
-    runs-on: windows-latest
-    timeout-minutes: 30
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Set up Node
-        # 门禁脚本（scripts/*.mjs）依赖 Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.38.5"
-          channel: "stable"
-          # 缓存 pub 依赖，加速 flutter pub get
-          cache: true
-
-      - name: Verify Flutter & Dart
-        run: |
-          flutter --version
-          dart --version
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      # 门禁顺序与 release.yml 保持一致：先跑秒级的 Node 脚本门禁（快速失败），
-      # 再跑耗时较长的 analyze 与 test。
+      # ------------------------------------------------------------------
+      # Node 脚本门禁（仓库统一护栏）
+      # 原在 flutter job 中运行，Flutter 栈移除后并入本 job。
+      # ------------------------------------------------------------------
       - name: Workflow structure check
-        # 校验工作流自身可被正确解析（tab / 缩进 / job 结构 / 空 step）。
-        # CI 配置文件不被 analyze 或 clippy 覆盖，此前完全没有护栏——
-        # 而 Rust 重构期正是一次大规模改写工作流的窗口，风险最高。
-        # 放在 Node 门禁区是因为此处 Node 已就绪；该检查本身与工具链无关。
         run: node scripts/check_workflows.mjs
 
       - name: Version consistency check
-        # 核对全部对外展示版本位与 pubspec.yaml 一致
-        # （pubspec / Cargo workspace / package.json / package-lock / README×2 /
-        #   CHANGELOG / 关于页 / 主界面标签 / 原型×5 / 落地页×3）
+        # 权威源为 Cargo.toml [workspace.package].version（pubspec.yaml 已随 Dart 栈删除）
         run: node scripts/check_version_consistency.mjs
 
       - name: Large file monitor
         # 单文件 200 行阈值监控（项目规则：代码文件 >200 行须按职责拆分）
         run: node scripts/check_large_files.mjs
-
-      - name: Static analysis
-        run: flutter analyze
-
-      - name: Run tests
-        run: flutter test
-
-      # CI 只验证「能编译通过」，不上传可下载产物：
-      # 正式安装包由 release.yml 在打 tag 时统一产出（含 SHA256 校验和与发布说明）。
-      # 早期版本每次 push/PR 都上传一份完整的 Release 运行时目录（含运行时 DLL，数十 MB），
-      # 既与 release 产物重复，又显著拖慢每次运行，故移除。
-      - name: Build Windows release
-        run: flutter build windows --release

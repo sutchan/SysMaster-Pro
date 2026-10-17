@@ -15,7 +15,7 @@
 
 > 🔧 **Rust 重构进行中（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 重写（一次性重写策略）。
 > 任务拆分与里程碑见 **[docs/tasks.md §0](docs/tasks.md)**，路线图见 [docs/ROADMAP.md](docs/ROADMAP.md)。
-> 当前仓库主线仍为 Flutter/Dart 实现（v1.8.x，稳定可用）；重构期间 `lib/` 只读冻结、仅修 P0 缺陷。
+> 当前仓库主线为 **Rust (crates) + Tauri 2 (src-tauri) + React/TS (src)** 重写实现；Flutter/Dart 栈（lib/、test/、windows/、web/、pubspec.yaml 等）已在 M-24 移除。
 
 ---
 
@@ -117,47 +117,45 @@
 
 | 工作流 | 触发 | 作用 |
 |---|---|---|
-| `build.yml` | push `main`/`develop`、PR → `main` | `flutter analyze` + `flutter test` + `flutter build windows --release`，产物上传为 Actions Artifact |
-| `release.yml` | push tag `v*.*.*` / 手动 | 校验 tag 与 `pubspec.yaml` 版本一致后构建、打包 zip + SHA256、发布 **GitHub Release**（用户下载入口） |
+| `build.yml` | push `main`、PR → `main` | Rust(cargo fmt/clippy/build/test) + Tauri 宿主门禁 + 前端(tsc/eslint/vitest) + 版本/大文件/工作流门禁 |
+| `release.yml` | push tag `v*.*.*` / 手动 | 校验 tag 与 `Cargo.toml` 版本一致后构建、打包 zip + SHA256、发布 **GitHub Release**（用户下载入口） |
 | `pages.yml` | `site/**` 变更 / 手动 | 落地页部署到 GitHub Pages（主通道为 EdgeOne Pages，此为备用） |
 
 发布流程与细节见 [docs/build/ci-cd.md](docs/build/ci-cd.md)。
 
-如需在本地源码构建：
+如需在本地源码构建（Tauri 桌面应用）：
 
 ```bash
 # 1. 克隆项目
 git clone https://github.com/sutchan/SysMaster-Pro.git
 cd SysMaster-Pro
 
-# 2. 安装依赖
-flutter pub get
+# 2. 安装前端依赖
+npm install
 
-# 3. 运行应用
-flutter run -d windows
+# 3. 运行前端开发服务器（Tauri 窗口内）
+npm run dev
 
-# 4. 构建 Windows Release 应用
-flutter build windows --release
+# 4. 构建并打包 Windows 安装包（需 Rust 工具链与 WebView2）
+cd src-tauri && cargo tauri build
 ```
 
-产物位于 `build\windows\x64\runner\Release\sysmaster_pro.exe`。
-
-> **Rust 重构完成后**（v2.0）构建方式将切换为 `cargo tauri build`（详见 [docs/tasks.md §0.4](docs/tasks.md) MS-4 里程碑）。
+产物位于 `src-tauri/target/release/`（可执行文件）或 `src-tauri/target/release/bundle/`（安装包）。
 
 ---
 
 ## 技术栈
 
-| 领域 | 当前（v1.8.x 主线） | 重构目标（v2.0，进行中） |
-|------|---------------------|--------------------------|
-| 系统语言 | Dart 3.x | **Rust**（`windows-rs` 原生 API） |
-| UI 框架 | Flutter 3.x | **Tauri 2** |
-| 前端 | —（Flutter Widget） | **React 18 + TypeScript + Vite** |
-| 状态管理 | Provider (ChangeNotifier) | Zustand（前端）+ Tauri 命令/事件通道 |
-| 本地存储 | SharedPreferences + JSON 文件 | JSON 文件（`serde`）+ Tauri store |
-| 系统交互 | Windows API / PowerShell 命令 | windows-rs 原生调用（PowerShell 仅保留无法原生化者） |
-| 目标平台 | Windows 10/11 64 位 | Windows 10/11 64 位（不变） |
-| 持续集成 | GitHub Actions（analyze + test + build） | GitHub Actions（clippy + fmt + test + tsc + vitest + build） |
+| 领域 | 技术选型 |
+|------|----------|
+| 系统语言 | **Rust**（`windows-rs` 原生 API，crates/ 工作区） |
+| 宿主框架 | **Tauri 2**（src-tauri） |
+| 前端 | **React 18 + TypeScript + Vite**（src/） |
+| 状态管理 | Zustand（前端）+ Tauri 命令/事件通道 |
+| 本地存储 | JSON 文件（`serde`）+ Tauri store |
+| 系统交互 | windows-rs 原生调用（PowerShell 仅保留无法原生化者） |
+| 目标平台 | Windows 10/11 64 位 |
+| 持续集成 | GitHub Actions（clippy + fmt + test + tsc + eslint + vitest + build） |
 
 > 详细选型与迁移方案见 [docs/tasks.md §0](docs/tasks.md)。
 
@@ -165,24 +163,17 @@ flutter build windows --release
 
 ## 项目架构
 
-> 以下为 **当前 v1.8.x（Flutter）主线** 的目录结构；重构目标结构（`src/` + `crates/`）见 [docs/tasks.md §0.1](docs/tasks.md)。
+> 以下为 **当前 Rust + Tauri + React 主线** 的目录结构（详见 [docs/tasks.md §0.1](docs/tasks.md)）。
 
 ```
 SysMaster-Pro/
-├── lib/
-│   ├── l10n/           # 国际化资源与本地化服务
-│   ├── models/         # 数据模型
-│   ├── modules/        # 功能模块
-│   ├── providers/      # 状态管理（ChangeNotifier）
-│   ├── screens/        # 页面组件
-│   ├── services/       # 服务层（文件/网络/进程/系统等）
-│   ├── theme/          # 主题与设计令牌
-│   ├── utils/          # 工具类（命令执行、路径校验等）
-│   └── widgets/        # 通用组件
+├── src/                # React 18 + TS + Vite 前端（UI 与各屏）
+├── src-tauri/          # Tauri 2 宿主（窗口/托盘/命令注册，独立 Cargo workspace）
+├── crates/             # Rust 系统能力层四 crate（sm-core/sm-sys/sm-elevate/sm-app）
 ├── docs/               # 项目文档
-├── docs/openspec/           # OpenSpec 规范（原型屏幕↔代码↔规范对齐）
+├── docs/openspec/      # OpenSpec 规范（原型屏幕↔代码↔规范对齐）
 ├── prototype/          # 交互原型
-└── web/                # Web 平台资源
+└── site/               # 落地页（零依赖 HTML/CSS/JS）
 ```
 
 > 详细架构规范见 [docs/standards/architecture-spec.md](docs/standards/architecture-spec.md)。
@@ -212,8 +203,7 @@ SysMaster-Pro/
 
 ## 界面语言
 
-- 界面文案为**中文简体**，直接内置于源码；应用未接入 gen-l10n 国际化框架，运行时无翻译查找表
-- 原 `lib/l10n/` 多语言资源（英语、繁体中文、日语、韩语、法语、德语、西班牙语、葡萄牙语、俄语、阿拉伯语）已于 v1.8.145 移除：这些文件没有 `.arb` 真源、应用层零引用，且非中文条目实为英文原文占位
+- 界面文案为**中文简体**，直接内置于 React 组件源码；应用未接入 i18n 框架，运行时无翻译查找表
 - 日期与数字按系统区域格式显示；**暂无应用内语言切换入口**
 
 ---

@@ -1,11 +1,13 @@
-// check_version_consistency.mjs v1.8.148 — SysMaster-Pro 版本展示位一致性校验
+// check_version_consistency.mjs v1.8.172 — SysMaster-Pro 版本展示位一致性校验
 //
-// 单一权威源：pubspec.yaml 的 version 字段。本脚本核对所有对外展示版本号，
-// 发现不一致即退出 1（CI 门禁失败），由 build.yml 与 release.yml 共同调用。
+// 单一权威源：Cargo.toml 的 [workspace.package].version 字段（Rust workspace 版本）。
+// 原 Dart 侧 pubspec.yaml 已随 Flutter 栈（lib/ test/ windows/ web/ pubspec.yaml 等）
+// 在 M-24 删除，pubspec 不再是权威源；Cargo workspace 版本成为唯一权威。
+// 本脚本核对所有对外展示版本号，发现不一致即退出 1（CI 门禁失败），由
+// build.yml 与 release.yml 共同调用。
 //
 // 覆盖策略：对每个检查项收集文件内「全部」匹配到的版本号并去重，逐个与权威源比对。
-// 因此同一文件内存在多处硬编码版本（如 prototype.html 的 4 处）也不会漏检——
-// 这正是历史上 prototype 与落地页脱节 70+ 个版本却未被门禁发现的原因。
+// 因此同一文件内存在多处硬编码版本（如 prototype.html 的 4 处）也不会漏检。
 // 新增展示位时只需在 CHECKS 追加一条，无需改动校验逻辑。
 //
 // 有意豁免：CHANGELOG.md 只校验顶部小节（历史小节是版本记录本体，不可改写）；
@@ -22,9 +24,9 @@ function read(p) {
   return existsSync(f) ? readFileSync(f, 'utf8') : null;
 }
 
-const pubspecVer = read('pubspec.yaml')?.match(/^version:\s*([^\s#]+)/m)?.[1];
-if (!pubspecVer) {
-  console.error('FAIL: 无法解析 pubspec.yaml 的 version 字段');
+const cargoVer = read('Cargo.toml')?.match(/\[workspace\.package\][\s\S]*?\nversion = "([\d.]+)"/)?.[1];
+if (!cargoVer) {
+  console.error('FAIL: 无法解析 Cargo.toml 的 [workspace.package].version 字段');
   process.exit(1);
 }
 
@@ -39,8 +41,6 @@ const CHECKS = [
   ['README 徽章', 'README.md', /Version-v([\d.]+)/],
   ['README 页脚', 'README.md', /\*\*版本\*\*:\s*v([\d.]+)/],
   ['CHANGELOG 顶部版本', 'CHANGELOG.md', /^##\s*\[([\d.]+)\]/m, true],
-  ['关于页 _appVersion', 'lib/screens/about_screen.dart', /_appVersion\s*=\s*'([\d.]+)'/],
-  ['主界面版本标签', 'lib/ui/main_shell_layout.dart', /appVersion:\s*'v([\d.]+)'/],
   ['原型 APP_VERSION', 'prototype/js/app.js', /APP_VERSION\s*=\s*'([\d.]+)'/],
   ['原型页标题/徽章/页脚', 'prototype/prototype.html', /v(\d+\.\d+\.\d+)/],
   ['线框图版本徽章', 'prototype/wireframes.html', /v(\d+\.\d+\.\d+)/],
@@ -49,7 +49,7 @@ const CHECKS = [
   ['落地页 APP_VERSION', 'site/app.js', /APP_VERSION\s*=\s*'([\d.]+)'/],
   ['Node 包版本', 'package.json', /^\s*"version":\s*"([\d.]+)"/m],
   ['Node lock 根包版本', 'package-lock.json', /"version":\s*"([\d.]+)"/, true],
-  // Rust workspace 版本（M-01 引入第二个版本权威）。
+  // Rust workspace 版本（单一权威源本体）。
   // 正则锚定 [workspace.package] 段：crate 级 manifest 用 `version.workspace = true`，
   // 不会被此处的 `^version = "x.y.z"` 命中，故只取 workspace 自身声明的那一个。
   ['Rust workspace 版本', 'Cargo.toml', /\[workspace\.package\][\s\S]*?\nversion = "([\d.]+)"/],
@@ -77,15 +77,15 @@ for (const [label, file, re, onlyFirst] of CHECKS) {
     errors.push(`[未找到版本号] ${label}（${file}）—— 展示位可能已重命名或删除，请同步本脚本的 CHECKS`);
     continue;
   }
-  const wrong = [...found].filter((v) => v !== pubspecVer);
+  const wrong = [...found].filter((v) => v !== cargoVer);
   if (wrong.length > 0) {
-    errors.push(`[不一致] ${label}（${file}）：实际 ${[...wrong].join(', ')}，应为 ${pubspecVer}`);
+    errors.push(`[不一致] ${label}（${file}）：实际 ${[...wrong].join(', ')}，应为 ${cargoVer}`);
   }
 }
 
 if (errors.length > 0) {
-  console.error(`版本一致性校验失败（权威源 pubspec.yaml = ${pubspecVer}）：`);
+  console.error(`版本一致性校验失败（权威源 Cargo.toml = ${cargoVer}）：`);
   for (const e of errors) console.error('  - ' + e);
   process.exit(1);
 }
-console.log(`版本一致性校验通过：${CHECKS.length} 个检查项的全部展示位均为 v${pubspecVer}`);
+console.log(`版本一致性校验通过：${CHECKS.length} 个检查项的全部展示位均为 v${cargoVer}`);

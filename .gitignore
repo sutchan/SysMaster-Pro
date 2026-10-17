@@ -2,51 +2,7 @@
 /bin
 /obj
 
-
-# 平台特定的构建输出
-/build/windows
-/build/android
-/build/ios
-/build/macos
-/build/linux
-/build/web
-
-# Flutter 缓存
-.pub-cache
-.pub
-.dart_tool
-.flutter-plugins
-.flutter-plugins-dependencies
-
-# Android 构建输出
-android/.gradle
-android/build
-android/app/build
-*.iml
-
-# iOS 构建输出
-ios/Pods
-ios/Runner.xcworkspace
-
-# macOS 构建输出
-macos/Pods
-macos/Flutter/GeneratedPluginRegistrant.swift
-macos/Runner.xcworkspace
-
-# Windows 构建输出
-windows/flutter/ephemeral
-windows/flutter/generated_plugin_registrant.cc
-windows/flutter/generated_plugin_registrant.h
-windows/flutter/generated_plugins.cmake
-windows/out
-
-# 包目录
-/packages
-
-# 测试结果
-/TestResults
-
-# 临时文件
+# 通用临时文件
 *.suo
 *.ntvs*
 *.njsproj
@@ -74,7 +30,7 @@ app_log.txt
 .DS_Store
 Thumbs.db
 
-# IDE文件
+# IDE 文件
 .idea/
 .vscode/
 .history/
@@ -83,50 +39,23 @@ Thumbs.db
 *.swp
 *.swo
 *~
+~syncthing~*
+*.sync-conflict-*
 
 # 代码生成文件
 *.generated.cs
 *.g.cs
 
-# 历史遗留：gen-l10n 产物目录 lib/l10n/ 已于 v1.8.145 整体移除（应用未接入 i18n，
-# 该目录无 .arb 真源、应用层零引用）。保留此规则以防将来重新接入时误提交生成产物。
-lib/l10n/*.dart
-
-# 本地化文件
+# 本地化文件（如有）
 *.resx
 *.resources
 *.resource
 
-# 不要忽略项目配置文件
-!.editorconfig
-!.gitignore
-!*.code-workspace
-!*.csproj
-!*.sln
-!docs/
+# 测试结果
+/TestResults
 
-# 常见忽略文件
-*.bak
-*.csproj
-*.lock
-*.zip
-/.trae
-/.vs
-/build
-/macos
-/output
-# 落地页构建产物（由 scripts/build-site.mjs 生成，注入部署环境变量后的页面）
-/site_dist
-*_log.txt
-# code-reviewer skill 的产物（实测该工具对本项目不可用：扫到 0 个 Dart 文件，
-# 但脚本仍会在工作目录留下 review_results.json）。属临时产物，不入库。
-/review_results.json
-/code_review_report.md
-# 注：scripts/ 不得忽略——CI 门禁脚本（check_version_consistency.mjs / check_large_files.mjs /
-# check_duplicate_types.dart）由 .github/workflows/build.yml 调用，必须入库；
-# 否则 CI 检出后找不到脚本，报 MODULE_NOT_FOUND（2026-09-14 修复此忽略）。
-~syncthing~*
-*.sync-conflict-*
+# 包目录
+/packages
 
 # 本地后台脚本 / 状态残留（AI 工具链产生，非项目文件）
 _*
@@ -140,22 +69,21 @@ pubget.log
 _resolved_deps.json
 _merge_state.json
 *.part
+/review_results.json
+/code_review_report.md
 
-# 注：/test 目录不得被忽略（这是 Flutter 单元/集成测试目录）
-# 注：不要使用 `*报告*.md` 之类的通配（会错误忽略安全/性能报告文档）
-
-.workbuddy/
-
-# 本地 Flutter SDK（clone 安装，体积大，不入库）
-/flutter
-
-# 通用 txt 忽略（但不忽略构建必需的 CMake 配置）
+# 通用 txt / 锁 / 归档忽略（但不忽略构建必需的 CMake 配置）
 *.txt
-# 构建必需的 CMake 配置必须入库，否则 Windows 构建 add_subdirectory 失败
-!windows/**/CMakeLists.txt
-*.mjs
-# 放行 scripts/ 下的 CI 门禁脚本（*.mjs 通配不得吞掉它们，否则 CI MODULE_NOT_FOUND）
-!scripts/*.mjs
+*.bak
+*.lock
+*.zip
+/.trae
+/.vs
+/build
+/macos
+/output
+# 落地页构建产物（由 scripts/build-site.mjs 生成，注入部署环境变量后的页面）
+/site_dist
 *_report.md
 *.out
 *.err
@@ -171,5 +99,25 @@ _merge_state.json
 /dist/
 # Tauri 宿主编译产物（M-02 · cargo build 生成）
 /src-tauri/target/
-# vitest 运行时缓存（node_modules 已被本地 exclude 规则覆盖，此项防回归）
+# vitest 运行时缓存
 node_modules/.vite/
+# node_modules 整体忽略
+/node_modules/
+
+# 不要忽略项目配置文件
+!.editorconfig
+!.gitignore
+!*.code-workspace
+!*.csproj
+!*.sln
+!docs/
+
+# 前端脚本（*.mjs 通配不得吞掉 CI 门禁脚本，否则 CI MODULE_NOT_FOUND）
+*.mjs
+!scripts/*.mjs
+
+# 本地 Flutter SDK（若 clone 安装，体积大，不入库；历史 Dart 栈已移除，保留以防误装）
+/flutter
+
+# 工作区数据目录
+.workbuddy/
