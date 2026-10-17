@@ -1,4 +1,4 @@
-// src/main.tsx v1.8.170
+// src/main.tsx v1.8.171
 // 前端入口：安装宿主桥接后挂载 Router 与主题提供者（M-03/M-04 接线）。
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

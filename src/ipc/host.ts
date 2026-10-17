@@ -1,4 +1,4 @@
-// src/ipc/host.ts v1.8.170
+// src/ipc/host.ts v1.8.171
 // 宿主桥接（M-02/M-04 接线点）：在 Tauri 运行时注入 invoke/listen 到 client。
 // 浏览器环境（dev/preview）注入失败 → 捕获并保留「未就绪」，invokePlatform 如实返回 failed。
 import { setInvoke, setEventBinder } from './client';

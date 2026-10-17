@@ -1,4 +1,4 @@
-// src/ipc/api.ts v1.8.170
+// src/ipc/api.ts v1.8.171
 // 12 个采集/维护命令的类型化封装（M-06~M-14 接线）。全部经 client.invokePlatform 透传三态。
 // 红线：不得把失败/缺测退化成默认值；参数独立传入，绝不拼接命令（M-12 安全契约）。
 import { invokePlatform } from './client';

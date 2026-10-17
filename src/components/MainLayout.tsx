@@ -1,4 +1,4 @@
-// src/components/MainLayout.tsx v1.8.170
+// src/components/MainLayout.tsx v1.8.171
 // 主壳布局（M-15）：侧栏 + 顶栏 + Outlet；Ctrl+K 命令面板；键盘/指针活动喂入空闲基准。
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';

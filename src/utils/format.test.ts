@@ -1,4 +1,4 @@
-// src/utils/format.test.ts v1.8.170
+// src/utils/format.test.ts v1.8.171
 // 格式化工具（M-21 移植）：缺测 null ⇒ 「未接入」，不编 0（T-19/T-21 红线）。
 import { describe, it, expect } from 'vitest';
 import { fmtGB, fmtPercent, fmtMB, fmtGHz, fmtCores, fmtBytes } from './format';

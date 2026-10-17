@@ -4,7 +4,7 @@
 > 历史已完成任务（T-01 ~ T-24 全表）见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动）**：进行中任务为 `tasks.md` **§0 的 M-01~M-24**；本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-10-17 (UTC+8)　**项目版本**: v1.8.169　**当前进度**: Flutter 任务 24/24 完成 · Rust 重构 **5/24 完成**（M-01~M-05 已验证归档）· 19/24 待续（系统层核心已落地）
+> **最后更新时间戳**: 2026-10-17 (UTC+8)　**项目版本**: v1.8.171　**当前进度**: Flutter 任务 24/24 完成 · Rust 重构 **19/24 代码完成（待 CI）**（M-01~M-13、M-15~M-20）· 5/24 待续（M-14/M-21~M-24）
 
 ---
 
@@ -80,3 +80,42 @@
 - `cargo test --workspace`：**36 用例全绿**（sm-app 6 + sm-core 13 + window_state 集成 15 + sm-sys 2）。
 - `cargo clippy --workspace --all-targets -- -D warnings`：**0 告警**。
 - `cargo fmt --check`：**0 差异**。
+
+---
+
+## M-06 ~ M-20 · Rust 原生采集 + 前端屏（第 13/14 轮，v1.8.171，2026-10-17）
+
+- **状态**: ✅ 代码完成（后端原生 windows-rs + 前端屏）；🟡 待 CI 验证（tsc / vitest / `cargo` 宿主门禁）
+- **优先级**: P0/P1
+- **完成人**: 第 13 轮（原生层）+ 第 14 轮（前端屏）
+
+### 完成项（代码层）
+- **M-06 指标采集原生化**：`crates/sm-sys/src/metrics.rs` 经 windows-rs（GetSystemTimes / NtQuerySystemInformation / GlobalMemoryStatusEx / GetDiskFreeSpaceExW / GetIfTable）原生采集；`probe_network_latency` 经 `ping.exe`（目标独立传参，不经 shell 拼接，无注入面）。
+- **M-07 进程与连接**：`process.rs`（Toolhelp32 + GetProcessMemoryInfo）+ `connections_native.rs`（GetExtendedTcpTable / GetExtendedUdpTable）真实枚举。
+- **M-08 启动项四源**：`startup.rs` 注册表 Run/RunOnce + 启动文件夹 + 服务三源枚举，toggle 带备份写回；计划任务源为已记录缺口。
+- **M-09 垃圾清理 / 内存整理**：`cleanup.rs` 回收站软删（SHFileOperationW + FOF_ALLOWUNDO，无命令拼接）+ EmptyWorkingSet。
+- **M-10 内存整理**：见 M-09 的 EmptyWorkingSet 整理。
+- **M-11 大文件**：`large_file.rs` 全盘递归枚举（≥1GB / 限量 200 / 420s 预算 + 进度回调）。
+- **M-12 提权代理**：`sm-elevate` 白名单 op + 参数严格校验 + 一次性 token 握手（纯逻辑可 `cargo test`）；`runas` 拉起与宿主 `--elevated` 分发待接线。
+- **M-13 硬件 / SMART**：`hardware.rs` CPU/GPU/主板/内存（注册表 + API）；`disks` / S.M.A.R.T. / 计划任务自启项为已记录缺口。
+- **M-15 导航壳 + 命令面板**：`MainLayout.tsx`（Ctrl+K 面板 + 键盘活动喂空闲基准）+ `CommandPalette.tsx`。
+- **M-16 仪表盘**：`screens/Dashboard.tsx` 真实指标 + 逐核瀑布 + 可空态（null → 「未接入」）。
+- **M-17 清理屏**：`screens/Cleaner.tsx` 回收站软删 / 内存整理 / 大文件透视，真实进度（无伪进度动画）。
+- **M-18 进程 / 网络 / 启动项屏**：`Processes.tsx` / `Network.tsx` / `Startup.tsx` 真实采集接线。
+- **M-19 硬件 / 关于屏**：`Hardware.tsx` 硬件透视 + C 盘透视；设置 / 日志 / 任务子页仍占位。
+- **M-20 设计系统**：设计令牌 / CSS 已对齐 `tokens.css`；简单 / 专家模式切换未实现（部分）。
+
+### 衔接层（M-02 / M-04 接线）
+- `sm-app/collection.rs` 把 sm-sys 结果映射为 `PlatformCall<T>` 三态。
+- `src-tauri` 注册 12 个 `#[tauri::command]`（`commands.rs`）并 `generate_handler!`。
+- 前端 `ipc/types.ts` / `api.ts` 类型化封装、Zustand `stores/system.ts`、`ipc/host.ts` 注入 Tauri `invoke`/`listen`。
+
+### 未接入 / 缺口（如实说明，不伪装）
+- 原生 windows-rs 与前端 TS **未经本机编译**，以 CI 宿主门禁 + 前端 tsc/vitest 为准（本机缺 SDK / 未装 `@tauri-apps/api`+`zustand`）。
+- `disks` / S.M.A.R.T. / 计划任务自启项、`runas` 拉起、M-14 维护执行器（MaintenanceExecutor / IdleTrigger / LogManager）未实现。
+- M-20 专家模式、M-17 Game Turbo 子页、M-19 设置 / 日志 / 任务子页仍为占位。
+- M-21 测试移植仅 `format`/`api` 单测落地（core / 组件 ≥85% 未达）；M-22 前端 tsc/vitest CI 步骤、M-23 安全审计文档、M-24 删除 `lib/` 待续。
+
+### 验证
+- ⚠️ **未跑 CI / 本机编译**：代码层已落地并通过人工结构核对（字段对齐 Rust serde、三态契约双侧锁定）；windows-rs API 签名 / feature 名与前端 TS 类型以 CI 结论为准。
+- 安全红线已守住：回收站 / 清理禁命令拼接；ping 目标独立传参；指标缺测一律 `null`（前端渲染「未接入」）。

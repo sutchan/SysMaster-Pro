@@ -1,4 +1,4 @@
-// src/ipc/api.test.ts v1.8.170
+// src/ipc/api.test.ts v1.8.171
 // 命令封装（M-21 移植）：callCommand 把命令名与返回类型锁死，并透传三态不变量。
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as client from './client';

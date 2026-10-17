@@ -1,4 +1,4 @@
-// src/screens/Network.tsx v1.8.170
+// src/screens/Network.tsx v1.8.171
 // 网络监控（M-18）：连接表 + 延迟测速（独立传参，不经 shell 拼接）。
 import { useEffect, useState } from 'react';
 import { useSystemStore } from '../stores/system';

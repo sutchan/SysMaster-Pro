@@ -1,4 +1,4 @@
-// src/routes.tsx v1.8.170
+// src/routes.tsx v1.8.171
 // 路由表（M-15~M-19 逐屏替换占位）：已实现屏接入真实采集，未实现子页保留占位。
 import type { RouteObject } from 'react-router-dom';
 import { PATHS } from './nav';

@@ -1,4 +1,4 @@
-// src/screens/Dashboard.tsx v1.8.170
+// src/screens/Dashboard.tsx v1.8.171
 // 仪表盘（M-16）：核心指标卡 + 逐核瀑布 + 健康分；缺测渲染「未接入」，不编 0。
 import { useEffect } from 'react';
 import { useSystemStore } from '../stores/system';

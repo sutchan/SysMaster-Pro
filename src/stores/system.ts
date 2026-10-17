@@ -1,4 +1,4 @@
-// src/stores/system.ts v1.8.170
+// src/stores/system.ts v1.8.171
 // 系统数据 Zustand 存储（M-15~M-20 共用）：动作调用 api.* 并维护 loading/error/数据。
 // 红线：失败/缺测如实存为 failed 或 null，不回退占位。
 import { create } from 'zustand';

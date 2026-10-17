@@ -1,4 +1,4 @@
-// src/screens/Hardware.tsx v1.8.170
+// src/screens/Hardware.tsx v1.8.171
 // 关于与架构（M-19）：硬件透视 + S.M.A.R.T；disks/smart 缺口如实标注「未接入」。
 import { useEffect } from 'react';
 import { useSystemStore } from '../stores/system';

@@ -1,4 +1,4 @@
-// src/ipc/types.ts v1.8.170
+// src/ipc/types.ts v1.8.171
 // 与 crates/sm-core/src/models.rs 一一对齐（camelCase 序列化字段名，GB/MB/GHz 保留大写）。
 // 红线：数值字段 `null` = 本次未测得，UI 必须渲染「未接入」，禁止以 0 兜底。
 import type { PlatformCall } from './contract';

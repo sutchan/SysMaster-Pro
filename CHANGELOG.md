@@ -3,6 +3,11 @@
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
 ## [Unreleased] - 2026-10-17
+## [1.8.171] - 2026-10-17
+
+### 新增 (feat)
+- **【第 14 轮】前端屏落地（M-15~M-20）**：`src/` 新增类型化 IPC 数据层（ipc/types.ts / ipc/api.ts，对齐 Rust serde 字段）、Zustand 系统存储（stores/system.ts）、6 个真实采集屏（仪表盘/进程/网络/启动项/清理/硬件关于）经宿主 12 命令接线，缺测统一渲染「未接入」；命令面板（Ctrl+K）+ 键盘活动喂空闲基准 + 宿主桥接（ipc/host.ts 注入 Tauri invoke/listen）；format/api 单测（M-21 移植起点）。前端 TS 未经本机 tsc/vitest/CI 验证，以 CI 结论为准
+
 ## [1.8.170] - 2026-10-17
 
 ### 新增 (feat)

@@ -1,4 +1,4 @@
-// src/components/CommandPalette.tsx v1.8.170
+// src/components/CommandPalette.tsx v1.8.171
 // 命令面板（M-15）：Ctrl+K 唤起，过滤导航项；契约四件套迁移见 rust-migration-plan §13。
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';

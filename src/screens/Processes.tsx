@@ -1,4 +1,4 @@
-// src/screens/Processes.tsx v1.8.170
+// src/screens/Processes.tsx v1.8.171
 // 进程管理（M-18）：进程表 + 结束进程（先 queryProcessName 复核 PID 归属，防复用误杀）。
 import { useEffect, useState } from 'react';
 import { useSystemStore } from '../stores/system';

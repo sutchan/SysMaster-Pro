@@ -1,4 +1,4 @@
-// src/utils/format.ts v1.8.170
+// src/utils/format.ts v1.8.171
 // 数值格式化（对齐 lib/utils/format.dart）：缺测 = null ⇒ 渲染「未接入」，不编 0。
 // T-19/T-21 红线：非空字段会在类型层迫使调用方编造数字，故 null 必须如实透传。
 export function fmtGB(v: number | null | undefined): string {

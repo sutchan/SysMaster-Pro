@@ -1,4 +1,4 @@
-// src/screens/Cleaner.tsx v1.8.170
+// src/screens/Cleaner.tsx v1.8.171
 // C 盘瘦身与清理（M-17）：回收站软删 + 内存整理 + 大文件透视；真实进度，无伪进度动画。
 import { useEffect } from 'react';
 import { useSystemStore } from '../stores/system';

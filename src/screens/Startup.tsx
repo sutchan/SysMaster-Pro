@@ -1,4 +1,4 @@
-// src/screens/Startup.tsx v1.8.170
+// src/screens/Startup.tsx v1.8.171
 // 启动项管理（M-18）：四源枚举 + 开关写回（注册表备份/服务/文件夹三类）。
 import { useEffect } from 'react';
 import { useSystemStore } from '../stores/system';
