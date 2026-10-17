@@ -1,4 +1,4 @@
-// src/theme/useTheme.ts v1.8.167
+// src/theme/useTheme.ts v1.8.168
 // 主题上下文与 hook（对齐 AppThemeMode）：纯数据/逻辑，供 ThemeProvider 组装。
 import { createContext, useContext } from 'react';
 

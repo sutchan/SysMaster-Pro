@@ -1,4 +1,4 @@
-//! crates/sm-app/src/lib.rs v1.8.167
+//! crates/sm-app/src/lib.rs v1.8.168
 //!
 //! SysMaster-Pro **业务编排层**：承接 Dart 侧 `lib/controllers/`（AppController + mixin 分片）
 //! 与 `lib/services/elevated/` 的职责，对外暴露供 Tauri 宿主（`src-tauri/`）调用的用例门面，
@@ -11,3 +11,7 @@
 
 /// crate 名占位常量（M-01 骨架锚点）。
 pub const CRATE_NAME: &str = "sm-app";
+
+pub mod ipc;
+
+pub use ipc::{PlatformCall, PlatformCallStatus, EVENT_CHANNELS, INVOKE_COMMANDS};

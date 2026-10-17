@@ -1,4 +1,4 @@
-// vite.config.ts v1.8.167
+// vite.config.ts v1.8.168
 // Vite 配置（M-03）：React 插件 + 别名 + vitest 测试环境（M-21 复用）。
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';

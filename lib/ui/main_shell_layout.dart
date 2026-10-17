@@ -68,7 +68,7 @@ Widget buildShellScaffold({
                   isDark: isDark,
                   uiMode: uiMode,
                   themeMode: themeMode,
-                  appVersion: 'v1.8.167',
+                  appVersion: 'v1.8.168',
                   onOpenCommandPalette: openCommandPalette,
                   onQuickOptimize: quickOptimize,
                   onUiModeChanged: onUiModeChanged,

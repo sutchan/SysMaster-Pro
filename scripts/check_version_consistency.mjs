@@ -53,6 +53,12 @@ const CHECKS = [
   // 正则锚定 [workspace.package] 段：crate 级 manifest 用 `version.workspace = true`，
   // 不会被此处的 `^version = "x.y.z"` 命中，故只取 workspace 自身声明的那一个。
   ['Rust workspace 版本', 'Cargo.toml', /\[workspace\.package\][\s\S]*?\nversion = "([\d.]+)"/],
+  // src-tauri 是**独立** workspace（自带 [workspace] 与 [workspace.package]），
+  // 其版本不来自根 Cargo.toml，必须单独校验，否则会与权威源静默漂移。
+  ['Tauri 宿主 workspace 版本', 'src-tauri/Cargo.toml', /\[workspace\.package\][\s\S]*?\nversion = "([\d.]+)"/],
+  // Tauri 配置：version 字段 + 窗口标题里的展示位（M-02 引入，此前完全无护栏）。
+  ['Tauri 配置 version', 'src-tauri/tauri.conf.json', /"version":\s*"([\d.]+)"/],
+  ['Tauri 窗口标题版本', 'src-tauri/tauri.conf.json', /"title":\s*"[^"]*?v([\d.]+)"/],
 ];
 
 const errors = [];

@@ -1,4 +1,4 @@
-// src/theme/ThemeProvider.tsx v1.8.167
+// src/theme/ThemeProvider.tsx v1.8.168
 // 主题提供者（M-03）：三套主题切换并写入 <html data-theme>（对齐 AppThemeMode）。
 import { useEffect, useMemo, useState } from 'react';
 import { ThemeContext, type ThemeContextValue, type ThemeName } from './useTheme';

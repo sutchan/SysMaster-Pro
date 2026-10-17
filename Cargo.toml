@@ -1,4 +1,4 @@
-# SysMaster-Pro Cargo workspace v1.8.167
+# SysMaster-Pro Cargo workspace v1.8.168
 # 迁移规格：docs/rust-migration/rust-migration-plan.md
 # 任务来源：docs/tasks.md §0 · M-01（Rust 工具链与 workspace 初始化）
 #
@@ -22,7 +22,7 @@ members = [
 # 版本权威仍是 pubspec.yaml（Dart 侧为当前唯一可发布产物，release.yml 按它校验 tag）。
 # M-01 引入本 workspace 后产生了第二个版本权威，两者一度静默漂移到 1.8.166/1.8.167，
 # 现已纳入 scripts/check_version_consistency.mjs 统一校验，此处对齐权威源。
-version = "1.8.167"
+version = "1.8.168"
 edition = "2021"
 rust-version = "1.77"
 

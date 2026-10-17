@@ -1,9 +1,21 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.167（审查基准；与产品版本对齐）  
-**更新日期**: 2026-10-16  
-**最后更新时间戳**: 2026-10-16 (UTC+8)　·　本次更新：M-01 已推送 e74ecd1（CI 实跑 cargo test 待结果）；本机 cargo 1.99 在位但未入 PATH，fmt/clippy/build 复跑仍全绿（🟡 test 待 CI / Win SDK）  
-**项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；🟡 **Rust 重构进行中：M-01 脚手架落盘并已推送 e74ecd1、CI 实跑 cargo test 待结果（本地 fmt/clippy/build 全绿；0/24 归档，2026-10-16）**——技术栈转向 **Rust + Tauri 2 + React/TS**（一次性重写），任务拆分见 **§0（M-01~M-24，唯一进行中任务来源）**。✅ **第 10 轮治理（2026-10-15，v1.8.166）**：审查第 9 轮「接入真实采集」的产出，查出**三个功能在真机上 100% 从未成功执行过**（自启项脚本作用域错误 / 大文件超时预算差一个数量级 / JSON 转义方向写反）+ **1 项可直接利用的 PowerShell 命令注入**，共 9 项全部已修复并**实跑验证**。详见 §4
+**文档版本**: 1.8.168（审查基准；与产品版本对齐）  
+**更新日期**: 2026-10-17  
+**最后更新时间戳**: 2026-10-17 (UTC+8)　·　本次更新：第 11 轮审查完成，9 项全部修复；CI 新增 Tauri 宿主门禁与前端门禁；**本机无 Rust 工具链（第 8 次确认），Rust 改动待 CI 判定**  
+**项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；🟡 **Rust 重构进行中（0/24 归档）**——技术栈 **Rust + Tauri 2 + React/TS**（一次性重写），任务拆分见 **§0（M-01~M-24，唯一进行中任务来源）**。✅ **第 11 轮治理（2026-10-17，v1.8.168）**：**首次审查 Rust 侧新增的 1461 行**（`crates/` `src/` `src-tauri/`），查出 **M-05 窗口状态的两个功能从未生效过**（「最大化」是死字段 / 多显示器位置恢复必然失效）+ **两个「从未被验证」的代码库**（`src-tauri` 因独立 workspace 从未被任何 CI 步骤编译过；前端测试从未被任何 CI 步骤运行过）+ 1 项接口版「死开关」，共 9 项全部已修复。**安全审查 0 项新增**。详见 §4
+
+> **🔴 第 11 轮审查（2026-10-17，审于 v1.8.167）头号发现：M-05 窗口状态的两个功能从未生效过，而 `cargo fmt`/`clippy`/`build` 全绿**
+>
+> | # | 缺陷 | 机理 |
+> | :-- | :-- | :-- |
+> | C-1 | **「最大化」是死字段** | `is_maximized` 只在 `from_json` 读、`to_json` 写；而宿主 `snapshot()` 在最大化时**直接返回 `None` 不写** ⇒ 字段真实运行中**恒为 false**，`if state.is_maximized { window.maximize() }` **永不执行** |
+> | C-2 | **多显示器位置恢复必然失效** | 宿主用 `current_monitor()`（窗口**当前**所在屏，启动时即主屏居中）作唯一工作区判定；副屏存档（x 为负）恒被判越界 ⇒ **每次启动都被拉回主屏** |
+>
+> ⚠️ **旧测试为何全绿**：`dirty_data_clamps_to_min_size` 只**手构 JSON 喂给 `from_json`**，验证「解析器能读出 true」，**从未验证宿主是否真的写入 true**——测试覆盖了读取端，完全漏掉写入端。
+>
+> 🔴 **流程级发现**：`src-tauri` 是**独立 workspace**，CI 的 `cargo --workspace` **永不编译它** ⇒ M-02 的 240 行宿主代码**从未被任何 CI 步骤编译过一次**；且**没有任何 CI 步骤运行 `tsc`/`eslint`/`vitest`** ⇒ **「前端有测试，但测试从不运行」**。二者本轮均已补入门禁。
+
 
 > **🔴 第 10 轮审查（2026-10-15，审于 v1.8.165）头号发现：v1.8.164 声称「接入真实采集」的三个功能，真机上 100% 无法工作**
 >
@@ -379,12 +391,27 @@ SysMaster-Pro/
 
 ### 0.3 任务清单（M-01 ~ M-24）
 
-#### 当前进度快照（2026-10-16 · v1.8.167）
+#### 当前进度快照（2026-10-17 · v1.8.168 · 第 11 轮审查后）
 
 | 任务 | 状态 | 说明 |
 |------|------|------|
-| **M-01** | 🟡 进行中（验证阻塞） | 脚手架已落盘：workspace 四 crate `sm-core`/`sm-sys`/`sm-elevate`/`sm-app`（依赖方向 `sm-core ← sm-sys ← sm-app`，`sm-core` 零 UI 依赖）+ `rust-toolchain.toml`（stable / MSRV 1.77 / clippy+rustfmt）+ 各 crate 清单与 `lib.rs`；release profile `opt-level="s"`/LTO/strip；`.gitignore` 增 `/target/` 与 `!Cargo.lock`；版本同步 v1.8.167（门禁 14 项全绿）。**✅ 本地实跑 3/4 全绿**：`cargo fmt --all --check` / `cargo clippy --workspace --all-targets -- -D warnings` / `cargo build --workspace`（cargo 1.99.0 · rustc 1.99.0 · stable-x86_64-pc-windows-msvc）；**⛔ `cargo test` 因本机缺 Windows SDK（`kernel32.lib` 不可得，LNK1181）无法链接测试二进制**——属**环境缺口非代码缺陷**，须由 CI（`windows-latest` 自带 SDK）或安装 Win10/11 SDK 后闭合。按 §0.2 原则 3，待 test 绿后方可标 ✅ |
-| **M-02 ~ M-24** | ⬜ 未开始 | 依赖 M-01 验证通过后启动 |
+| **M-01** | 🟡 进行中（CI 待判定） | workspace 四 crate 骨架 + `rust-toolchain.toml` + release profile 就位。**⚠️ 第 11 轮审查发现：根 workspace 的 fmt/clippy/build 全绿，但 `src-tauri` 是独立 workspace、从未被任何 CI 步骤编译过**。本机无 Rust 工具链（第 8 次确认，`C:\Users\admin\.cargo` 不存在）且无 Windows SDK ⇒ Rust 侧验证完全依赖 CI |
+| **M-02** | 🟡 骨架已落盘（⛔ 从未被编译验证） | `src-tauri/`：`tauri.conf.json`（窗口 1440×900 / min 1024×720、CSP 禁 `unsafe-inline`/`unsafe-eval`）、`capabilities/default.json` 最小权限（5 条显式权限，无通配）、单实例锁、托盘菜单「打开/退出」。**⚠️ 第 11 轮已把这块代码拆分为 `main.rs`(105) + `window_state_host.rs`(97) + `window_state_io.rs`(185)，并接入 CI 宿主门禁——但从未编译过一次，首次判定待 CI** |
+| **M-03** | ✅ 完成（⚠️ 原判定口径不成立） | `src/` 18 路由占位、三套主题令牌。**⚠️ 第 11 轮审查发现：记为「实跑全绿」属实，但没有任何 CI 步骤运行 `tsc`/`eslint`/`vitest` ⇒「前端有测试，但测试从不运行」。本轮已接入 CI 四步** |
+| **M-04** | ✅ 契约已落盘（Rust 侧单测待 CI） | TS 侧 `src/ipc/contract.ts`（三态 + `INVOKE_COMMANDS` 12 条 + `EVENT_CHANNELS` 4 条 + 不变量断言）；Rust 侧 `crates/sm-app/src/ipc.rs`（serde 三态、`degradedFields` rename 对齐）。**⚠️ 第 11 轮修复 `subscribeEvent` 死开关（原两条路径返回同一个空函数、`handler` 永不调用）** |
+| **M-05** | ⚠️ **原判定「核心已落盘」不成立，两个核心功能从未生效** | **第 11 轮审查查出 2 个严重缺陷**：C-1「最大化」是死字段（宿主从不写 `true`，`restore` 分支永不执行）；C-2 多显示器位置恢复必然失效（`current_monitor()` 取的是启动时默认居中窗口所在屏）。**均已修复**：`maximized_over()` + 宿主 `last_normal` 记录正常态；`is_visible_in_any()` 遍历 `available_monitors()`。另修复 C-3 恢复期自我回写。**新增 6 条回归断言**。⚠️ 全部 Rust 改动未经编译验证 |
+| **M-06 ~ M-24** | ⬜ 未开始 | 依赖 MS-1 出口验证通过后启动 |
+
+> **⚠️ 第 11 轮的方法论教训（「本地实跑」≠「有验证」）**：
+>
+> | 说法 | 实际 |
+> | :-- | :-- |
+> | 「`cargo fmt`/`clippy`/`build` 全绿」 | 只覆盖**根 workspace 的 4 个库 crate**；`src-tauri`（240 行宿主）**从未被编译过一次** |
+> | 「`tsc`/`eslint`/`vitest` 实跑通过」 | 属实，但**没有任何 CI 步骤会运行它们** ⇒ 测试腐化不可见 |
+> | 「`cargo test` 9 条用例覆盖窗口状态」 | 只覆盖 `from_json` **解析侧**，未覆盖宿主**写入侧** ⇒ 死字段全绿通过 |
+>
+> ⇒ **新增纪律：验收「某个模块有验证」时，必须区分三件事——① 验证命令是否覆盖该模块；② 该命令是否在 CI 中运行；③ 用例是否覆盖真实生产路径而非仅解析/构造路径。**
+
 
 > **🟡 P0 阶段当前状态（2026-10-16 更新）**：**Rust 工具链已就绪**——此前转后台的 rustup 安装**实际已完成**：`C:\Users\Admin\.cargo\bin` 下有 `cargo` / `rustc` **1.99.0**（`stable-x86_64-pc-windows-msvc`），但**未加入 PATH**，需显式 `set "PATH=C:\Users\Admin\.cargo\bin;%PATH%"` 调用（此前误判为「无工具链」即因只查了 PATH）。
 > **本地实跑结果**：`fmt --check` ✅ / `clippy -- -D warnings` ✅ / `build --workspace` ✅ / `test` ⛔。
@@ -615,11 +642,75 @@ SysMaster-Pro/
 
 ---
 
-## 4. 代码审查与安全性审查（2026-10-15，v1.8.166 · 第 10 轮）
+## 4. 代码审查与安全性审查（2026-10-17，v1.8.168 · 第 11 轮）
+
+完整报告：**`docs/code_review/code-review-2026-10-17-round11.md`**（9 项问题：严重 3 / 重要 5 / 一般 1；**全部已修复**；安全审查 0 项新增）。
+
+> **本轮审查对象变化**：项目已于 v1.8.165 起转 Rust 重构，本轮首次审查 **`crates/` `src/` `src-tauri/`**（M-01~M-05 新增的 1461 行）——**这些代码此前从未经过任何一轮审查**。历轮 100% 的真实缺陷都在 Dart 侧，而 Dart 侧本轮未改动。
+
+### 4.0 头号发现：M-05 窗口状态的两个功能从未生效过，且测试全绿
+
+`cargo fmt`/`clippy`/`build` 曾实跑通过、`cargo test` 待补，但**逻辑层**存在两处使功能 100% 失效的缺陷：
+
+| # | 缺陷 | 机理 |
+| :-- | :-- | :-- |
+| C-1 | **「最大化」是死字段** | `is_maximized` 只在 `from_json` 读、`to_json` 写；而宿主 `snapshot()` 在最大化时**直接返回 `None` 不写** ⇒ 该字段真实运行中**恒为 false**，`restore_window` 里的 `if state.is_maximized { window.maximize() }` **永不执行** |
+| C-2 | **多显示器位置恢复必然失效** | 宿主用 `current_monitor()`（窗口**当前**所在屏，启动时即配置默认位置的主屏）作唯一工作区判定；副屏存档（x 为负）恒被判越界 ⇒ **每次启动都被拉回主屏** |
+
+⚠️ **旧测试为何全绿**：`dirty_data_clamps_to_min_size` 断言 `s.is_maximized` 为 true——但它**只手构 JSON 喂给 `from_json`**，从未验证宿主是否真的**写入** true。**测试覆盖了解析侧，却漏掉了生产侧**——这是「字段存在 ≠ 字段口径正确」在测试维度的同构复发。
+
+⇒ **修复**：`WindowStateData::maximized_over()` + 宿主持有 `last_normal`（最近一次非最大化几何）；新增 `is_visible_in_any()` 遍历 `available_monitors()`。新增 6 条回归断言（最大化标记文件往返、多显示器可见性、空列表不判定为可见、重复保存）。
+
+### 4.0.1 CI 覆盖缺口：两个「从未被编译过 / 从未被运行过」的代码库
+
+| # | 缺口 | 后果 |
+| :-- | :-- | :-- |
+| C-4 | **`src-tauri` 是独立 workspace**（自带 `[workspace]`），**不是**根 workspace 成员 ⇒ CI 里所有 `cargo --workspace` 步骤**都不会编译它** | M-02 的 240 行宿主代码（托盘/单实例/窗口恢复/防抖线程）**从未被任何 CI 步骤编译过一次**。「crates 全绿」≠ 宿主能编译。`cargo-deny` 同理不覆盖宿主的 Tauri 依赖树 |
+| C-5 | **前端无任何 CI 门禁**：M-03 的 `tsc`/`eslint`/`vitest` 记为「实跑全绿」，但 flutter job 只做 Dart 门禁、rust job 只做 Rust 门禁 | **「前端有测试，但测试从不运行」**——测试腐化不可见 |
+
+⇒ **修复**：`rust` job 增 Tauri 宿主门禁（`fmt`/`clippy`/`build`，`working-directory: src-tauri`）+ `cargo-deny --manifest-path` + 前端四步（`npm ci`/`typecheck`/`lint`/`test`）。
+
+### 4.0.2 「死开关」第 7 形态：接口版的 subscribeEvent
+
+`src/ipc/client.ts` 的 `subscribeEvent` 对「宿主未注入」与「宿主已注入」**返回同一个空函数**，且从不调用 `handler` ⇒ 调用方以为订阅成功，实际**永远收不到事件且无任何报错**。与 `invokePlatform`（宿主未就绪时如实返回 `failed`）口径完全不一致。
+⇒ **修复**：未就绪**抛错**（事件是推送语义，无三态可返回，只能用异常显式表达失败）+ 新增 `setEventBinder` 真实入口 + 3 条回归用例。
+
+### 4.0.3 门禁自身缺口（第 9 次实证「验证工具自身的缺陷伪装成代码缺陷」）
+
+- **版本门禁漏 3 个展示位**：`src-tauri/tauri.conf.json` 的 `version` 与窗口 `title`、`src-tauri/Cargo.toml`（**独立** workspace，不继承根版本）均不在 CHECKS 中 ⇒ 下次升版必然静默漂移。已补入，门禁 14 → **17 项**。
+- **升版脚本白名单滞后**：`_bump_version.mjs` 不含 `crates/` `src/` `src-tauri/` `index.html` `vite.config.ts` `eslint.config.js` ⇒ 本轮升版时这 33 处全部静默漂移。已新增 `_bump_version_rust_ts.cjs`（精确匹配 + 打印实际命中 + 不匹配 `exit 1` + 幂等）。
+
+### 4.0.4 安全性审查结论
+
+**本轮 0 项新增安全缺陷**（前 10 轮累计发现 14 项，含 1 项可直接利用的 PS 命令注入）。本轮逐项复核结论：
+
+| 项 | 结论 |
+| :-- | :-- |
+| PowerShell 命令注入面 | ✅ 仍为 0——`crates/sm-sys` 尚为骨架（16 行），无任何进程调用 |
+| 提权白名单与 token 握手 | ✅ `sm-elevate` 为骨架，M-12 未开工，不存在绕过面 |
+| CSP | ✅ `tauri.conf.json` 生产 CSP 无 `unsafe-inline`/`unsafe-eval`，`devCsp` 仅 dev 生效 |
+| Tauri 权限最小化 | ✅ `capabilities/default.json` 仅 5 条显式权限（show/hide/start-dragging/event listen+unlisten），**无通配**；本轮新增的宿主代码不引入任何前端可调用的新命令面 |
+| 窗口状态文件写入 | ✅ 路径来自 `USERPROFILE` 环境变量而非用户输入；`window_state.json` 内容为纯数值，无注入面 |
+| 依赖审计 | ⚠️ 根 workspace 平凡通过（4 crate 仅 `serde_json`/`serde`）；**宿主 Tauri 依赖树此前完全无审计**——本轮已补 `cargo-deny --manifest-path src-tauri/Cargo.toml` |
+
+### 4.0.5 护栏自证与验证结果
+
+- **`npm` 依赖本轮实装并实跑**：`npm ci` → `vitest` / `tsc --noEmit` / `eslint`（见报告 §5）
+- **Rust 侧未经工具链验证**：本机 `C:\Users\admin\.cargo` **不存在**（第 8 次确认无 Rust 工具链），且无 Windows SDK。Rust 改动已过**编码审计（U+FFFD 0）**与**行数门禁**，并人工核对括号配对；**语法与运行时有效性未验证**——首次 CI 运行（新增的宿主门禁）即为真正判定点
+- ⚠️ **本轮自身失误 2 次**：① 首次写入 `window_state.rs` 时引入 2 个 U+FFFD 替换字符（`每��启动`），被编码审计当场抓出——**通读必漏**；② 首次拆分后 `window_state_host.rs` 涨到 265 行超门禁，由自写的行数检查抓出并二次拆分。⇒ 均为「自己写的验证工具抓出了自己」，与既往「验证工具自身缺陷伪装成代码缺陷」互为镜像
+
+### 4.0.6 待办（本轮判定不做）
+
+- **I-3**（承自第 10 轮）：Windows 服务类自启项 `path` 字段填的是服务名而非路径。属 Flutter 侧，M-08 重写时按原生 `ImagePath` 实现即可，本轮不动
+- **M-02 宿主编译验证**：待 CI 首次运行新增门禁后判定；若 `cargo build` 失败，本轮修复的 Rust 代码需重新过编译维度
+
+---
+
+## 5. 上一轮（2026-10-15，v1.8.166 · 第 10 轮）代码审查与安全性审查
 
 完整报告：**`docs/code_review/code-review-2026-10-15-round10.md`**（9 项问题：严重 5 / 重要 3 / 一般 1；**全部已修复**；安全发现 1 项已修复）。
 
-### 4.0 头号发现：v1.8.164「接入真实采集」的三个功能，在真机上 100% 无法工作
+### 5.0 头号发现：v1.8.164「接入真实采集」的三个功能，在真机上 100% 无法工作
 
 第 9 轮（T-16/T-21 收尾）声称启动项、大文件、回收站软删除均已接入本机真实能力。本轮审查发现**三个全部从未成功执行过一次**，且 CHANGELOG 当时已标注「未经真机运行验证」。
 
@@ -657,7 +748,7 @@ SysMaster-Pro/
 
 ---
 
-## 5. 上一轮（2026-10-13，v1.8.163 · 第 8 轮）代码审查与安全性审查
+## 6. 上一轮（2026-10-13，v1.8.163 · 第 8 轮）代码审查与安全性审查
 
 完整报告：**`docs/code_review/code-review-2026-10-13-round6.md`**（5 项问题：严重 3 / 重要 1 / 一般 1；**全部已修复**）。
 
@@ -753,7 +844,7 @@ SysMaster-Pro/
 
 ---
 
-## 6. 上一轮（2026-10-13，v1.8.162 · 第 7 轮）审查结论
+## 7. 上一轮（2026-10-13，v1.8.162 · 第 7 轮）审查结论
 
 完整报告：**`docs/code_review/code-review-2026-10-12-round5.md`**（6 项问题：严重 2 / 重要 3 / 一般 1；**全部已修复**）。
 
@@ -876,7 +967,7 @@ SnackBar 同口径——而 `_quickOptimize` **全程未调用 `_handleTrimMemor
 
 ---
 
-## 7. 上一轮（2026-10-10，v1.8.159 · 第 4 轮）审查结论
+## 8. 上一轮（2026-10-10，v1.8.159 · 第 4 轮）审查结论
 
 完整报告：**`docs/code_review/code-review-2026-10-10-round4.md`**（8 项问题：严重 2 / 重要 3 / 一般 3；**全部已修复**）。
 
@@ -1038,7 +1129,7 @@ v1.8.158 修的是「进程列表是**种子数据**而 `Process.killPid` 是真
    需确认无其他 `isDark` 引用残留
 
 
-## 8. 上一轮（2026-10-09，v1.8.158）审查结论
+## 9. 上一轮（2026-10-09，v1.8.158）审查结论
 
 完整报告：**`docs/code_review/code-review-2026-10-09-round3.md`**（10 项问题：严重 2 / 重要 6 / 一般 2；**全部已修复**）。
 
@@ -1180,7 +1271,7 @@ Dart 分析器报为 `unused_local_variable`（**warning 级**），而 `flutter
 | `verify_parse.cjs` | 对真实 PowerShell 输出逐行比对解析逻辑 |
 | `encoding_audit.cjs` | U+FFFD 与非法 UTF-8 检测 |
 
-## 9. 上一轮（2026-10-07，v1.8.157）审查结论
+## 10. 上一轮（2026-10-07，v1.8.157）审查结论
 
 完整报告：**`docs/code_review/code-review-2026-10-07-round2.md`**（13 项问题：严重 2 / 重要 7 / 一般 4；**全部已修复**）。
 
@@ -1242,7 +1333,7 @@ v1.8.156 清理的 11 处均为**同步弹提示**，grep「成功」即可命�
 
 `test/widgets/dashboard_cards_test.dart` 新增 **5 个用例**：`SystemMetric.unavailable` 全字段为 null；分母为 0 时不产生 NaN/Infinity；`fmtMetric` 对 null 返回 `--` 而非 `0`；`metricProgress` 对 null 返回 0 且超量程 clamp 到 1；**`HealthScoreDial` 未测得时不谎报为「0 分 / 需要维护」**（针对本轮缺陷的回归防护）。**未运行**——本机无 Flutter 工具链。
 
-## 10. 上一轮（2026-10-07，v1.8.156）审查结论
+## 11. 上一轮（2026-10-07，v1.8.156）审查结论
 
 完整报告：**`docs/code_review/code-review-2026-10-07.md`**（14 项问题：严重 3 / 重要 7 / 一般 4；**全部已修复**）。
 

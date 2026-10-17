@@ -1,13 +1,24 @@
-// src/ipc/contract.test.ts v1.8.167
+// src/ipc/contract.test.ts v1.8.168
 // IPC 契约测试（M-04）：锁定三态不变量与命令/事件命名口径，防双侧漂移。
-import { describe, expect, it } from 'vitest';
+//
+// ⚠️ v1.8.168 新增「死开关」回归断言（第 11 轮审查 I-1）：
+// 旧 `subscribeEvent` 在宿主未就绪时静默返回空函数，调用方无从得知
+// 订阅失败——本组用例要求「必须 reject」并验证注入后**真的能收到事件**。
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   EVENT_CHANNELS,
   INVOKE_COMMANDS,
   assertPlatformCallInvariants,
   type PlatformCall,
 } from './contract';
-import { invokePlatform } from './client';
+import {
+  invokePlatform,
+  isHostReady,
+  resetHostInjection,
+  setEventBinder,
+  setInvoke,
+  subscribeEvent,
+} from './client';
 
 describe('PlatformCall 三态不变量', () => {
   it('ok 状态携带 value 且无退化字段', () => {
@@ -57,10 +68,91 @@ describe('命令面与事件面命名', () => {
 });
 
 describe('invokePlatform 宿主未注入', () => {
+  afterEach(() => {
+    resetHostInjection();
+  });
+
   it('如实返回 failed，不伪造默认值', async () => {
     const r = await invokePlatform<number>('collect_metrics');
     expect(r.status).toBe('failed');
     expect(r.value).toBeNull();
     expect(r.message).toContain('未就绪');
+  });
+
+  it('isHostReady 如实反映注入状态', () => {
+    expect(isHostReady()).toBe(false);
+    setInvoke(async () => ({}) as never);
+    expect(isHostReady()).toBe(true);
+  });
+
+  it('宿主返回的三态被原样透传，不被退化成默认值', async () => {
+    // 红线：IPC 边界禁止把 fallback/failed 退化为 ok + 0。
+    setInvoke(async () => ({
+      status: 'fallback',
+      value: { cpuUsage: null },
+      message: '',
+      degradedFields: ['disk'],
+    }));
+    const r = await invokePlatform<{ cpuUsage: number | null }>('collect_metrics');
+    expect(r.status).toBe('fallback');
+    expect(r.degradedFields).toEqual(['disk']);
+    expect(r.value?.cpuUsage).toBeNull();
+  });
+
+  it('宿主返回违反不变量的载荷时抛错，而非静默接受', async () => {
+    // ok 却无 value ⇒ 必须在边界暴露，不能流到 UI 变成「空数据」。
+    setInvoke(async () => ({
+      status: 'ok',
+      value: null,
+      message: '',
+      degradedFields: [],
+    }));
+    await expect(invokePlatform<number>('collect_metrics')).rejects.toThrow('value');
+  });
+});
+
+// ============================================================================
+// v1.8.168 · I-1 回归：subscribeEvent 不得是「死开关」
+// ============================================================================
+
+describe('subscribeEvent 宿主未注入', () => {
+  afterEach(() => {
+    resetHostInjection();
+  });
+
+  it('必须 reject，不得静默返回 no-op', async () => {
+    // 旧实现返回 `() => undefined`，调用方以为订阅成功却永远收不到事件。
+    await expect(
+      subscribeEvent('metrics:sample', () => undefined),
+    ).rejects.toThrow('事件桥未就绪');
+  });
+});
+
+describe('subscribeEvent 宿主已注入', () => {
+  afterEach(() => {
+    resetHostInjection();
+  });
+
+  it('注入后事件真的能送达 handler，并可取消订阅', async () => {
+    const handlers = new Map<string, (p: unknown) => void>();
+    const unlisten = vi.fn();
+    setEventBinder(async (channel, handler) => {
+      handlers.set(channel, handler);
+      return unlisten;
+    });
+
+    const received: unknown[] = [];
+    const off = await subscribeEvent('metrics:sample', (p) => received.push(p));
+
+    // 模拟宿主推送
+    handlers.get('metrics:sample')?.({ cpuUsage: 12 });
+    expect(received).toEqual([{ cpuUsage: 12 }]);
+
+    off();
+    expect(unlisten).toHaveBeenCalledTimes(1);
+
+    // 取消后不得再投递
+    handlers.get('metrics:sample')?.({ cpuUsage: 99 });
+    expect(received).toHaveLength(1);
   });
 });

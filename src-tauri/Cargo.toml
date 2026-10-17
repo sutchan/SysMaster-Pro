@@ -1,0 +1,31 @@
+[package]
+name = "sysmaster-tauri"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "SysMaster-Pro Tauri 2 宿主：窗口/托盘/IPC 命令注册（M-02）"
+build = "build.rs"
+
+# Tauri 宿主是二进制入口，不并入根 workspace 成员清单以避免
+# 根 `cargo clippy` 依赖 WebView2/SDK 时阻塞纯库 crate（CI 侧单独校验）。
+[workspace]
+# 独立 workspace 自身即根，需自带 workspace.package 供 `*.workspace = true` 继承
+# （版本权威同根 workspace：scripts/check_version_consistency.mjs 统一校验）。
+[workspace.package]
+version = "1.8.168"
+edition = "2021"
+rust-version = "1.77"
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sm-app = { path = "../crates/sm-app" }
+sm-core = { path = "../crates/sm-core" }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

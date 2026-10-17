@@ -1,4 +1,4 @@
-// src/screens/PlaceholderScreen.tsx v1.8.167
+// src/screens/PlaceholderScreen.tsx v1.8.168
 // 路由占位屏（M-03）：M-16~M-19 逐屏替换为真实实现。
 import type { AppPath } from '../nav';
 

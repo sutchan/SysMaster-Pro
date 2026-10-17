@@ -1,17 +1,30 @@
-//! crates/sm-core/src/window_state.rs v1.8.167
+//! crates/sm-core/src/window_state.rs v1.8.168
 //!
-//! M-05 · 窗口状态持久化：对齐 Dart 侧 `WindowStateService`（历史实现
-//! `ad53390`），文件格式 `window_state.json` 兼容，便于并行期对照。
+//! M-05 · 窗口状态**数据契约**：几何量与最大化标记的解析、序列化与边界判定。
+//! 文件读写见 [`crate::window_state_io`]（按 200 行门禁拆分）。
+//!
+//! 对齐 Dart 侧 `WindowStateService`（历史实现 `ad53390`，
+//! `lib/services/system/window_state_service.dart`），`window_state.json`
+//! 字段名兼容，便于并行期对照。
 //!
 //! 行为契约（rust-migration-plan §13.4）：
-//! - 存储位置：`%USERPROFILE%\Documents\window_state.json`；
-//! - 边界保护：恢复时目标位置超出显示器工作区 ⇒ 回退居中默认；
-//! - 失败语义：读写失败不影响启动（降级默认尺寸），但**如实返回**，不静默吞；
-//! - 最大化/最小化不写入由宿主层负责（M-02），本模块只做数据与文件语义。
-
-use std::fs;
-use std::io;
-use std::path::{Path, PathBuf};
+//! - 边界保护：恢复时目标位置超出**任一**显示器工作区 ⇒ 回退居中默认；
+//! - 脏数据钳制：尺寸低于最小值时钳到最小可用尺寸，非有限数字视为非法；
+//! - 最大化：窗口最大化时写入**最大化前的正常态几何 + 标记 true**
+//!   （对齐 Dart「最大化时保留正常态边界」）。
+//!
+//! ⚠️ v1.8.168 修复（第 11 轮审查 C-1/C-2）：
+//! - **C-1 最大化状态是死字段**：`is_maximized` 只在 `from_json` 被读取、
+//!   在 `to_json` 被写出，但宿主层 `snapshot()` 从不把它置为 `true`
+//!   （最大化时直接返回 `None` 不写）⇒ 该字段在真实运行中**恒为 false**，
+//!   `restore_window` 里的 `if state.is_maximized { window.maximize() }`
+//!   是**永不执行的死分支**。现由 [`WindowStateData::maximized_over`]
+//!   提供正确构造，宿主层改为维护「最大化前正常态几何」。
+//! - **C-2 多显示器恢复必然失效**：宿主层用 `current_monitor()`（窗口**当前**
+//!   所在显示器）作为唯一工作区；启动时窗口尚在配置默认位置（主屏居中），
+//!   存档却可能位于副屏（x 为负）⇒ 副屏存档恒被判越界 ⇒ 每次启动都被拉回主屏。
+//!   现改为遍历 `available_monitors()`，用 [`WindowStateData::is_visible_in_any`]
+//!   对**任一**显示器判定；全部不可见时才回退居中。
 
 /// 窗口状态快照：位置、尺寸与最大化标记。
 #[derive(Debug, Clone, PartialEq)]
@@ -36,7 +49,21 @@ impl WindowStateData {
 
     /// 构造快照。
     pub fn new(x: f64, y: f64, width: f64, height: f64, is_maximized: bool) -> Self {
-        Self { x, y, width, height, is_maximized }
+        Self {
+            x,
+            y,
+            width,
+            height,
+            is_maximized,
+        }
+    }
+
+    /// 由「正常态几何」+「当前处于最大化」构造快照。
+    ///
+    /// 宿主层在窗口最大化时应传入**最大化发生前记录的正常态几何**，
+    /// 否则存档里会写入整屏尺寸；下次还原并「取消最大化」时窗口会被撑成全屏。
+    pub fn maximized_over(normal: (f64, f64, f64, f64)) -> Self {
+        Self::new(normal.0, normal.1, normal.2, normal.3, true)
     }
 
     /// 默认窗口尺寸（读写失败时的降级值）。
@@ -45,9 +72,6 @@ impl WindowStateData {
     }
 
     /// 从已解码 JSON 值反序列化；字段缺失/非法返回 `None`（宽容解析）。
-    ///
-    /// 与 Dart `fromJson` 对齐：尺寸低于最小值时钳制到最小可用尺寸；
-    /// 非有限数字视为脏数据。
     pub fn from_json(value: &serde_json::Value) -> Option<Self> {
         let obj = value.as_object()?;
         let x = Self::to_f64(obj.get("x")?)?;
@@ -57,9 +81,12 @@ impl WindowStateData {
         Some(Self {
             x,
             y,
-            width: if width < Self::MIN_WIDTH { Self::MIN_WIDTH } else { width },
-            height: if height < Self::MIN_HEIGHT { Self::MIN_HEIGHT } else { height },
-            is_maximized: obj.get("isMaximized").and_then(|v| v.as_bool()).unwrap_or(false),
+            width: Self::clamp_width(width),
+            height: Self::clamp_height(height),
+            is_maximized: obj
+                .get("isMaximized")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false),
         })
     }
 
@@ -74,94 +101,74 @@ impl WindowStateData {
         })
     }
 
-    /// 目标位置/尺寸是否越出工作区（任一边越界即视为不可见）。
+    /// 在**给定工作区**内是否可见（可见宽/高至少为最小尺寸的一半）。
     ///
-    /// 宽高按钳制后的最小值兜底参与判定，防「窗口消失」。
-    pub fn is_outside_workarea(&self, area: (f64, f64, f64, f64)) -> bool {
-        let (aw, ah) = (area.2, area.3);
-        let w = if self.width < Self::MIN_WIDTH { Self::MIN_WIDTH } else { self.width };
-        let h = if self.height < Self::MIN_HEIGHT { Self::MIN_HEIGHT } else { self.height };
-        let right = self.x + w;
-        let bottom = self.y + h;
-        // 至少保证窗口与工作区有交叠：可见高度/宽度需 ≥ 最小尺寸的一半。
-        let visible_w = f64::min(right, area.0 + aw) - f64::max(self.x, area.0);
-        let visible_h = f64::min(bottom, area.1 + ah) - f64::max(self.y, area.1);
-        visible_w < Self::MIN_WIDTH / 2.0 || visible_h < Self::MIN_HEIGHT / 2.0
+    /// 工作区为 `(x, y, width, height)`，多显示器下 x/y 可为负。
+    pub fn is_visible_in_area(&self, area: (f64, f64, f64, f64)) -> bool {
+        let (ax, ay, aw, ah) = area;
+        let w = Self::clamp_width(self.width);
+        let h = Self::clamp_height(self.height);
+        let visible_w = f64::min(self.x + w, ax + aw) - f64::max(self.x, ax);
+        let visible_h = f64::min(self.y + h, ay + ah) - f64::max(self.y, ay);
+        visible_w >= Self::MIN_WIDTH / 2.0 && visible_h >= Self::MIN_HEIGHT / 2.0
     }
 
-    /// 越界时回退到工作区内居中默认（边界保护）。
+    /// 在**任一**显示器工作区内可见（多显示器恢复的判定口径）。
+    ///
+    /// `areas` 为 `(x, y, width, height)` 列表（宿主层来自
+    /// `Window::available_monitors()`）。**空列表返回 `false`**，
+    /// 由调用方走「回退居中」分支——不猜测、不静默保留越界位置。
+    pub fn is_visible_in_any(&self, areas: &[(f64, f64, f64, f64)]) -> bool {
+        areas.iter().any(|a| self.is_visible_in_area(*a))
+    }
+
+    /// 越出给定工作区（`is_visible_in_area` 的否定，保留旧调用点语义）。
+    pub fn is_outside_workarea(&self, area: (f64, f64, f64, f64)) -> bool {
+        !self.is_visible_in_area(area)
+    }
+
+    /// 越界时回退到工作区内居中的**默认尺寸**（边界保护）。
+    ///
+    /// ⚠️ 调用方须先确认「对所有显示器均不可见」才可调用，
+    /// 否则多显示器下的合法存档会被误回退（见 [`Self::is_visible_in_any`]）。
     pub fn clamped_to_workarea(&self, area: (f64, f64, f64, f64)) -> Self {
-        if !self.is_outside_workarea(area) {
+        if self.is_visible_in_area(area) {
             return self.clone();
         }
-        let (aw, ah) = (area.2, area.3);
+        let (ax, ay, aw, ah) = area;
         let (def_w, def_h) = Self::default_size();
-        let w = if self.width < Self::MIN_WIDTH { def_w } else { self.width };
-        let h = if self.height < Self::MIN_HEIGHT { def_h } else { self.height };
-        let w = f64::min(w, aw);
-        let h = f64::min(h, ah);
+        // 越界时按「默认尺寸优先」回退：脏数据尺寸不应被带到新位置。
+        let w = f64::min(def_w, aw);
+        let h = f64::min(def_h, ah);
         Self {
-            x: area.0 + (aw - w) / 2.0,
-            y: area.1 + (ah - h) / 2.0,
+            x: ax + (aw - w) / 2.0,
+            y: ay + (ah - h) / 2.0,
             width: w,
             height: h,
             is_maximized: self.is_maximized,
         }
     }
 
+    /// 宽度钳制到最小可用值。
+    fn clamp_width(width: f64) -> f64 {
+        if width < Self::MIN_WIDTH {
+            Self::MIN_WIDTH
+        } else {
+            width
+        }
+    }
+
+    /// 高度钳制到最小可用值。
+    fn clamp_height(height: f64) -> f64 {
+        if height < Self::MIN_HEIGHT {
+            Self::MIN_HEIGHT
+        } else {
+            height
+        }
+    }
+
     /// 安全转换数值字段：非有限数字返回 `None`。
     fn to_f64(v: &serde_json::Value) -> Option<f64> {
         v.as_f64().filter(|n| n.is_finite())
-    }
-}
-
-/// 窗口状态持久化服务：加载/保存 `window_state.json`。
-///
-/// 与应用设置分离存储，避免「重置设置」误清窗口布局（对齐 Dart 侧设计）。
-#[derive(Debug, Default)]
-pub struct WindowStateService;
-
-impl WindowStateService {
-    /// 状态文件名。
-    pub const FILE_NAME: &'static str = "window_state.json";
-
-    /// 构造服务（无状态，宿主按需持有）。
-    pub fn new() -> Self {
-        Self
-    }
-
-    /// 默认状态文件路径：`<documents>/window_state.json`。
-    ///
-    /// `Documents` 目录解析失败时返回 `None`（调用方降级默认尺寸并记录）。
-    pub fn default_path(&self) -> Option<PathBuf> {
-        // Windows：`%USERPROFILE%\Documents`；无 USERPROFILE 时不猜测路径。
-        let profile = std::env::var_os("USERPROFILE")?;
-        let documents = PathBuf::from(profile).join("Documents");
-        Some(documents.join(Self::FILE_NAME))
-    }
-
-    /// 从指定路径加载状态；文件不存在或数据非法返回 `Ok(None)`，
-    /// I/O 失败返回 `Err`（**如实上抛**，由宿主记录日志，不静默吞）。
-    pub fn load_from(&self, path: &Path) -> Result<Option<WindowStateData>, io::Error> {
-        match fs::read_to_string(path) {
-            Ok(text) => {
-                let parsed: serde_json::Value =
-                    serde_json::from_str(&text).unwrap_or(serde_json::Value::Null);
-                Ok(WindowStateData::from_json(&parsed))
-            }
-            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
-            Err(e) => Err(e),
-        }
-    }
-
-    /// 保存状态到指定路径（原子写：先写临时文件再替换，防半截文件）。
-    pub fn save_to(&self, path: &Path, state: &WindowStateData) -> Result<(), io::Error> {
-        if let Some(dir) = path.parent() {
-            fs::create_dir_all(dir)?;
-        }
-        let tmp = path.with_extension("json.tmp");
-        fs::write(&tmp, state.to_json().to_string())?;
-        fs::rename(&tmp, path)?;
-        Ok(())
     }
 }

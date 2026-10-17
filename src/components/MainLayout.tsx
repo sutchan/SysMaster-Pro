@@ -1,4 +1,4 @@
-// src/components/MainLayout.tsx v1.8.167
+// src/components/MainLayout.tsx v1.8.168
 // 主壳布局（M-03 占位）：侧栏 + 顶栏 + Outlet；M-15 完成保活路由与快捷键。
 import { NavLink, Outlet } from 'react-router-dom';
 import { TOP_NAV } from '../nav';

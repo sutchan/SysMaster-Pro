@@ -1,4 +1,4 @@
-// src/main.tsx v1.8.167
+// src/main.tsx v1.8.168
 // 前端入口：挂载 Router 与主题提供者（M-03 骨架）。
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

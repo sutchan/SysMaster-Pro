@@ -166,3 +166,10 @@ _merge_state.json
 # Cargo.lock 必须入库：应用为二进制项目，锁定依赖才能保证可复现构建；
 # 上面的 `*.lock` 通配会吞掉它，故显式放行。
 !Cargo.lock
+
+# 前端构建产物（M-03 · vite build 生成，由 CI/本机 npm run build 重建）
+/dist/
+# Tauri 宿主编译产物（M-02 · cargo build 生成）
+/src-tauri/target/
+# vitest 运行时缓存（node_modules 已被本地 exclude 规则覆盖，此项防回归）
+node_modules/.vite/

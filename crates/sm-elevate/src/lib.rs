@@ -1,4 +1,4 @@
-//! crates/sm-elevate/src/lib.rs v1.8.167
+//! crates/sm-elevate/src/lib.rs v1.8.168
 //!
 //! SysMaster-Pro **提权代理**：Rust 重写现有 `windows/elevated_helper/`（C++ 子项目）。
 //!

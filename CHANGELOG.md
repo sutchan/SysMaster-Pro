@@ -2,7 +2,38 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
-## [Unreleased] - 2026-10-15
+## [Unreleased] - 2026-10-17
+
+## [1.8.168] - 2026-10-17
+
+### 修复 (fix)
+- **【严重】修复窗口状态「最大化」是死字段——该功能从未生效过**（`crates/sm-core/src/window_state.rs` + `src-tauri/src/window_state_host.rs`）：`is_maximized` 只在 `from_json` 被读取、`to_json` 被写出，而宿主层 `snapshot()` 在窗口最大化时**直接返回 `None` 不写** ⇒ 该字段在真实运行中**恒为 false**，`restore_window` 里的 `if state.is_maximized { window.maximize() }` 是**永不执行的死分支**。对齐 Dart `ad53390` 的正确语义（最大化时保留正常态边界）：宿主持有 `last_normal`（最近一次非最大化几何），最大化时写入 `maximized_over(last_normal)` ⇒ 标记真正落盘、真正被读取
+- **【严重】修复多显示器场景下窗口位置每次启动都被拉回主屏**（同上）：宿主层原用 `current_monitor()`（窗口**当前**所在显示器，启动时即配置默认位置的主屏）作为唯一工作区判定；副屏存档（x 为负）恒被判越界 ⇒ 用户在副屏的窗口布局**每次启动都会丢失**。现改为遍历 `available_monitors()`，任一显示器可见即原样恢复，全部不可见才回退居中
+- **【重要】修复恢复窗口时自我回写导致的二次篡改**（`src-tauri/src/window_state_io.rs`）：`restore_window` 自身调用 `set_position`/`set_size` 会触发 `Moved`/`Resized`，把刚恢复的值再写回存档，与上一项叠加会把窗口位置二次篡改。现用 RAII 抑制标志在恢复窗口内关闭事件回写（异常路径亦复位）
+- **【重要】修复 Windows 上重复保存窗口状态必然失败**（`crates/sm-core/src/window_state_io.rs`）：`std::fs::rename` 在目标已存在时抛「当文件已存在时，无法创建该文件」（已实测 `File.Move` 同源失败），而防抖落盘是**每次移动窗口都写**的常态路径 ⇒ 第二次保存起全部失败。现先删旧文件再改名，并新增 `repeated_save_overwrites_existing_file` 回归用例
+- **【重要】修复 `subscribeEvent` 是「死开关」**（`src/ipc/client.ts`）：旧实现对「宿主未注入」与「宿主已注入」两条路径**返回同一个空函数**，且从不调用 `handler` ⇒ 调用方以为订阅成功，实际永远收不到事件且无任何报错（第 7 形态「死开关」的接口版）。现宿主未就绪**抛错**，并新增 `setEventBinder` 真实订阅入口 + 3 条回归用例（必须 reject / 事件真能送达 / 取消后不再投递）
+- **【重要】修复版本门禁漏掉 Tauri 侧两处展示位**（`scripts/check_version_consistency.mjs`）：`src-tauri/tauri.conf.json` 的 `version` 与窗口 `title` 均不在 CHECKS 中 ⇒ 下次升版必然静默漂移。同时补入 `src-tauri/Cargo.toml`（**独立** workspace，不继承根 Cargo.toml 的版本）。门禁由 14 项增至 17 项
+- **【一般】修复隐藏/关闭窗口时未落盘**（`src-tauri/src/main.rs`）：`CloseRequested` 原先直接 `prevent_close` + `hide`，而隐藏后 `outer_size` 在部分平台返回 0 ⇒ 托盘退出时可能写入 0 尺寸。现隐藏前先同步落盘，并在事件回写中跳过不可见窗口
+
+### 改进 (ci)
+- `.github/workflows/build.yml`：`rust` job 新增 **Tauri 宿主门禁**（`src-tauri` 是**独立** workspace，原先所有 `cargo --workspace` 步骤**都不会编译它** ⇒ M-02 的 240 行宿主代码从未被任何 CI 步骤编译过一次，「crates 全绿」不等于宿主能编译）+ **Tauri 依赖审计**（`cargo-deny` 原只覆盖根 workspace，不覆盖宿主的 Tauri 依赖树）
+- `.github/workflows/build.yml`：新增**前端门禁**（`npm ci` / `typecheck` / `lint` / `test`）。M-03 的 `tsc`/`eslint`/`vitest` 此前记为「实跑全绿」但**无任何 CI 步骤运行过它们**——「前端有测试，但测试从不运行」
+- 新增 `_bump_version_rust_ts.cjs`：原 `_bump_version.mjs` 白名单不含 `crates/` `src/` `src-tauri/` `index.html` `vite.config.ts` `eslint.config.js` ⇒ 每次升版静默漂移。本脚本按精确匹配 + 打印实际命中执行，不匹配即 `exit 1`，且幂等可重跑
+
+### 重构 (refactor)
+- 按 200 行门禁拆分：`crates/sm-core/src/window_state.rs`（175 行，纯数据/边界判定）拆出 `window_state_io.rs`（73 行，文件读写）；`src-tauri/src/main.rs`（240→105 行，仅宿主装配）拆出 `window_state_host.rs`（97 行，状态与快照）与 `window_state_io.rs`（185 行，恢复/防抖/事件）
+
+### 测试 (test)
+- `crates/sm-core/tests/window_state_test.rs`：新增 6 条回归断言（最大化标记往返、多显示器可见性、空列表不判定为可见、重复保存）。⚠️ 旧用例只测 `from_json` 能读出 `isMaximized: true`，**从未验证宿主是否真的写入 true** ⇒ 死字段全绿通过
+- `src/ipc/contract.test.ts`：新增 4 条（宿主未注入时的 `isHostReady`、三态原样透传、违反不变量的载荷必须抛错、`subscribeEvent` 死开关回归）
+
+### 文档 (docs)
+- 审查报告：`docs/code_review/code-review-2026-10-17-round11.md`（9 项：严重 3 / 重要 5 / 一般 1，全部已修复；安全审查 0 项新增）
+- `docs/tasks.md`：新增 §4「代码审查与安全性审查（v1.8.168 · 第 11 轮）」，M-01~M-05 状态按本轮实跑结论更新
+
+### 已知限制 (known)
+- ⚠️ **本轮改动未经 `cargo fmt` / `clippy` / `build` / `test` 实跑**：本机无 Rust 工具链（`C:\Users\admin\.cargo` 不存在）且无 Windows SDK。Rust 侧改动已过「编码审计 + 行数门禁 + 括号/结构人工核对」，但**语法与运行时有效性未验证**——首次 CI 运行（新增的 Tauri 宿主门禁）即为真正的判定点
+- ⚠️ `src-tauri/Cargo.lock` 尚未入库（本机无工具链无法生成），故宿主门禁暂用 `cargo build` 而非 `--locked`；生成后须立即提交并改回
 
 ## [1.8.167] - 2026-10-15
 

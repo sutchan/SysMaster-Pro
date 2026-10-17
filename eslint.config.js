@@ -1,4 +1,4 @@
-// eslint.config.js v1.8.167
+// eslint.config.js v1.8.168
 // ESLint 扁平配置（M-03 门禁：`eslint .` 清零）。
 import js from '@eslint/js';
 import globals from 'globals';

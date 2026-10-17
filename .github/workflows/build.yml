@@ -119,6 +119,64 @@ jobs:
         # 应补 deny.toml 固化白名单，避免上游许可证变更突然阻断 CI。
         uses: EmbarkStudios/cargo-deny-action@v2
 
+      # ------------------------------------------------------------------
+      # Tauri 宿主门禁（v1.8.168 新增 · 第 11 轮审查 C-4）
+      #
+      # src-tauri/Cargo.toml 声明了自己的 [workspace]，**不是**本 workspace 的
+      # 成员 ⇒ 上面所有 `cargo --workspace` 步骤都**不会**编译 src-tauri。
+      # 在补上本段之前，M-02 的 240 行宿主代码（含托盘、单实例、窗口恢复、
+      # 防抖线程）从未被任何 CI 步骤编译过一次——「crates 全绿」并不代表
+      # 宿主能编译，更不代表它能启动。
+      #
+      # 依赖审计同理只覆盖根 workspace，不覆盖宿主的 Tauri 依赖树。
+      # ------------------------------------------------------------------
+      - name: Tauri host gates (src-tauri)
+        shell: pwsh
+        working-directory: src-tauri
+        run: |
+          cargo fmt --all --check
+          cargo clippy --all-targets -- -D warnings
+          # ⚠️ 此处**故意不用** --locked：src-tauri/Cargo.lock 尚未入库
+          # （M-02 落地时本机无 Rust 工具链，无法生成）。加 --locked 会让
+          # 首次运行直接失败。待本机或本地跑通一次 `cargo build` 生成后，
+          # 应立即提交该锁文件并把本行改回 `--locked`——与根 workspace 对齐。
+          cargo build
+          if (Test-Path Cargo.lock) {
+            Write-Host "src-tauri/Cargo.lock 已生成，请提交以启用 --locked"
+          }
+
+      - name: Tauri host dependency audit
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: src-tauri/Cargo.toml
+
+      # ------------------------------------------------------------------
+      # 前端门禁（v1.8.168 新增 · 第 11 轮审查 C-5）
+      #
+      # M-03 落地了 src/ 与 package.json，tasks.md 记为「tsc / eslint / vitest
+      # 全绿（2026-10-16 实跑）」，但**没有任何 CI 步骤跑过它们**——
+      # flutter job 只做 Dart 门禁，rust job 只做 Rust 门禁。
+      # 即「前端有测试，但测试从不运行」。本段把三条命令接入 CI。
+      # 放在 rust job：其 checkout 已就绪，只需补 Node。
+      # ------------------------------------------------------------------
+      - name: Set up Node (frontend gates)
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Frontend typecheck
+        run: npm run typecheck
+
+      - name: Frontend lint
+        run: npm run lint
+
+      - name: Frontend tests
+        run: npm run test
+
   # --------------------------------------------------------------------------
   # Dart / Flutter 工作区门禁（现役可发布实现）
   # --------------------------------------------------------------------------

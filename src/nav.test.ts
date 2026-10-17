@@ -1,4 +1,4 @@
-// src/nav.test.ts v1.8.167
+// src/nav.test.ts v1.8.168
 // 导航数据契约测试（M-03）：锁定 18 条路由与 10 项顶级导航口径。
 import { describe, expect, it } from 'vitest';
 import { PATHS, TOP_NAV } from './nav';

@@ -1,4 +1,4 @@
-// src/ipc/contract.ts v1.8.167
+// src/ipc/contract.ts v1.8.168
 // IPC 契约层（M-04）：invoke 命令面 + event 事件面的 TS 类型定义。
 // 约定（rust-migration-plan §13.3）：
 // - 命令名 snake_case，与 lib/services/*_io.dart 的采集服务调用面一一映射；

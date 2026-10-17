@@ -276,7 +276,7 @@ sysmaster-rs/
 - [x] 用户拍板 §2 / §10 决策项（✅ 2026-10-15：Tauri 2 + React 18/TS/Vite、一次性重写、Zustand）。
 - [x] 在 `docs/ROADMAP.md` 新增 Rust 迁移正式条目（R-13，🔵 进行中）。
 - [x] 在 `docs/tasks.md` 新增迁移任务分解（§0，M-01~M-24，**任务进度唯一来源**）。
-- [🟡] P0 脚手架（M-01~M-05）：`crates/` workspace 四 crate 已建立（M-01）；Rust 版 CI 门禁已落地于 `.github/workflows/build.yml` 的 `rust` job（fmt / clippy / build / test / cargo-deny，与 `flutter` job 双栈并行）；⛔ **本机无 Rust 工具链，`cargo clippy/fmt/test` 尚未实跑**，M-01 未验证；`src/`（M-03）与 `src-tauri/`（M-02）未开工。
+- [🟡] P0 脚手架（M-01~M-05）（2026-10-16 更新，进度唯一来源见 `docs/tasks.md §0`）：**Rust 工具链已就绪**（cargo/rustc 1.99.0 stable-x86_64-pc-windows-msvc），`cargo fmt --check` 与 `cargo clippy -- -D warnings` **本地实跑全绿**，⛔ `cargo test` 卡本机缺 Windows SDK（安装进行中）；M-03 前端骨架**已完成**（tsc/ESLint/vitest/vite build 四门禁全绿）；M-04 IPC 契约双侧落盘；M-05 窗口状态核心 + 宿主接线落盘；M-02 Tauri 宿主骨架（conf/capabilities/main.rs）落盘待链接验证；CI `rust` job（fmt / clippy / build / test / cargo-deny，与 `flutter` job 双栈并行）已就位。
 
 ---
 

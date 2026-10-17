@@ -1,4 +1,4 @@
-// src/routes.tsx v1.8.167
+// src/routes.tsx v1.8.168
 // 路由表（M-03）：18 条路由占位，与 lib/screens 的 10 个顶级导航屏
 // + 子页一一对应（M-15 接线保活路由）。路径数据见 src/nav.ts。
 import type { RouteObject } from 'react-router-dom';
