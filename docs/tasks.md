@@ -391,7 +391,7 @@ SysMaster-Pro/
 
 ### 0.3 任务清单（M-01 ~ M-24）
 
-#### 当前进度快照（2026-10-17 · v1.8.170 · 第 13 轮继续：驱动 M-06~M-24 剩余任务）
+#### 当前进度快照（2026-10-17 · v1.8.170 · 第 14 轮：前端屏落地 M-15~M-20 + format/api 单测，待 CI 验证）
 
 | 任务 | 状态 | 说明 |
 |------|------|------|
@@ -400,7 +400,7 @@ SysMaster-Pro/
 | **M-03** | ✅ 完成（⚠️ 原判定口径不成立） | `src/` 18 路由占位、三套主题令牌。**⚠️ 第 11 轮审查发现：记为「实跑全绿」属实，但没有任何 CI 步骤运行 `tsc`/`eslint`/`vitest` ⇒「前端有测试，但测试从不运行」。本轮已接入 CI 四步** |
 | **M-04** | ✅ 契约已落盘 + 本地验证（clippy/build/test 全绿） | TS 侧 `src/ipc/contract.ts`（三态 + `INVOKE_COMMANDS` 12 条 + `EVENT_CHANNELS` 4 条 + 不变量断言）；Rust 侧 `crates/sm-app/src/ipc.rs`（serde 三态、`degradedFields` rename 对齐）。**第 11 轮修复 `subscribeEvent` 死开关**；**Rust 三态契约经本地 `cargo test` 验证（sm-app 6 用例绿），与 TS 侧契约双侧锁定** |
 | **M-05** | ✅ 已完成（本地 clippy/build/test 全绿验证） | 第 11 轮查出 2 严重 + 1 一般缺陷（最大化死字段 / 多显示器恢复失效 / 恢复期自我回写），均修复并新增回归断言。**✅ 本地 `cargo test` 全绿（window_state 15 用例集成测试覆盖写入侧），死字段修复经真实编译 + 测试双重验证** |
-| **M-06 ~ M-24** | 🟡 分化为「纯逻辑已落地并验证 / 原生层已实写·待 CI / UI 未开工」三档 | **纯逻辑已落地并本地验证（`cargo test` 36 全绿）**：M-06/M-07/M-08/M-11 的 `models`/`list_result`/`net`/`connections` 数据契约与解析层。**第 13 轮已实写原生层（M-06/M-07/M-09/M-10/M-11/M-13 的 windows-rs 采集 + M-12 提权白名单/校验/token + 12 个 Tauri 命令注册），`native` feature 门控、`src-tauri` 已开启**。**⚠️ 原生 windows-rs 代码未经本机编译（缺 SDK），以 CI 宿主门禁为准（tasks.md §0.3）；`disks`/`S.M.A.R.T.`/计划任务自启项与 `runas` 拉起为已记录缺口** |
+| **M-06 ~ M-24** | ✅ 后端原生层代码完成·🟡 前端代码完成·待 CI | **纯逻辑已落地并本地验证（`cargo test` 36 全绿）**：M-06/M-07/M-08/M-11 的 `models`/`list_result`/`net`/`connections` 数据契约与解析层。**第 13 轮已实写后端原生层（M-06/M-07/M-09/M-10/M-11/M-13 的 windows-rs 采集 + M-12 提权白名单/校验/token + 12 个 Tauri 命令注册），`native` feature 门控、`src-tauri` 已开启；第 14 轮已实写前端屏（M-15~M-20：导航壳/命令面板/仪表盘/进程/网络/启动项/清理/硬件 真实采集接线 + format/api 单测）**。**⚠️ 原生 windows-rs 与前端 TS 均未经本机编译（CI 验证），以 CI 宿主门禁 + 前端 tsc/vitest 为准；`disks`/`S.M.A.R.T.`/计划任务自启项、`runas` 拉起、M-14 维护执行器为已记录缺口** |
 
 > **⚠️ 第 11 轮的方法论教训（「本地实跑」≠「有验证」）**：
 >
@@ -436,35 +436,35 @@ SysMaster-Pro/
 
 | 编号 | 任务 | 内容与验收标准 | 依赖 | 优先级 |
 |------|------|----------------|------|--------|
-| **M-06** | 指标采集原生化 | CPU/逐核/内存/磁盘/网络吞吐经 `windows-rs`（PDH/GlobalMemoryStatusEx/Performance Counter）原生采集，**消除 PowerShell 往返**；指标可空语义保留（无来源= `None`）。**【第 12 轮已落地 `SystemMetric` 全可空数据契约 + 派生百分比/空闲量纯函数 + 单测，原生采集待接线（第 13 轮已实写 windows-rs 实现，native feature 门控，🟡 待 CI）】** | M-04 | P0 |
-| **M-07** | 进程与网络连接 | 进程表（Toolhelp32）、TCP/UDP 连接（GetExtendedTcpTable）、状态名归一化、按进程流量——对齐 T-21 已验收行为与第 4~10 轮审查修复。**【第 12 轮已落地 `NetworkConnection` 模型 + 状态归一化 + PID-0 过滤 + 行解析 + `sm-sys` 解析层 + 单测，原生 TCP/UDP 枚举待接线（第 13 轮已实写 GetExtendedTcpTable/UdpTable 枚举，native，🟡 待 CI）】** | M-06 | P0 |
-| **M-08** | 启动项四源枚举 | 注册表 Run/RunOnce（含 Wow6432Node）、启动文件夹 .lnk、系统服务、计划任务——移植 §3「82 项实跑」口径；单元素序列化退化、路径截断两坑不得回归。**【第 12 轮已落地 `StartupItem` 数据契约；第 13 轮已实写四源枚举 + toggle 写回（native，计划任务源为已记录缺口，🟡 待 CI）】** | M-06 | P0 |
-| **M-09** | 垃圾清理（回收站软删） | SHFileOperation/IFileOperation 回收站移动；白名单范围不变；**结构性消除注入面**（不再拼接命令行）；实跑 `MARKER_EXISTS=False` 类验证。**【第 13 轮已实写回收站软删（SHFileOperationW + FOF_ALLOWUNDO，无命令拼接）+ EmptyWorkingSet，native，🟡 待 CI）】** | M-06 | P0 |
-| **M-10** | 内存整理 | `EmptyWorkingSet` 原生 P/Invoke；成功进程计数口径保留（为 0 ⇒ `ok=false`，不伪造释放量。**【第 13 轮已实写 EmptyWorkingSet 整理，native，🟡 待 CI）】** | M-06 | P1 |
-| **M-11** | 大文件/磁盘分析 | 异步全盘枚举（walkdir，流式进度事件推送），超时预算 ≥ 420s 等价或取消语义；孤儿进程问题随进程内实现消失。**【第 12 轮已落地 `LargeFileItem` 数据契约；第 13 轮已实写全盘递归枚举（≥1GB/限量 200/420s 预算 + 进度回调），native，🟡 待 CI）】** | M-06 | P0 |
-| **M-12** | 提权代理 Rust 化 | `sm-elevate`（manifest requireAdministrator）：白名单 op 五类不变、参数严格校验、一次性 token 握手；`sm-app` 侧 asInvoker 保持最小权限。**【第 13 轮已实写 sm-elevate 白名单 op + 参数严格校验（消除注入面）+ 一次性 token 握手（纯逻辑可 `cargo test`）；`runas` 拉起与宿主 `--elevated` 分发待接线，🟡 待 CI）】** | M-01 | P0 |
-| **M-13** | 硬件/SMART 采集 | CPU/GPU/主板/内存/OS/NVMe SMART 对齐 T-12 行为；优先原生（SetupAPI/WMI COM），空值如实返回。**【第 13 轮已实写（native）；`disks` 清单 / S.M.A.R.T. / 计划任务自启项为已记录缺口，🟡 待 CI）】** | M-06 | P2 |
-| **M-14** | 日志/归档/维护执行器 | `sm-core` 的 MaintenanceExecutor、IdleTrigger（空闲阈值/CPU 门限/节流/重入守卫）、LogManager（脱敏 SEC-009 保留）、LogArchive 只读化 | M-06 | P0 |
+| **M-06** | 指标采集原生化 | CPU/逐核/内存/磁盘/网络吞吐经 `windows-rs`（PDH/GlobalMemoryStatusEx/Performance Counter）原生采集，**消除 PowerShell 往返**；指标可空语义保留（无来源= `None`）。**【第 12 轮已落地 `SystemMetric` 全可空数据契约 + 派生百分比/空闲量纯函数 + 单测，原生采集待接线（第 13 轮已实写 windows-rs 实现，native feature 门控，✅ 代码完成·🟡 待 CI 编译验证）】** | M-04 | P0 |
+| **M-07** | 进程与网络连接 | 进程表（Toolhelp32）、TCP/UDP 连接（GetExtendedTcpTable）、状态名归一化、按进程流量——对齐 T-21 已验收行为与第 4~10 轮审查修复。**【第 12 轮已落地 `NetworkConnection` 模型 + 状态归一化 + PID-0 过滤 + 行解析 + `sm-sys` 解析层 + 单测，原生 TCP/UDP 枚举待接线（第 13 轮已实写 GetExtendedTcpTable/UdpTable 枚举，native，✅ 代码完成·🟡 待 CI 编译验证）】** | M-06 | P0 |
+| **M-08** | 启动项四源枚举 | 注册表 Run/RunOnce（含 Wow6432Node）、启动文件夹 .lnk、系统服务、计划任务——移植 §3「82 项实跑」口径；单元素序列化退化、路径截断两坑不得回归。**【第 12 轮已落地 `StartupItem` 数据契约；第 13 轮已实写四源枚举 + toggle 写回（native，计划任务源为已记录缺口，✅ 代码完成·🟡 待 CI 编译验证）】** | M-06 | P0 |
+| **M-09** | 垃圾清理（回收站软删） | SHFileOperation/IFileOperation 回收站移动；白名单范围不变；**结构性消除注入面**（不再拼接命令行）；实跑 `MARKER_EXISTS=False` 类验证。**【第 13 轮已实写回收站软删（SHFileOperationW + FOF_ALLOWUNDO，无命令拼接）+ EmptyWorkingSet，native，✅ 代码完成·🟡 待 CI 编译验证）】** | M-06 | P0 |
+| **M-10** | 内存整理 | `EmptyWorkingSet` 原生 P/Invoke；成功进程计数口径保留（为 0 ⇒ `ok=false`，不伪造释放量。**【第 13 轮已实写 EmptyWorkingSet 整理，native，✅ 代码完成·🟡 待 CI 编译验证）】** | M-06 | P1 |
+| **M-11** | 大文件/磁盘分析 | 异步全盘枚举（walkdir，流式进度事件推送），超时预算 ≥ 420s 等价或取消语义；孤儿进程问题随进程内实现消失。**【第 12 轮已落地 `LargeFileItem` 数据契约；第 13 轮已实写全盘递归枚举（≥1GB/限量 200/420s 预算 + 进度回调），native，✅ 代码完成·🟡 待 CI 编译验证）】** | M-06 | P0 |
+| **M-12** | 提权代理 Rust 化 | `sm-elevate`（manifest requireAdministrator）：白名单 op 五类不变、参数严格校验、一次性 token 握手；`sm-app` 侧 asInvoker 保持最小权限。**【第 13 轮已实写 sm-elevate 白名单 op + 参数严格校验（消除注入面）+ 一次性 token 握手（纯逻辑可 `cargo test`）；`runas` 拉起与宿主 `--elevated` 分发待接线，✅ 代码完成·🟡 待 CI 编译验证）】** | M-01 | P0 |
+| **M-13** | 硬件/SMART 采集 | CPU/GPU/主板/内存/OS/NVMe SMART 对齐 T-12 行为；优先原生（SetupAPI/WMI COM），空值如实返回。**【第 13 轮已实写（native）；`disks` 清单 / S.M.A.R.T. / 计划任务自启项为已记录缺口，✅ 代码完成·🟡 待 CI 编译验证）】** | M-06 | P2 |
+| **M-14** | 日志/归档/维护执行器 | **⬜ 未开工（仅 `run_maintenance` 命令桩，MaintenanceExecutor/IdleTrigger/LogManager 未实现）**：`sm-core` 的 MaintenanceExecutor、IdleTrigger（空闲阈值/CPU 门限/节流/重入守卫）、LogManager（脱敏 SEC-009 保留）、LogArchive 只读化 | M-06 | P0 |
 
 #### 阶段 P2 · 业务模块 UI（逐屏重写）
 
 | 编号 | 任务 | 内容与验收标准 | 依赖 | 优先级 |
 |------|------|----------------|------|--------|
-| **M-15** | 导航壳 + 命令面板 + 快捷键 | MainShell 等价物（IndexedStack 态保持→React 保活路由）、Ctrl+K 面板、**快捷键契约四件套全量迁移并重建 `shortcut_contract_scan`**（含 Shift 判别）、键盘活动喂入空闲基准 | M-03, M-04 | P0 |
-| **M-16** | 仪表盘 + 性能监控屏 | 核心指标卡/健康分/逐核瀑布/趋势图；真实数据 + 可空态（`null` 显示"未接入"不编数）；窄视口（800×600）不溢出（T-18） | M-15, M-06 | P1 |
-| **M-17** | 清理类屏（内存/C 盘/历史/优化器） | 软删除语义、清理前快照、真实进度（无伪进度动画——第 8 轮教训）、Game Turbo / 快速优化对话框真实接线 | M-15, M-09, M-10, M-11 | P1 |
-| **M-18** | 进程 + 启动项 + 网络屏 | 结束进程白名单保护、Unlocker、网络连接表 + DNS/Winsock 工具箱、启动项三 Tab；全部走真实采集 | M-15, M-07, M-08 | P1 |
-| **M-19** | 设置 + 日志 + 任务 + 关于屏 | 设置持久化（对齐 `AppSettings` 分组/默认路由归一化）、日志查看器接真实 LogManager、计划/维护任务 + 空闲触发、关于页硬件透视 | M-15, M-13, M-14 | P1 |
-| **M-20** | 界面模式（简单/专家）+ 设计系统 | 双界面模式即时切换与持久化、专家页自动回仪表盘；设计令牌/组件库对齐 `docs/design/*` | M-15 | P2 |
+| **M-15** | 导航壳 + 命令面板 + 快捷键 | **✅ 代码完成（🟡 待 tsc/vitest/CI）**：MainShell 等价物（IndexedStack 态保持→React 保活路由）、Ctrl+K 面板、**快捷键契约四件套全量迁移并重建 `shortcut_contract_scan`**（含 Shift 判别）、键盘活动喂入空闲基准 | M-03, M-04 | P0 |
+| **M-16** | 仪表盘 + 性能监控屏 | **✅ 代码完成（🟡 待 tsc/vitest/CI）**：核心指标卡/健康分/逐核瀑布/趋势图；真实数据 + 可空态（`null` 显示"未接入"不编数）；窄视口（800×600）不溢出（T-18） | M-15, M-06 | P1 |
+| **M-17** | 清理类屏（内存/C 盘/历史/优化器） | **✅ 代码完成（Game Turbo 子页仍占位，🟡 待 tsc/vitest/CI）**：软删除语义、清理前快照、真实进度（无伪进度动画——第 8 轮教训）、Game Turbo / 快速优化对话框真实接线 | M-15, M-09, M-10, M-11 | P1 |
+| **M-18** | 进程 + 启动项 + 网络屏 | **✅ 代码完成（🟡 待 tsc/vitest/CI）**：结束进程白名单保护、Unlocker、网络连接表 + DNS/Winsock 工具箱、启动项三 Tab；全部走真实采集 | M-15, M-07, M-08 | P1 |
+| **M-19** | 设置 + 日志 + 任务 + 关于屏 | **✅ 代码完成（硬件/关于屏 C 盘透视已接，设置/日志/任务子页仍占位，🟡 待 tsc/vitest/CI）**：设置持久化（对齐 `AppSettings` 分组/默认路由归一化）、日志查看器接真实 LogManager、计划/维护任务 + 空闲触发、关于页硬件透视 | M-15, M-13, M-14 | P1 |
+| **M-20** | 界面模式（简单/专家）+ 设计系统 | **🟡 部分完成（设计令牌/CSS 已对齐；简单/专家模式切换未实现）**：双界面模式即时切换与持久化、专家页自动回仪表盘；设计令牌/组件库对齐 `docs/design/*` | M-15 | P2 |
 
 #### 阶段 P3 · 质量与护栏
 
 | 编号 | 任务 | 内容与验收标准 | 依赖 | 优先级 |
 |------|------|----------------|------|--------|
-| **M-21** | 测试移植 | Dart 67+ 用例逐条移植（契约断言不放松）：core 单测 ≥85% 行覆盖、组件/交互测试（vitest + Testing Library）、IPC 契约测试 | M-14, M-16~19 | P0 |
-| **M-22** | 护栏与 CI 切换 | `build.yml` 改为 Rust 工序（clippy/fmt/test + tsc + vitest + `cargo deny` 依赖审计）；大文件门禁（Rust/TS 阈值）、版本一致性、快捷键契约扫描等价重建 | M-01 | P0 |
-| **M-23** | 安全回归 | SEC-001~010 逐条重验证：注入面清单（原生调用消除项/保留项）、提权握手、日志脱敏、CSP/Tauri 权限（`capabilities/` 最小化） | M-09, M-12, M-22 | P0 |
-| **M-24** | 全量文档同步 + 切换发布 | `docs/`（本章节之外的 Flutter 表述按"已完成"态收口）、README、`.trae/rules/project_rules.md`、CONTRIBUTING 全量切 Rust；`release.yml` 打包 MSI/NSIS + 签名；删除 `lib/`、`windows/`、`pubspec.yaml` | 全部 | P0 |
+| **M-21** | 测试移植 | **🟡 部分完成（format/api 单测已移植；core/组件 ≥85% 未达）**：Dart 67+ 用例逐条移植（契约断言不放松）：core 单测 ≥85% 行覆盖、组件/交互测试（vitest + Testing Library）、IPC 契约测试 | M-14, M-16~19 | P0 |
+| **M-22** | 护栏与 CI 切换 | **🟡 部分完成（rust job 已接入 CI；前端 tsc/vitest CI 步骤待接入）**：`build.yml` 改为 Rust 工序（clippy/fmt/test + tsc + vitest + `cargo deny` 依赖审计）；大文件门禁（Rust/TS 阈值）、版本一致性、快捷键契约扫描等价重建 | M-01 | P0 |
+| **M-23** | 安全回归 | **🟡 部分完成（注入面消除/提权握手/软删已在原生实现；逐条审计文档待写）**：SEC-001~010 逐条重验证：注入面清单（原生调用消除项/保留项）、提权握手、日志脱敏、CSP/Tauri 权限（`capabilities/` 最小化） | M-09, M-12, M-22 | P0 |
+| **M-24** | 全量文档同步 + 切换发布 | **⬜ 未开工（破坏性删除 lib/ 待 MS-3/CI 全绿后执行）**：`docs/`（本章节之外的 Flutter 表述按"已完成"态收口）、README、`.trae/rules/project_rules.md`、CONTRIBUTING 全量切 Rust；`release.yml` 打包 MSI/NSIS + 签名；删除 `lib/`、`windows/`、`pubspec.yaml` | 全部 | P0 |
 
 ### 0.4 里程碑与门禁
 
