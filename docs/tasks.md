@@ -2,7 +2,7 @@
 
 **文档版本**: 1.8.169（审查基准；与产品版本对齐）  
 **更新日期**: 2026-10-17  
-**最后更新时间戳**: 2026-10-17 (UTC+8)　·　本次更新（第 12 轮）：**✅ 修正「本机无 Rust 工具链」误记**——`cargo`/`rustc` 1.99.0 实际位于 `C:\Users\Admin\.cargo\bin`（历轮"第 N 次确认不存在"均因未查该路径而误判）；但本机仍缺 Windows SDK（`kernel32.lib` 缺失 ⇒ MSVC 链接 `LNK1181`），**`cargo test` 本地无法运行**，仅 `clippy -D warnings`/`fmt --check`/`build` 可本地验证 ⇒ **第 12 轮原"cargo test 21 用例全绿 / M-01~M-05 全部达标"声明作废（未链接即声称通过，违反如实红线）**。随后落地 Rust 侧数据契约与系统层纯逻辑（M-06/M-07/M-08/M-11 核心），详见 §0.3 与 §4  
+**最后更新时间戳**: 2026-10-17 (UTC+8)　·　**第 13 轮继续（驱动 M-06~M-24 剩余任务）**：第 12 轮工具链订正 + 第 13 轮早些时候作废虚假 cargo test 声明均已完成；`cargo`/`rustc` 1.99.0 位于 `C:\Users\Admin\.cargo\bin`（仅未入 PATH）。**验证边界（铁律）**：本机缺 Windows SDK（`kernel32.lib`→LNK1181），`cargo test` 对**任何** workspace 均无法本地运行；本地仅 `clippy -D warnings`/`fmt --check`/`build` 可验证。`src-tauri` 与所有依赖 windows-rs 的 crate 连 `cargo build` 也需 SDK ⇒ **M-06~M-24 的原生层与 Tauri 宿主无法本地编译/测试，仅能写代码 + 等 CI 闭合**；仅 TS/React 前端可本地 `tsc`/`vitest` 验证。详见 §0.3 与 §4  
 **项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；🟡 **Rust 重构进行中（0/24 归档）**——技术栈 **Rust + Tauri 2 + React/TS**（一次性重写），任务拆分见 **§0（M-01~M-24，唯一进行中任务来源）**。✅ **第 11 轮治理（2026-10-17，v1.8.168）**：**首次审查 Rust 侧新增的 1461 行**（`crates/` `src/` `src-tauri/`），查出 **M-05 窗口状态的两个功能从未生效过**（「最大化」是死字段 / 多显示器位置恢复必然失效）+ **两个「从未被验证」的代码库**（`src-tauri` 因独立 workspace 从未被任何 CI 步骤编译过；前端测试从未被任何 CI 步骤运行过）+ 1 项接口版「死开关」，共 9 项全部已修复。**安全审查 0 项新增**。详见 §4
 
 > **🔴 第 11 轮审查（2026-10-17，审于 v1.8.167）头号发现：M-05 窗口状态的两个功能从未生效过，而 `cargo fmt`/`clippy`/`build` 全绿**
@@ -391,7 +391,7 @@ SysMaster-Pro/
 
 ### 0.3 任务清单（M-01 ~ M-24）
 
-#### 当前进度快照（2026-10-17 · v1.8.169 · 第 12 轮：本地工具链已验证）
+#### 当前进度快照（2026-10-17 · v1.8.169 · 第 13 轮继续：驱动 M-06~M-24 剩余任务）
 
 | 任务 | 状态 | 说明 |
 |------|------|------|
@@ -400,7 +400,7 @@ SysMaster-Pro/
 | **M-03** | ✅ 完成（⚠️ 原判定口径不成立） | `src/` 18 路由占位、三套主题令牌。**⚠️ 第 11 轮审查发现：记为「实跑全绿」属实，但没有任何 CI 步骤运行 `tsc`/`eslint`/`vitest` ⇒「前端有测试，但测试从不运行」。本轮已接入 CI 四步** |
 | **M-04** | ✅ 契约已落盘 + 本地 clippy/build 验证；测试待 CI | TS 侧 `src/ipc/contract.ts`（三态 + `INVOKE_COMMANDS` 12 条 + `EVENT_CHANNELS` 4 条 + 不变量断言）；Rust 侧 `crates/sm-app/src/ipc.rs`（serde 三态、`degradedFields` rename 对齐）。**第 11 轮修复 `subscribeEvent` 死开关**；**第 12 轮：Rust 三态契约经本地 `cargo build`/`clippy` 验证，与 TS 侧契约双侧锁定（`cargo test` 待 CI，`sm-app 6 用例` 原"本地绿"作废）** |
 | **M-05** | ✅ 已完成（本地 clippy/build；测试待 CI） | 第 11 轮查出 2 严重 + 1 一般缺陷（最大化死字段 / 多显示器恢复失效 / 恢复期自我回写），均修复并新增回归断言。**✅ 第 12 轮：死字段修复经本地 `cargo build`/`clippy` 真实编译验证；`cargo test` 因缺 SDK 本地无法运行，写入侧覆盖须待 CI（原"本地 cargo test 全绿"作废）** |
-| **M-06 ~ M-24** | 🟡 系统层核心已落地（第 12 轮） | **M-06/M-07/M-08/M-11 数据契约与纯逻辑核心已落地并经本地 clippy/build 验证**：`sm-core` 新增 `models`（SystemMetric 全可空 + GB/MB/GHz 字段名对齐 Dart）/ `list_result`（采集列表「如实」三态）/ `net`（连接状态归一化 + PID-0 过滤 + 行解析，锁定第 4/5 轮缺陷）；`sm-sys` 新增 `connections` 解析层（喂样本可测）。**`cargo clippy -D warnings` / `fmt --check` 本地 0 差异；`cargo test` 因缺 SDK 本地无法运行，用例数（21→36）与测试达标须待 CI 闭合（原"36 用例全绿"作废）**。**原生采集接线（windows-rs/PowerShell）与逐屏 UI（M-15~M-20）仍待续**。MS-1 出口验证以 CI 为准 |
+| **M-06 ~ M-24** | 🟡 分化为「纯逻辑已落地 / 原生层未开工 / UI 未开工」三档（第 13 轮继续） | **纯逻辑已落地（本地 clippy/build 验证，测试待 CI）**：M-06/M-07/M-08/M-11 的 `models`/`list_result`/`net`/`connections` 数据契约与解析层。**⚠️ 原生采集接线（M-06/M-07/M-09/M-10/M-11/M-12/M-13 的 windows-rs/PowerShell 实采）与 Tauri 宿主（M-02）本机不可编译（缺 SDK，连 `build` 也失败）⇒ 仅能写代码、待 CI 闭合**。逐屏 UI（M-15~M-20）、测试移植（M-21）、护栏/CI 切换（M-22）、安全回归（M-23）、文档切换（M-24）均未开工。**`cargo test` 因缺 SDK 本地无法运行，用例数（21→36）与全部 Rust 测试达标须待 CI**（原"36 用例全绿"作废）。MS-1 出口验证以 CI 为准 |
 
 > **⚠️ 第 11 轮的方法论教训（「本地实跑」≠「有验证」）**：
 >
@@ -438,13 +438,13 @@ SysMaster-Pro/
 |------|------|----------------|------|--------|
 | **M-06** | 指标采集原生化 | CPU/逐核/内存/磁盘/网络吞吐经 `windows-rs`（PDH/GlobalMemoryStatusEx/Performance Counter）原生采集，**消除 PowerShell 往返**；指标可空语义保留（无来源= `None`）。**【第 12 轮已落地 `SystemMetric` 全可空数据契约 + 派生百分比/空闲量纯函数 + 单测，原生采集待接线】** | M-04 | P0 |
 | **M-07** | 进程与网络连接 | 进程表（Toolhelp32）、TCP/UDP 连接（GetExtendedTcpTable）、状态名归一化、按进程流量——对齐 T-21 已验收行为与第 4~10 轮审查修复。**【第 12 轮已落地 `NetworkConnection` 模型 + 状态归一化 + PID-0 过滤 + 行解析 + `sm-sys` 解析层 + 单测，原生 TCP/UDP 枚举待接线】** | M-06 | P0 |
-| **M-08** | 启动项四源枚举 | 注册表 Run/RunOnce（含 Wow6432Node）、启动文件夹 .lnk、系统服务、计划任务——移植 §3「82 项实跑」口径；单元素序列化退化、路径截断两坑不得回归。**【第 12 轮已落地 `StartupItem` 数据契约】** | M-06 | P1 |
+| **M-08** | 启动项四源枚举 | 注册表 Run/RunOnce（含 Wow6432Node）、启动文件夹 .lnk、系统服务、计划任务——移植 §3「82 项实跑」口径；单元素序列化退化、路径截断两坑不得回归。**【第 12 轮已落地 `StartupItem` 数据契约】** | M-06 | P0 |
 | **M-09** | 垃圾清理（回收站软删） | SHFileOperation/IFileOperation 回收站移动；白名单范围不变；**结构性消除注入面**（不再拼接命令行）；实跑 `MARKER_EXISTS=False` 类验证 | M-06 | P0 |
 | **M-10** | 内存整理 | `EmptyWorkingSet` 原生 P/Invoke；成功进程计数口径保留（为 0 ⇒ `ok=false`，不伪造释放量） | M-06 | P1 |
-| **M-11** | 大文件/磁盘分析 | 异步全盘枚举（walkdir，流式进度事件推送），超时预算 ≥ 420s 等价或取消语义；孤儿进程问题随进程内实现消失。**【第 12 轮已落地 `LargeFileItem` 数据契约】** | M-06 | P1 |
+| **M-11** | 大文件/磁盘分析 | 异步全盘枚举（walkdir，流式进度事件推送），超时预算 ≥ 420s 等价或取消语义；孤儿进程问题随进程内实现消失。**【第 12 轮已落地 `LargeFileItem` 数据契约】** | M-06 | P0 |
 | **M-12** | 提权代理 Rust 化 | `sm-elevate`（manifest requireAdministrator）：白名单 op 五类不变、参数严格校验、一次性 token 握手；`sm-app` 侧 asInvoker 保持最小权限 | M-01 | P0 |
 | **M-13** | 硬件/SMART 采集 | CPU/GPU/主板/内存/OS/NVMe SMART 对齐 T-12 行为；优先原生（SetupAPI/WMI COM），空值如实返回 | M-06 | P2 |
-| **M-14** | 日志/归档/维护执行器 | `sm-core` 的 MaintenanceExecutor、IdleTrigger（空闲阈值/CPU 门限/节流/重入守卫）、LogManager（脱敏 SEC-009 保留）、LogArchive 只读化 | M-06 | P1 |
+| **M-14** | 日志/归档/维护执行器 | `sm-core` 的 MaintenanceExecutor、IdleTrigger（空闲阈值/CPU 门限/节流/重入守卫）、LogManager（脱敏 SEC-009 保留）、LogArchive 只读化 | M-06 | P0 |
 
 #### 阶段 P2 · 业务模块 UI（逐屏重写）
 
@@ -475,9 +475,11 @@ SysMaster-Pro/
 | **MS-3 全功能** | M-15~M-21 | 18 路由全接入、openspec 13 spec Scenario 逐条对齐、测试全绿且核心覆盖 ≥85% |
 | **MS-4 发布** | M-22~M-24 | CI 全绿、安全报告更新、Flutter 代码移除、v2.0.0 发布（**重构发布按 SemVer 升 MAJOR**） |
 
-> **里程碑状态（2026-10-17 · 第 12 轮，第 13 轮修正 cargo test 谎报）**：**MS-1 骨架** ✅ 完成（M-01~M-05 本地 `clippy`/`fmt`/`build` 验证；`cargo test` 因缺 Windows SDK（`kernel32.lib`→LNK1181）本地无法运行，须待 CI 闭合，含第 11 轮死字段修复）；**MS-2 系统层** 🟡 进行中（M-06/M-07/M-08/M-11 数据契约与纯逻辑核心已落地并验证，原生采集接线待续）；**MS-3 / MS-4** ⬜ 未开始。阶段出口不满足不得进入下一阶段。
+> **里程碑状态（2026-10-17 · 第 13 轮继续）**：**MS-1 骨架** ✅ 代码已落盘（M-01~M-05 本地 `clippy`/`fmt`/`build` 验证；`cargo test` 因缺 Windows SDK 本地无法运行，须待 CI 闭合，含第 11 轮死字段修复）—**按 §0.2 完成门禁（须 `cargo test` 绿）尚未完全达成，暂记 ✅代码/⬜验证**；**MS-2 系统层** 🟡 进行中（M-06/M-07/M-08/M-11 纯逻辑核心已落地并验证；**原生采集接线因缺 SDK 本机不可编译，仅能写代码待 CI**）；**MS-3 / MS-4** ⬜ 未开始。阶段出口不满足不得进入下一阶段。
 
 > **进度追踪**：每完成一个 M 任务，在本表状态列更新为 ✅ 并在 `tasks-done.md` 追加记录；阶段出口不满足不得进入下一阶段。
+
+> **⚠️ 第 13 轮继续·剩余任务可行性（铁律）**：M-01~M-05 与 M-06/M-07/M-08/M-11 的**纯逻辑**已落盘并经本地 `clippy`/`fmt`/`build` 验证，但 `cargo test`（须链接测试 exe）因本机缺 Windows SDK（`kernel32.lib`→LNK1181）**任何 workspace 都无法本地运行** ⇒ 严格按 §0.2 完成门禁（须 `cargo test` 绿）它们**尚未完全达成**，暂记「✅代码/⬜验证」，不提前移入 `tasks-done.md`。**原生层（M-06/M-07/M-09/M-10/M-11/M-12/M-13 的 windows-rs 实采）与 Tauri 宿主（M-02）连 `cargo build` 也需 SDK ⇒ 本机完全不可编译**，只能写代码 + 等 CI（`windows-latest` 自带 SDK）闭合；逐屏 UI（M-15~M-20）属 TS/React，可本地 `tsc`/`vitest` 验证。故「完成 M-06~M-24」无法在本会话内闭环 + 本地验证，须分批推进并以 CI 结论为准。
 
 ### 0.5 与既有任务的关系
 
