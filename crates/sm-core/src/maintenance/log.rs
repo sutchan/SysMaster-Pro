@@ -1,4 +1,4 @@
-//! crates/sm-core/src/maintenance/log.rs v1.8.171
+//! crates/sm-core/src/maintenance/log.rs v1.8.172
 //!
 //! 日志脱敏（LogManager, SEC-009）与归档只读索引（LogArchive）。纯逻辑、无 IO。
 

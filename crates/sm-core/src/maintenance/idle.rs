@@ -1,4 +1,4 @@
-//! crates/sm-core/src/maintenance/idle.rs v1.8.171
+//! crates/sm-core/src/maintenance/idle.rs v1.8.172
 //!
 //! 空闲触发器（M-14）：纯函数判定「是否应触发维护」。
 //! 时间以参数注入（禁直接读系统时钟），便于单测；CPU 门限 + 重入守卫 + 单调性保护。

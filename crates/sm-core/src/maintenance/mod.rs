@@ -1,4 +1,4 @@
-//! crates/sm-core/src/maintenance/mod.rs v1.8.171
+//! crates/sm-core/src/maintenance/mod.rs v1.8.172
 //!
 //! 维护编排（M-14）：`MaintenanceExecutor`（注入式探针 + 重入守卫）、
 //! `MaintenanceAction`（与 IPC `action` 字符串对齐）。

@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/maintenance_probe.rs v1.8.171
+//! crates/sm-sys/src/maintenance_probe.rs v1.8.172
 //!
 //! M-14 接线：把本 crate 的原生清理 / 整理实现适配为 sm-core `MaintenanceProbe`，
 //! 供 `MaintenanceExecutor` 以注入方式调用（执行器本身不触平台，便于单测）。

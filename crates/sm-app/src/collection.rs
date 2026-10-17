@@ -1,4 +1,4 @@
-//! crates/sm-app/src/collection.rs v1.8.171
+//! crates/sm-app/src/collection.rs v1.8.172
 //!
 //! 采集用例门面（M-06~M-14 命令的业务编排）：把 `sm-sys` 原生采集结果映射为
 //! `PlatformCall<T>` 三态，供 Tauri 宿主 `#[tauri::command]` 直接返回。

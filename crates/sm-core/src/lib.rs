@@ -1,4 +1,4 @@
-//! crates/sm-core/src/lib.rs v1.8.171
+//! crates/sm-core/src/lib.rs v1.8.172
 //!
 //! SysMaster-Pro **核心层**：数据契约（models）、`AppState`、采样调度、维护编排、
 //! 空闲触发器（IdleTrigger）、维护执行器（MaintenanceExecutor，注入式探针）。
