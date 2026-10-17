@@ -3,6 +3,15 @@ name = "sm-elevate"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-description = "SysMaster-Pro 提权代理：替代 windows/elevated_helper（C++），白名单 op 与一次性 token 握手保持兼容"
+description = "SysMaster-Pro 提权代理：白名单 op + 参数校验 + 一次性 token 握手（M-12）"
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+# windows-rs 仅在 native feature 下引入，避免根 workspace 纯 crate 编译需 SDK。
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_UI_Shell",
+], optional = true }
+
+[features]
+native = ["dep:windows"]

@@ -11,6 +11,7 @@
 
 mod window_state_host;
 mod window_state_io;
+mod commands;
 
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -99,6 +100,21 @@ fn main() {
                 _ => {}
             }
         })
+        // M-06~M-14：注册 12 个采集/维护命令（实现见 `commands` 模块）。
+        .invoke_handler(tauri::generate_handler![
+            commands::collect_metrics,
+            commands::list_processes,
+            commands::query_process_name,
+            commands::list_connections,
+            commands::list_startup_items,
+            commands::toggle_startup_item,
+            commands::clean_junk,
+            commands::trim_memory,
+            commands::list_large_files,
+            commands::probe_network_latency,
+            commands::collect_hardware,
+            commands::run_maintenance,
+        ])
         .run(tauri::generate_context!())
         .expect("SysMaster-Pro 宿主启动失败");
 }

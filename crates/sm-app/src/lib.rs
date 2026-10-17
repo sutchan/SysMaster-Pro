@@ -12,6 +12,7 @@
 /// crate 名占位常量（M-01 骨架锚点）。
 pub const CRATE_NAME: &str = "sm-app";
 
+pub mod collection;
 pub mod ipc;
 
 pub use ipc::{PlatformCall, PlatformCallStatus, EVENT_CHANNELS, INVOKE_COMMANDS};

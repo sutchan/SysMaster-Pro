@@ -144,6 +144,135 @@ pub struct LargeFileItem {
     pub is_selected: bool,
 }
 
+/// 进程条目（对齐 `lib/models/process.dart` ProcessInfo）。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProcessInfo {
+    pub pid: i64,
+    pub name: String,
+    /// 实时 CPU 占用百分比（M-07 采两轮差值，未测得为 `None`）。
+    #[serde(default)]
+    pub cpu_percent: Option<f64>,
+    /// 工作集（MB），未测得为 `None`（缺键 ≠ 零）。
+    #[serde(default)]
+    pub working_set_mb: Option<f64>,
+    /// 是否系统/受保护进程（结束操作需白名单保护）。
+    #[serde(default)]
+    pub is_system: bool,
+}
+
+/// PID → 进程名实时复核结果（M-07 `query_process_name`）。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProcessNameQuery {
+    pub pid: i64,
+    pub name: String,
+}
+
+/// 硬件透视 + S.M.A.R.T.（对齐 `lib/models/hardware.dart`）。
+///
+/// S.M.A.R.T. 温度/健康当前无可靠跨厂商原生来源，恒为 `None`（未接入），
+/// 由 [`crate::models::HardwareInfo::smart`] 承载，缺测不得伪装。
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HardwareInfo {
+    pub cpu_name: String,
+    pub cpu_physical_cores: u32,
+    pub cpu_logical_cores: u32,
+    #[serde(rename = "ramTotalGB")]
+    pub ram_total_gb: f64,
+    pub gpu_name: String,
+    pub motherboard: String,
+    pub disks: Vec<DiskInfo>,
+    pub smart: Option<SmartInfo>,
+}
+
+/// 单块磁盘的容量与（若可测）S.M.A.R.T. 概要。
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DiskInfo {
+    pub model: String,
+    pub mount: String,
+    #[serde(rename = "totalGB")]
+    pub total_gb: f64,
+    #[serde(rename = "usedGB")]
+    pub used_gb: f64,
+    pub health: Option<DiskHealth>,
+}
+
+/// 磁盘健康（S.M.A.R.T. 派生，未接入为 `None`）。
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DiskHealth {
+    pub life_left_percent: Option<f64>,
+    pub temperature_c: Option<f64>,
+    pub status: String,
+}
+
+/// 整机 S.M.A.R.T. 汇总（NVMe/SSD 寿命与健康），未接入为 `None`。
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SmartInfo {
+    pub nvme_health_percent: Option<f64>,
+    pub temperature_c: Option<f64>,
+    pub status: String,
+}
+
+/// 内存整理结果（M-09 `trim_memory`，对齐 `MaintenanceResult` 内存分支口径）。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TrimResult {
+    pub trimmed_count: i64,
+    pub failed_count: i64,
+    /// 释放的工作集（MB），成功进程回收前后差值之和。
+    pub freed_mb: f64,
+    pub message: String,
+}
+
+/// 垃圾清理结果（M-09 `clean_junk`，回收站软删）。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CleanResult {
+    pub file_count: i64,
+    pub cleaned_bytes: u64,
+    /// 实际清理的分类标签清单（白名单：系统 Temp / 浏览器缓存 / WinUpdate 下载）。
+    pub categories: Vec<String>,
+    pub message: String,
+}
+
+/// 网络延迟测速结果（M-06/M-10 `probe_network_latency`）。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LatencyResult {
+    pub target: String,
+    pub ping_ms: Option<i64>,
+    pub message: String,
+}
+
+/// 启动项开关结果（M-08 `toggle_startup_item`）。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StartupToggleResult {
+    pub id: String,
+    pub enabled: bool,
+    pub ok: bool,
+    pub message: String,
+}
+
+/// 维护动作结果（M-14 `run_maintenance`，对齐 Dart `MaintenanceResult` 纯逻辑口径）。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MaintenanceResult {
+    pub action: String,
+    pub ok: bool,
+    pub detail: String,
+    /// 累计释放量（内存 GB / 磁盘 GB 分别计数，与 Dart 同口径）。
+    #[serde(rename = "freedRamGB")]
+    pub freed_ram_gb: f64,
+    #[serde(rename = "freedDiskGB")]
+    pub freed_disk_gb: f64,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

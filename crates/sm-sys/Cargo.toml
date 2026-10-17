@@ -7,3 +7,27 @@ description = "SysMaster-Pro 系统交互层：Windows 采集（优先 windows-r
 
 [dependencies]
 sm-core = { path = "../sm-core" }
+# 纯依赖（不引入 Windows SDK），仅用于时间戳格式化等。
+chrono = "0.4"
+# windows-rs 原生采集：feature 门控 `native`，仅宿主（src-tauri）开启，
+# 以保证根 workspace 纯 crate 仍可用本地 clippy/fmt 验证（无需 Windows SDK）。
+# ⚠️ 以下 feature 清单按 windows 0.62 整理；若 CI 报「未知 feature」须对应调整。
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_System_SystemInformation",
+  "Win32_System_Memory",
+  "Win32_System_Threading",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_ProcessStatus",
+  "Win32_System_IO",
+  "Win32_System_Registry",
+  "Win32_NetworkManagement_IpHelper",
+  "Win32_Networking_WinSock",
+  "Win32_UI_Shell",
+  "Win32_Security",
+  "Win32_Storage_FileSystem",
+], optional = true }
+
+[features]
+# 原生采集开关：宿主开启后启用 windows-rs 实采；关闭时所有函数返回 unavailable/failed。
+native = ["dep:windows"]

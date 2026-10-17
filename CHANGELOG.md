@@ -3,6 +3,11 @@
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
 ## [Unreleased] - 2026-10-17
+## [1.8.170] - 2026-10-17
+
+### 新增 (feat)
+- **【第 13 轮】Rust 系统交互层原生采集接入（M-06~M-14 骨架 + windows-rs 实采）**：`crates/sm-sys` 新增 `native` feature 门控的 windows-rs 采集模块（metrics / process / connections_native / startup / cleanup / large_file / hardware），覆盖 12 个 IPC 采集命令；`crates/sm-app` 新增 `collection` 用例门面把 sm-sys 结果映射为 `PlatformCall<T>` 三态；`src-tauri` 注册全部 12 个 `#[tauri::command]`。`native` 关闭时纯库 crate 仍可本地 `clippy`/`fmt` 验证；feature 开启（宿主）经 windows-rs 实采。⚠️ 代码未经本机编译（缺 Windows SDK），API 签名/feature 名以 CI（windows-latest 自带 SDK）结论为准；硬件 `disks` 清单 / S.M.A.R.T. 与计划任务自启项暂为已记录缺口
+
 ## [1.8.169] - 2026-10-17
 
 ### 修复 (fix)

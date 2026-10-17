@@ -12,7 +12,7 @@ build = "build.rs"
 # 独立 workspace 自身即根，需自带 workspace.package 供 `*.workspace = true` 继承
 # （版本权威同根 workspace：scripts/check_version_consistency.mjs 统一校验）。
 [workspace.package]
-version = "1.8.169"
+version = "1.8.170"
 edition = "2021"
 rust-version = "1.77"
 
@@ -23,6 +23,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sm-app = { path = "../crates/sm-app" }
 sm-core = { path = "../crates/sm-core" }
+# 原生采集层：宿主开启 `native` feature 启用 windows-rs（纯库 crate 默认不开启，以保留
+# 根 workspace 本地 clippy/fmt 可验证性）。windows 版本与宿主锁一致（0.62）。
+sm-sys = { path = "../crates/sm-sys", features = ["native"] }
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
