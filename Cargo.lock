@@ -153,7 +153,7 @@ dependencies = [
 
 [[package]]
 name = "sm-app"
-version = "1.8.168"
+version = "1.8.169"
 dependencies = [
  "serde",
  "serde_json",
@@ -163,19 +163,20 @@ dependencies = [
 
 [[package]]
 name = "sm-core"
-version = "1.8.168"
+version = "1.8.169"
 dependencies = [
+ "serde",
  "serde_json",
  "tempfile",
 ]
 
 [[package]]
 name = "sm-elevate"
-version = "1.8.168"
+version = "1.8.169"
 
 [[package]]
 name = "sm-sys"
-version = "1.8.168"
+version = "1.8.169"
 dependencies = [
  "sm-core",
 ]

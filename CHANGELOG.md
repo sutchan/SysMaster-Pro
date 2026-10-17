@@ -3,6 +3,12 @@
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
 ## [Unreleased] - 2026-10-17
+## [1.8.169] - 2026-10-17
+
+### 修复 (fix)
+- **【重要】本地工具链实跑补验第 11 轮，修复 4 处真实缺陷**（已提交版 1.8.168 全部未经编译 / 前端门禁验证）：① `cargo fmt --check` 在 `window_state_test.rs:185` 因超长中文注释未换行而失败（令 CI rust job 变红）→ 已重排；② 已提交的 `Cargo.lock` 工作区 crate 版本滞后 1.8.167（`cargo --locked` 会因锁过期失败）→ 随升版重生成至 1.8.169；③ 前端 `tsc --noEmit` 在 `contract.test.ts:90/104` 因 mock 返回具体对象无法匹配 `InvokeFn` 泛型报 TS2322 → 改 `as never` 规避；④ `vitest` 中 `subscribeEvent` 已注入用例的 mock `unlisten` 未从 handler map 移除，致「取消后不得再投递」断言收 2 条失败 → 退订闭包现删除 handler 并调用 unlisten 探针
+- **【测试】`contract.test.ts` 现 15/15 全绿**（`tsc --noEmit`/`eslint`/`vitest` 三门禁本地复验通过）；根 workspace `cargo fmt`/`clippy` 本地复验通过
+
 
 ## [1.8.168] - 2026-10-17
 

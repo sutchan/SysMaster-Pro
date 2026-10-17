@@ -22,7 +22,7 @@ members = [
 # 版本权威仍是 pubspec.yaml（Dart 侧为当前唯一可发布产物，release.yml 按它校验 tag）。
 # M-01 引入本 workspace 后产生了第二个版本权威，两者一度静默漂移到 1.8.166/1.8.167，
 # 现已纳入 scripts/check_version_consistency.mjs 统一校验，此处对齐权威源。
-version = "1.8.168"
+version = "1.8.169"
 edition = "2021"
 rust-version = "1.77"
 
