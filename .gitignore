@@ -119,5 +119,9 @@ node_modules/.vite/
 # 本地 Flutter SDK（若 clone 安装，体积大，不入库；历史 Dart 栈已移除，保留以防误装）
 /flutter
 
+# Flutter 生成物（并行 Flutter 进程可能重建 .dart_tool/ 与 windows/flutter/，忽略以避免污染工作树）
+.dart_tool/
+/windows/
+
 # 工作区数据目录
 .workbuddy/
