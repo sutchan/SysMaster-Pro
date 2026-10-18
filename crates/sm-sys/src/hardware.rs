@@ -32,10 +32,6 @@ pub fn collect_hardware() -> Result<HardwareInfo, String> {
 
 #[cfg(feature = "native")]
 fn collect_hardware_native() -> Result<HardwareInfo, String> {
-    use windows::Win32::System::SystemInformation::{
-        GetLogicalProcessorInformation, GetSystemInfo, LOGICAL_PROCESSOR_RELATIONSHIP, SYSTEM_INFO,
-    };
-
     let cpu_name = reg_string(
         "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
         "ProcessorNameString",
@@ -66,7 +62,8 @@ fn collect_hardware_native() -> Result<HardwareInfo, String> {
 #[cfg(feature = "native")]
 fn cpu_cores() -> (u32, u32) {
     use windows::Win32::System::SystemInformation::{
-        GetLogicalProcessorInformation, SYSTEM_LOGICAL_PROCESSOR_INFORMATION,
+        GetLogicalProcessorInformation, GetSystemInfo, LOGICAL_PROCESSOR_RELATIONSHIP, SYSTEM_INFO,
+        SYSTEM_LOGICAL_PROCESSOR_INFORMATION,
     };
     // 先看逻辑总数。
     let mut si = SYSTEM_INFO::default();
@@ -107,7 +104,7 @@ fn cpu_cores() -> (u32, u32) {
 
 #[cfg(feature = "native")]
 fn ram_total_gb() -> f64 {
-    use windows::Win32::System::Memory::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+    use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
     let mut mem = MEMORYSTATUSEX::default();
     mem.dwLength = std::mem::size_of::<MEMORYSTATUSEX>() as u32;
     if unsafe { GlobalMemoryStatusEx(&mut mem).is_err() } {
@@ -186,12 +183,12 @@ fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<String> {
         RegOpenKeyExW(
             HKEY_LOCAL_MACHINE,
             PCWSTR::from_raw(wide(&full).as_ptr()),
-            0,
+            None,
             KEY_READ,
             &mut key,
         )
-        .is_err()
-    } {
+    } != 0
+    {
         return None;
     }
     let mut buf = [0u16; 1024];
@@ -209,7 +206,7 @@ fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<String> {
     unsafe {
         let _ = RegCloseKey(key);
     };
-    if r.is_err() {
+    if r != 0 {
         return None;
     }
     let chars = (len as usize / 2).min(buf.len());
@@ -219,7 +216,7 @@ fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<String> {
 #[cfg(feature = "native")]
 fn subkey_names(sub: &str) -> Option<Vec<String>> {
     use windows::core::PCWSTR;
-    use windows::Win32::Foundation::PWSTR;
+    use windows::core::PWSTR;
     use windows::Win32::System::Registry::{
         RegCloseKey, RegEnumKeyExW, RegOpenKeyExW, HKEY_LOCAL_MACHINE, KEY_READ,
     };
@@ -229,12 +226,12 @@ fn subkey_names(sub: &str) -> Option<Vec<String>> {
         RegOpenKeyExW(
             HKEY_LOCAL_MACHINE,
             PCWSTR::from_raw(wide(sub).as_ptr()),
-            0,
+            None,
             KEY_READ,
             &mut key,
         )
-        .is_err()
-    } {
+    } != 0
+    {
         return None;
     }
     let mut out = Vec::new();
@@ -246,7 +243,7 @@ fn subkey_names(sub: &str) -> Option<Vec<String>> {
             RegEnumKeyExW(
                 key,
                 idx,
-                PWSTR(name_buf.as_mut_ptr()),
+                Some(PWSTR(name_buf.as_mut_ptr())),
                 &mut name_len,
                 None,
                 None,
@@ -254,7 +251,7 @@ fn subkey_names(sub: &str) -> Option<Vec<String>> {
                 None,
             )
         };
-        if r.is_err() {
+        if r != 0 {
             break;
         }
         idx += 1;

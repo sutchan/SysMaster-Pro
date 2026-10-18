@@ -120,7 +120,7 @@ fn connections_native() -> Result<Vec<NetworkConnection>, String> {
                 &mut size,
                 false,
                 AF_INET.0 as u32,
-                UDP_TABLE_OWNER_PID_ALL,
+                UDP_TABLE_OWNER_PID,
                 0,
             )
         } == 0
