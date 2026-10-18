@@ -6,7 +6,7 @@
   "description": "SysMaster-Pro - Windows 系统性能监控与智能优化工具",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "node scripts/export-site.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
