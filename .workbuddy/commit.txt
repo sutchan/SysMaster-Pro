@@ -1,0 +1,11 @@
+fix: 快捷操作 i18n 化 + 硬编码 Colors 迁移主题 token (v1.8.76)
+
+P2: quick_actions 移除 4 处 labelZh 硬编码中文，接入现有 gen-l10n key
+（oneClickOptimize/memoryOptimizer/cDriveCleaner/systemInfo）；降级文案不再
+显示过时「敬请期待」；消除 onNavigate! 可空断言。
+
+P3: 硬编码 Colors 迁移主题 token——error/success/warning/info 映射到
+colorScheme/ExtraTokens，onSurfaceVariant/outlineVariant 替换灰阶与图表网格。
+涉及 cleanup_history/log_viewer/c_drive_cleaner/performance_optimizer 屏幕与 chart_widget。
+
+Signed-off-by: CodeBuddy <agent@sapiens.ai>
