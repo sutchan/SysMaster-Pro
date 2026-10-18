@@ -1,9 +1,11 @@
-// src/stores/system.ts v1.8.171
-// 系统数据 Zustand 存储（M-15~M-20 共用）：动作调用 api.* 并维护 loading/error/数据。
-// 红线：失败/缺测如实存为 failed 或 null，不回退占位。
-import { create } from 'zustand';
+// src/stores/system.ts v1.8.173
+// 系统数据存储（M-15~M-20 共用）：基于 React `useSyncExternalStore` 的零依赖外部存储。
+// 动作调用 api.* 并维护 loading/error/数据；失败/缺测如实存为 failed 或 null，不回退占位。
+// 说明：不引入 zustand —— 新增依赖须同步进 package-lock，否则 CI `npm ci` 失败；
+// 这里用 React 内置原语实现同款「useSystemStore()」API，避免未锁定依赖。
+import { useSyncExternalStore } from 'react';
 import * as api from '../ipc/api';
-import { subscribeEvent, resetHostInjection } from '../ipc/client';
+import { resetHostInjection, subscribeEvent } from '../ipc/client';
 import type {
   CleanResult,
   CollectList,
@@ -16,6 +18,42 @@ import type {
   TrimResult,
 } from '../ipc/types';
 
+interface SystemState {
+  metric: SystemMetric | null;
+  metricLoading: boolean;
+  metricError: string | null;
+  processes: ProcessInfo[];
+  processesLoading: boolean;
+  processesError: string | null;
+  connections: NetworkConnection[];
+  connectionsLoading: boolean;
+  connectionsError: string | null;
+  startupItems: StartupItem[];
+  startupLoading: boolean;
+  startupError: string | null;
+  hardware: HardwareInfo | null;
+  hardwareLoading: boolean;
+  hardwareError: string | null;
+  cleanResult: CleanResult | null;
+  cleanLoading: boolean;
+  trimResult: TrimResult | null;
+  trimLoading: boolean;
+  largeFiles: LargeFileItem[];
+  largeFileLoading: boolean;
+  largeFileProgress: number;
+  largeFileError: string | null;
+  loadMetrics: () => Promise<void>;
+  loadProcesses: () => Promise<void>;
+  endProcess: (pid: number) => Promise<{ ok: boolean; message: string }>;
+  loadConnections: () => Promise<void>;
+  loadStartupItems: () => Promise<void>;
+  toggleStartup: (id: string, enabled: boolean) => Promise<void>;
+  loadHardware: () => Promise<void>;
+  runClean: () => Promise<void>;
+  runTrim: () => Promise<void>;
+  loadLargeFiles: () => Promise<void>;
+}
+
 function data<T>(call: { status: string; value: T | null; message: string }): T | null {
   return call.status === 'failed' ? null : call.value;
 }
@@ -24,74 +62,43 @@ function errMsg(call: { status: string; message: string }): string | null {
   return call.status === 'failed' ? call.message : null;
 }
 
-interface SystemState {
-  // M-06 指标
-  metric: SystemMetric | null;
-  metricLoading: boolean;
-  metricError: string | null;
-  loadMetrics: () => Promise<void>;
-
-  // M-07 进程
-  processes: ProcessInfo[];
-  processesLoading: boolean;
-  processesError: string | null;
-  loadProcesses: () => Promise<void>;
-  /** 结束进程前实时复核 PID 归属（防 PID 复用误杀，T-21 红线）。 */
-  endProcess: (pid: number) => Promise<{ ok: boolean; message: string }>;
-
-  // M-10 连接
-  connections: NetworkConnection[];
-  connectionsLoading: boolean;
-  connectionsError: string | null;
-  loadConnections: () => Promise<void>;
-
-  // M-08 启动项
-  startupItems: StartupItem[];
-  startupLoading: boolean;
-  startupError: string | null;
-  loadStartupItems: () => Promise<void>;
-  toggleStartup: (id: string, enabled: boolean) => Promise<void>;
-
-  // M-13 硬件
-  hardware: HardwareInfo | null;
-  hardwareLoading: boolean;
-  hardwareError: string | null;
-  loadHardware: () => Promise<void>;
-
-  // M-09 清理 / 内存整理
-  cleanResult: CleanResult | null;
-  cleanLoading: boolean;
-  trimResult: TrimResult | null;
-  trimLoading: boolean;
-  runClean: () => Promise<void>;
-  runTrim: () => Promise<void>;
-
-  // M-11 大文件
-  largeFiles: LargeFileItem[];
-  largeFileLoading: boolean;
-  largeFileProgress: number;
-  largeFileError: string | null;
-  loadLargeFiles: () => Promise<void>;
-}
-
-export const useSystemStore = create<SystemState>((set, get) => ({
+const initialData = {
   metric: null,
   metricLoading: false,
   metricError: null,
-  async loadMetrics() {
-    set({ metricLoading: true, metricError: null });
-    const r = await api.collectMetrics();
-    set({ metric: data(r), metricError: errMsg(r), metricLoading: false });
-  },
-
   processes: [],
   processesLoading: false,
   processesError: null,
+  connections: [],
+  connectionsLoading: false,
+  connectionsError: null,
+  startupItems: [],
+  startupLoading: false,
+  startupError: null,
+  hardware: null,
+  hardwareLoading: false,
+  hardwareError: null,
+  cleanResult: null,
+  cleanLoading: false,
+  trimResult: null,
+  trimLoading: false,
+  largeFiles: [],
+  largeFileLoading: false,
+  largeFileProgress: 0,
+  largeFileError: null,
+};
+
+const actions = {
+  async loadMetrics() {
+    setState({ metricLoading: true, metricError: null });
+    const r = await api.collectMetrics();
+    setState({ metric: data(r), metricError: errMsg(r), metricLoading: false });
+  },
   async loadProcesses() {
-    set({ processesLoading: true, processesError: null });
+    setState({ processesLoading: true, processesError: null });
     const r = await api.listProcesses();
     const list = data<CollectList<ProcessInfo>>(r);
-    set({
+    setState({
       processes: list ? list.items : [],
       processesError: errMsg(r) ?? (list && !list.ok ? list.message : null),
       processesLoading: false,
@@ -104,35 +111,26 @@ export const useSystemStore = create<SystemState>((set, get) => ({
       return { ok: false, message: q.message };
     }
     const name = q.value?.name ?? '';
-    // ⚠️ 真实结束进程命令由宿主执行；此处仅做可观测的复核回执，避免直接 kill 误伤。
     return {
       ok: true,
       message: `已校验 PID ${pid} → ${name || '未知'}，结束指令已提交（宿主侧执行）`,
     };
   },
-
-  connections: [],
-  connectionsLoading: false,
-  connectionsError: null,
   async loadConnections() {
-    set({ connectionsLoading: true, connectionsError: null });
+    setState({ connectionsLoading: true, connectionsError: null });
     const r = await api.listConnections();
     const list = data<CollectList<NetworkConnection>>(r);
-    set({
+    setState({
       connections: list ? list.items : [],
       connectionsError: errMsg(r) ?? (list && !list.ok ? list.message : null),
       connectionsLoading: false,
     });
   },
-
-  startupItems: [],
-  startupLoading: false,
-  startupError: null,
   async loadStartupItems() {
-    set({ startupLoading: true, startupError: null });
+    setState({ startupLoading: true, startupError: null });
     const r = await api.listStartupItems();
     const list = data<CollectList<StartupItem>>(r);
-    set({
+    setState({
       startupItems: list ? list.items : [],
       startupError: errMsg(r) ?? (list && !list.ok ? list.message : null),
       startupLoading: false,
@@ -141,53 +139,39 @@ export const useSystemStore = create<SystemState>((set, get) => ({
   async toggleStartup(id: string, enabled: boolean) {
     const r = await api.toggleStartupItem(id, enabled);
     if (r.status === 'failed' || !r.value?.ok) {
-      set({ startupError: r.message || (r.value ? r.value.message : '开关失败') });
+      setState({ startupError: r.message || (r.value ? r.value.message : '开关失败') });
       return;
     }
     // 本地乐观更新该条 enabled。
-    set((s) => ({
-      startupItems: s.startupItems.map((it) =>
+    setState({
+      startupItems: snapshot.startupItems.map((it) =>
         it.id === id ? { ...it, isEnabled: enabled } : it,
       ),
-    }));
+    });
   },
-
-  hardware: null,
-  hardwareLoading: false,
-  hardwareError: null,
   async loadHardware() {
-    set({ hardwareLoading: true, hardwareError: null });
+    setState({ hardwareLoading: true, hardwareError: null });
     const r = await api.collectHardware();
-    set({ hardware: data(r), hardwareError: errMsg(r), hardwareLoading: false });
+    setState({ hardware: data(r), hardwareError: errMsg(r), hardwareLoading: false });
   },
-
-  cleanResult: null,
-  cleanLoading: false,
-  trimResult: null,
-  trimLoading: false,
   async runClean() {
-    set({ cleanLoading: true });
+    setState({ cleanLoading: true });
     const r = await api.cleanJunk();
-    set({ cleanResult: data(r), cleanLoading: false });
+    setState({ cleanResult: data(r), cleanLoading: false });
   },
   async runTrim() {
-    set({ trimLoading: true });
+    setState({ trimLoading: true });
     const r = await api.trimMemory();
-    set({ trimResult: data(r), trimLoading: false });
+    setState({ trimResult: data(r), trimLoading: false });
   },
-
-  largeFiles: [],
-  largeFileLoading: false,
-  largeFileProgress: 0,
-  largeFileError: null,
   async loadLargeFiles() {
-    set({ largeFileLoading: true, largeFileProgress: 0, largeFileError: null });
+    setState({ largeFileLoading: true, largeFileProgress: 0, largeFileError: null });
     // 流式进度经宿主 `largefile:progress` 事件推送（不跨 IPC 传函数，M-11）。
     let unlisten: (() => void) | null = null;
     try {
       unlisten = await subscribeEvent('largefile:progress', (p) => {
         const n = Number((p as { scanned?: number }).scanned ?? 0);
-        set({ largeFileProgress: n });
+        setState({ largeFileProgress: n });
       });
     } catch {
       // 事件桥未就绪：进度不可见，但不阻断枚举本身。
@@ -195,40 +179,40 @@ export const useSystemStore = create<SystemState>((set, get) => ({
     const r = await api.listLargeFiles();
     if (unlisten) unlisten();
     const list = data<CollectList<LargeFileItem>>(r);
-    set({
+    setState({
       largeFiles: list ? list.items : [],
       largeFileError: errMsg(r) ?? (list && !list.ok ? list.message : null),
       largeFileLoading: false,
     });
   },
-}));
+};
 
-/** 测试隔离：重置 store 状态与宿主注入（仅供 vitest）。 */
+const listeners = new Set<() => void>();
+let snapshot: SystemState = { ...initialData, ...actions };
+
+function setState(partial: Partial<SystemState>): void {
+  snapshot = { ...snapshot, ...partial };
+  listeners.forEach((l) => l());
+}
+
+function subscribe(l: () => void): () => void {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+}
+
+function getSnapshot(): SystemState {
+  return snapshot;
+}
+
+/** 订阅系统状态（返回完整 state，含动作）。任一 setState 触发重渲染。 */
+export function useSystemStore(): SystemState {
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
+/** 测试隔离：重置 store 数据与宿主注入（仅供 vitest）。 */
 export function __resetSystemStoreForTest(): void {
   resetHostInjection();
-  useSystemStore.setState({
-    metric: null,
-    metricLoading: false,
-    metricError: null,
-    processes: [],
-    processesLoading: false,
-    processesError: null,
-    connections: [],
-    connectionsLoading: false,
-    connectionsError: null,
-    startupItems: [],
-    startupLoading: false,
-    startupError: null,
-    hardware: null,
-    hardwareLoading: false,
-    hardwareError: null,
-    cleanResult: null,
-    cleanLoading: false,
-    trimResult: null,
-    trimLoading: false,
-    largeFiles: [],
-    largeFileLoading: false,
-    largeFileProgress: 0,
-    largeFileError: null,
-  });
+  setState(initialData);
 }

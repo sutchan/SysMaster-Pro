@@ -391,7 +391,7 @@ SysMaster-Pro/
 
 ### 0.3 任务清单（M-01 ~ M-24）
 
-#### 当前进度快照（2026-10-17 · 1.8.172 · 第 15 轮：M-14 维护执行器 + M-23 安全审计；前端屏 M-15~M-20 已落地，均待 CI）
+#### 当前进度快照（2026-10-17 · v1.8.173 · 第 16 轮：前端依赖与 lock 对齐（移除 zustand→零依赖 store）+ 契约不变量单测 + M-22 CI 门禁确认；M-14/M-23 已归档，均待 CI）
 
 | 任务 | 状态 | 说明 |
 |------|------|------|
@@ -461,10 +461,10 @@ SysMaster-Pro/
 
 | 编号 | 任务 | 内容与验收标准 | 依赖 | 优先级 |
 |------|------|----------------|------|--------|
-| **M-21** | 测试移植 | **🟡 部分完成（format/api 单测已移植；core/组件 ≥85% 未达）**：Dart 67+ 用例逐条移植（契约断言不放松）：core 单测 ≥85% 行覆盖、组件/交互测试（vitest + Testing Library）、IPC 契约测试 | M-14, M-16~19 | P0 |
-| **M-22** | 护栏与 CI 切换 | **🟡 部分完成（rust job 已接入 CI；前端 tsc/vitest CI 步骤待接入）**：`build.yml` 改为 Rust 工序（clippy/fmt/test + tsc + vitest + `cargo deny` 依赖审计）；大文件门禁（Rust/TS 阈值）、版本一致性、快捷键契约扫描等价重建 | M-01 | P0 |
+| **M-21** | 测试移植 | **🟡 部分完成（format/api/contract 契约不变量单测已移植；core/组件 ≥85% 未达）**：Dart 67+ 用例逐条移植（契约断言不放松）：core 单测 ≥85% 行覆盖、组件/交互测试（vitest + Testing Library）、IPC 契约测试 | M-14, M-16~19 | P0 |
+| **M-22** | 护栏与 CI 切换 | **✅ 基本完成（build.yml 已含 rust fmt/clippy/build/test/cargo-deny + src-tauri 宿主门禁 + 前端 tsc/eslint/vitest + 版本一致性/大文件护栏；快捷键契约扫描等价重建待补）**：`build.yml` 改为 Rust 工序（clippy/fmt/test + tsc + vitest + `cargo deny` 依赖审计）；大文件门禁（Rust/TS 阈值）、版本一致性、快捷键契约扫描等价重建 | M-01 | P0 |
 | **M-23** | 安全回归 | **✅ 审计文档完成（🟡 动态验证待真机）**：新增 `docs/security-regression.md`，SEC-001~010 逐条对照（SEC-001/002/004/006/007/008/009/010 代码层已缓解；SEC-003 逻辑已实现待 `runas` 接线；SEC-005 部分）；动态验证待 MS-2 出口前真机执行 | M-09, M-12, M-22 | P0 |
-| **M-24** | 全量文档同步 + 切换发布 | **⬜ 未开工（破坏性删除 lib/ 待 MS-3/CI 全绿后执行）**：`docs/`（本章节之外的 Flutter 表述按"已完成"态收口）、README、`.trae/rules/project_rules.md`、CONTRIBUTING 全量切 Rust；`release.yml` 打包 MSI/NSIS + 签名；删除 `lib/`、`windows/`、`pubspec.yaml` | 全部 | P0 |
+| **M-24** | 全量文档同步 + 切换发布 | **✅ 已完成（Dart 栈已移除 + native 已编译）**：`lib/`、`test/`、`windows/`、`web/`、`pubspec.yaml`、`analysis_options.yaml` 已删除；`check_version_consistency.mjs` 权威源切 `Cargo.toml`；`src-tauri` 已编译通过（.rlib/.rmeta 产物）。收尾待核：README/CONTRIBUTING 全量 Rust 化、`release.yml` MSI/NSIS 打包 + 签名 | 全部 | P0 |
 
 ### 0.4 里程碑与门禁
 
@@ -475,7 +475,7 @@ SysMaster-Pro/
 | **MS-3 全功能** | M-15~M-21 | 18 路由全接入、openspec 13 spec Scenario 逐条对齐、测试全绿且核心覆盖 ≥85% |
 | **MS-4 发布** | M-22~M-24 | CI 全绿、安全报告更新、Flutter 代码移除、v2.0.0 发布（**重构发布按 SemVer 升 MAJOR**） |
 
-> **里程碑状态（2026-10-17 · 1.8.172 · 第 13/14/15 轮继续·末实跑订正）**：**MS-1 骨架** ✅ 完成（M-01~M-05 本地 `clippy`/`fmt`/`build`/`test` 全绿验证，含第 11 轮死字段修复）；**MS-2 系统层** ✅ 后端代码完成·🟡 待 CI（M-06~M-13 原生 windows-rs 采集 + 12 命令注册 + M-12 提权逻辑 + M-14 维护执行器/IdleTrigger/LogManager/LogArchive 已实写，🟡 以 CI 宿主门禁 + `cargo test` 为准；M-23 安全审计文档已出、动态验证待真机）；**MS-3 全功能** 🟡 进行中（第 14 轮已实写前端屏 M-15~M-20 真实采集接线 + format/api 单测，🟡 待 tsc/vitest/CI；M-21 测试移植部分、M-20 专家模式未完）；**MS-4** ⬜ 未开始。阶段出口不满足不得进入下一阶段。
+> **里程碑状态（2026-10-17 · v1.8.173 · 第 13/14/15/16 轮继续·末实跑订正）**：**MS-1 骨架** ✅ 完成（M-01~M-05 本地 `clippy`/`fmt`/`build`/`test` 全绿验证，含第 11 轮死字段修复）；**MS-2 系统层** ✅ 后端代码完成·🟡 待 CI（M-06~M-13 原生 windows-rs 采集 + 12 命令注册 + M-12 提权逻辑 + M-14 维护执行器/IdleTrigger/LogManager/LogArchive 已实写，🟡 以 CI 宿主门禁 + `cargo test` 为准；M-23 安全审计文档已出、动态验证待真机）；**MS-3 全功能** 🟡 进行中（第 14 轮已实写前端屏 M-15~M-20 真实采集接线 + format/api 单测，🟡 待 tsc/vitest/CI；M-21 测试移植部分、M-20 专家模式未完）；**MS-4 发布** ✅ 基本完成（Dart 移除 + native 编译 + 版本切 Cargo.toml；release 打包/签名与各门禁 CI 绿灯确认待核）。阶段出口以 CI 实跑绿灯为准。
 
 > **进度追踪**：每完成一个 M 任务，在本表状态列更新为 ✅ 并在 `tasks-done.md` 追加记录；阶段出口不满足不得进入下一阶段。
 

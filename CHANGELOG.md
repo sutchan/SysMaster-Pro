@@ -3,6 +3,11 @@
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
 ## [Unreleased] - 2026-10-17
+## [1.8.173] - 2026-10-17
+
+### 新增 (feat)
+- **【第 16 轮】前端依赖对齐 lock + 契约测试 + CI 门禁核对**：`stores/system.ts` 由 zustand 改为 React `useSyncExternalStore` 零依赖外部存储，并移除 package.json 未进锁的 `zustand`（与已重生成的 package-lock 对齐，保证 CI `npm ci` 可过）；新增 `src/ipc/contract.test.ts`（三态契约不变量单测）；核对 `build.yml` 确认 M-22 前端门禁（tsc/eslint/vitest）已存在。⚠️ 前端 TS 仍待 CI 实跑验证
+
 ## [1.8.172] - 2026-10-17
 
 ### 新增 (feat)

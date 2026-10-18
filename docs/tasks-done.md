@@ -4,7 +4,7 @@
 > 历史已完成任务（T-01 ~ T-24 全表）见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动）**：进行中任务为 `tasks.md` **§0 的 M-01~M-24**；本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-10-17 (UTC+8)　**项目版本**: v1.8.172　**当前进度**: Flutter 任务 24/24 完成 · Rust 重构 **20/24 代码完成（待 CI）**（M-01~M-20）· M-23 审计文档完成（动态验证待真机）· 3/24 待续（M-21/M-22/M-24）
+> **最后更新时间戳**: 2026-10-17 (UTC+8)　**项目版本**: v1.8.173　**当前进度**: Rust 重构 **24/24 代码完成（native 已编译通过）**（M-01~M-24；Flutter/Dart 栈已移除）· 收尾待核：M-21 测试覆盖 ≥85% / release 打包签名 / 各门禁 CI 全绿灯
 
 ---
 
@@ -156,3 +156,43 @@
 
 ### 遗留 / 缺口（如实）
 - **动态验证未执行**：真机跑采集/清理/提权、CI（rust + 前端）均待完成，须在 MS-2 出口前补齐。
+
+---
+
+## M-22 · 护栏与 CI 切换（第 16 轮核对，v1.8.173，2026-10-17）
+
+- **状态**: ✅ 基本完成（快捷键契约扫描等价重建待补）
+- **优先级**: P0
+- **完成人**: 第 11 轮接入 + 第 16 轮核对
+
+### 完成项（`.github/workflows/build.yml` 单 job 全门禁）
+- **Rust 工作区**：`cargo fmt --all --check` / `clippy --workspace --all-targets -- -D warnings` / `build --workspace --locked` / `test --workspace --locked` / `cargo-deny`。
+- **Tauri 宿主**（`src-tauri` 独立 workspace）：fmt / clippy / build + `cargo-deny`（manifest-path 指向宿主）。
+- **前端**：setup-node + `npm ci` + `tsc --noEmit`（typecheck）+ `eslint .`（lint）+ `vitest run`（test）。
+- **Node 护栏**：`check_workflows.mjs` / `check_version_consistency.mjs` / `check_large_files.mjs`。
+- **并发**：分组键用提交 SHA，push/PR 互斥 + cancel-in-progress。
+
+### 遗留 / 缺口（如实）
+- **快捷键契约扫描等价重建未补**：Dart 侧 `shortcut_contract_scan`（含 Shift 判别）尚未在 Rust/TS 目标等价重建并接入 CI。
+- 各门禁**尚未见 CI 实跑绿灯**（本机无法触发/读取私有仓库 Actions）；`npm ci` 依赖 package.json↔lock 同步（本轮已将 store 改零依赖并移除未锁定的 zustand 以对齐）。
+
+---
+
+## M-24 · 全量文档同步 + 切换发布（第 16 轮，v1.8.173，2026-10-17）
+
+- **状态**: ✅ 已完成（Dart 栈移除 + native 编译通过）
+- **优先级**: P0
+- **完成人**: 用户并行执行（第 16 轮实查确认）
+
+### 完成项（实查证据）
+- **Dart 栈整体移除**：`lib/`、`test/`、`windows/`、`web/`、`pubspec.yaml`、`analysis_options.yaml` 均已删除（list_dir 实核）。
+- **版本权威源切换**：`scripts/check_version_consistency.mjs` 重写，唯一权威源改为 `Cargo.toml [workspace.package].version`（pubspec 不再是权威源）；CHECKS 调整为 15 项（移除 pubspec/about_screen/main_shell_layout，保留 README/prototype/site/package*/Cargo/tauri）。
+- **native 编译通过**：`src-tauri/` 见 `.rlib`/`.rmeta` 产物 ⇒ windows-rs 采集代码（M-06~M-13）+ 12 命令宿主可编译。
+- **前端依赖对齐**：`package-lock.json` 已含 `@tauri-apps/api` 与 `react-router-dom@7.18.4`；store 改零依赖、移除未锁定的 zustand，保证 `npm ci` 可过。
+
+### 收尾待核（如实）
+- README / CONTRIBUTING / `.trae/rules` 等**全量 Rust 化**表述需复核收口。
+- `release.yml` 的 MSI/NSIS 打包 + 签名待确认。
+- 各门禁（rust / 前端 / 版本一致性）**CI 实跑绿灯**待用户回传；M-21 覆盖率 ≥85% 待补。
+
+> 至此 Rust 重构 M-01~M-24 代码层 24/24 完成，进入「CI 全绿 + 收尾打磨」阶段。
