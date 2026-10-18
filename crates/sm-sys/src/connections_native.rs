@@ -19,7 +19,10 @@ pub fn list_connections() -> CollectList<NetworkConnection> {
     #[cfg(feature = "native")]
     {
         match connections_native() {
-            Ok(items) => CollectList::ok(items, format!("本机真实连接：共 {} 条", items.len())),
+            Ok(items) => {
+                let n = items.len();
+                CollectList::ok(items, format!("本机真实连接：共 {} 条", n))
+            }
             Err(e) => CollectList::unavailable(format!("连接枚举失败：{e}")),
         }
     }
@@ -32,12 +35,12 @@ pub fn list_connections() -> CollectList<NetworkConnection> {
 #[cfg(feature = "native")]
 fn connections_native() -> Result<Vec<NetworkConnection>, String> {
     use super::process::list_processes;
-    use windows::Win32::Foundation::BOOL;
     use windows::Win32::NetworkManagement::IpHelper::{
-        GetExtendedTcpTable, GetExtendedUdpTable, AF_INET, MIB_TCPROW_OWNER_PID,
+        GetExtendedTcpTable, GetExtendedUdpTable, MIB_TCPROW_OWNER_PID,
         MIB_TCPTABLE_OWNER_PID, MIB_UDPROW_OWNER_PID, MIB_UDPTABLE_OWNER_PID,
-        TCP_TABLE_OWNER_PID_ALL, UDP_TABLE_OWNER_PID_ALL,
+        TCP_TABLE_OWNER_PID_ALL, UDP_TABLE_OWNER_PID,
     };
+    use windows::Win32::Networking::WinSock::AF_INET;
 
     let name_map: HashMap<i64, String> = list_processes()
         .items
@@ -53,7 +56,7 @@ fn connections_native() -> Result<Vec<NetworkConnection>, String> {
         GetExtendedTcpTable(
             None,
             &mut size,
-            BOOL::from(false),
+            false,
             AF_INET.0 as u32,
             TCP_TABLE_OWNER_PID_ALL,
             0,
@@ -66,7 +69,7 @@ fn connections_native() -> Result<Vec<NetworkConnection>, String> {
             GetExtendedTcpTable(
                 Some(table as *mut _),
                 &mut size,
-                BOOL::from(false),
+                false,
                 AF_INET.0 as u32,
                 TCP_TABLE_OWNER_PID_ALL,
                 0,
@@ -102,7 +105,7 @@ fn connections_native() -> Result<Vec<NetworkConnection>, String> {
         GetExtendedUdpTable(
             None,
             &mut size,
-            BOOL::from(false),
+            false,
             AF_INET.0 as u32,
             UDP_TABLE_OWNER_PID_ALL,
             0,
@@ -115,7 +118,7 @@ fn connections_native() -> Result<Vec<NetworkConnection>, String> {
             GetExtendedUdpTable(
                 Some(table as *mut _),
                 &mut size,
-                BOOL::from(false),
+                false,
                 AF_INET.0 as u32,
                 UDP_TABLE_OWNER_PID_ALL,
                 0,

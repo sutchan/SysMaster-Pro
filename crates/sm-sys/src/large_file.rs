@@ -30,14 +30,17 @@ pub fn list_large_files(progress: Option<&dyn Fn(usize)>) -> CollectList<LargeFi
     #[cfg(feature = "native")]
     {
         match list_large_files_native(progress) {
-            Ok(items) => CollectList::ok(
-                items,
-                format!(
-                    "本机大文件（>1GB）：共 {} 条（上限 {MAX_ITEMS}，超时预算 {}s）",
-                    items.len(),
-                    BUDGET.as_secs()
-                ),
-            ),
+            Ok(items) => {
+                let n = items.len();
+                CollectList::ok(
+                    items,
+                    format!(
+                        "本机大文件（>1GB）：共 {} 条（上限 {MAX_ITEMS}，超时预算 {}s）",
+                        n,
+                        BUDGET.as_secs()
+                    ),
+                )
+            }
             Err(e) => CollectList::unavailable(format!("大文件枚举失败：{e}")),
         }
     }
@@ -51,7 +54,8 @@ pub fn list_large_files(progress: Option<&dyn Fn(usize)>) -> CollectList<LargeFi
 #[cfg(feature = "native")]
 fn list_large_files_native(progress: Option<&dyn Fn(usize)>) -> Result<Vec<LargeFileItem>, String> {
     use std::os::windows::ffi::OsStrExt;
-    use windows::Win32::Storage::FileSystem::{GetDriveTypeW, DRIVE_FIXED};
+    use windows::Win32::Storage::FileSystem::GetDriveTypeW;
+    use windows::Win32::System::WindowsProgramming::DRIVE_FIXED;
 
     let start = Instant::now();
     let mut found: Vec<LargeFileItem> = Vec::new();
