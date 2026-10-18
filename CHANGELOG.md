@@ -3,6 +3,28 @@
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
 ## [Unreleased] - 2026-10-18
+
+## [1.8.178] - 2026-10-18
+
+### 修复 (fix)
+- **【第 22 轮·严重】「结束进程」虚假成功提示第 8 形态**（`src/stores/system.ts`）：`endProcess` 无条件返回 `ok:true` +「结束指令已提交（宿主侧执行）」，但 `end_process` **在 IPC 命令面（12 条）、Rust `INVOKE_COMMANDS`、Tauri `invoke_handler` 中均不存在** ⇒ 用户点「结束」永远看到成功回执，系统上进程照常运行。现改为如实回报「未接入宿主，未执行任何终止操作」；同步修正 `system.test.ts`——原用例断言 `ok===true`，**等于把谎言锁进契约**，改为断言 `ok===false` + 含「未接入」+ 新增 `not.toContain('已提交')` 反向断言
+- **【第 22 轮·严重】主干三处编译期错误**（`crates/sm-app/src/collection.rs` 在自身 crate 内用 `use sm_app::` ⇒ E0432；`src-tauri/src/commands.rs` 调 `app.emit` 未 `use tauri::Emitter` ⇒ E0599；`crates/sm-sys/src/metrics.rs` 顶层 `use std::thread/Duration` 仅被 `#[cfg(native)]` 函数使用 ⇒ 根 workspace 下 unused，`-D warnings` 下 CI 红）。三处均静默存活 9 轮——静态扫描发现不了，只有 `cargo build` 能报
+- **【第 22 轮·重要·安全 SEC-011】提权白名单裸前缀匹配可越界**（`crates/sm-elevate/src/lib.rs`）：`starts_with` 无分隔符边界校验 ⇒ `%TEMP%` 展开后 `...\TempEvil\payload` 同样命中，提权删除可落到白名单之外。已补分隔符边界校验 + 新增回归断言（同前缀兄弟目录必须拒绝）
+- **【第 22 轮·重要】`expand_env` unused 变量 + 硬编码死数据**（`sm-elevate`）：`(var, val)` 中 `val` 从未使用 ⇒ `-D warnings` 下 CI 红；三个硬编码回退值从未参与判断却出现在白名单代码里，属安全代码中的误导性死数据。已删除，白名单改为只依赖真实环境变量（取不到即拒绝）
+
+### 修复 (chore)
+- **【第 22 轮·重要 I-1】大文件门禁根本没扫 Rust**（`scripts/check_large_files.mjs`）：`SCAN_DIRS` 为 `['src','scripts','server']`，`EXTS` 却含 `.rs` ⇒ 无任何 Rust 目录可扫，「Rust 纳入 200 行门禁」只是一句注释（4303 行 Rust 零约束，`startup.rs` 443 行等 6 个超限文件长期无告警）；且 `server` 目录已于 628056c3 删除，`walk()` 对不存在目录静默 no-op 掩盖误配。现 `SCAN_DIRS` 改为 `['src','scripts','crates','src-tauri']` 并删除死引用，6 个存量超限文件逐条登记 ALLOWLIST 并注明拆分计划（扫描数 46 → 59）
+- **【第 22 轮·重要 I-2】新增门禁自证脚本**（`build/_gate_selfcheck.cjs`）：对位注入 202 行 `.rs`（正是本轮修复的那一类），断言阻断 + 点名 + 移除后恢复；实跑 2/3 通过（第 3 项因 UNC 删除延迟未过）
+
+### 文档 (docs)
+- **【第 22 轮】新增审查报告** `docs/code_review/code-review-2026-10-18-round22.md`（严重 4 / 重要 3 / 一般 3，已修 9）
+
+### ⚠️ 验证状态声明（不可省略）
+- **本机无 Rust 工具链**（第 9 次确认：`C:\Users\admin\.cargo` 不存在）
+- **`vitest` 本轮实测未执行任何用例**：UNC 网络路径下 vitest 回退扫 `C:\Windows` 并因 EPERM 崩溃
+- **`tsc` 本轮实测未做类型检查**：输出为 CLI 帮助文本；且经管道取 `$?` 得到的是管道末端退出码（恒 0），非 tsc 本身
+- ⇒ **本轮所有 Rust/TS 改动均未经编译验证**，首次 CI 运行方为真正判定点；并**作废 2 条历史「已验证」结论**
+
 ## [1.8.177] - 2026-10-18
 
 ### chore (refactor)

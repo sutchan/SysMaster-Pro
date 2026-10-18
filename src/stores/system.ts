@@ -1,4 +1,4 @@
-// src/stores/system.ts v1.8.173
+// src/stores/system.ts v1.8.178
 // 系统数据存储（M-15~M-20 共用）：基于 React `useSyncExternalStore` 的零依赖外部存储。
 // 动作调用 api.* 并维护 loading/error/数据；失败/缺测如实存为 failed 或 null，不回退占位。
 // 说明：不引入 zustand —— 新增依赖须同步进 package-lock，否则 CI `npm ci` 失败；
@@ -111,9 +111,14 @@ const actions = {
       return { ok: false, message: q.message };
     }
     const name = q.value?.name ?? '';
+    // ⚠️ v1.8.178（第 22 轮审查 S-1「虚假成功提示」第 8 形态）：
+    // 旧实现无条件返回 `ok:true` + 「结束指令已提交（宿主侧执行）」，但 IPC
+    // 命令面**根本没有结束进程命令**（INVOKE_COMMANDS 12 条中无 end_process），
+    // 即：无论点什么，界面永远显示「已提交」，而系统上什么都没发生。
+    // 现改为**如实说明能力未接入**，不谎报成功（对齐 Unlocker/Game Turbo 的既有口径）。
     return {
-      ok: true,
-      message: `已校验 PID ${pid} → ${name || '未知'}，结束指令已提交（宿主侧执行）`,
+      ok: false,
+      message: `已校验 PID ${pid} → ${name || '未知'}，但结束进程能力尚未接入宿主（无 end_process 命令），未执行任何终止操作`,
     };
   },
   async loadConnections() {

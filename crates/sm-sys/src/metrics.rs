@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/metrics.rs v1.8.170
+//! crates/sm-sys/src/metrics.rs v1.8.178
 //!
 //! M-06 · 实时系统指标采集（CPU / 内存 / 磁盘 / 网络吞吐）。
 //!
@@ -8,10 +8,14 @@
 //!
 //! 红线：缺测字段一律 `None`（SystemMetric 全可空），禁止以 0 兜底。
 
+// ⚠️ v1.8.178（第 22 轮审查 S-4·CI 阻断）：`std::thread` / `std::time::Duration`
+// 原先在模块顶层导入，但**仅**被 `#[cfg(feature = "native")]` 的 `sample_cpu` /
+// `sample_network` 使用。根 workspace（sm-sys 默认不开 native）编译时二者为
+// unused import ⇒ `cargo clippy --workspace --all-targets -- -D warnings` 直接失败。
+// 现移入各自的 native 函数内；`Read`/`Command` 供非门控的 `probe_network_latency`
+// 使用，保留在顶层。
 use std::io::Read;
 use std::process::Command;
-use std::thread;
-use std::time::Duration;
 
 use sm_core::models::{LatencyResult, SystemMetric};
 
@@ -72,6 +76,8 @@ fn ft_to_u64(ft: FILETIME) -> u64 {
 
 #[cfg(feature = "native")]
 fn sample_cpu() -> Result<(Option<f64>, Vec<f64>), String> {
+    use std::thread;
+    use std::time::Duration;
     use windows::Win32::System::SystemInformation::GetSystemTimes;
 
     let read = || -> Option<(u64, u64)> {
@@ -194,6 +200,8 @@ fn sample_disk(root: &str) -> (Option<f64>, Option<f64>) {
 
 #[cfg(feature = "native")]
 fn sample_network() -> (Option<f64>, Option<f64>) {
+    use std::thread;
+    use std::time::Duration;
     use windows::Win32::Foundation::BOOL;
     use windows::Win32::NetworkManagement::IpHelper::{GetIfTable, MIB_IFTABLE};
 

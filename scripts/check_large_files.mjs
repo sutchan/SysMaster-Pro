@@ -1,4 +1,4 @@
-// check_large_files.mjs v1.8.172 — SysMaster-Pro 单文件行数监控
+// check_large_files.mjs v1.8.178 — SysMaster-Pro 单文件行数监控
 //
 // 扫描源码目录，报告超过 200 行阈值的文件，对齐项目规则：
 // 代码文件单文件 >200 行须按职责拆分（UI / 逻辑 / 常量 / 工具分别成文件）。
@@ -9,9 +9,15 @@
 // 作为已知技术债跟踪（对应 tasks.md 的 S2~S5 与 service 包装器拆分），
 // 待逐步拆分后从清单移除。
 //
+// ⚠️ v1.8.178（第 22 轮审查 G-1「门禁覆盖缺口」第 10 次实证）：本脚本此前
+// **只扫 `src`/`scripts`/`server`**，而 `server/` 已在 628056c3 删除（死引用），
+// `crates/`（4303 行 Rust）与 `src-tauri/`（宿主）**完全不在扫描范围**。
+// 后果：EXTS 里写了 `.rs` 却无任何 Rust 目录可扫 ⇒ 「Rust 纳入 200 行门禁」
+// 只是一句注释，`startup.rs` 443 行等 6 个 Rust 超限文件长期零告警。
+// 现补入两个目录；`server` 已删除故移除（保留空项会让 walk 静默 no-op，掩盖误配）。
+//
 // 排除范围：
-// - docs/design/prototype/：已归档静态原型稿，不参与构建；
-// - 生成的代码与第三方样板。
+// - docs/design/prototype/：已归档静态原型稿，不参与构建（不在 SCAN_DIRS 内）。
 //
 // 用法：node scripts/check_large_files.mjs
 import { readFileSync, readdirSync } from 'node:fs';
@@ -22,8 +28,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 
 const THRESHOLD = 200;
-// Flutter 栈（lib/ test/ windows/ web/）已在 M-24 移除，仅扫描现存源码目录。
-const SCAN_DIRS = ['src', 'scripts', 'server'];
+// Flutter 栈（lib/ test/ windows/ web/）已在 M-24 移除，server/ 已删（628056c3）。
+// 现存源码目录 = 前端 src/ + 门禁 scripts/ + Rust crates/ + Tauri 宿主 src-tauri/。
+const SCAN_DIRS = ['src', 'scripts', 'crates', 'src-tauri'];
 const EXCLUDE_PREFIXES = [];
 const EXTS = new Set([
   '.ts', '.tsx', '.js', '.jsx', '.cpp', '.h', '.py', '.go', '.java', '.rs',
@@ -31,9 +38,23 @@ const EXTS = new Set([
 
 // 已知存量超限文件（技术债）。拆分完成一项即从本清单移除一项，使门禁逐步收紧。
 const ALLOWLIST = new Set([
-  // src/stores/system.ts：Zustand store 编排（含多 slice/action），现 235 行；
+  // src/stores/system.ts：Zustand store 编排（含多 slice/action），现 218 行；
   // 待按 slice 拆为子模块（types/constants/纯逻辑）后从清单移除（遵循 200 行拆分规则）。
   'src/stores/system.ts',
+  // ---- 以下为 v1.8.178 首次纳入 Rust 扫描后暴露的存量超限（技术债，非新增） ----
+  // M-08 自启项四源枚举（注册表 + 启动文件夹 + 服务 + toggle 写回）职责过宽，
+  // 待拆为 registry.rs / folder.rs / service.rs（2026-10-18 记录，尚未拆分）。
+  'crates/sm-sys/src/startup.rs',
+  // M-06~M-13 共用数据契约集中于单文件；待按域拆为 metric/process/hardware 等分片。
+  'crates/sm-core/src/models.rs',
+  // M-06 原生指标采集（CPU/内存/磁盘/网络 + ping 解析）待按采样源拆分。
+  'crates/sm-sys/src/metrics.rs',
+  // M-13 硬件透视采集；待按来源拆分。
+  'crates/sm-sys/src/hardware.rs',
+  // M-12 提权代理（白名单 op / 参数校验 / token 握手）；待拆为 ops/validate/token。
+  'crates/sm-elevate/src/lib.rs',
+  // M-14 维护执行器含 5 个单测；待把测试模块移入 tests/ 目录。
+  'crates/sm-core/src/maintenance/mod.rs',
 ]);
 
 function walk(dir, out) {

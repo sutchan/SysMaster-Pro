@@ -1,4 +1,4 @@
-//! crates/sm-app/src/collection.rs v1.8.172
+//! crates/sm-app/src/collection.rs v1.8.178
 //!
 //! 采集用例门面（M-06~M-14 命令的业务编排）：把 `sm-sys` 原生采集结果映射为
 //! `PlatformCall<T>` 三态，供 Tauri 宿主 `#[tauri::command]` 直接返回。
@@ -6,7 +6,7 @@
 //! 红线：缺测/失败必须如实透传为 `Failed`/`Fallback`，禁止在边界把 `None` 退化成默认值
 //! （见 `ipc.rs` §13.3）。本门面不依赖 Tauri，可独立单测。
 
-use sm_app::PlatformCall;
+use crate::PlatformCall;
 use sm_core::list_result::CollectList;
 use sm_core::models::{
     CleanResult, HardwareInfo, LargeFileItem, LatencyResult, MaintenanceResult, NetworkConnection,

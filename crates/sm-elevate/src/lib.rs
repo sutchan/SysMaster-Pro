@@ -1,4 +1,4 @@
-//! crates/sm-elevate/src/lib.rs v1.8.170
+//! crates/sm-elevate/src/lib.rs v1.8.178
 //!
 //! SysMaster-Pro **提权代理**：Rust 重写现有 `windows/elevated_helper/`（C++ 子项目）。
 //!
@@ -102,7 +102,17 @@ fn ensure_whitelisted_path(p: &str) -> Result<(), String> {
     let expanded = expand_env(p);
     let allowed = ALLOWED_PATH_PREFIXES.iter().any(|pre| {
         let pre = expand_env(pre);
-        expanded.starts_with(&pre)
+        // ⚠️ v1.8.178（第 22 轮审查 S-2·安全）：旧实现是裸 `starts_with`，
+        // 会把 `...\TempEvil\x` 误判为 `...\Temp` 之内（目录名同前缀即可越界），
+        // 违反「白名单按名称精确匹配、不得用前缀/子串匹配」的安全边界铁律。
+        // 现追加分隔符边界校验：命中前缀后，下一个字符必须是分隔符或字符串结束。
+        if !expanded.starts_with(&pre) {
+            return false;
+        }
+        match expanded.as_bytes().get(pre.len()) {
+            None => true,
+            Some(&c) => c == b'\\' || c == b'/',
+        }
     });
     if !allowed {
         return Err(format!("路径越出白名单：{p}"));
@@ -128,8 +138,12 @@ fn ensure_zero_or_one(s: &str) -> Result<(), String> {
 }
 
 fn expand_env(s: &str) -> String {
+    // ⚠️ v1.8.178（第 22 轮审查 S-3）：原实现解构出 `val` 却从不使用，
+    // 构成 `unused_variables` 告警 ⇒ `cargo clippy -- -D warnings` 直接失败（CI 红）。
+    // 且那几个硬编码回退值（`C:\Users\Admin\...`）从未参与判断，属误导性死数据——
+    // 白名单必须依赖**真实环境变量**，取不到就应拒绝而非用臆测默认值放行。
     let mut out = s.to_string();
-    for (var, val) in [("TEMP", "C:\\Users\\Admin\\AppData\\Local\\Temp"), ("WINDIR", "C:\\Windows"), ("SYSTEMDRIVE", "C:")] {
+    for var in ["TEMP", "WINDIR", "SYSTEMDRIVE"] {
         if let Ok(v) = std::env::var(var) {
             out = out.replace(&format!("%{var}%"), &v);
         }
@@ -232,5 +246,39 @@ mod tests {
         let t = issue_token();
         assert!(t.verify(&t.0));
         assert!(!t.verify("forged"));
+    }
+
+    /// v1.8.178（S-2）：白名单前缀必须做分隔符边界校验。
+    /// 仅当环境变量存在时才构造含真实前缀的用例（缺变量则跳过而非假绿）。
+    #[test]
+    fn whitelist_rejects_same_prefix_sibling_dir() {
+        let Ok(temp) = std::env::var("TEMP") else {
+            eprintln!("跳过：TEMP 未设置");
+            return;
+        };
+        // 正例：白名单目录内的子路径应放行
+        assert!(
+            validate_args(
+                WhitelistedOp::DeleteFile,
+                &[format!("{temp}\\sub\\a.tmp")]
+            )
+            .is_ok(),
+            "白名单目录内子路径应放行"
+        );
+        // 反例：同前缀兄弟目录（TempEvil）必须拒绝——旧裸 starts_with 会误放行
+        assert!(
+            validate_args(
+                WhitelistedOp::DeleteFile,
+                &[format!("{temp}Evil\\a.tmp")]
+            )
+            .is_err(),
+            "同前缀兄弟目录必须拒绝（分隔符边界）"
+        );
+        // 反例：越界到 Windows 目录必须拒绝
+        assert!(validate_args(
+            WhitelistedOp::DeleteFile,
+            &["C:\\Windows\\System32\\drivers\\etc\\hosts".into()]
+        )
+        .is_err());
     }
 }

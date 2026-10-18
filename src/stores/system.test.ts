@@ -1,4 +1,4 @@
-// src/stores/system.test.ts v1.8.174
+// src/stores/system.test.ts v1.8.178
 // 系统存储集成单测（M-21）：经注入的假 invoke 驱动 store 动作，
 // 验证三态如实落 state、缺测/失败不造数（红线）。
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -80,7 +80,9 @@ describe('useSystemStore', () => {
     expect(result.current.processesError).toBe('进程枚举失败');
   });
 
-  it('endProcess：先复核 PID 归属（query_process_name）再回执', async () => {
+  it('endProcess：复核 PID 归属，但如实回报「未接入」而非谎报已提交', async () => {
+    // ⚠️ v1.8.178（第 22 轮审查 S-1）：本用例原断言 `ok===true`，
+    // 等于**把虚假成功提示锁进了测试**。结束进程命令不存在，任何 ok=true 都是假话。
     const invoke = ((cmd: string) =>
       cmd === 'query_process_name'
         ? Promise.resolve(ok({ pid: 4242, name: 'svchost.exe' }))
@@ -91,7 +93,21 @@ describe('useSystemStore', () => {
     await act(async () => {
       out = await result.current.endProcess(4242);
     });
-    expect(out?.ok).toBe(true);
+    expect(out?.ok).toBe(false);
     expect(out?.message).toContain('svchost.exe');
+    expect(out?.message).toContain('未接入');
+    // 断言不得出现「已提交/已结束」等虚假措辞
+    expect(out?.message).not.toContain('已提交');
+  });
+
+  it('endProcess：宿主 failed 时如实透传失败原因', async () => {
+    setInvoke((() => Promise.resolve(failed('宿主 IPC 未就绪'))) as unknown as InvokeFn);
+    const { result } = renderHook(() => useSystemStore());
+    let out: { ok: boolean; message: string } | undefined;
+    await act(async () => {
+      out = await result.current.endProcess(1);
+    });
+    expect(out?.ok).toBe(false);
+    expect(out?.message).toBe('宿主 IPC 未就绪');
   });
 });
