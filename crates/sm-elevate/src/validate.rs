@@ -1,0 +1,98 @@
+//! crates/sm-elevate/src/validate.rs v1.8.179
+//!
+//! 严格校验提权参数：拒绝任意命令、越界路径、非法服务名（消除注入面，对齐 SEC-001~010）。
+//! 从原 `lib.rs` 拆分（v1.8.179，单一职责：参数校验）。
+
+use crate::ops::WhitelistedOp;
+
+/// 删除/清理白名单根目录（与 M-09 软删白名单一致；越界路径一律拒绝）。
+pub const ALLOWED_PATH_PREFIXES: &[&str] =
+    &["%TEMP%", "%WINDIR%\\Temp", "%SYSTEMDRIVE%\\Windows\\Temp"];
+
+/// 严格校验提权参数：拒绝任意命令、越界路径、非法服务名（消除注入面，对齐 SEC-001~010）。
+pub fn validate_args(op: WhitelistedOp, args: &[String]) -> Result<(), String> {
+    match op {
+        WhitelistedOp::CleanJunk | WhitelistedOp::TrimMemory => {
+            if !args.is_empty() {
+                return Err(format!("{:?} 不接受参数", op));
+            }
+            Ok(())
+        }
+        WhitelistedOp::DisableStartupItem => {
+            if args.len() != 1 {
+                return Err("DisableStartupItem 需要 1 个自启项 id".into());
+            }
+            Ok(())
+        }
+        WhitelistedOp::DeleteFile => {
+            if args.len() != 1 {
+                return Err("DeleteFile 需要 1 个路径参数".into());
+            }
+            ensure_whitelisted_path(&args[0])
+        }
+        WhitelistedOp::SetServiceStart => {
+            if args.len() != 2 {
+                return Err("SetServiceStart 需要 <服务名> <0|1>".into());
+            }
+            ensure_service_name(&args[0])?;
+            ensure_zero_or_one(&args[1])
+        }
+    }
+}
+
+fn ensure_whitelisted_path(p: &str) -> Result<(), String> {
+    if p.contains("..") {
+        return Err("路径含遍历片段（..），拒绝".into());
+    }
+    // 展开 %VAR% 前缀后须落在白名单目录下。
+    let expanded = expand_env(p);
+    let allowed = ALLOWED_PATH_PREFIXES.iter().any(|pre| {
+        let pre = expand_env(pre);
+        // ⚠️ v1.8.178（第 22 轮审查 S-2·安全）：旧实现是裸 `starts_with`，
+        // 会把 `...\TempEvil\x` 误判为 `...\Temp` 之内（目录名同前缀即可越界），
+        // 违反「白名单按名称精确匹配、不得用前缀/子串匹配」的安全边界铁律。
+        // 现追加分隔符边界校验：命中前缀后，下一个字符必须是分隔符或字符串结束。
+        if !expanded.starts_with(&pre) {
+            return false;
+        }
+        match expanded.as_bytes().get(pre.len()) {
+            None => true,
+            Some(&c) => c == b'\\' || c == b'/',
+        }
+    });
+    if !allowed {
+        return Err(format!("路径越出白名单：{p}"));
+    }
+    Ok(())
+}
+
+fn ensure_service_name(s: &str) -> Result<(), String> {
+    if !s
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    {
+        return Err(format!("非法服务名：{s}"));
+    }
+    Ok(())
+}
+
+fn ensure_zero_or_one(s: &str) -> Result<(), String> {
+    if s != "0" && s != "1" {
+        return Err(format!("仅允许 0/1，收到：{s}"));
+    }
+    Ok(())
+}
+
+fn expand_env(s: &str) -> String {
+    // ⚠️ v1.8.178（第 22 轮审查 S-3）：原实现解构出 `val` 却从不使用，
+    // 构成 `unused_variables` 告警 ⇒ `cargo clippy -- -D warnings` 直接失败（CI 红）。
+    // 且那几个硬编码回退值（`C:\Users\Admin\...`）从未参与判断，属误导性死数据——
+    // 白名单必须依赖**真实环境变量**，取不到就应拒绝而非用臆测默认值放行。
+    let mut out = s.to_string();
+    for var in ["TEMP", "WINDIR", "SYSTEMDRIVE"] {
+        if let Ok(v) = std::env::var(var) {
+            out = out.replace(&format!("%{var}%"), &v);
+        }
+    }
+    out
+}

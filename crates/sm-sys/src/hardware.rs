@@ -87,7 +87,7 @@ fn cpu_cores() -> (u32, u32) {
     let mut physical = 0u32;
     let mut logical = 0u32;
     for info in &buf {
-        if info.Relationship == LOGICAL_PROCESSOR_RELATIONSHIP::RelationProcessorCore {
+        if info.Relationship == LOGICAL_PROCESSOR_RELATIONSHIP(0) {
             physical += 1;
             logical += info.ProcessorMask.count_ones();
         }
@@ -187,7 +187,7 @@ fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<String> {
             KEY_READ,
             &mut key,
         )
-    } != 0
+    } .0 != 0
     {
         return None;
     }
@@ -206,7 +206,7 @@ fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<String> {
     unsafe {
         let _ = RegCloseKey(key);
     };
-    if r != 0 {
+    if r .0 != 0 {
         return None;
     }
     let chars = (len as usize / 2).min(buf.len());
@@ -230,7 +230,7 @@ fn subkey_names(sub: &str) -> Option<Vec<String>> {
             KEY_READ,
             &mut key,
         )
-    } != 0
+    } .0 != 0
     {
         return None;
     }
@@ -251,7 +251,7 @@ fn subkey_names(sub: &str) -> Option<Vec<String>> {
                 None,
             )
         };
-        if r != 0 {
+        if r .0 != 0 {
             break;
         }
         idx += 1;
