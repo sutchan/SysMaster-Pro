@@ -79,6 +79,8 @@ jobs:
 
       - name: Dependency audit (cargo-deny)
         uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          use-installer: true
 
       # ------------------------------------------------------------------
       # Tauri 宿主门禁（v1.8.168 新增 · 第 11 轮审查 C-4）
@@ -104,6 +106,7 @@ jobs:
         uses: EmbarkStudios/cargo-deny-action@v2
         with:
           manifest-path: src-tauri/Cargo.toml
+          use-installer: true
 
       # ------------------------------------------------------------------
       # 前端门禁（v1.8.168 新增 · 第 11 轮审查 C-5）
