@@ -191,7 +191,7 @@
 - **前端依赖对齐**：`package-lock.json` 已含 `@tauri-apps/api` 与 `react-router-dom@7.18.4`；store 改零依赖、移除未锁定的 zustand，保证 `npm ci` 可过。
 
 ### 收尾待核（如实）
-- README / CONTRIBUTING / `.trae/rules` 等**全量 Rust 化**表述需复核收口。
+- ~~README / CONTRIBUTING / `.trae/rules` 等**全量 Rust 化**表述需复核收口。~~ ✅ **已完成**（v1.8.179）：README/CONTRIBUTING 全量 Rust 化复核通过，自 `tasks.md`「🔵 剩余未完成任务」表（原 L237）归档至此。
 - `release.yml` 的 MSI/NSIS 打包 + 签名待确认。
 - 各门禁（rust / 前端 / 版本一致性）**CI 实跑绿灯**待用户回传；M-21 覆盖率 ≥85% 待补。
 

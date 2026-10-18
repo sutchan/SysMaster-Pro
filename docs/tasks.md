@@ -234,7 +234,6 @@ SysMaster-Pro/
 > | 修 `vitest`/`tsc` 本地可跑性（UNC 是根因） | P1 | ⬜ 或考虑迁出网络盘 |
 > | 6 个存量超限文件按 ALLOWLIST 注释拆分 | P1 | 🟡 **1/6 完成**：`sm-elevate` 已拆 ops/validate/token（代码完成·⚠️未经编译验证）；剩 `src/stores/system.ts` + startup.rs(443)/models.rs/metrics.rs/hardware.rs/maintenance/mod.rs（均在 ALLOWLIST 内） |
 > | 快捷键契约扫描 TS/Rust 等价重建 | P2 | ⬜ 暂缓（待确切快捷键契约） |
-> | README/CONTRIBUTING 全量 Rust 化复核 | P2 | ✅ 已完成 |
 >
 > **阶段出口**：MS-1~MS-4 均已达到或基本达到，最终以 **CI 实跑绿灯**为准；出口未确认前不切 v2.0.0、不发布。
 
