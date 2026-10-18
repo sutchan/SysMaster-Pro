@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue?logo=windows" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/Rust-重构进行中-dea584?logo=rust" alt="Rust Rewrite">
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri" alt="Tauri 2">
-  <img src="https://img.shields.io/badge/Version-v1.8.176-brightgreen" alt="Version">
+  <img src="https://img.shields.io/badge/Version-v1.8.177-brightgreen" alt="Version">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
   <img src="https://img.shields.io/badge/Status-Stable-blueviolet" alt="Status">
 </p>
@@ -172,7 +172,7 @@ SysMaster-Pro/
 ├── crates/             # Rust 系统能力层四 crate（sm-core/sm-sys/sm-elevate/sm-app）
 ├── docs/               # 项目文档
 ├── docs/openspec/      # OpenSpec 规范（原型屏幕↔代码↔规范对齐）
-├── prototype/          # 交互原型
+├── docs/design/        # 设计系统与原型归档
 └── site/               # 落地页（零依赖 HTML/CSS/JS）
 ```
 
@@ -228,7 +228,7 @@ SysMaster-Pro/
 | [docs/standards/architecture-spec.md](docs/standards/architecture-spec.md) | 架构分层与模块规范 |
 | [docs/features/README.md](docs/features/README.md) | 功能模块总览与映射 |
 | [docs/openspec/README.md](docs/openspec/README.md) | OpenSpec 规范体系索引 |
-| [prototype/prototype.html](prototype/prototype.html) | 交互原型 |
+| [交互原型（归档）](docs/design/prototype/prototype.html) | 交互原型（已归档至 docs/design/prototype/） |
 | [CHANGELOG.md](CHANGELOG.md) | 版本更新日志 |
 
 ---
@@ -250,7 +250,7 @@ A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删�
 ---
 
 **最后更新**: 2026-10-18
-**版本**: v1.8.176
+**版本**: v1.8.177
 **状态**: 稳定版
 **许可证**: MIT
 **界面语言**: 中文简体（文案内置于源码，暂无多语言切换）

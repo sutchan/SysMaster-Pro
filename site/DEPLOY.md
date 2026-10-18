@@ -94,7 +94,7 @@ npx serve .
 
 ## 备选：开发期联调服务器（非部署通道）
 
-仓库根另有 `server/index.js`（Express，入口 `npm run dev`），它会同时挂载 `site/` 与
-`prototype/`，并提供 `/api/system/*` 的**演示假数据**（非真实系统采集），适合开发期联调与原型预览。
+仓库根 `src/` 为 Tauri 桌面前端（React/TS），经 Tauri invoke 调用 `crates/`（Rust）实现真实系统采集；
+`docs/design/prototype/` 为已归档的高保真交互原型，M-24 后不再随仓库根预览服务器托管（原 `server/` 已移除）。
 
 它**不是生产部署通道**，不要用于对外服务。

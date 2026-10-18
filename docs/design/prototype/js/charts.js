@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 图表渲染 (Chart.js)
-   path: prototype/js/charts.js  v1.8.28
+   path: prototype/js/charts.js  v1.8.177
    按屏幕懒加载渲染各 Chart.js 实例，仅渲染一次
    ============================================================ */
 'use strict';

@@ -10,7 +10,7 @@
   'use strict';
 
   /* 当前应用版本（权威源 Cargo.toml） */
-  var APP_VERSION = '1.8.176';
+  var APP_VERSION = '1.8.177';
   var REPO = 'https://github.com/sutchan/SysMaster-Pro';
 
   /* ===== Lucide 风格图标注册表（内联 SVG 路径） ===== */

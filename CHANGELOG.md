@@ -3,6 +3,11 @@
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
 ## [Unreleased] - 2026-10-18
+## [1.8.177] - 2026-10-18
+
+### chore (refactor)
+- **清理迁移冗余**：删除遗留 `metadata.json`、根目录通用框架文档、`server/` 开发预览服务器（mock 已被 Rust 替代）；`prototype/` 归档至 `docs/design/prototype/`；同步 `package.json`/`README`/`docs/INDEX.md`/`site/DEPLOY.md`/CI 脚本引用；bump 1.8.177
+
 ## [1.8.176] - 2026-10-18
 
 ### 修复 (fix)

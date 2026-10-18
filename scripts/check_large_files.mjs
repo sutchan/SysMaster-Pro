@@ -10,7 +10,7 @@
 // 待逐步拆分后从清单移除。
 //
 // 排除范围：
-// - prototype/：静态原型稿，不参与构建；
+// - docs/design/prototype/：已归档静态原型稿，不参与构建；
 // - 生成的代码与第三方样板。
 //
 // 用法：node scripts/check_large_files.mjs

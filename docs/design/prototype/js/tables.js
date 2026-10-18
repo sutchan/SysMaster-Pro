@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 表格与列表渲染 (Tables & Lists)
-   path: prototype/js/tables.js  v1.8.15
+   path: prototype/js/tables.js  v1.8.177
    负责把 data.js 中的演示数据填充到各 DOM 容器
    ============================================================ */
 'use strict';

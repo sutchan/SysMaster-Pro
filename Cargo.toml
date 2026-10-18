@@ -1,4 +1,4 @@
-# SysMaster-Pro Cargo workspace v1.8.176
+# SysMaster-Pro Cargo workspace v1.8.177
 # 迁移规格：docs/rust-migration/rust-migration-plan.md
 # 任务来源：docs/tasks.md §0 · M-01（Rust 工具链与 workspace 初始化）
 #
@@ -22,7 +22,7 @@ members = [
 # 版本权威 = 本 [workspace.package].version（M-24 后 pubspec.yaml 已删，Cargo workspace
 # 成为唯一权威；scripts/check_version_consistency.mjs 以此为基准核对 README/prototype/
 # site/package*/tauri.conf 等展示位；src-tauri 为独立 workspace，其版本须单独一致）。
-version = "1.8.176"
+version = "1.8.177"
 edition = "2021"
 rust-version = "1.77"
 

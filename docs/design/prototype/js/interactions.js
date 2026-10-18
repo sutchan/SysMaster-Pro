@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 交互逻辑 (Interactions)
-   path: prototype/js/interactions.js  v1.8.28
+   path: prototype/js/interactions.js  v1.8.177
    confirm 对话框 / 命令面板 / 手风琴 / 清理级别选择 /
    仪表盘时间范围 / 热力图与内存条等动态渲染
    ============================================================ */

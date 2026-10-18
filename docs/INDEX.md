@@ -1,11 +1,11 @@
 # SysMaster-Pro 文档导航
 
-**文档版本**: 1.8.166
-**更新日期**: 2026-10-15
+**文档版本**: 1.8.177
+**更新日期**: 2026-10-18
 **作者**: Sut
-**对应应用版本**: 1.8.166
+**对应应用版本**: 1.8.177
 
-> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写。重构任务拆分（M-01~M-24）、目标架构与迁移原则见 **[tasks.md §0](tasks.md)**；路线图 R-13 见 [ROADMAP.md](ROADMAP.md)。本索引中描述 Flutter/Dart 实现的文档在重构完成前仍描述 v1.8.x 主线，v2.0 切换时按 M-24 统一收口。
+> **🟢 Rust 重构（2026-10-18 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写。重构任务拆分（M-01~M-24）、目标架构与迁移原则见 **[tasks.md §0](tasks.md)**；路线图 R-13 见 [ROADMAP.md](ROADMAP.md)。本索引中描述 Flutter/Dart 实现的文档在重构完成前仍描述 v1.8.x 主线，v2.0 切换时按 M-24 统一收口。
 
 > 2026-10-01 目录结构重构：docs/ 子目录索引文档统一改名为 `README.md`（原 `spec.md`，避免与 `openspec/specs/*/spec.md` 同名歧义），规范类文档集中到 `docs/standards/`，docs 根目录只保留 `INDEX.md` / `ROADMAP.md` / `docs-changelog.md` 三个索引级文件。
 
@@ -18,7 +18,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 - **监控的系统资源**：CPU、内存、磁盘、网络的实时使用情况，以及进程、启动项等系统运行状态。
 - **清理与优化范围**：临时文件 / 缓存清理、启动项管理、内存优化、系统优化（系统服务 / 网络适配器 / 虚拟内存）、磁盘空间分析与系统维护。
 
-基于 Flutter 框架开发（v1.8.x 主线），界面美观、操作高效。底层依赖 Windows 系统 API 与 PowerShell，**不支持 macOS / Linux 等非 Windows 平台**。**v2.0 起切换为 Rust + Tauri 2 实现（重构进行中，见 [tasks.md §0](tasks.md)）**。
+原基于 Flutter 框架开发（v1.8.x 主线）；已于 **M-24（2026-10-17）全面迁移至 Rust + Tauri 2 + React/TS**，Dart/Flutter 栈已整体移除，当前唯一真源为 `crates/`(Rust)+`src/`(React/TS)+`src-tauri/`。**仅支持 Windows 10/11（64 位）**。
 
 ### 1.1 主要功能
 
@@ -83,7 +83,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 
 #### 其他已接入导航的功能路由（暂无独立 feature 文档）
 
-以下模块已实现并作为真实导航路由接入应用（`lib/main.dart` 共 18 个路由），但暂未建立独立的 `docs/features/*.md` 与 `openspec/specs` 文档，其实现以代码与交互原型为准：
+以下模块已实现并作为真实导航路由接入应用（React/TS 路由，见 `src/`），但暂未建立独立的 `docs/features/*.md` 与 `openspec/specs` 文档，其实现以代码与交互原型为准：
 
 | 路由 | 说明 |
 |------|------|
@@ -182,6 +182,7 @@ OpenSpec 规范体系索引见 [openspec/README.md](openspec/README.md)，包含
 | [设计系统](design/design_system.md) | 设计令牌与主题规范 |
 | [组件库](design/component_library.md) | UI 组件规范 |
 | [交互标准](design/interaction_standards.md) | 交互行为规范 |
+| [交互原型（归档）](design/prototype/prototype.html) | 高保真交互原型（M-24 后归档至 docs/design/prototype/） |
 
 ---
 
