@@ -64,7 +64,7 @@ fn metrics_native() -> Result<SystemMetric, String> {
         disk_total_gb: disk_total,
         net_download_mbs: down,
         net_upload_mbs: up,
-        ping_ms: None,    // 由 probe_network_latency 单独提供
+        ping_ms: None,      // 由 probe_network_latency 单独提供
         health_score: None, // 由 UI 据 cpu/ram 计算
     })
 }
@@ -124,15 +124,10 @@ fn sample_cpu_cores() -> Option<Vec<f64>> {
     let class = windows::Win32::System::SystemInformation::SYSTEM_INFORMATION_CLASS(8);
     let mut buf: Vec<windows::Win32::System::SystemInformation::SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION> =
         vec![windows::Win32::System::SystemInformation::SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION::default(); logical];
-    let size = (std::mem::size_of::<windows::Win32::System::SystemInformation::SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION>() * logical) as u32;
-    let status = unsafe {
-        NtQuerySystemInformation(
-            class,
-            buf.as_mut_ptr() as *mut _,
-            size,
-            None,
-        )
-    };
+    let size = (std::mem::size_of::<
+        windows::Win32::System::SystemInformation::SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION,
+    >() * logical) as u32;
+    let status = unsafe { NtQuerySystemInformation(class, buf.as_mut_ptr() as *mut _, size, None) };
     if status.is_err() {
         return None;
     }
@@ -145,16 +140,18 @@ fn sample_cpu_cores() -> Option<Vec<f64>> {
         out.push(0.0);
     }
     // 第二采样
-    if unsafe {
-        NtQuerySystemInformation(class, buf.as_mut_ptr() as *mut _, size, None).is_ok()
-    } {
+    if unsafe { NtQuerySystemInformation(class, buf.as_mut_ptr() as *mut _, size, None).is_ok() } {
         for (i, info) in buf.iter().enumerate() {
             let idle = info.IdleTime.QuadPart as u64;
             let total = (info.KernelTime.QuadPart + info.UserTime.QuadPart) as u64;
             let (p_idle, p_total) = prev[i];
             let t_d = (total - p_total) as f64;
             let i_d = (idle - p_idle) as f64;
-            out[i] = if t_d > 0.0 { (1.0 - i_d / t_d) * 100.0 } else { 0.0 };
+            out[i] = if t_d > 0.0 {
+                (1.0 - i_d / t_d) * 100.0
+            } else {
+                0.0
+            };
         }
     }
     Some(out)
@@ -187,9 +184,7 @@ fn sample_disk(root: &str) -> (Option<f64>, Option<f64>) {
         .chain(std::iter::once(0))
         .collect();
     let path = windows::core::PCWSTR::from_raw(w.as_ptr());
-    let r = unsafe {
-        GetDiskFreeSpaceExW(Some(path), Some(&mut free), Some(&mut total), None)
-    };
+    let r = unsafe { GetDiskFreeSpaceExW(Some(path), Some(&mut free), Some(&mut total), None) };
     if r.is_err() {
         return (None, None);
     }
@@ -251,9 +246,7 @@ pub fn probe_network_latency(target: String) -> Result<LatencyResult, String> {
     if let Some(mut s) = child.stdout.take() {
         let _ = s.read_to_string(&mut out);
     }
-    let status = child
-        .wait()
-        .map_err(|e| format!("等待 ping 失败：{e}"))?;
+    let status = child.wait().map_err(|e| format!("等待 ping 失败：{e}"))?;
     if !status.success() {
         return Ok(LatencyResult {
             target: target.clone(),

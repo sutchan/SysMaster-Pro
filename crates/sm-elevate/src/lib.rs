@@ -57,11 +57,8 @@ impl WhitelistedOp {
 }
 
 /// 删除/清理白名单根目录（与 M-09 软删白名单一致；越界路径一律拒绝）。
-pub const ALLOWED_PATH_PREFIXES: &[&str] = &[
-    "%TEMP%",
-    "%WINDIR%\\Temp",
-    "%SYSTEMDRIVE%\\Windows\\Temp",
-];
+pub const ALLOWED_PATH_PREFIXES: &[&str] =
+    &["%TEMP%", "%WINDIR%\\Temp", "%SYSTEMDRIVE%\\Windows\\Temp"];
 
 /// 严格校验提权参数：拒绝任意命令、越界路径、非法服务名（消除注入面，对齐 SEC-001~010）。
 pub fn validate_args(op: WhitelistedOp, args: &[String]) -> Result<(), String> {
@@ -230,15 +227,31 @@ mod tests {
     fn validate_rejects_bad_args() {
         assert!(validate_args(WhitelistedOp::CleanJunk, &["x".into()]).is_err());
         assert!(validate_args(WhitelistedOp::DeleteFile, &[]).is_err());
-        assert!(validate_args(WhitelistedOp::DeleteFile, &["C:\\Windows\\System32\\x".into()]).is_err());
-        assert!(validate_args(WhitelistedOp::SetServiceStart, &["svc!@#".into(), "1".into()]).is_err());
-        assert!(validate_args(WhitelistedOp::SetServiceStart, &["spooler".into(), "2".into()]).is_err());
+        assert!(validate_args(
+            WhitelistedOp::DeleteFile,
+            &["C:\\Windows\\System32\\x".into()]
+        )
+        .is_err());
+        assert!(validate_args(
+            WhitelistedOp::SetServiceStart,
+            &["svc!@#".into(), "1".into()]
+        )
+        .is_err());
+        assert!(validate_args(
+            WhitelistedOp::SetServiceStart,
+            &["spooler".into(), "2".into()]
+        )
+        .is_err());
     }
 
     #[test]
     fn validate_allows_whitelisted() {
         assert!(validate_args(WhitelistedOp::TrimMemory, &[]).is_ok());
-        assert!(validate_args(WhitelistedOp::SetServiceStart, &["spooler".into(), "1".into()]).is_ok());
+        assert!(validate_args(
+            WhitelistedOp::SetServiceStart,
+            &["spooler".into(), "1".into()]
+        )
+        .is_ok());
     }
 
     #[test]
@@ -258,20 +271,12 @@ mod tests {
         };
         // 正例：白名单目录内的子路径应放行
         assert!(
-            validate_args(
-                WhitelistedOp::DeleteFile,
-                &[format!("{temp}\\sub\\a.tmp")]
-            )
-            .is_ok(),
+            validate_args(WhitelistedOp::DeleteFile, &[format!("{temp}\\sub\\a.tmp")]).is_ok(),
             "白名单目录内子路径应放行"
         );
         // 反例：同前缀兄弟目录（TempEvil）必须拒绝——旧裸 starts_with 会误放行
         assert!(
-            validate_args(
-                WhitelistedOp::DeleteFile,
-                &[format!("{temp}Evil\\a.tmp")]
-            )
-            .is_err(),
+            validate_args(WhitelistedOp::DeleteFile, &[format!("{temp}Evil\\a.tmp")]).is_err(),
             "同前缀兄弟目录必须拒绝（分隔符边界）"
         );
         // 反例：越界到 Windows 目录必须拒绝

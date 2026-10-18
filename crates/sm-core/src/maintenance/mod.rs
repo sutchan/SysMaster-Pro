@@ -152,8 +152,14 @@ mod tests {
 
     #[test]
     fn action_parse_roundtrip_and_unknown_is_none() {
-        assert_eq!(MaintenanceAction::parse("clean_junk"), Some(MaintenanceAction::Junk));
-        assert_eq!(MaintenanceAction::parse("trim_memory"), Some(MaintenanceAction::Memory));
+        assert_eq!(
+            MaintenanceAction::parse("clean_junk"),
+            Some(MaintenanceAction::Junk)
+        );
+        assert_eq!(
+            MaintenanceAction::parse("trim_memory"),
+            Some(MaintenanceAction::Memory)
+        );
         assert_eq!(MaintenanceAction::parse("drop_everything"), None);
         assert_eq!(MaintenanceAction::Junk.as_str(), "clean_junk");
         assert_eq!(MaintenanceAction::Memory.as_str(), "trim_memory");

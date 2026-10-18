@@ -43,10 +43,8 @@ pub fn trim_memory() -> Result<TrimResult, String> {
 #[cfg(feature = "native")]
 fn clean_junk_native() -> Result<CleanResult, String> {
     use windows::core::PCWSTR;
-    use windows::Win32::UI::Shell::{SHFileOperationW, SHFILEOPSTRUCTW, FO_DELETE};
-    use windows::Win32::UI::Shell::{
-        FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_SILENT, FOF_NOERRORUI,
-    };
+    use windows::Win32::UI::Shell::{SHFileOperationW, FO_DELETE, SHFILEOPSTRUCTW};
+    use windows::Win32::UI::Shell::{FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_NOERRORUI, FOF_SILENT};
 
     let mut total_count = 0i64;
     let mut total_bytes = 0u64;
@@ -105,7 +103,9 @@ fn walk_bytes(dir: &std::path::Path) -> (usize, u64) {
     let mut bytes = 0u64;
     let mut stack = vec![dir.to_path_buf()];
     while let Some(d) = stack.pop() {
-        let Ok(entries) = std::fs::read_dir(&d) else { continue };
+        let Ok(entries) = std::fs::read_dir(&d) else {
+            continue;
+        };
         for e in entries.flatten() {
             let p = e.path();
             if p.is_dir() {
@@ -135,12 +135,12 @@ fn recycle_move(path: &str) -> bool {
 
 #[cfg(feature = "native")]
 fn trim_memory_native() -> Result<TrimResult, String> {
-    use windows::Win32::Foundation::{BOOL, CloseHandle};
+    use super::process::list_processes;
+    use windows::Win32::Foundation::{CloseHandle, BOOL};
     use windows::Win32::System::ProcessStatus::{EmptyWorkingSet, PROCESS_MEMORY_COUNTERS_EX};
     use windows::Win32::System::Threading::{
         OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_SET_QUOTA,
     };
-    use super::process::list_processes;
 
     let procs = list_processes().items;
     let mut trimmed = 0i64;
@@ -151,7 +151,11 @@ fn trim_memory_native() -> Result<TrimResult, String> {
             continue; // 保护系统进程，绝不回收其工作集
         }
         let handle = match unsafe {
-            OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_SET_QUOTA, BOOL::from(false), p.pid as u32)
+            OpenProcess(
+                PROCESS_QUERY_INFORMATION | PROCESS_SET_QUOTA,
+                BOOL::from(false),
+                p.pid as u32,
+            )
         } {
             Ok(h) => h,
             Err(_) => {
@@ -161,7 +165,9 @@ fn trim_memory_native() -> Result<TrimResult, String> {
         };
         let before = p.working_set_mb.unwrap_or(0.0);
         let ok = unsafe { EmptyWorkingSet(handle).is_ok() };
-        unsafe { let _ = CloseHandle(handle); };
+        unsafe {
+            let _ = CloseHandle(handle);
+        };
         if ok {
             trimmed += 1;
             freed += before;

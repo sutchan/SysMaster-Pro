@@ -14,11 +14,29 @@ use sm_core::models::{ProcessInfo, ProcessNameQuery};
 
 /// 系统/受保护进程白名单（结束操作须保护，对齐 Dart `PROTECTED_PROCESS_NAMES`）。
 const PROTECTED: &[&str] = &[
-    "System", "Registry", "Idle", "smss.exe", "csrss.exe", "wininit.exe",
-    "winlogon.exe", "services.exe", "lsass.exe", "svchost.exe", "dwm.exe",
-    "ctfmon.exe", "fontdrvhost.exe", "explorer.exe", "SystemSettings.exe",
-    "systray.exe", "audiodg.exe", "spoolsv.exe", "MsMpEng.exe", "sm-app.exe",
-    "sysmaster_pro.exe", "conhost.exe", "taskhostw.exe",
+    "System",
+    "Registry",
+    "Idle",
+    "smss.exe",
+    "csrss.exe",
+    "wininit.exe",
+    "winlogon.exe",
+    "services.exe",
+    "lsass.exe",
+    "svchost.exe",
+    "dwm.exe",
+    "ctfmon.exe",
+    "fontdrvhost.exe",
+    "explorer.exe",
+    "SystemSettings.exe",
+    "systray.exe",
+    "audiodg.exe",
+    "spoolsv.exe",
+    "MsMpEng.exe",
+    "sm-app.exe",
+    "sysmaster_pro.exe",
+    "conhost.exe",
+    "taskhostw.exe",
 ];
 
 /// 枚举进程列表。
@@ -45,7 +63,10 @@ pub fn query_process_name(pid: i64) -> ProcessNameQuery {
             Ok(items) => items
                 .into_iter()
                 .find(|(p, _)| *p == pid as i64)
-                .map(|(_, n)| ProcessNameQuery { pid: pid as i64, name: n })
+                .map(|(_, n)| ProcessNameQuery {
+                    pid: pid as i64,
+                    name: n,
+                })
                 .unwrap_or(ProcessNameQuery {
                     pid: pid as i64,
                     name: String::new(),
@@ -68,14 +89,12 @@ pub fn query_process_name(pid: i64) -> ProcessNameQuery {
 
 #[cfg(feature = "native")]
 fn enum_processes_native() -> Result<Vec<ProcessInfo>, String> {
-    use windows::Win32::Foundation::{BOOL, CloseHandle, HANDLE};
+    use windows::Win32::Foundation::{CloseHandle, BOOL, HANDLE};
     use windows::Win32::System::Diagnostics::ToolHelp::{
         CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32,
         TH32CS_SNAPPROCESS,
     };
-    use windows::Win32::System::ProcessStatus::{
-        GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS_EX,
-    };
+    use windows::Win32::System::ProcessStatus::{GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS_EX};
     use windows::Win32::System::Threading::{
         OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_VM_READ,
     };
@@ -120,14 +139,19 @@ fn working_set_mb(pid: u32) -> Option<f64> {
     if pid == 0 || pid == 4 {
         return None;
     }
-    let handle = unsafe { OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, BOOL::from(false), pid) }.ok()?;
+    let handle = unsafe {
+        OpenProcess(
+            PROCESS_QUERY_INFORMATION | PROCESS_VM_READ,
+            BOOL::from(false),
+            pid,
+        )
+    }
+    .ok()?;
     let handle = ScopeClose(handle);
     let mut counters = PROCESS_MEMORY_COUNTERS_EX::default();
     counters.dwLength = std::mem::size_of::<PROCESS_MEMORY_COUNTERS_EX>() as u32;
-    if !unsafe {
-        GetProcessMemoryInfo(handle.0, &mut counters as *mut _, counters.dwLength)
-    }
-    .as_bool()
+    if !unsafe { GetProcessMemoryInfo(handle.0, &mut counters as *mut _, counters.dwLength) }
+        .as_bool()
     {
         return None;
     }

@@ -63,7 +63,9 @@ pub fn trim_memory() -> PlatformCall<TrimResult> {
 }
 
 /// 大文件列表（M-11）。`progress` 每扫若干文件回调一次，供宿主发 `largefile:progress` 事件。
-pub fn list_large_files(progress: Option<&dyn Fn(usize)>) -> PlatformCall<CollectList<LargeFileItem>> {
+pub fn list_large_files(
+    progress: Option<&dyn Fn(usize)>,
+) -> PlatformCall<CollectList<LargeFileItem>> {
     map_collect(sm_sys::list_large_files(progress))
 }
 

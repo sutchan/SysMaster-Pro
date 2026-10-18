@@ -82,9 +82,7 @@ fn cpu_cores() -> (u32, u32) {
     let count = size as usize / std::mem::size_of::<SYSTEM_LOGICAL_PROCESSOR_INFORMATION>();
     let mut buf: Vec<SYSTEM_LOGICAL_PROCESSOR_INFORMATION> =
         vec![SYSTEM_LOGICAL_PROCESSOR_INFORMATION::default(); count];
-    if unsafe {
-        GetLogicalProcessorInformation(Some(buf.as_mut_ptr()), &mut size).is_err()
-    } {
+    if unsafe { GetLogicalProcessorInformation(Some(buf.as_mut_ptr()), &mut size).is_err() } {
         return (logical_total, logical_total);
     }
     let mut physical = 0u32;
@@ -96,7 +94,11 @@ fn cpu_cores() -> (u32, u32) {
         }
     }
     (
-        if physical == 0 { logical_total } else { physical },
+        if physical == 0 {
+            logical_total
+        } else {
+            physical
+        },
         if logical == 0 { logical_total } else { logical },
     )
 }
@@ -115,7 +117,8 @@ fn ram_total_gb() -> f64 {
 #[cfg(feature = "native")]
 fn gpu_name() -> Option<String> {
     // 显示适配器类 GUID 子键 0000/0001/... 的 DriverDesc。
-    const KEY: &str = "SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}";
+    const KEY: &str =
+        "SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}";
     let names = subkey_names(KEY)?;
     let mut gpus = Vec::new();
     for sub in names {
@@ -134,10 +137,13 @@ fn gpu_name() -> Option<String> {
 
 #[cfg(feature = "native")]
 fn motherboard() -> Option<String> {
-    let manu = reg_string("HARDWARE\\DESCRIPTION\\System\\BIOS", "BaseBoardManufacturer")
-        .unwrap_or_default();
-    let prod = reg_string("HARDWARE\\DESCRIPTION\\System\\BIOS", "BaseBoardProduct")
-        .unwrap_or_default();
+    let manu = reg_string(
+        "HARDWARE\\DESCRIPTION\\System\\BIOS",
+        "BaseBoardManufacturer",
+    )
+    .unwrap_or_default();
+    let prod =
+        reg_string("HARDWARE\\DESCRIPTION\\System\\BIOS", "BaseBoardProduct").unwrap_or_default();
     if manu.is_empty() && prod.is_empty() {
         None
     } else {
@@ -163,10 +169,10 @@ fn reg_string(sub: &str, value: &str) -> Option<String> {
 
 #[cfg(feature = "native")]
 fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<String> {
+    use windows::core::PCWSTR;
     use windows::Win32::System::Registry::{
         RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY_LOCAL_MACHINE, KEY_READ,
     };
-    use windows::core::PCWSTR;
 
     let full = if subsub.is_empty() {
         sub.to_string()
@@ -198,7 +204,9 @@ fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<String> {
             Some(&mut len),
         )
     };
-    unsafe { let _ = RegCloseKey(key); };
+    unsafe {
+        let _ = RegCloseKey(key);
+    };
     if r.is_err() {
         return None;
     }
@@ -208,11 +216,11 @@ fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<String> {
 
 #[cfg(feature = "native")]
 fn subkey_names(sub: &str) -> Option<Vec<String>> {
+    use windows::core::PCWSTR;
     use windows::Win32::Foundation::PWSTR;
     use windows::Win32::System::Registry::{
         RegCloseKey, RegEnumKeyExW, RegOpenKeyExW, HKEY_LOCAL_MACHINE, KEY_READ,
     };
-    use windows::core::PCWSTR;
 
     let mut key = windows::Win32::System::Registry::HKEY::default();
     if unsafe {
@@ -250,6 +258,8 @@ fn subkey_names(sub: &str) -> Option<Vec<String>> {
         idx += 1;
         out.push(String::from_utf16_lossy(&name_buf[..name_len as usize]));
     }
-    unsafe { let _ = RegCloseKey(key); };
+    unsafe {
+        let _ = RegCloseKey(key);
+    };
     Some(out)
 }

@@ -45,8 +45,8 @@ pub fn list_large_files(progress: Option<&dyn Fn(usize)>) -> CollectList<LargeFi
 
 #[cfg(feature = "native")]
 fn list_large_files_native(progress: Option<&dyn Fn(usize)>) -> Result<Vec<LargeFileItem>, String> {
-    use windows::Win32::Storage::FileSystem::{GetDriveTypeW, DRIVE_FIXED};
     use std::os::windows::ffi::OsStrExt;
+    use windows::Win32::Storage::FileSystem::{GetDriveTypeW, DRIVE_FIXED};
 
     let start = Instant::now();
     let mut found: Vec<LargeFileItem> = Vec::new();
@@ -61,13 +61,23 @@ fn list_large_files_native(progress: Option<&dyn Fn(usize)>) -> Result<Vec<Large
         if unsafe { GetDriveTypeW(windows::core::PCWSTR::from_raw(w.as_ptr())) } != DRIVE_FIXED {
             continue;
         }
-        scan_dir(PathBuf::from(&root), &start, &mut found, &mut scanned, progress);
+        scan_dir(
+            PathBuf::from(&root),
+            &start,
+            &mut found,
+            &mut scanned,
+            progress,
+        );
         if found.len() >= MAX_ITEMS {
             break;
         }
     }
 
-    found.sort_by(|a, b| b.size_gb.partial_cmp(&a.size_gb).unwrap_or(std::cmp::Ordering::Equal));
+    found.sort_by(|a, b| {
+        b.size_gb
+            .partial_cmp(&a.size_gb)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
     found.truncate(MAX_ITEMS);
     Ok(found)
 }
@@ -85,7 +95,9 @@ fn scan_dir(
         if start.elapsed() > BUDGET || found.len() >= MAX_ITEMS {
             return;
         }
-        let Ok(entries) = std::fs::read_dir(&d) else { continue };
+        let Ok(entries) = std::fs::read_dir(&d) else {
+            continue;
+        };
         for e in entries.flatten() {
             let p = e.path();
             if p.is_dir() {
@@ -118,7 +130,11 @@ fn to_item(path: &std::path::Path, len: u64, meta: &std::fs::Metadata) -> LargeF
         .and_then(to_iso8601)
         .unwrap_or_default();
     LargeFileItem {
-        name: path.file_name().and_then(|s| s.to_str()).unwrap_or("").to_string(),
+        name: path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("")
+            .to_string(),
         path: path.to_string_lossy().to_string(),
         size_gb,
         category,
@@ -129,7 +145,13 @@ fn to_item(path: &std::path::Path, len: u64, meta: &std::fs::Metadata) -> LargeF
 
 #[cfg(feature = "native")]
 fn categorize(path: &std::path::Path) -> String {
-    match path.extension().and_then(|s| s.to_str()).unwrap_or("").to_ascii_lowercase().as_str() {
+    match path
+        .extension()
+        .and_then(|s| s.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase()
+        .as_str()
+    {
         "mp4" | "mkv" | "avi" | "mov" | "wmv" | "flv" | "m4v" => "视频媒体",
         "exe" | "msi" | "iso" | "cab" => "安装包",
         "vmdk" | "vdi" | "vhdx" | "vhd" | "qcow2" => "虚拟机镜像",

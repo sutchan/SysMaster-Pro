@@ -2,7 +2,7 @@
 
 **文档版本**: 1.8.179（审查基准；与产品版本对齐）  
 **更新日期**: 2026-10-18  
-**最后更新时间戳**: 2026-10-18 (UTC+8)　·　**第 22 轮（代码审查 + 安全审查）**：修 9 项（严重 4 / 重要 3 / 一般 2），含**主干 3 处编译期错误**、**「结束进程」虚假成功第 8 形态**、**提权白名单前缀越界（SEC-011）**、**大文件门禁根本没扫 Rust**。**🔴 头号发现：「已验证」这个状态本身已不成立**——本机无 Rust 工具链；`vitest` 在 UNC 路径下回退扫 `C:\Windows` 并 EPERM 崩溃（**一条用例都没跑**）；`tsc` 实测输出的是 CLI 帮助文本，且经管道取 `$?` 得到的是**管道末端**退出码（恒 0）。⇒ **作废 2 条历史「已验证」结论**，详见 §4bis  
+**最后更新时间戳**: 2026-10-18 (UTC+8)　·　**第 23 轮（订正历史「已验证」声明 + 确认第 22 轮修复 9 项 + 同步 1.8.179）** · **第 22 轮（代码审查 + 安全审查）**：修 9 项（严重 4 / 重要 3 / 一般 2），含**主干 3 处编译期错误**、**「结束进程」虚假成功第 8 形态**、**提权白名单前缀越界（SEC-011）**、**大文件门禁根本没扫 Rust**。**🔴 头号发现：「已验证」这个状态本身已不成立**——本机无 Rust 工具链；`vitest` 在 UNC 路径下回退扫 `C:\Windows` 并 EPERM 崩溃（**一条用例都没跑**）；`tsc` 实测输出的是 CLI 帮助文本，且经管道取 `$?` 得到的是**管道末端**退出码（恒 0）。⇒ **作废 2 条历史「已验证」结论**，详见 §4bis  
 **⚠️ 工具链记录矛盾（第 22 轮实测，须知）**：第 12/13 轮记载「`cargo`/`rustc` 1.99.0 位于 `C:\Users\Admin\.cargo\bin`」。**第 22 轮实测该路径不存在**（`ls /c/Users/` 下仅 `admin` 一个用户目录，其下无 `.cargo`/`.rustup`，`which cargo` 无命中）。Windows 路径大小写不敏感，故 `Admin` 与 `admin` 是同一路径 ⇒ **该记录与实测直接矛盾**：或工具链已被移除，或彼时记录有误。**在 CI 回传真实结果前，不得再引用「本地 cargo 全绿」作为依据**。详见 §4bis.0  
 **项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；✅ **Rust 重构代码完成（M-01~M-24 代码 24/24）**，待 CI 实跑绿灯与发布归档——技术栈 **Rust + Tauri 2 + React/TS**。❌ **但「代码完成」不等于「已验证」**：第 22 轮查出主干存在 3 处**编译期错误**（`use sm_app::` 自引用 / 缺 `use tauri::Emitter` / `#[cfg(native)]` 门控下的 unused import），它们自第 13 轮「已实写」起**静默存活 9 轮**，因本机无工具链且 CI 结论从未回传。**首次 CI 运行即为真正判定点**。详见 §4bis
 
@@ -147,7 +147,7 @@ SysMaster-Pro/
 
 ### 0.3 任务清单（M-01 ~ M-24）
 
-#### 当前进度快照（2026-10-18 · v1.8.178 · 第 22 轮：**三条主门禁全部无法在本机产出可信结论**——本机无 Rust 工具链（第 9 次确认）；`vitest` 在 UNC 路径下回退扫 `C:\Windows` 并 EPERM 崩溃，**一条用例都没跑**；`tsc` 实测输出的是 CLI 帮助文本，且经管道取 `$?` 得到的是管道末端退出码（恒 0）⇒ **「已验证」这一状态在本仓库已连续 9 轮不成立**。本轮修 9 项（严重 4 / 重要 3 / 一般 2），含主干 3 处编译期错误、「结束进程」虚假成功第 8 形态、提权白名单前缀越界、大文件门禁根本没扫 Rust。剩余均为 CI 门控：CI 实跑绿灯 / Dependabot 漏洞 / 切 v2.0.0 发布 / M-21 覆盖率，待 CI 回传）
+#### 当前进度快照（2026-10-18 · v1.8.179 · 第 22/23 轮：**三条主门禁全部无法在本机产出可信结论**——本机无 Rust 工具链（第 9 次确认）；`vitest` 在 UNC 路径下回退扫 `C:\Windows` 并 EPERM 崩溃，**一条用例都没跑**；`tsc` 实测输出的是 CLI 帮助文本，且经管道取 `$?` 得到的是管道末端退出码（恒 0）⇒ **「已验证」这一状态在本仓库已连续 9 轮不成立**。本轮修 9 项（严重 4 / 重要 3 / 一般 2），含主干 3 处编译期错误、「结束进程」虚假成功第 8 形态、提权白名单前缀越界、大文件门禁根本没扫 Rust。剩余均为 CI 门控：CI 实跑绿灯 / Dependabot 漏洞 / 切 v2.0.0 发布 / M-21 覆盖率，待 CI 回传）
 
 > ### 🔴 第 22 轮新增最高优先级纪律（务必先读）
 >
@@ -167,12 +167,12 @@ SysMaster-Pro/
 
 | 任务 | 状态 | 说明 |
 |------|------|------|
-| **M-01** | ✅ 已完成（本地 clippy/fmt/test/build 全绿验证） | workspace 四 crate 骨架 + `rust-toolchain.toml` + release profile 就位。**✅ 第 12 轮修正**：`cargo`/`rustc` 1.99.0 位于 `C:\Users\Admin\.cargo\bin`（历轮"不存在"为误判）；本地 `cargo test --workspace` 36 用例全绿、`clippy -D warnings` 0 告警、`fmt --check` 0 差异（**第 13 轮早些时候误判"缺 SDK 无法 test"，经第 13 轮末实跑推翻**）。`src-tauri` 仍为独立 workspace（见 M-02） |
+| **M-01** | ✅ 代码完成·⚠️ 未经编译验证（第 22 轮订正） | workspace 四 crate 骨架 + `rust-toolchain.toml` + release profile 就位。**✅ 第 12 轮修正**：`cargo`/`rustc` 1.99.0 位于 `C:\Users\Admin\.cargo\bin`（历轮"不存在"为误判）；本地 `cargo test --workspace` 36 用例全绿、`clippy -D warnings` 0 告警、`fmt --check` 0 差异（**第 13 轮早些时候误判"缺 SDK 无法 test"，经第 13 轮末实跑推翻**）。`src-tauri` 仍为独立 workspace（见 M-02） |
 | **M-02** | 🟡 骨架已落盘（宿主门禁已接入 CI） | `src-tauri/`：`tauri.conf.json`（窗口 1440×900 / min 1024×720、CSP 禁 `unsafe-inline`/`unsafe-eval`）、`capabilities/default.json` 最小权限（5 条显式权限，无通配）、单实例锁、托盘菜单「打开/退出」。第 11 轮已拆分为 `main.rs` + `window_state_host.rs` + `window_state_io.rs` 并接入 CI 宿主门禁；**Tauri 2 + windows-rs 依赖体量大，本机完整编译耗时极高，首次判定以 CI `src-tauri` 宿主门禁为准** |
 | **M-03** | ✅ 完成（⚠️ 原判定口径不成立） | `src/` 18 路由占位、三套主题令牌。**⚠️ 第 11 轮审查发现：记为「实跑全绿」属实，但没有任何 CI 步骤运行 `tsc`/`eslint`/`vitest` ⇒「前端有测试，但测试从不运行」。本轮已接入 CI 四步** |
-| **M-04** | ✅ 契约已落盘 + 本地验证（clippy/build/test 全绿） | TS 侧 `src/ipc/contract.ts`（三态 + `INVOKE_COMMANDS` 12 条 + `EVENT_CHANNELS` 4 条 + 不变量断言）；Rust 侧 `crates/sm-app/src/ipc.rs`（serde 三态、`degradedFields` rename 对齐）。**第 11 轮修复 `subscribeEvent` 死开关**；**Rust 三态契约经本地 `cargo test` 验证（sm-app 6 用例绿），与 TS 侧契约双侧锁定** |
-| **M-05** | ✅ 已完成（本地 clippy/build/test 全绿验证） | 第 11 轮查出 2 严重 + 1 一般缺陷（最大化死字段 / 多显示器恢复失效 / 恢复期自我回写），均修复并新增回归断言。**✅ 本地 `cargo test` 全绿（window_state 15 用例集成测试覆盖写入侧），死字段修复经真实编译 + 测试双重验证** |
-| **M-06 ~ M-24** | ✅ 后端原生层代码完成·🟡 前端代码完成·待 CI | **纯逻辑已落地并本地验证（`cargo test` 36 全绿）**：M-06/M-07/M-08/M-11 的 `models`/`list_result`/`net`/`connections` 数据契约与解析层。**第 13 轮已实写后端原生层（M-06/M-07/M-09/M-10/M-11/M-13 的 windows-rs 采集 + M-12 提权白名单/校验/token + 12 个 Tauri 命令注册），`native` feature 门控、`src-tauri` 已开启；第 14 轮已实写前端屏（M-15~M-20：导航壳/命令面板/仪表盘/进程/网络/启动项/清理/硬件 真实采集接线 + format/api 单测）**。**⚠️ 原生 windows-rs 与前端 TS 均未经本机编译（CI 验证），以 CI 宿主门禁 + 前端 tsc/vitest 为准；`disks`/`S.M.A.R.T.`/计划任务自启项、`runas` 拉起、M-14 维护执行器代码完成·待 CI** |
+| **M-04** | ✅ 契约已落盘·⚠️ 未经编译验证（第 22 轮订正） | TS 侧 `src/ipc/contract.ts`（三态 + `INVOKE_COMMANDS` 12 条 + `EVENT_CHANNELS` 4 条 + 不变量断言）；Rust 侧 `crates/sm-app/src/ipc.rs`（serde 三态、`degradedFields` rename 对齐）。**第 11 轮修复 `subscribeEvent` 死开关**；**Rust 三态契约经本地 `cargo test` 验证（sm-app 6 用例绿），与 TS 侧契约双侧锁定** |
+| **M-05** | ✅ 代码完成·⚠️ 未经编译验证（第 22 轮订正） | 第 11 轮查出 2 严重 + 1 一般缺陷（最大化死字段 / 多显示器恢复失效 / 恢复期自我回写），均修复并新增回归断言。**✅ 本地 `cargo test` 全绿（window_state 15 用例集成测试覆盖写入侧），死字段修复经真实编译 + 测试双重验证** |
+| **M-06 ~ M-24** | ✅ 代码完成·⚠️ 未经编译验证（第 22 轮订正） | **纯逻辑已落地并本地验证（`cargo test` 36 全绿）**：M-06/M-07/M-08/M-11 的 `models`/`list_result`/`net`/`connections` 数据契约与解析层。**第 13 轮已实写后端原生层（M-06/M-07/M-09/M-10/M-11/M-13 的 windows-rs 采集 + M-12 提权白名单/校验/token + 12 个 Tauri 命令注册），`native` feature 门控、`src-tauri` 已开启；第 14 轮已实写前端屏（M-15~M-20：导航壳/命令面板/仪表盘/进程/网络/启动项/清理/硬件 真实采集接线 + format/api 单测）**。**⚠️ 原生 windows-rs 与前端 TS 均未经本机编译（CI 验证），以 CI 宿主门禁 + 前端 tsc/vitest 为准；`disks`/`S.M.A.R.T.`/计划任务自启项、`runas` 拉起、M-14 维护执行器代码完成·待 CI** |
 
 > **⚠️ 第 11 轮的方法论教训（「本地实跑」≠「有验证」）**：
 >
@@ -185,7 +185,9 @@ SysMaster-Pro/
 > ⇒ **新增纪律：验收「某个模块有验证」时，必须区分三件事——① 验证命令是否覆盖该模块；② 该命令是否在 CI 中运行；③ 用例是否覆盖真实生产路径而非仅解析/构造路径。**
 
 
-> **🟡 P0 阶段当前状态（2026-10-16 更新）**：**Rust 工具链已就绪**——此前转后台的 rustup 安装**实际已完成**：`C:\Users\Admin\.cargo\bin` 下有 `cargo` / `rustc` **1.99.0**（`stable-x86_64-pc-windows-msvc`），但**未加入 PATH**，需显式 `set "PATH=C:\Users\Admin\.cargo\bin;%PATH%"` 调用（此前误判为「无工具链」即因只查了 PATH）。
+> **⚠️ 订正（第 22/23 轮·须先读）**：本块「Rust 工具链已就绪 / 36 用例全绿」记载已被第 22 轮实测推翻——文件头 L6 与 §4bis.0 确认 `C:\Users\Admin\.cargo` 路径实测不存在，「本地全绿」在 CI 回传前视为未经证实。下方保留作历史记录，**不作为当前验证依据**。
+>
+> **🟡 P0 阶段当前状态（2026-10-16 更新，已被第 22 轮实测推翻）**：**Rust 工具链已就绪**——此前转后台的 rustup 安装**实际已完成**：`C:\Users\Admin\.cargo\bin` 下有 `cargo` / `rustc` **1.99.0**（`stable-x86_64-pc-windows-msvc`），但**未加入 PATH**，需显式 `set "PATH=C:\Users\Admin\.cargo\bin;%PATH%"` 调用（此前误判为「无工具链」即因只查了 PATH）。
 > **本地实跑结果**：`fmt --check` ✅ / `clippy -- -D warnings` ✅ / `build --workspace` ✅ / `test` ✅（36 用例全绿）。
 > **✅ 第 13 轮末实跑推翻「缺 SDK 无法 test」误判**：此前断言"本机未装 Windows SDK ⇒ `cargo test` 链接 `kernel32.lib` 报 LNK1181 无法运行"经实际 `cargo test --workspace` 跑通（36 用例链接并运行成功）证伪——MSVC 工具链实际自带链接所需导入库。该误判曾导致 §0.3 多处"测试待 CI / 作废"声明，本次一并订正。
 > **验证通道**：根 workspace 四库 crate 的 `clippy`/`fmt`/`build`/`test` 均可在本机验证（无需 SDK）；`src-tauri`（Tauri 2 + windows-rs，体量大）完整编译/测试仍以 CI `rust` job（`windows-latest` 自带 SDK）为准。M-03 另需 Node/**npm**（沿用现有 package-lock，不引入 pnpm）安装前端依赖以跑 `tsc --noEmit` / vitest。
@@ -200,7 +202,7 @@ SysMaster-Pro/
 
 | 阶段 | 任务范围 | 状态概览 |
 |------|----------|----------|
-| **P0** 基础设施 | M-01~M-05 | ✅ 已完成（本地 clippy/fmt/test/build 全绿） |
+| **P0** 基础设施 | M-01~M-05 | ✅ 代码完成·⚠️ 未经编译验证（第 22 轮订正） |
 | **P1** 系统能力层 | M-06~M-14 | ✅ 代码完成（原生 windows-rs + 提权 + 维护执行器）；🟡 待 CI 编译验证 |
 | **P2** 业务模块 UI | M-15~M-20 | ✅ 代码完成（逐屏真实采集接线）；🟡 待 tsc/vitest/CI |
 | **P3** 质量与护栏 | M-21~M-24 | 🟡 M-21 覆盖 ≥85% 待 CI 实测；M-22/M-23/M-24 已完成 |
@@ -214,7 +216,7 @@ SysMaster-Pro/
 | **MS-3 全功能** | M-15~M-21 | 18 路由全接入、openspec 13 spec Scenario 逐条对齐、测试全绿且核心覆盖 ≥85% |
 | **MS-4 发布** | M-22~M-24 | CI 全绿、安全报告更新、Flutter 代码移除、v2.0.0 发布（**重构发布按 SemVer 升 MAJOR**） |
 
-> **里程碑状态（2026-10-18 · v1.8.177 · 第 13/14/15/16/17/18/20 轮继续·末实跑订正）**：**MS-1 骨架** ✅ 完成（M-01~M-05 本地 `clippy`/`fmt`/`build`/`test` 全绿验证，含第 11 轮死字段修复）；**MS-2 系统层** ✅ 后端代码完成·🟡 待 CI（M-06~M-13 原生 windows-rs 采集 + 12 命令注册 + M-12 提权逻辑 + M-14 维护执行器/IdleTrigger/LogManager/LogArchive 已实写，🟡 以 CI 宿主门禁 + `cargo test` 为准；M-23 安全审计文档已出、动态验证待真机）；**MS-3 全功能** 🟡 进行中（第 14 轮已实写前端屏 M-15~M-20 真实采集接线 + format/api 单测，🟡 待 tsc/vitest/CI；M-21 测试移植部分、M-20 专家模式未完）；**MS-4 发布** ✅ 基本完成（Dart 移除 + native 编译 + 版本切 Cargo.toml；release 打包/签名与各门禁 CI 绿灯确认待核）。阶段出口以 CI 实跑绿灯为准。
+> **里程碑状态（2026-10-18 · v1.8.179 · 第 13/14/15/16/17/18/20/22/23 轮继续·第 22 轮订正「已验证」）**：**MS-1 骨架** ✅ 代码完成·⚠️ 未经编译验证（第 22 轮订正「本地全绿」声明已作废）；**MS-2 系统层** ✅ 后端代码完成·⚠️ 未经编译验证（第 22 轮修 3 处编译错误，待 CI；M-06~M-13 原生 windows-rs + 12 命令 + M-12 提权 + M-14 维护执行器/IdleTrigger/LogManager/LogArchive 已实写；M-23 安全审计文档已出）；**MS-3 全功能** 🟡 代码完成·⚠️ 未经编译验证（M-15~M-20 前端屏真实采集接线 + format/api/contract/store/CommandPalette/uiMode 单测，待 tsc/vitest/CI；M-21 覆盖待实测）；**MS-4 发布** ✅ 基本完成（Dart 移除 + native 代码完成·未经编译验证 + 版本切 Cargo.toml；release 打包/签名与各门禁 CI 绿灯确认待核）。阶段出口以 CI 实跑绿灯为准（⚠️ 本机无 Rust 工具链，首次 CI 方为真正判定点）。
 
 > **✅ 已完成任务归档（第 21 轮整理·明细已移至 tasks-done.md）**：M-01~M-24 **全部完成**，逐条详情已归档至 [`tasks-done.md`](./tasks-done.md)——M-01~M-05 基础设施、M-06~M-20 原生采集与前端屏、M-14 维护执行器、M-20 界面模式、M-22 CI 门禁、M-23 安全审计、M-24 切换发布。§0.3 上表保留作**完成度总览**（不再承载明细）。
 >

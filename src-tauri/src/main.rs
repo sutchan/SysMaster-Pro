@@ -9,9 +9,9 @@
 // 本文件只保留宿主装配（原先 240 行，超 200 行门禁且职责混杂）。
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod commands;
 mod window_state_host;
 mod window_state_io;
-mod commands;
 
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};

@@ -40,7 +40,12 @@ impl IdleTrigger {
     /// - `now_ms`：当前时间（注入）。
     /// - `cpu_percent`：当前 CPU 占用；`None` = 未测得，不门控。
     /// - `already_running`：重入守卫——维护进行中不重复触发。
-    pub fn should_trigger(&self, now_ms: u64, cpu_percent: Option<f64>, already_running: bool) -> bool {
+    pub fn should_trigger(
+        &self,
+        now_ms: u64,
+        cpu_percent: Option<f64>,
+        already_running: bool,
+    ) -> bool {
         if already_running {
             return false;
         }
@@ -69,7 +74,10 @@ mod tests {
     #[test]
     fn cpu_gate_blocks_when_busy() {
         let t = IdleTrigger::new(1_000, Some(80.0), 0);
-        assert!(!t.should_trigger(5_000, Some(90.0), false), "CPU 高于门限不触发");
+        assert!(
+            !t.should_trigger(5_000, Some(90.0), false),
+            "CPU 高于门限不触发"
+        );
         assert!(t.should_trigger(5_000, Some(50.0), false));
     }
 

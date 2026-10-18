@@ -17,10 +17,7 @@ pub fn list_connections() -> CollectList<NetworkConnection> {
     #[cfg(feature = "native")]
     {
         match connections_native() {
-            Ok(items) => CollectList::ok(
-                items,
-                format!("本机真实连接：共 {} 条", items.len()),
-            ),
+            Ok(items) => CollectList::ok(items, format!("本机真实连接：共 {} 条", items.len())),
             Err(e) => CollectList::unavailable(format!("连接枚举失败：{e}")),
         }
     }
@@ -51,7 +48,14 @@ fn connections_native() -> Result<Vec<NetworkConnection>, String> {
     // —— TCP ——
     let mut size = 0u32;
     unsafe {
-        GetExtendedTcpTable(None, &mut size, BOOL::from(false), AF_INET.0 as u32, TCP_TABLE_OWNER_PID_ALL, 0);
+        GetExtendedTcpTable(
+            None,
+            &mut size,
+            BOOL::from(false),
+            AF_INET.0 as u32,
+            TCP_TABLE_OWNER_PID_ALL,
+            0,
+        );
     }
     if size > 0 {
         let mut buf: Vec<u8> = vec![0u8; size as usize];
@@ -68,8 +72,9 @@ fn connections_native() -> Result<Vec<NetworkConnection>, String> {
         } == 0
         {
             let table = unsafe { &*table };
-            let rows: &[MIB_TCPROW_OWNER_PID] =
-                unsafe { std::slice::from_raw_parts(table.table.as_ptr(), table.dwNumEntries as usize) };
+            let rows: &[MIB_TCPROW_OWNER_PID] = unsafe {
+                std::slice::from_raw_parts(table.table.as_ptr(), table.dwNumEntries as usize)
+            };
             for r in rows {
                 let pid = r.dwOwningPid as i64;
                 if pid <= 0 {
@@ -92,7 +97,14 @@ fn connections_native() -> Result<Vec<NetworkConnection>, String> {
     // —— UDP ——
     let mut size = 0u32;
     unsafe {
-        GetExtendedUdpTable(None, &mut size, BOOL::from(false), AF_INET.0 as u32, UDP_TABLE_OWNER_PID_ALL, 0);
+        GetExtendedUdpTable(
+            None,
+            &mut size,
+            BOOL::from(false),
+            AF_INET.0 as u32,
+            UDP_TABLE_OWNER_PID_ALL,
+            0,
+        );
     }
     if size > 0 {
         let mut buf: Vec<u8> = vec![0u8; size as usize];
@@ -109,8 +121,9 @@ fn connections_native() -> Result<Vec<NetworkConnection>, String> {
         } == 0
         {
             let table = unsafe { &*table };
-            let rows: &[MIB_UDPROW_OWNER_PID] =
-                unsafe { std::slice::from_raw_parts(table.table.as_ptr(), table.dwNumEntries as usize) };
+            let rows: &[MIB_UDPROW_OWNER_PID] = unsafe {
+                std::slice::from_raw_parts(table.table.as_ptr(), table.dwNumEntries as usize)
+            };
             for r in rows {
                 let pid = r.dwOwningPid as i64;
                 if pid <= 0 {

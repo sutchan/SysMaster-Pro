@@ -119,7 +119,9 @@ mod tests {
         let out = LogManager::sanitize_line(r"path=C:\Users\Alice\AppData\x.log");
         assert!(out.contains(r"C:\Users\***"));
         assert!(!out.contains("Alice"));
-        assert!(LogManager::contains_sensitive(r"path=C:\Users\Alice\AppData\x.log"));
+        assert!(LogManager::contains_sensitive(
+            r"path=C:\Users\Alice\AppData\x.log"
+        ));
     }
 
     #[test]
@@ -147,8 +149,16 @@ mod tests {
     #[test]
     fn archive_is_read_only_index_and_totals() {
         let a = LogArchive::from_entries(vec![
-            ArchivedLog { name: "2026-10.log".into(), created_at: "2026-10-17".into(), size_bytes: 100 },
-            ArchivedLog { name: "2026-09.log".into(), created_at: "2026-09-30".into(), size_bytes: 250 },
+            ArchivedLog {
+                name: "2026-10.log".into(),
+                created_at: "2026-10-17".into(),
+                size_bytes: 100,
+            },
+            ArchivedLog {
+                name: "2026-09.log".into(),
+                created_at: "2026-09-30".into(),
+                size_bytes: 250,
+            },
         ]);
         assert_eq!(a.len(), 2);
         assert!(!a.is_empty());
