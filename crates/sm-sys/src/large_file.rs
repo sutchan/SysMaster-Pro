@@ -9,9 +9,8 @@
 
 #[cfg(feature = "native")]
 use std::path::PathBuf;
-use std::time::Duration;
 #[cfg(feature = "native")]
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use sm_core::list_result::CollectList;
 use sm_core::models::LargeFileItem;
