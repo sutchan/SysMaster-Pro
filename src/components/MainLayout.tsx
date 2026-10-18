@@ -1,13 +1,26 @@
-// src/components/MainLayout.tsx v1.8.171
-// 主壳布局（M-15）：侧栏 + 顶栏 + Outlet；Ctrl+K 命令面板；键盘/指针活动喂入空闲基准。
+// src/components/MainLayout.tsx v1.8.175
+// 主壳布局（M-15/M-20）：侧栏 + 顶栏 + Outlet；Ctrl+K 命令面板；键盘活动喂空闲基准；
+// 简单/专家界面模式（M-20）：按模式过滤导航 + 顶栏切换 + 简单模式访问专家页自动回仪表盘。
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { TOP_NAV } from '../nav';
 import { CommandPalette } from './CommandPalette';
+import { isExpertRoute, toggleUiMode, useUiMode } from '../stores/uiMode';
 
 export function MainLayout() {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const mode = useUiMode();
+  const location = useLocation();
+  const navigate = useNavigate();
 
+  // M-20：简单模式下访问专家专属页（含子页）→ 自动回仪表盘（replace，不留历史）。
+  useEffect(() => {
+    if (mode === 'simple' && isExpertRoute(location.pathname, TOP_NAV)) {
+      navigate('/', { replace: true });
+    }
+  }, [mode, location.pathname, navigate]);
+
+  // Ctrl+K 命令面板 + 键盘/指针活动喂入空闲基准（M-14/M-15 红线）。
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -17,7 +30,7 @@ export function MainLayout() {
         setPaletteOpen(false);
       }
     }
-    // 键盘活动喂入空闲基准（M-14/M-15 红线：纯键盘用户不得被误判空闲而被回收前台工作集）。
+    // 纯键盘用户不得被误判空闲（键盘活动喂空闲基准）。
     function onActivity() {
       window.dispatchEvent(new CustomEvent('user-activity'));
     }
@@ -31,23 +44,36 @@ export function MainLayout() {
     };
   }, []);
 
+  // 简单模式仅展示 simple 项；专家模式展示全部。
+  const items = mode === 'expert' ? TOP_NAV : TOP_NAV.filter((i) => i.mode === 'simple');
+
   return (
     <div className="app-shell">
       <header className="app-shell__topbar">
         <span className="app-shell__brand">SysMaster-Pro</span>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => setPaletteOpen(true)}
-          aria-label="命令面板"
-        >
-          ⌘K
-        </button>
+        <div className="row">
+          <button
+            type="button"
+            className="btn"
+            id="uiModeToggle"
+            onClick={() => toggleUiMode()}
+          >
+            {mode === 'simple' ? '切换到专家模式' : '切换到简单模式'}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setPaletteOpen(true)}
+            aria-label="命令面板"
+          >
+            ⌘K
+          </button>
+        </div>
       </header>
       <div className="app-shell__body">
         <nav className="app-shell__sidebar" aria-label="主导航">
           <ul>
-            {TOP_NAV.map((item) => (
+            {items.map((item) => (
               <li key={item.path}>
                 <NavLink
                   to={item.path}

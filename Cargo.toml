@@ -22,7 +22,7 @@ members = [
 # 版本权威 = 本 [workspace.package].version（M-24 后 pubspec.yaml 已删，Cargo workspace
 # 成为唯一权威；scripts/check_version_consistency.mjs 以此为基准核对 README/prototype/
 # site/package*/tauri.conf 等展示位；src-tauri 为独立 workspace，其版本须单独一致）。
-version = "1.8.174"
+version = "1.8.175"
 edition = "2021"
 rust-version = "1.77"
 

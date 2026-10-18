@@ -3,6 +3,11 @@
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
 ## [Unreleased] - 2026-10-18
+## [1.8.175] - 2026-10-18
+
+### 新增 (feat)
+- **【第 18 轮】M-20 界面模式（简单/专家）**：新增 `src/stores/uiMode.ts`（零依赖 `useSyncExternalStore` 模式存储 + localStorage 持久化 + `isExpertRoute` 判定）；`MainLayout.tsx` 按模式过滤侧栏导航（简单仅 simple 项、专家全量）+ 顶栏切换按钮（`#uiModeToggle`）+ 简单模式访问专家页自动回退仪表盘；新增 `uiMode.test.ts`。⚠️ 前端运行时行为待 CI/真机验证
+
 ## [1.8.174] - 2026-10-18
 
 ### 新增 (feat)
