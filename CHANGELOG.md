@@ -2,7 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
-## [Unreleased] - 2026-10-17
+## [Unreleased] - 2026-10-18
+## [1.8.174] - 2026-10-18
+
+### 新增 (feat)
+- **【第 17 轮】M-21 补测试 + Cargo.toml 注释订正**：新增 `src/stores/system.test.ts`（store 集成单测，注入假 invoke 验证三态如实落 state、缺测/失败不造数 + endProcess PID 复核）与 `src/components/CommandPalette.test.tsx`（命令面板渲染/过滤/无匹配/点击关闭组件测试，vitest+jsdom+Testing Library）；订正 `Cargo.toml` 版本权威注释（pubspec→Cargo.toml，M-24 后）。⚠️ 测试待 CI 实跑
+
 ## [1.8.173] - 2026-10-17
 
 ### 新增 (feat)
