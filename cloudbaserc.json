@@ -1,0 +1,20 @@
+{
+  "$schema": "https://cloudbase.net/schema.json",
+  "framework": {
+    "name": "static",
+    "installCommand": "echo 'site/ is a zero-dependency static page; skipping install'",
+    "buildCommand": "echo 'site/ needs no build step; deploying as-is'",
+    "outputDir": "site"
+  },
+  "hosting": {
+    "dist": "site",
+    "ignore": [
+      "**/node_modules/**",
+      "**/.git/**",
+      "**/target/**",
+      "**/src/**",
+      "**/crates/**",
+      "**/src-tauri/**"
+    ]
+  }
+}
