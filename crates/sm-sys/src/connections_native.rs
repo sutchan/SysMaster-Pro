@@ -6,10 +6,12 @@
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `CollectList::unavailable`。
 //! 未经本机编译，API 签名以 CI 为准（tasks.md §0.3）。
 
+#[cfg(feature = "native")]
 use std::collections::HashMap;
 
 use sm_core::list_result::CollectList;
 use sm_core::models::NetworkConnection;
+#[cfg(feature = "native")]
 use sm_core::net::connection_sort_rank;
 
 /// 枚举本机 TCP/UDP 连接（含归属进程名）。

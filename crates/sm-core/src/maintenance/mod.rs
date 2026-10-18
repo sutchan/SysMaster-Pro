@@ -11,6 +11,9 @@
 pub mod idle;
 pub mod log;
 
+pub use idle::IdleTrigger;
+pub use log::{LogArchive, LogManager};
+
 use crate::models::{CleanResult, MaintenanceResult, TrimResult};
 
 /// 维护动作（对应 `run_maintenance` 命令 `action` 参数与 Dart `MaintenanceAction`）。

@@ -44,7 +44,7 @@ impl WhitelistedOp {
         }
     }
 
-    pub fn from_str(s: &str) -> Option<Self> {
+    pub fn parse(s: &str) -> Option<Self> {
         match s {
             "clean_junk" => Some(WhitelistedOp::CleanJunk),
             "trim_memory" => Some(WhitelistedOp::TrimMemory),
@@ -218,9 +218,9 @@ mod tests {
             WhitelistedOp::DeleteFile,
             WhitelistedOp::SetServiceStart,
         ] {
-            assert_eq!(WhitelistedOp::from_str(op.as_str()), Some(op));
+            assert_eq!(WhitelistedOp::parse(op.as_str()), Some(op));
         }
-        assert_eq!(WhitelistedOp::from_str("bogus"), None);
+        assert_eq!(WhitelistedOp::parse("bogus"), None);
     }
 
     #[test]

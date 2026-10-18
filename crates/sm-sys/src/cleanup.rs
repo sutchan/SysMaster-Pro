@@ -9,10 +9,12 @@
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `Err`/`CollectList::unavailable`。
 //! 未经本机编译，API 签名以 CI 为准（tasks.md §0.3）。
 
+#[cfg(feature = "native")]
 use sm_core::list_result::CollectList;
 use sm_core::models::{CleanResult, TrimResult};
 
 /// 垃圾清理白名单目录（软删 → 回收站，可还原；直删不可逆，故不用）。
+#[cfg(feature = "native")]
 const JUNK_DIRS: &[&str] = &["%TEMP%", "%WINDIR%\\Temp"];
 
 /// 执行垃圾清理（回收站软删），返回真实清理计数与体积。

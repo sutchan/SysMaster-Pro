@@ -7,17 +7,23 @@
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `CollectList::unavailable`。
 //! 未经本机编译，API 签名以 CI 为准（tasks.md §0.3）。
 
+#[cfg(feature = "native")]
 use std::path::PathBuf;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
+#[cfg(feature = "native")]
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use sm_core::list_result::CollectList;
 use sm_core::models::LargeFileItem;
 
 /// 大文件体积阈值（1 GiB）。
+#[cfg(feature = "native")]
 const MIN_BYTES: u64 = 1024 * 1024 * 1024;
 /// 最多回传条数（避免 UI 过载）。
+#[cfg(feature = "native")]
 const MAX_ITEMS: usize = 200;
 /// 枚举超时预算。
+#[cfg(feature = "native")]
 const BUDGET: Duration = Duration::from_secs(420);
 
 /// 枚举全机大文件；`progress` 回调每扫若干个文件通知一次（用于 largefile:progress 事件）。

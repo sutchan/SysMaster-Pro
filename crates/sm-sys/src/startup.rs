@@ -9,6 +9,7 @@
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `CollectList::unavailable`。
 //! 未经本机编译，API 签名以 CI 为准（tasks.md §0.3）。
 
+#[cfg(feature = "native")]
 use std::collections::HashSet;
 
 use sm_core::list_result::CollectList;

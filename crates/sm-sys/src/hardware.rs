@@ -9,12 +9,14 @@
 //! - 磁盘型号/容量清单（`HardwareInfo.disks`）未枚举 —— 仅指标层 M-06 提供 C: 容量；
 //!   全盘磁盘清单需 SetupAPI，本模块暂留空。
 //! - S.M.A.R.T. 温度/健康（`HardwareInfo.smart`）无可靠跨厂商原生来源，恒为 `None`。
-//! UI 不得把 `disks` 空数组误标为「已采集」。
+//!   UI 不得把 `disks` 空数组误标为「已采集」。
 //!
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `Err`。
 //! 未经本机编译，API 签名以 CI 为准（tasks.md §0.3）。
 
-use sm_core::models::{DiskInfo, HardwareInfo, SmartInfo};
+use sm_core::models::HardwareInfo;
+#[cfg(feature = "native")]
+use sm_core::models::{DiskInfo, SmartInfo};
 
 /// 采集硬件信息。
 pub fn collect_hardware() -> Result<HardwareInfo, String> {

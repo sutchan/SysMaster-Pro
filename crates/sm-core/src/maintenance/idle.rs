@@ -53,10 +53,10 @@ impl IdleTrigger {
         if idle_ms < self.idle_threshold_ms {
             return false;
         }
-        match (cpu_percent, self.cpu_threshold_percent) {
-            (Some(cpu), Some(th)) if cpu > th => false,
-            _ => true,
-        }
+        !matches!(
+            (cpu_percent, self.cpu_threshold_percent),
+            (Some(cpu), Some(th)) if cpu > th
+        )
     }
 }
 

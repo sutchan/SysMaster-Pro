@@ -13,6 +13,7 @@ use sm_core::list_result::CollectList;
 use sm_core::models::{ProcessInfo, ProcessNameQuery};
 
 /// 系统/受保护进程白名单（结束操作须保护，对齐 Dart `PROTECTED_PROCESS_NAMES`）。
+#[cfg(feature = "native")]
 const PROTECTED: &[&str] = &[
     "System",
     "Registry",
