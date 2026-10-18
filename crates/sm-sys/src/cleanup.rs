@@ -44,10 +44,6 @@ pub fn trim_memory() -> Result<TrimResult, String> {
 /// 遍历白名单目录（用户/系统 Temp），统计文件数 + 体积，整体软删至回收站。
 #[cfg(feature = "native")]
 fn clean_junk_native() -> Result<CleanResult, String> {
-    use windows::core::PCWSTR;
-    use windows::Win32::UI::Shell::{SHFileOperationW, FO_DELETE, SHFILEOPSTRUCTW};
-    use windows::Win32::UI::Shell::{FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_NOERRORUI, FOF_SILENT};
-
     let mut total_count = 0i64;
     let mut total_bytes = 0u64;
     let mut categories = Vec::new();
@@ -124,6 +120,11 @@ fn walk_bytes(dir: &std::path::Path) -> (usize, u64) {
 #[cfg(feature = "native")]
 fn recycle_move(path: &str) -> bool {
     use std::os::windows::ffi::OsStrExt;
+    use windows::core::PCWSTR;
+    use windows::Win32::UI::Shell::{
+        SHFileOperationW, FO_DELETE, SHFILEOPSTRUCTW, FOF_ALLOWUNDO, FOF_NOCONFIRMATION,
+        FOF_SILENT, FOF_NOERRORUI,
+    };
     let mut from: Vec<u16> = std::ffi::OsStr::new(path).encode_wide().collect();
     from.push(0);
     from.push(0); // 双 null 结尾（SHFileOperationW 要求）
@@ -138,7 +139,8 @@ fn recycle_move(path: &str) -> bool {
 #[cfg(feature = "native")]
 fn trim_memory_native() -> Result<TrimResult, String> {
     use super::process::list_processes;
-    use windows::Win32::Foundation::{CloseHandle, BOOL};
+    use windows::Win32::Foundation::CloseHandle;
+    use windows::core::BOOL;
     use windows::Win32::System::ProcessStatus::{EmptyWorkingSet, PROCESS_MEMORY_COUNTERS_EX};
     use windows::Win32::System::Threading::{
         OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_SET_QUOTA,
@@ -166,7 +168,7 @@ fn trim_memory_native() -> Result<TrimResult, String> {
             }
         };
         let before = p.working_set_mb.unwrap_or(0.0);
-        let ok = unsafe { EmptyWorkingSet(handle).is_ok() };
+        let ok = unsafe { EmptyWorkingSet(handle) == 0 };
         unsafe {
             let _ = CloseHandle(handle);
         };

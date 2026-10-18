@@ -32,6 +32,10 @@ const THRESHOLD = 200;
 // 现存源码目录 = 前端 src/ + 门禁 scripts/ + Rust crates/ + Tauri 宿主 src-tauri/。
 const SCAN_DIRS = ['src', 'scripts', 'crates', 'src-tauri'];
 const EXCLUDE_PREFIXES = [];
+// 构建产物/依赖/版本控制目录一律跳过：cargo 的 `target/`（含 tauri 代码生成的
+// web_atoms named_entities.rs / generated.rs 等上万行自动生成代码）若被扫描，
+// 会误报超限并阻断 CI；node_modules/.git 同理。v1.8.179 补（实跑发现漏排除）。
+const EXCLUDE_DIR_NAMES = new Set(['target', 'node_modules', '.git']);
 const EXTS = new Set([
   '.ts', '.tsx', '.js', '.jsx', '.cpp', '.h', '.py', '.go', '.java', '.rs',
 ]);
@@ -67,6 +71,7 @@ function walk(dir, out) {
     const rel = full.slice(root.length + 1).replace(/\\/g, '/');
     if (EXCLUDE_PREFIXES.some((x) => rel === x || rel.startsWith(x + '/'))) continue;
     if (e.isDirectory()) {
+      if (EXCLUDE_DIR_NAMES.has(e.name)) continue;
       walk(full, out);
     } else if (EXTS.has(extname(e.name))) {
       out.push(full);
