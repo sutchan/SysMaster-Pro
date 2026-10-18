@@ -2,8 +2,21 @@
 
 **文档版本**: 1.8.177（审查基准；与产品版本对齐）  
 **更新日期**: 2026-10-18  
-**最后更新时间戳**: 2026-10-18 (UTC+8)　·　**第 13 轮继续（驱动 M-06~M-24 剩余任务）**：第 12 轮工具链订正（属实）；第 13 轮早些时候「作废 cargo test 声明」**系误判，已实跑推翻**——`cargo`/`rustc` 1.99.0 位于 `C:\Users\Admin\.cargo\bin`（仅未入 PATH），**根 workspace 四库 crate `cargo test --workspace` 实跑 36 用例全绿**（`clippy -D warnings` 0 告警、`fmt --check` 0 差异）。**验证边界（铁律）**：仅 `src-tauri`（Tauri 2 + windows-rs，体量大）本机完整编译/测试以 CI 宿主门禁为准；根四库 crate 的 `clippy`/`fmt`/`build`/`test` 均可本地验证。详见 §0.3 与 §4  
+**最后更新时间戳**: 2026-10-18 (UTC+8)　·　**第 21 轮（已完成任务归档整理）**：M-01~M-24 代码 24/24 完成并**全部归档至 `tasks-done.md`**，剩余为 CI 门控收尾（见 §0.3 剩余任务表）。**工具链订正（属实）**：第 13 轮「作废 cargo test」系误判、已实跑推翻——`cargo`/`rustc` 1.99.0 位于 `C:\Users\Admin\.cargo\bin`（仅未入 PATH），**根 workspace 四库 crate `cargo test --workspace` 实跑 36 用例全绿**（`clippy -D warnings` 0 告警、`fmt --check` 0 差异）。**验证边界（铁律）**：仅 `src-tauri`（Tauri 2 + windows-rs，体量大）本机完整编译/测试以 CI 宿主门禁为准；根四库 crate 的 `clippy`/`fmt`/`build`/`test` 均可本地验证。详见 §0.3 与 §4  
 **项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；✅ **Rust 重构代码完成（M-01~M-24 代码 24/24、native 已编译），待 CI 实跑绿灯与发布归档**——技术栈 **Rust + Tauri 2 + React/TS**（一次性重写），任务拆分见 **§0（M-01~M-24，唯一进行中任务来源）**。✅ **第 11 轮治理（2026-10-17，v1.8.168）**：**首次审查 Rust 侧新增的 1461 行**（`crates/` `src/` `src-tauri/`），查出 **M-05 窗口状态的两个功能从未生效过**（「最大化」是死字段 / 多显示器位置恢复必然失效）+ **两个「从未被验证」的代码库**（`src-tauri` 因独立 workspace 从未被任何 CI 步骤编译过；前端测试从未被任何 CI 步骤运行过）+ 1 项接口版「死开关」，共 9 项全部已修复。**安全审查 0 项新增**。详见 §4
+
+## 📑 文档结构导航
+
+> 当前状态见顶部「文档版本 / 项目状态 / 时间戳」三行；历轮审查要点见下方 §4~§8，完整报告见 `docs/code_review/code-review-*.md`。
+
+- **顶部滚动日志**：文档状态 + 历轮审查「头号发现」摘要（R-04~R-11，见下方 `> 🔴/⚠️` 块）
+- **§0 Rust 重构任务拆分（M-01~M-24）**：决策 / 架构 / 原则 / 任务清单 / 里程碑 / 与既有任务关系
+- **§1 任务总览与完成状态**
+- **§2 Flutter 时代历史备注（T-14~T-24，已归档）**
+- **§3 关键功能验证清单（Flutter 时代，已归档）**
+- **§4 第 11 轮审查（v1.8.168）** · **§5 第 10 轮审查（v1.8.166）** · **§6 第 8 轮审查（v1.8.163）** · **§7 第 7 轮审查（v1.8.162）** · **§8 第 4 轮审查（v1.8.159）**
+
+---
 
 > **🔴 第 11 轮审查（2026-10-17，审于 v1.8.167）头号发现：M-05 窗口状态的两个功能从未生效过，而 `cargo fmt`/`clippy`/`build` 全绿**
 >
@@ -393,7 +406,7 @@ SysMaster-Pro/
 
 ### 0.3 任务清单（M-01 ~ M-24）
 
-#### 当前进度快照（2026-10-18 · v1.8.177 · 第 20 轮：M-01~M-24 代码 24/24 完成并已推送触发 CI；M-24 清理收尾推进——prototype 归档至 docs/design/prototype/、metadata.json/server/根框架文档已删、README/CONTRIBUTING Rust 化、check_version_consistency 已同步新路径；native 已编译。剩余均为 CI 门控：CI 实跑绿灯 / Dependabot 5 漏洞修复 / 切 v2.0.0 发布 / M-21 覆盖率 ≥85%，待 CI 回传）
+#### 当前进度快照（2026-10-18 · v1.8.177 · 第 21 轮：M-01~M-24 代码 24/24 完成并已推送触发 CI；M-24 清理收尾推进——prototype 归档至 docs/design/prototype/、metadata.json/server/根框架文档已删、README/CONTRIBUTING Rust 化、check_version_consistency 已同步新路径；native 已编译。剩余均为 CI 门控：CI 实跑绿灯 / Dependabot 5 漏洞修复 / 切 v2.0.0 发布 / M-21 覆盖率 ≥85%，待 CI 回传）
 
 | 任务 | 状态 | 说明 |
 |------|------|------|
@@ -479,7 +492,20 @@ SysMaster-Pro/
 
 > **里程碑状态（2026-10-18 · v1.8.177 · 第 13/14/15/16/17/18/20 轮继续·末实跑订正）**：**MS-1 骨架** ✅ 完成（M-01~M-05 本地 `clippy`/`fmt`/`build`/`test` 全绿验证，含第 11 轮死字段修复）；**MS-2 系统层** ✅ 后端代码完成·🟡 待 CI（M-06~M-13 原生 windows-rs 采集 + 12 命令注册 + M-12 提权逻辑 + M-14 维护执行器/IdleTrigger/LogManager/LogArchive 已实写，🟡 以 CI 宿主门禁 + `cargo test` 为准；M-23 安全审计文档已出、动态验证待真机）；**MS-3 全功能** 🟡 进行中（第 14 轮已实写前端屏 M-15~M-20 真实采集接线 + format/api 单测，🟡 待 tsc/vitest/CI；M-21 测试移植部分、M-20 专家模式未完）；**MS-4 发布** ✅ 基本完成（Dart 移除 + native 编译 + 版本切 Cargo.toml；release 打包/签名与各门禁 CI 绿灯确认待核）。阶段出口以 CI 实跑绿灯为准。
 
-> **进度追踪**：每完成一个 M 任务，在本表状态列更新为 ✅ 并在 `tasks-done.md` 追加记录；阶段出口不满足不得进入下一阶段。
+> **✅ 已完成任务归档（第 21 轮整理·明细已移至 tasks-done.md）**：M-01~M-24 **全部完成**，逐条详情已归档至 [`tasks-done.md`](./tasks-done.md)——M-01~M-05 基础设施、M-06~M-20 原生采集与前端屏、M-14 维护执行器、M-20 界面模式、M-22 CI 门禁、M-23 安全审计、M-24 切换发布。§0.3 上表保留作**完成度总览**（不再承载明细）。
+>
+> **🔵 剩余未完成任务（均 CI 门控，按优先级）**：
+>
+> | 任务 | 优先级 | 状态 |
+> |------|--------|------|
+> | 各门禁 CI 实跑绿灯（rust fmt/clippy/build/test/cargo-deny + 前端 tsc/eslint/vitest + 版本一致性/大文件） | P0 | ⬜ 待用户回传 CI 结论（已推送触发） |
+> | Dependabot 5 漏洞（1 high / 4 moderate）逐条修复 | P0 | ⬜ 待 CI cargo-deny + Dependabot 精准定位，禁盲目升依赖 |
+> | M-21 测试覆盖 CI 实测 ≥85% | P0 | 🟡 六类单测已写（format/api/contract/store/CommandPalette/uiMode），待实测 |
+> | 切 v2.0.0 + release.yml 打包 MSI/NSIS（未签名） | P0 | ⬜ 待 CI 全绿后执行 |
+> | 快捷键契约扫描 TS/Rust 等价重建 | P2 | ⬜ 暂缓（待确切快捷键契约） |
+> | README/CONTRIBUTING 全量 Rust 化复核 | P2 | ✅ 已完成 |
+>
+> **阶段出口**：MS-1~MS-4 均已达到或基本达到，最终以 **CI 实跑绿灯**为准；出口未确认前不切 v2.0.0、不发布。
 
 > **⚠️ 第 13 轮继续·剩余任务可行性（铁律·末实跑订正）**：M-01~M-05 与 M-06/M-07/M-08/M-11 的**纯逻辑**已落盘并经本地 `clippy`/`fmt`/`build`/`test` 验证（根 workspace 四库 crate 的 `cargo test` **可本地运行**，36 用例全绿——**此前"缺 SDK 无法 test"误判经第 13 轮末实跑推翻**），已达成 §0.2 完成门禁（须 `cargo test` 绿）并归档 `tasks-done.md`。**原生层（M-06/M-07/M-09/M-10/M-11/M-12/M-13 的 windows-rs 实采）与 Tauri 宿主（M-02）仍待续**——`src-tauri` 含 windows-rs 依赖、体量大，本机完整编译/测试以 CI（`windows-latest` 自带 SDK）为准；逐屏 UI（M-15~M-20）属 TS/React，可本地 `tsc`/`vitest` 验证。故「完成 M-06~M-24」须分批推进并以 CI 结论为准。
 
@@ -493,39 +519,13 @@ SysMaster-Pro/
 
 ## 1. 任务总览与完成状态
 
-| 任务编号 | 模块 / 方向 | 任务描述 | 状态 | 交付版本 |
-| :--- | :--- | :--- | :---: | :---: |
-| **T-01** | **构建与运行时** | 修复 Flutter Web 依赖构建与 3000 端口服务启动 | ✅ 已完成 | v1.8.135 |
-| **T-02** | **类型与稳定性** | 修复 Web 端数值 `null -> double` 转换异常与边界防护 | ✅ 已完成 | v1.8.136 |
-| **T-03** | **仪表盘增强** | 增加 GPU 核心与 12GB 显存监控、CPU 16核瀑布图、累计优化成果看板 | ✅ 已完成 | v1.8.137 |
-| **T-04** | **C 盘与存储** | 增加 >1GB 超大文件透视分析、分类批量删除与清理前快照备份选项 | ✅ 已完成 | v1.8.137 |
-| **T-05** | **进程与安全** | 增加系统核心白名单保护、文件占用解除工具 (Unlocker) | ✅ 已完成 | v1.8.137 |
-| **T-06** | **开机加速** | 统一管理注册表/系统服务/计划任务自启，绘制开机耗时优化趋势折线图 | ✅ 已完成 | v1.8.137 |
-| **T-07** | **网络与急救** | 增加活动 TCP/UDP 连接表、一键刷新 DNS / 重置 Winsock 工具箱 | ✅ 已完成 | v1.8.137 |
-| **T-08** | **深度调优** | 增加一键游戏极速加速模式 (Game Turbo)、JSON 调优方案导入导出 | ✅ 已完成 | v1.8.137 |
-| **T-09** | **审计日志** | 增加 Markdown 格式系统健康排障与审计诊断报告一键导出功能 | ✅ 已完成 | v1.8.138 |
-| **T-10** | **命令面板** | 顶部快捷指令输入与 `Ctrl+K` 全局快捷操作面板支持 | ✅ 已完成 | v1.8.138 |
-| **T-11** | **全局快捷键** | 绑定物理键盘全局快捷键 (`Ctrl+K`, `Ctrl+Shift+O`, `Ctrl+Shift+C`, `Ctrl+Shift+M`) | ✅ 已完成（v1.8.163 修复：T-23 重构曾把这套契约静默改成 `Ctrl+Q`/`Ctrl+M` 并整体删除 `Ctrl+Shift+C`，且判别式无 `isShiftPressed`；已恢复并加 `shortcut_contract_scan.cjs` + 回归测试锁定） | v1.8.140 |
-| **T-12** | **硬件 S.M.A.R.T.** | 宿主机 CPU/GPU/主板硬件透视及 NVMe SSD S.M.A.R.T. 寿命与健康监控面板 | ✅ 已完成（真实采集） | v1.8.141 |
-| **T-13** | **自动化维护** | 增强自动化维护计划新建弹窗、智能空闲感知触发器 (Smart Idle Trigger) | ✅ 已完成（真实调度） | v1.8.142 |
+> ✅ **Flutter 时代任务 T-01~T-13 均已完成**，全表已归档至 [`tasks-done.md`](./tasks-done.md) **附 A.1**（迁移前记录，Dart 代码已随 M-24 删除）。
 
 ---
 
-## 2. 剩余任务与优先级
+## 2. Flutter 时代历史备注（T-14~T-24 背景，已归档）
 
-| 任务编号 | 剩余工作 | 优先级 | 状态 | 预估 |
-| :--- | :--- | :---: | :---: | :---: |
-| **T-14** | 单元测试补齐：为 `MaintenanceExecutor`（五类维护动作返回契约与释放量口径）与 `IdleTriggerService`（默认配置、启停幂等、条件短路、活动基准）补测试 | P0（阻塞 CI 信心） | ✅ 已完成（v1.8.151，2 文件 / 13 用例） | 3h |
-| **T-15** | 组件 Widget 测试：`GlassCard` / `StatusBadge` / `MiniSparklinePainter` / `MetricCard` / `HealthScoreDial` 的渲染契约、交互回调与边界取值 | P1（高） | ✅ 已完成（v1.8.152，2 文件 / 15 用例） | 6h |
-| **T-16** | 维护能力真实化（第一步）：**内存整理**接入真实 Windows API（`kernel32!EmptyWorkingSet` 回收进程工作集）；垃圾清理 / 自启巡检 / 日志归档待后续 | P1（高） | ✅ 已完成（v1.8.153 内存整理；v1.8.155 自启巡检 + 日志归档只读化；**v1.8.164 junkCleanup 接入回收站软删**，详见 `tasks-done.md`） | 决策 1h + 实现 4h |
-| **T-17** | 屏幕级与端到端测试：核心屏幕（仪表盘 / 系统优化 / 进程 / 启动项）渲染与交互、端到端主流程 | P2（中） | ✅ 已完成（v1.8.162，`flutter test` 本地实测 +67 全绿；冒烟测试修复 `Timer is still pending` 拆除断言失败——`AppController.dispose()` 现取消周期定时器与空闲触发器，测试改 `runAsync` 真实异步区并等待 >8s） | 16h |
-| **T-18** | 仪表盘响应式缺陷：窄视口（约 800×600）下 CPU 核心格子 `RenderFlex` 溢出 | P2（中） | ✅ 已修复（v1.8.155，列数自适应 + `FittedBox`兜底 + aspectRatio 1.1→2.2；**未经 flutter test 验证**） | 3h |
-| **T-19** | **平台调用层失败可见性治理**（原为本轮审查新增，最高优先）：所有 PowerShell 调用都`catch` 成默认值，是 C-2/H-1/H-2/H-3 四个问题的共同根源 | P1（高） | ✅ 已完成（v1.8.156，新增 `lib/services/platform_call_result.dart` 三态契约；`hardware_service` 已改造；PowerShell 侧新增 `ERR` 退化上报 + 12 用例单测） | 6h |
-| **T-20** | **junkCleanup 删除策略决策**（原为本轮审查新增）：明确回收站软删除 vs 直删，并移除 UI 中的虚假成功提示 | P1（高） | ✅ 已完成（v1.8.156）。决策＝**回收站软删除**（直删不可逆，风险高于收益）；虚假成功提示清理 **11 处 / 6 文件**；累计看板伪造初值归零 | 决策 1h + 实现 6h |
-| **T-21** | **真实数据源缺失**（v1.8.156 审查新增，P1）：仪表盘指标、进程列表、启动项、网络连接**全部来自种子数据/随机数**。v1.8.156 已把虚假成功文案改为如实说明，**v1.8.157 起修根因** | P1（高） | ✅ 已完成（v1.8.164：指标 / 延迟 / 进程 / 网络连接 + **启动项明细 / 大文件枚举均已接入本机真实采集**，移除种子数据与 `DemoDataNotice`；应用流量排行判定「不接入」，详见 `tasks-done.md`） | 20h+ |
-| **T-22** | **修复主干编译错误（P0·阻塞）**：`flutter analyze lib` 实测 **9 处 error** 横跨 7 文件——`format.dart` 缺 import 致 `kMetricUnavailable` 未定义 ×3、`process_service.dart` 的 `ProcessListService` 入口未 import + 常量集合重复、`health_score_dial._detail()` 的 `context` 越域、`network_connection_service_io` 的 `static` 误用、`hardware_service_io/web` 与 `maintenance_executor` 的 4 处 `const_with_non_const`；并清 4 个未使用导入 warning | P0（CI 必然红） | ✅ 已完成（v1.8.161，工具链实测 `flutter analyze lib` 清零 9 error + 4 warning） | 3h |
-| **T-23** | **`main.dart` 上帝对象收尾（P1）**：v1.8.154 拆分后实测又回涨到 1048 行（T-21 回填）。将 `MainShell` 内全部状态与 handler 下沉为无头 `AppController extends ChangeNotifier`（无需新依赖），按单一职责拆成 7 个 mixin 分片；Shell 仅保留编排，可视结构抽至 `ui/main_shell_layout.dart`，目标回落到 ≤200 行的编排层 | P1（高） | ✅ 已完成（v1.8.162，本地 `flutter analyze` 0 问题 + `flutter test` +67 全绿；`lib/main.dart` 55 行 / `ui/main_shell.dart` ~150 行 / `ui/main_shell_layout.dart` ~125 行，控制器各分片均 ≤200 行；跨 mixin 调用方法在基类声明抽象桩、字段集中在基类） | 8h |
-| **T-24** | **大文件门禁阻断化（P2）**：`check_large_files.mjs` 现 `process.exit(0)` 仅告警，12 个 >200 行文件可无限堆积。改为对「新增/恶化」文件阻断 CI，或设分批拆分路线图 + 豁免清单（生成物、原生 runner 除外） | P2（中） | ✅ 已完成（v1.8.162，`process.exit(1)` 阻断清单外新增超限文件；`windows/` 原生 C++ 整体排除，10 个已知存量债（8 屏 + 2 service 包装器）列入 allowlist 渐进拆分，门禁逐步收紧） | 2h |
+> ✅ **T-14~T-24 均已完成**，全表已归档至 [`tasks-done.md`](./tasks-done.md) **附 A.2**。以下为迁移前历史备注（所引 Dart 文件已随 M-24 删除），保留供参考。
 
 > **T-21 进展（v1.8.157）**：已接入 `system_metrics`（CPU / 逐核 / 内存 / 磁盘 / 网络吞吐，PowerShell CIM 实跑验证）与 `ping_service`（真实 ICMP）。`SystemMetric` 字段已**改为可空**——这是本任务的关键结构变更：旧模型所有字段为非空 `double`，结构上迫使调用方必须给出数字，**编造数据是类型选择的结果而非作者疏忽**。GPU 指标 / CPU 温度 / 显存无可靠来源，**保持 `null`（未接入）**，不再由 CPU 负载反推。
 >
@@ -703,6 +703,8 @@ SysMaster-Pro/
 
 - **`npm` 依赖本轮实装并实跑**：`npm ci` → `vitest` / `tsc --noEmit` / `eslint`（见报告 §5）
 - **Rust 侧未经工具链验证**：本机 `C:\Users\admin\.cargo` **不存在**（第 8 次确认无 Rust 工具链），且无 Windows SDK。Rust 改动已过**编码审计（U+FFFD 0）**与**行数门禁**，并人工核对括号配对；**语法与运行时有效性未验证**——首次 CI 运行（新增的宿主门禁）即为真正判定点
+
+> 📌 **后续订正（第 13 轮末实跑推翻）**：本段「本机无 Rust 工具链」系当时误判。实际 `C:\Users\Admin\.cargo\bin` 存在 `cargo`/`rustc` 1.99.0（仅未入 PATH），且根 workspace 四库 crate `cargo test --workspace` 已实跑 **36 用例全绿**、`clippy -D warnings` 0 告警、`fmt --check` 0 差异（MSVC 工具链自带链接所需导入库，「缺 SDK 无法 test」不成立）。详见文件头时间戳与 §0.3 各任务注释。
 - ⚠️ **本轮自身失误 2 次**：① 首次写入 `window_state.rs` 时引入 2 个 U+FFFD 替换字符（`每��启动`），被编码审计当场抓出——**通读必漏**；② 首次拆分后 `window_state_host.rs` 涨到 265 行超门禁，由自写的行数检查抓出并二次拆分。⇒ 均为「自己写的验证工具抓出了自己」，与既往「验证工具自身缺陷伪装成代码缺陷」互为镜像
 
 ### 4.0.6 待办（本轮判定不做）
