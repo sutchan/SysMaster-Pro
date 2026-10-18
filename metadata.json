@@ -1,8 +1,0 @@
-{
-  "name": "SysMaster-Pro 系统性能优化工具",
-  "description": "仅适用于 Windows 10/11（64 位）的系统资源监控（CPU、内存、磁盘、网络）与清理优化（临时文件/缓存清理、启动项管理、内存与系统优化）工具，提供简单版与专家版双模式。",
-  "permissions": [],
-  "capabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}
