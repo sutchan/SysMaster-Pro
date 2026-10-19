@@ -4,7 +4,8 @@
 
 #[cfg(feature = "native")]
 pub(crate) fn sample_memory() -> (Option<f64>, Option<f64>) {
-    use windows::Win32::System::Memory::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+    // v1.8.182：GlobalMemoryStatusEx/MEMORYSTATUSEX 在 0.62 位于 SystemInformation（非 Memory）。
+    use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 
     let mut mem = MEMORYSTATUSEX::default();
     mem.dwLength = std::mem::size_of::<MEMORYSTATUSEX>() as u32;

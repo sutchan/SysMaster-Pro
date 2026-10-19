@@ -4,6 +4,11 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.184] - 2026-10-19
+
+### ci (fix)
+- **修复 build.yml 双触发冗余运行**：`push[main]` + `pull_request[main]` 两路原用 `head.sha || github.sha` 分组键，push 与 PR 永远落入不同并发组，`cancel-in-progress` 对「同一逻辑变更的两条同名运行」失效，Actions 页面出现两个一样的 `Windows Build`。并发分组键改为 `github.ref`，同一 PR/分支的多次触发互相取消；同步修正「触发源互斥」的错误注释（bump v1.8.184）。
+
 ## [1.8.183] - 2026-10-19
 
 ### docs (refactor)

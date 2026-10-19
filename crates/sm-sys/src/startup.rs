@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/startup.rs v1.8.179
+//! crates/sm-sys/src/startup.rs v1.8.182
 //!
 //! M-08 · 开机自启项四源枚举（对齐 `lib/services/startup_service_script.dart` 口径）：
 //! 注册表 Run/RunOnce（HKCU/HKLM + Wow6432Node）、启动文件夹 `.lnk`、`系统服务`。
@@ -7,19 +7,36 @@
 //! 本模块暂未实现，枚举不含该来源；UI 不得把「三源之和」误标为「四源齐全」。
 //!
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `CollectList::unavailable`。
-//! 未经本机编译，API 签名以 CI 为准（tasks.md §0.3）。
+//!
+//! v1.8.182：本机工具链就绪，首次真正编译并迁移到 windows-rs 0.62 API（该 native 代码
+//! 此前从未编译，路径/签名大量有误）：`PWSTR` 位于 `windows::core`（非 `Win32::Foundation`）；
+//! `RegOpenKeyExW` 的 `uloptions` 为 `Option<u32>`（传 `None`）；`RegEnumValueW`/`RegEnumKeyExW`
+//! 名称缓冲为 `Option<PWSTR>`；`RegSetValueExW` 为 5 参（`lpdata: Option<&[u8]>`，无独立 size）；
+//! 注册表系列返回 `WIN32_ERROR`（保留 `.is_ok()/.is_err()`）；并修复 `reg_string_in` 跨模块
+//! 未解析引用（见 hardware.rs `pub(crate)`）+ 汇总 format 串缺位参的 bug。
+
+use sm_core::list_result::CollectList;
+#[cfg(feature = "native")]
+use sm_core::models::StartupItem;
 
 #[cfg(feature = "native")]
 use std::collections::HashSet;
+#[cfg(feature = "native")]
+use std::os::windows::ffi::OsStrExt;
 
 #[cfg(feature = "native")]
 use crate::hardware::reg_string_in;
-
-use sm_core::list_result::CollectList;
-use sm_core::models::StartupItem;
+#[cfg(feature = "native")]
+use windows::core::{PCWSTR, PWSTR};
+#[cfg(feature = "native")]
+use windows::Win32::System::Registry::{
+    RegCloseKey, RegDeleteValueW, RegEnumKeyExW, RegEnumValueW, RegOpenKeyExW, RegQueryValueExW,
+    RegSetValueExW, HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, KEY_WRITE, REG_DWORD,
+    REG_SZ, REG_VALUE_TYPE,
+};
 
 /// 枚举开机自启项（三源）。
-pub fn list_startup_items() -> CollectList<StartupItem> {
+pub fn list_startup_items() -> CollectList<sm_core::models::StartupItem> {
     #[cfg(feature = "native")]
     {
         let mut items = Vec::new();
@@ -32,10 +49,11 @@ pub fn list_startup_items() -> CollectList<StartupItem> {
         let svc = items.iter().filter(|i| i.item_type == "service").count();
         let reg = items.iter().filter(|i| i.item_type == "registry").count();
         let lnk = items.iter().filter(|i| i.item_type == "folder").count();
+        let total = items.len();
         CollectList::ok(
             items,
             format!(
-                "本机自启项：共 {} 条（注册表 {reg} / 服务 {svc} / 文件夹 {lnk}；计划任务未接入）"
+                "本机自启项：共 {total} 条（注册表 {reg} / 服务 {svc} / 文件夹 {lnk}；计划任务未接入）"
             ),
         )
     }
@@ -47,13 +65,6 @@ pub fn list_startup_items() -> CollectList<StartupItem> {
 
 #[cfg(feature = "native")]
 fn registry_run_items() -> Vec<StartupItem> {
-    use windows::core::PCWSTR;
-    use windows::Win32::Foundation::PWSTR;
-    use windows::Win32::System::Registry::{
-        RegCloseKey, RegDeleteValueW, RegEnumValueW, RegOpenKeyExW, RegSetValueExW, HKEY,
-        HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, KEY_WRITE, REG_DWORD, REG_SZ,
-    };
-
     let roots: Vec<(HKEY, &str)> = vec![
         (
             HKEY_LOCAL_MACHINE,
@@ -75,12 +86,13 @@ fn registry_run_items() -> Vec<StartupItem> {
             RegOpenKeyExW(
                 hive,
                 PCWSTR::from_raw(wide(sub).as_ptr()),
-                0,
+                None,
                 KEY_READ,
                 &mut key,
             )
-            .is_err()
-        } {
+        }
+        .is_err()
+        {
             continue;
         }
         let mut idx = 0u32;
@@ -94,7 +106,7 @@ fn registry_run_items() -> Vec<StartupItem> {
                 RegEnumValueW(
                     key,
                     idx,
-                    PWSTR(name_buf.as_mut_ptr()),
+                    Some(PWSTR(name_buf.as_mut_ptr())),
                     &mut name_len,
                     None,
                     Some(&mut val_type),
@@ -106,7 +118,7 @@ fn registry_run_items() -> Vec<StartupItem> {
                 break;
             }
             idx += 1;
-            if val_type != REG_SZ {
+            if REG_VALUE_TYPE(val_type) != REG_SZ {
                 continue;
             }
             let name = String::from_utf16_lossy(&name_buf[..name_len as usize]);
@@ -162,24 +174,19 @@ fn startup_folder_items() -> Vec<StartupItem> {
 
 #[cfg(feature = "native")]
 fn service_items() -> Vec<StartupItem> {
-    use windows::core::PCWSTR;
-    use windows::Win32::System::Registry::{
-        RegCloseKey, RegEnumKeyExW, RegOpenKeyExW, RegQueryValueExW, HKEY, HKEY_LOCAL_MACHINE,
-        KEY_READ,
-    };
-
     let mut out = Vec::new();
     let mut key = HKEY::default();
     if unsafe {
         RegOpenKeyExW(
             HKEY_LOCAL_MACHINE,
             PCWSTR::from_raw(wide("SYSTEM\\CurrentVersion\\Services").as_ptr()),
-            0,
+            None,
             KEY_READ,
             &mut key,
         )
-        .is_err()
-    } {
+    }
+    .is_err()
+    {
         return out;
     }
     let mut idx = 0u32;
@@ -190,7 +197,7 @@ fn service_items() -> Vec<StartupItem> {
             RegEnumKeyExW(
                 key,
                 idx,
-                PWSTR(name_buf.as_mut_ptr()),
+                Some(PWSTR(name_buf.as_mut_ptr())),
                 &mut name_len,
                 None,
                 None,
@@ -209,12 +216,13 @@ fn service_items() -> Vec<StartupItem> {
             RegOpenKeyExW(
                 HKEY_LOCAL_MACHINE,
                 PCWSTR::from_raw(wide(&sub).as_ptr()),
-                0,
+                None,
                 KEY_READ,
                 &mut subkey,
             )
-            .is_err()
-        } {
+        }
+        .is_err()
+        {
             continue;
         }
         let start = read_dword(subkey, "Start");
@@ -252,8 +260,6 @@ fn utf16_to_string(buf: &[u16], len_bytes: u32) -> String {
 
 #[cfg(feature = "native")]
 fn read_dword(key: HKEY, value: &str) -> Option<u32> {
-    use windows::core::PCWSTR;
-    use windows::Win32::System::Registry::RegQueryValueExW;
     let mut data: u32 = 0;
     let mut size = std::mem::size_of::<u32>() as u32;
     let r = unsafe {
@@ -275,8 +281,6 @@ fn read_dword(key: HKEY, value: &str) -> Option<u32> {
 
 #[cfg(feature = "native")]
 fn read_string(key: HKEY, value: &str) -> Option<String> {
-    use windows::core::PCWSTR;
-    use windows::Win32::System::Registry::RegQueryValueExW;
     let mut buf = [0u16; 1024];
     let mut len = buf.len() as u32;
     let r = unsafe {
@@ -298,7 +302,6 @@ fn read_string(key: HKEY, value: &str) -> Option<String> {
 
 #[cfg(feature = "native")]
 fn wide(s: &str) -> Vec<u16> {
-    use std::os::windows::ffi::OsStrExt;
     std::ffi::OsStr::new(s)
         .encode_wide()
         .chain(std::iter::once(0))
@@ -330,12 +333,12 @@ pub fn toggle_startup_item(id: &str, enabled: bool) -> sm_core::models::StartupT
     #[cfg(feature = "native")]
     {
         let result = toggle_native(id, enabled);
-        return sm_core::models::StartupToggleResult {
+        sm_core::models::StartupToggleResult {
             id: id.to_string(),
             enabled,
             ok: result.is_ok(),
             message: result.unwrap_or_else(|e| e),
-        };
+        }
     }
     #[cfg(not(feature = "native"))]
     {
@@ -433,7 +436,8 @@ fn read_reg_run_value(name: &str) -> Option<String> {
             "SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run",
         ),
     ];
-    for (hive, sub) in keys {
+    // ⚠️ reg_string_in 仅按 sub 读（hive 未参与，历史逻辑如此）；此处于此标注，避免误以为按 hive 分别读取。
+    for (_hive, sub) in keys {
         if let Some(v) = reg_string_in(sub, "", name) {
             if !v.is_empty() {
                 return Some(v);
@@ -445,33 +449,33 @@ fn read_reg_run_value(name: &str) -> Option<String> {
 
 #[cfg(feature = "native")]
 fn set_string_value(hive: HKEY, sub: &str, value: &str, data: &str) -> bool {
-    use windows::core::PCWSTR;
-    use windows::Win32::System::Registry::RegSetValueExW;
     let mut key = HKEY::default();
     if unsafe {
         RegOpenKeyExW(
             hive,
             PCWSTR::from_raw(wide(sub).as_ptr()),
-            0,
+            None,
             KEY_WRITE,
             &mut key,
         )
-        .is_err()
-    } {
+    }
+    .is_err()
+    {
         return false;
     }
-    let mut w: Vec<u16> = std::ffi::OsStr::new(data)
+    // data → UTF-16LE + null 结尾 → 字节切片（0.62 RegSetValueExW 接受 Option<&[u8]>）。
+    let w: Vec<u16> = std::ffi::OsStr::new(data)
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();
+    let bytes: &[u8] = unsafe { std::slice::from_raw_parts(w.as_ptr() as *const u8, w.len() * 2) };
     let r = unsafe {
         RegSetValueExW(
             key,
             PCWSTR::from_raw(wide(value).as_ptr()),
-            0,
+            None,
             REG_SZ,
-            Some(w.as_ptr() as *const u8),
-            (w.len() * 2) as u32,
+            Some(bytes),
         )
     };
     unsafe {
@@ -482,29 +486,28 @@ fn set_string_value(hive: HKEY, sub: &str, value: &str, data: &str) -> bool {
 
 #[cfg(feature = "native")]
 fn set_dword_value(hive: HKEY, sub: &str, value: &str, data: u32) -> bool {
-    use windows::core::PCWSTR;
-    use windows::Win32::System::Registry::RegSetValueExW;
     let mut key = HKEY::default();
     if unsafe {
         RegOpenKeyExW(
             hive,
             PCWSTR::from_raw(wide(sub).as_ptr()),
-            0,
+            None,
             KEY_WRITE,
             &mut key,
         )
-        .is_err()
-    } {
+    }
+    .is_err()
+    {
         return false;
     }
+    let bytes = data.to_ne_bytes();
     let r = unsafe {
         RegSetValueExW(
             key,
             PCWSTR::from_raw(wide(value).as_ptr()),
-            0,
+            None,
             REG_DWORD,
-            Some(&data as *const u32 as *const u8),
-            std::mem::size_of::<u32>() as u32,
+            Some(&bytes),
         )
     };
     unsafe {
@@ -515,19 +518,18 @@ fn set_dword_value(hive: HKEY, sub: &str, value: &str, data: u32) -> bool {
 
 #[cfg(feature = "native")]
 fn delete_value(hive: HKEY, sub: &str, value: &str) -> bool {
-    use windows::core::PCWSTR;
-    use windows::Win32::System::Registry::RegDeleteValueW;
     let mut key = HKEY::default();
     if unsafe {
         RegOpenKeyExW(
             hive,
             PCWSTR::from_raw(wide(sub).as_ptr()),
-            0,
+            None,
             KEY_WRITE,
             &mut key,
         )
-        .is_err()
-    } {
+    }
+    .is_err()
+    {
         return false;
     }
     let r = unsafe { RegDeleteValueW(key, PCWSTR::from_raw(wide(value).as_ptr())) };

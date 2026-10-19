@@ -9,8 +9,6 @@
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `Err`/`CollectList::unavailable`。
 //! 未经本机编译，API 签名以 CI 为准（tasks.md §0.3）。
 
-#[cfg(feature = "native")]
-use sm_core::list_result::CollectList;
 use sm_core::models::{CleanResult, TrimResult};
 
 /// 垃圾清理白名单目录（软删 → 回收站，可还原；直删不可逆，故不用）。
@@ -122,16 +120,18 @@ fn recycle_move(path: &str) -> bool {
     use std::os::windows::ffi::OsStrExt;
     use windows::core::PCWSTR;
     use windows::Win32::UI::Shell::{
-        SHFileOperationW, FO_DELETE, SHFILEOPSTRUCTW, FOF_ALLOWUNDO, FOF_NOCONFIRMATION,
-        FOF_SILENT, FOF_NOERRORUI,
+        SHFileOperationW, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_NOERRORUI, FOF_SILENT, FO_DELETE,
+        SHFILEOPSTRUCTW,
     };
     let mut from: Vec<u16> = std::ffi::OsStr::new(path).encode_wide().collect();
     from.push(0);
     from.push(0); // 双 null 结尾（SHFileOperationW 要求）
-    let mut op = SHFILEOPSTRUCTW::default();
-    op.wFunc = FO_DELETE;
-    op.pFrom = PCWSTR::from_raw(from.as_ptr());
-    op.fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI;
+    let mut op = SHFILEOPSTRUCTW {
+        wFunc: FO_DELETE,
+        pFrom: PCWSTR::from_raw(from.as_ptr()),
+        fFlags: (FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI).0 as u16,
+        ..Default::default()
+    };
     let r = unsafe { SHFileOperationW(&mut op) };
     r == 0
 }
@@ -140,8 +140,7 @@ fn recycle_move(path: &str) -> bool {
 fn trim_memory_native() -> Result<TrimResult, String> {
     use super::process::list_processes;
     use windows::Win32::Foundation::CloseHandle;
-    use windows::core::BOOL;
-    use windows::Win32::System::ProcessStatus::{EmptyWorkingSet, PROCESS_MEMORY_COUNTERS_EX};
+    use windows::Win32::System::ProcessStatus::EmptyWorkingSet;
     use windows::Win32::System::Threading::{
         OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_SET_QUOTA,
     };
@@ -157,7 +156,7 @@ fn trim_memory_native() -> Result<TrimResult, String> {
         let handle = match unsafe {
             OpenProcess(
                 PROCESS_QUERY_INFORMATION | PROCESS_SET_QUOTA,
-                BOOL::from(false),
+                false,
                 p.pid as u32,
             )
         } {
@@ -168,7 +167,7 @@ fn trim_memory_native() -> Result<TrimResult, String> {
             }
         };
         let before = p.working_set_mb.unwrap_or(0.0);
-        let ok = unsafe { EmptyWorkingSet(handle) == 0 };
+        let ok = unsafe { EmptyWorkingSet(handle) }.is_ok();
         unsafe {
             let _ = CloseHandle(handle);
         };

@@ -68,13 +68,11 @@ fn cpu_cores() -> (u32, u32) {
     // 先看逻辑总数。
     let mut si = SYSTEM_INFO::default();
     unsafe { GetSystemInfo(&mut si) };
-    let logical_total = si.dwNumberOfProcessors as u32;
+    let logical_total = si.dwNumberOfProcessors;
 
     // 逐核心：RelationProcessorCore 条目数 = 物理核；各条目掩码置位数 = 该核逻辑线程。
     let mut size = 0u32;
-    unsafe {
-        GetLogicalProcessorInformation(None, &mut size);
-    }
+    let _ = unsafe { GetLogicalProcessorInformation(None, &mut size) };
     if size == 0 {
         return (logical_total, logical_total);
     }
@@ -187,7 +185,8 @@ pub(crate) fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<Stri
             KEY_READ,
             &mut key,
         )
-    } .0 != 0
+    }
+    .0 != 0
     {
         return None;
     }
@@ -206,7 +205,7 @@ pub(crate) fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<Stri
     unsafe {
         let _ = RegCloseKey(key);
     };
-    if r .0 != 0 {
+    if r.0 != 0 {
         return None;
     }
     let chars = (len as usize / 2).min(buf.len());
@@ -230,7 +229,8 @@ fn subkey_names(sub: &str) -> Option<Vec<String>> {
             KEY_READ,
             &mut key,
         )
-    } .0 != 0
+    }
+    .0 != 0
     {
         return None;
     }
@@ -251,7 +251,7 @@ fn subkey_names(sub: &str) -> Option<Vec<String>> {
                 None,
             )
         };
-        if r .0 != 0 {
+        if r.0 != 0 {
             break;
         }
         idx += 1;

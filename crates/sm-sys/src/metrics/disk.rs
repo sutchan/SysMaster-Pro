@@ -5,7 +5,8 @@
 #[cfg(feature = "native")]
 pub(crate) fn sample_disk(root: &str) -> (Option<f64>, Option<f64>) {
     use std::os::windows::ffi::OsStrExt;
-    use windows::Win32::System::IO::GetDiskFreeSpaceExW;
+    // v1.8.182：GetDiskFreeSpaceExW 在 0.62 位于 Storage::FileSystem（非 System::IO）。
+    use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 
     let mut free = 0u64;
     let mut total = 0u64;
@@ -14,7 +15,8 @@ pub(crate) fn sample_disk(root: &str) -> (Option<f64>, Option<f64>) {
         .chain(std::iter::once(0))
         .collect();
     let path = windows::core::PCWSTR::from_raw(w.as_ptr());
-    let r = unsafe { GetDiskFreeSpaceExW(Some(path), Some(&mut free), Some(&mut total), None) };
+    // v1.8.182：0.62 首参为 P0=PCWSTR（直接传 path，非 Some(path)）；返回 Result<()>。
+    let r = unsafe { GetDiskFreeSpaceExW(path, Some(&mut free), Some(&mut total), None) };
     if r.is_err() {
         return (None, None);
     }

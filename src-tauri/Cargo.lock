@@ -473,8 +473,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aa79e62e7697b8e29b513a68abacf485adcd1fe8284a4316c5ae868e6633327"
 dependencies = [
  "iana-time-zone",
+ "js-sys",
  "num-traits",
  "serde",
+ "wasm-bindgen",
  "windows-link",
 ]
 
@@ -3130,7 +3132,7 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 
 [[package]]
 name = "sm-app"
-version = "1.8.167"
+version = "1.8.184"
 dependencies = [
  "serde",
  "serde_json",
@@ -3140,16 +3142,19 @@ dependencies = [
 
 [[package]]
 name = "sm-core"
-version = "1.8.167"
+version = "1.8.184"
 dependencies = [
+ "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "sm-sys"
-version = "1.8.167"
+version = "1.8.184"
 dependencies = [
+ "chrono",
  "sm-core",
+ "windows",
 ]
 
 [[package]]
@@ -3323,12 +3328,13 @@ dependencies = [
 
 [[package]]
 name = "sysmaster-tauri"
-version = "1.8.167"
+version = "1.8.184"
 dependencies = [
  "serde",
  "serde_json",
  "sm-app",
  "sm-core",
+ "sm-sys",
  "tauri",
  "tauri-build",
  "tauri-plugin-single-instance",

@@ -1,10 +1,10 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.183（审查基准；与产品版本对齐）  
+**文档版本**: 1.8.184（审查基准；与产品版本对齐）  
 **更新日期**: 2026-10-19  
-**最后更新时间戳**: 2026-10-19 (UTC+8)　·　**第 23 轮（订正历史「已验证」声明 + 确认第 22 轮修复 9 项 + 同步 1.8.179）** · **第 22 轮（代码审查 + 安全审查）**：修 9 项（严重 4 / 重要 3 / 一般 2），含**主干 3 处编译期错误**、**「结束进程」虚假成功第 8 形态**、**提权白名单前缀越界（SEC-011）**、**大文件门禁根本没扫 Rust**。**🔴 头号发现：「已验证」这个状态本身已不成立**——本机无 Rust 工具链；`vitest` 在 UNC 路径下回退扫 `C:\Windows` 并 EPERM 崩溃（**一条用例都没跑**）；`tsc` 实测输出的是 CLI 帮助文本，且经管道取 `$?` 得到的是**管道末端**退出码（恒 0）。⇒ **作废 2 条历史「已验证」结论**，详见 §4bis · **第 24 轮（核查剩余项可行性：SEC-012/Dependabot 受 `--locked`+无工具链阻断；`check_large_files.mjs` 的 `SCAN_DIRS` 已含 `crates/`（实读确认）；并完成 `sm-elevate` 拆分 ops/validate/token（代码完成·⚠️未经编译验证）；并修复 `check_large_files` 漏排除 `target/`（实跑暴露 web_atoms 自动生成码误报超限））** · **第 25 轮（2026-10-19）：实读 `startup.rs` 发现其调用 `reg_string_in`（定义于 `hardware.rs` 且为私有、未 import）又一处未解析引用编译错误，已做 `pub(crate)` 暴露 + feature 门控 import 的机械修复（⚠️未经编译验证）；再次确认 Rust 文件拆分（含 `startup.rs`）在编译错误未清前不宜盲拆，须 CI/工具链；SEC-012/Dependabot/CI/M-21/release 维持待工具链/CI** · **第 25 轮续（2026-10-19）：修复版本一致性门禁**——以部署态 `package.json`(1.8.182) 为基准，将 `Cargo.toml`/`src-tauri`/`site`/`README`/原型/`CHANGELOG`/`package-lock`/文档版本全部展示位对齐至 1.8.182，门禁复绿（本机 Node 可验，15/15=v1.8.182）；若产品版本本应为 1.8.179 可一键回退** · **第 25 轮续二（2026-10-19）：完成 `models.rs` 按域拆分**（metric/network/process/hardware/startup/maintenance/cleaner 七子模块 + `models.rs` 编排根再导出，16 契约类型无损、`sm_core::models::*` 路径不变；⚠️未经编译验证；门禁 ALLOWLIST 移除、已知债 6→5，`check_large_files` 实跑通过）。文件拆分累计 2/6** · **第 25 轮续三（2026-10-19）：`metrics.rs` 按采样源拆分至 3/6 后按 Q3a 暂停拆分；拆分中实读发现并修复 2 处潜在编译错误（`startup.rs` `reg_string_in` 未解析引用；`metrics.rs::sample_network` 元组返回函数误用 `read()?`），佐证 sm-sys native 代码普遍未经编译暗藏错误。下一步关键：建立编译验证通道（Q1b，待用户回传 `cargo`/CI 输出）**  
+**最后更新时间戳**: 2026-10-19 (UTC+8)　·　**第 27 轮（2026-10-19）：🔴 头号订正——「本机无 Rust 工具链」记载被实测推翻**：`/c/Users/Admin/.cargo/bin` 下 cargo/rustc **1.99.0 实际存在**（rust-toolchain.toml 覆盖生效，`rustup show` 确认 stable-x86_64-pc-windows-msvc active）⇒ 此前 9 轮「无法本地编译验证」的阻塞**已解除**，本轮首次本地实跑三门禁即暴露真实状态：①`cargo fmt --check` 红（models.rs/cleanup.rs 排序，已修）；②根 workspace clippy 红（metrics.rs doc_lazy_continuation ×2，已修）；③**宿主 clippy 红——sm-sys native 代码实测 56 处编译错误**（windows-rs 0.62.2 API 路径/导入/签名，startup.rs/process.rs/network.rs 为主）⇒ **「native 代码完成」再次被证伪，native 从未通过一次编译**（第 22 轮只修 3 处，实为冰山一角）。另：`npm ci` 实测失败（package.json 与 lock 不同步，缺 @rolldown/pluginutils/esbuild 0.28.2）；`tsc --noEmit` 实跑输出真实错误（host.ts 隐式 any、main.tsx null Container）——**前端门禁本机可跑，「不可验证」状态同被推翻**。第 27 轮已建团队分派工程师修复中 · **第 26 轮（2026-10-19）：完成 `models.rs` 按域拆分（七子模块 + 编排根再导出）与 `metrics.rs` 按采样源拆分至 3/6 后按 Q3a 暂停；修复版本一致性门禁（部署态 package.json 1.8.182 为基准全展示位对齐）；工作区另有未提交改动：build.yml 并发分组键改 github.ref + CHANGELOG [1.8.184] + metrics/{cpu,disk,memory}.rs windows-rs 0.62 API 路径修正（保留待本轮统一收口）** · **第 25 轮（2026-10-19）：实读 `startup.rs` 发现 `reg_string_in` 未解析引用编译错误，已做 `pub(crate)` 暴露 + feature 门控 import 的机械修复（⚠️未经编译验证）；再次确认 Rust 文件拆分（含 `startup.rs`）在编译错误未清前不宜盲拆，须 CI/工具链；SEC-012/Dependabot/CI/M-21/release 维持待工具链/CI** · **第 25 轮续（2026-10-19）：修复版本一致性门禁**——以部署态 `package.json`(1.8.182) 为基准，将 `Cargo.toml`/`src-tauri`/`site`/`README`/原型/`CHANGELOG`/`package-lock`/文档版本全部展示位对齐至 1.8.182，门禁复绿（本机 Node 可验，15/15=v1.8.182）；若产品版本本应为 1.8.179 可一键回退** · **第 25 轮续二（2026-10-19）：完成 `models.rs` 按域拆分**（metric/network/process/hardware/startup/maintenance/cleaner 七子模块 + `models.rs` 编排根再导出，16 契约类型无损、`sm_core::models::*` 路径不变；⚠️未经编译验证；门禁 ALLOWLIST 移除、已知债 6→5，`check_large_files` 实跑通过）。文件拆分累计 2/6** · **第 25 轮续三（2026-10-19）：`metrics.rs` 按采样源拆分至 3/6 后按 Q3a 暂停拆分；拆分中实读发现并修复 2 处潜在编译错误（`startup.rs` `reg_string_in` 未解析引用；`metrics.rs::sample_network` 元组返回函数误用 `read()?`），佐证 sm-sys native 代码普遍未经编译暗藏错误。下一步关键：建立编译验证通道（Q1b，待用户回传 `cargo`/CI 输出）**  
 **⚠️ 工具链记录矛盾（第 22 轮实测，须知）**：第 12/13 轮记载「`cargo`/`rustc` 1.99.0 位于 `C:\Users\Admin\.cargo\bin`」。**第 22 轮实测该路径不存在**（`ls /c/Users/` 下仅 `admin` 一个用户目录，其下无 `.cargo`/`.rustup`，`which cargo` 无命中）。Windows 路径大小写不敏感，故 `Admin` 与 `admin` 是同一路径 ⇒ **该记录与实测直接矛盾**：或工具链已被移除，或彼时记录有误。**在 CI 回传真实结果前，不得再引用「本地 cargo 全绿」作为依据**。详见 §4bis.0  
-**项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；✅ **Rust 重构代码完成（M-01~M-24 代码 24/24）**，待 CI 实跑绿灯与发布归档——技术栈 **Rust + Tauri 2 + React/TS**。❌ **但「代码完成」不等于「已验证」**：第 22 轮查出主干存在 3 处**编译期错误**（`use sm_app::` 自引用 / 缺 `use tauri::Emitter` / `#[cfg(native)]` 门控下的 unused import），它们自第 13 轮「已实写」起**静默存活 9 轮**，因本机无工具链且 CI 结论从未回传。**首次 CI 运行即为真正判定点**。详见 §4bis
+**项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；🟡 **Rust 重构代码 M-01~M-24 代码 24/24 已完成，但编译验证状态第 27 轮重新判定**——技术栈 **Rust + Tauri 2 + React/TS**。❌ **第 27 轮实测（本机 cargo 1.99.0 实际可用，推翻「无工具链」记载）**：根 workspace clippy 曾红 2 处（已修）；**宿主（src-tauri）clippy 实测 `sm-sys` native 代码 56 处编译错误**（windows-rs 0.62.2 API 路径/缺失导入/签名不符，startup.rs/process.rs/network.rs 为主）⇒ **native 层「代码完成」从未通过一次编译，第 22 轮 3 处修复只是冰山一角**；前端侧 `npm ci` 失败（锁不同步）、tsc 2 处真实类型错误。第 27 轮已按 SOP 建团队分派工程师修复，修复后本地全门禁复跑方为可信完成证据；CI 实跑结论仍待用户回传。
 
 ## 📑 文档结构导航
 
@@ -213,20 +213,20 @@ SysMaster-Pro/
 > **✅ 已完成任务归档（第 21 轮整理·明细已移至 tasks-done.md）**：M-01~M-24 **全部完成**，逐条详情已归档至 [`tasks-done.md`](./tasks-done.md)——M-01~M-05 基础设施、M-06~M-20 原生采集与前端屏、M-14 维护执行器、M-20 界面模式、M-22 CI 门禁、M-23 安全审计、M-24 切换发布。§0.3 上表保留作**完成度总览**（不再承载明细）。
 >
 
-> 🔵 剩余未完成任务（均 CI 门控，按优先级 · 复核 2026-10-19）**：
+> 🔵 剩余未完成任务（按优先级 · **第 27 轮 2026-10-19 复核：编译验证通道已建立，多数项从「CI 门控」转为「本地可验」**）**：
 >
 > | 任务 | 优先级 | 状态 |
 > |------|--------|------|
-> | **🔴 第 22 轮修复的编译验证**（3 处编译期错误 + 2 处 clippy 必红项） | P0 | 🟡 **持续·本机无工具链无法自证**；第 25 轮实读又修 3 处潜在编译错误：①`startup.rs` 的 `reg_string_in` 未解析引用（已 `pub(crate)`+import）；②`metrics.rs::sample_network` 在返回元组的函数里误用 `read()?`（已改显式 match，缺测返回 `(None,None)`）；③`metrics_native` 未用 `FILETIME` import（已移除）。⇒ **sm-sys native 代码普遍未经编译、错误持续暴露，绝非仅原 3 处**。⚠️ 根 `--workspace` 门禁不编译 native（sm-sys 默认不开）；native 由 **src-tauri 宿主 job** 覆盖（`src-tauri/Cargo.toml` 启用 `sm-sys/native`）。**可靠判定命令**：`cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` + `cargo build --manifest-path src-tauri/Cargo.toml`（需 Windows SDK，CI `windows-latest` 具备；Q1b 待用户回传该 job 输出） |
-> | **🔴 确认 `check_large_files.mjs` 对 `crates/` 真正生效**（第 22 轮已补目录，本轮实读 `SCAN_DIRS` 确认含 `crates`） | P0 | ✅ 脚本层已生效·⬜ CI 实跑结论待回传 |
-> | 各门禁 CI 实跑绿灯（rust fmt/clippy/build/test/cargo-deny + 宿主门禁 + 前端 tsc/eslint/vitest） | P0 | 🟡 版本一致性门禁已本机复绿（15/15=v1.8.182）；余待 CI 实跑结论 |
-> | Dependabot 漏洞逐条修复 | P0 | ⬜ 待 CI cargo-deny 精准定位；⚠️ 升版须同步 `Cargo.lock`（CI `--locked`），本机无工具链无法可靠生成锁条目 ⇒ 待工具链/CI |
-> | M-21 测试覆盖 CI 实测 ≥85% | P0 | 🟡 六类单测已写，待实测 |
-> | 切 v2.0.0 + release.yml 打包 MSI/NSIS（未签名） | P0 | ⬜ 待 CI 全绿后执行 |
-> | **SEC-012**：`sm-elevate` token 换 CSPRNG | P1 | ⬜ **`runas` 接线前必须完成**；⚠️ 需新增 `rand` 依赖 + 同步 `Cargo.lock`（本仓锁 0 命中 rand），`--locked` 构建下无法盲改 ⇒ 待工具链/CI |
-> | 修 `vitest`/`tsc` 本地可跑性（UNC 是根因） | P1 | ⬜ 或考虑迁出网络盘 |
-> | 6 个存量超限文件按 ALLOWLIST 注释拆分 | P1 | 🟡 **3/6 完成**（Q3a：到 3/6 即暂停拆分）：`sm-elevate` 已拆 ops/validate/token；`models.rs` 已按域拆 7 子模块；`metrics.rs` 已按采样源拆 cpu/memory/disk/network/ping（均代码完成·⚠️未经编译验证；`sm_sys::metrics::*` 与 crate 根路径不变；已知债 6→4）。⚠️ 拆分中顺带修 2 处潜在编译错误（见上行），佐证 sm-sys native 普遍未经编译暗藏错误。剩 `src/stores/system.ts` + startup.rs/hardware.rs/maintenance/mod.rs；`startup.rs` 拆分须待编译错误清后再做 |
-> | 快捷键契约扫描 TS/Rust 等价重建 | P2 | ⬜ 暂缓（待确切快捷键契约） |
+> | **🔴 native 代码编译修复与验证**（宿主 clippy 实测 56 处编译错误，远超第 22 轮 3 处） | P0 | 🔄 **第 27 轮进行中·本机可验**：cargo 1.99.0 实测可用（`/c/Users/Admin/.cargo/bin`，推翻「无工具链」记载）；根 workspace 2 处 clippy 错误（metrics.rs doc_lazy_continuation）+ 2 处 fmt 已修；宿主 56 处（startup.rs/process.rs/network.rs，windows-rs 0.62.2 API）由工程师修复中，修后本地 clippy/build/test 全绿方为完成 |
+> | **🔴 确认 `check_large_files.mjs` 对 `crates/` 真正生效** | P0 | ✅ **本机实跑通过**（74 源文件，已知债 4，exit 0）；⬜ CI 实跑结论待回传 |
+> | 各门禁本地实跑绿灯（rust fmt/clippy/build/test 根+宿主 + 前端 npm ci/tsc/eslint/vitest + 3 个 node 护栏） | P0 | 🔄 进行中：fmt ✅；版本门禁因 1.8.184 未对齐暂红（收口中）；clippy/npm ci/tsc 修复中；vitest 待依赖装好后重试（UNC 根因仍在）。⬜ **CI 实跑结论待用户回传** |
+> | Dependabot 漏洞逐条修复 | P0 | ⬜ 待 cargo-deny 精准定位（本机未安装，可尝试 `cargo install cargo-deny`；否则待 CI） |
+> | M-21 测试覆盖 CI 实测 ≥85% | P0 | 🟡 六类单测已写；工具链可用后可本地 `cargo test` 全量实跑统计，覆盖率工具（cargo-llvm-cov）未装 |
+> | 切 v2.0.0 + release.yml 打包 MSI/NSIS（未签名） | P0 | ⬜ 待本地全门禁绿 + CI 确认后执行（SemVer：重写发布升 MAJOR） |
+> | **SEC-012**：`sm-elevate` token 换 CSPRNG | P1 | 🔄 **第 27 轮进行中**（工具链已可用，`--locked` 阻塞解除）：现实现为 SystemTime 纳秒 + 进程号（自承非密码学强度），工程师换 CSPRNG + 同步 Cargo.lock 中 |
+> | 修 `vitest`/`tsc` 本地可跑性（UNC 是根因） | P1 | 🟡 tsc 已实跑通（暴露 2 处真实类型错误，修复中）；vitest 待 `npm install` 后重试；UNC 根因未除（迁出网络盘为长期解） |
+> | 6 个存量超限文件拆分 | P1 | 🟡 3/6（Q3a 暂停令**随编译通道建立解除**）：已完成 sm-elevate ops/validate/token、models.rs 七子模块、metrics.rs 五采样源；剩 `startup.rs`(538)/`hardware.rs`(266)/`maintenance/mod.rs`/`src/stores/system.ts`，第 27 轮编译验证后可安全拆分 |
+> | 快捷键契约扫描 TS/Rust 等价重建 | P2 | ⬜ 暂缓（待用户给出确切快捷键契约） |
 >
 > **阶段出口**：MS-1~MS-4 均已达到或基本达到，最终以 **CI 实跑绿灯**为准；出口未确认前不切 v2.0.0、不发布。
 

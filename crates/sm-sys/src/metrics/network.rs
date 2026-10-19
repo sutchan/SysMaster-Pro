@@ -2,30 +2,31 @@
 //!
 //! 网络吞吐采样（GetIfTable 双采样求速率）。从 `metrics.rs` 拆分（v1.8.182）。`native` 门控。
 //!
-//! ⚠️ v1.8.182 修复一处潜在编译错误：原 `sample_network` 在返回**元组**
-//! `(Option<f64>, Option<f64>)` 的函数体里对返回 `Option` 的 `read()` 用了 `?`，
-//! 而 `?` 只能用于返回 `Option`/`Result`（或实现 `FromResidual`）的函数——
-//! native 代码从未本机编译，故该错误长期潜伏。现改为显式 `match`：读取失败即
-//! 返回 `(None, None)`（缺测，符合红线：不以 0 兜底）。
+//! v1.8.182 迁移 windows-rs 0.62：`GetIfTable` 第 3 参为 `bool`、返回 `u32`（0=成功，非 Result）；
+//! `MIB_IFTABLE` 字段为小写 `table` / `dwNumEntries`；并修复 `sample_network` 在返回元组的
+//! 函数里误用 `?`（改为显式 match，缺测返回 `(None,None)`）。
 
 #[cfg(feature = "native")]
 pub(crate) fn sample_network() -> (Option<f64>, Option<f64>) {
     use std::thread;
     use std::time::Duration;
-    use windows::Win32::Foundation::BOOL;
     use windows::Win32::NetworkManagement::IpHelper::{GetIfTable, MIB_IFTABLE};
 
     let read = || -> Option<(u64, u64)> {
         let mut size = 0u32;
-        unsafe { GetIfTable(None, &mut size, BOOL::from(false)).ok() };
+        // 首次以空缓冲查询所需字节数（返回非 0 属预期，仅取 size）。
+        let _ = unsafe { GetIfTable(None, &mut size, false) };
         if size == 0 {
             return None;
         }
         let mut buf: Vec<u8> = vec![0u8; size as usize];
         let table = buf.as_mut_ptr() as *mut MIB_IFTABLE;
-        unsafe { GetIfTable(Some(table), &mut size, BOOL::from(false)).ok()? };
+        let r = unsafe { GetIfTable(Some(table), &mut size, false) };
+        if r != 0 {
+            return None;
+        }
         let table = unsafe { &*table };
-        let rows = &table.Table[..table.NumEntries as usize];
+        let rows = &table.table[..table.dwNumEntries as usize];
         let mut in_o = 0u64;
         let mut out_o = 0u64;
         for row in rows {

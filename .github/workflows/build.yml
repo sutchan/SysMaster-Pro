@@ -10,10 +10,14 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened]
 
-# 并发分组保留作为纵深防御：触发源已互斥，但连续快速推送同一分支时仍可能有两条在途
-# 运行，取消旧的可以省 runner 时长。分组键用提交 SHA 而非 ref，确保 push/PR 互相取消。
+# push + pull_request 双触发是刻意设计：
+#   - pull_request 负责 PR 预合并验证（合并前门禁）
+#   - push[main]   负责主干落地验证（合并后必然再跑一次，属正常，并非重复 bug）
+# 两者针对同一逻辑变更各出现一条运行，是「PR 预验证 + 主干落地」语义，并非故障。
+# 并发分组用 github.ref 而非 SHA：同一 PR（refs/pull/N/merge）或同一分支（refs/heads/main）
+# 的多次触发落入同一组并取消进行中的旧运行，消除「连续推送 / 多次 synchronize」产生的冗余运行。
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 # 仅需读取代码与上传产物，无需写仓库权限

@@ -23,11 +23,11 @@
 - concurrency.group 用提交 SHA；release.yml 分组键 `inputs.tag || github.ref_name`。
 - 分支实况：`origin/dev` 陈旧，main 是事实活跃分支。私有仓库 GitHub API 查 Actions runs 返回 404，CI 结论须靠用户回传。
 
-## 工具链（第 23 轮订正 ⚠️ 历史记忆有误）
-- **⚠️ 本机无 Rust 工具链（第 22 轮第 9 次确认）**：`C:\Users\admin\.cargo` 不存在，`which cargo` 无命中。此前多轮记忆「cargo/rustc 1.99.0 位于 C:\Users\Admin\.cargo\bin、本地 cargo test 36 全绿」**系虚假结论**，已被第 22 轮审查**作废**。⇒ 任何 Rust 改动均无法在本机编译验证，**首次 CI 运行方为真正判定点**。
-- **native 未验证（第 22 轮前判「已编译」亦被推翻）**：第 22 轮在 `collection.rs`/`commands.rs`/`metrics.rs` 查出 **3 处编译期错误**（E0432 / E0599 / unused import），静默存活 9 轮；已于 **v1.8.178** 修复，但修复未经编译验证，待 CI 实跑判定。
-- **前端验证在本机亦不可用**：`vitest` 在 UNC 网络盘下回退扫 `C:\Windows` 并 EPERM 崩溃（一条用例都没跑）；`tsc` 实跑输出的是 CLI 帮助文本，且管道末端退出码恒 0 ⇒ 此前「tsc/vitest 实跑通过」**亦作废**。⇒ 前端改动同样只能靠 CI 判定。
-- 新纪律（第 22 轮）：**「命令退出码 0」≠「验证通过」**；经管道取 `$?` 得管道末端码；验证须不经管道直接取码 + 看到实干证据 + 不含帮助文本/回退横幅。升版/改写脚本的「成功」输出不可信，须由独立门禁（`check_version_consistency.mjs`）复核（`_bump_178.cjs` 曾把 7 文件写成 `1.8.178427`，靠门禁抓出）。
+## 工具链（⚠️ 第 27 轮 2026-10-19 重大订正：历史「无工具链」记载被实测推翻）
+- **✅ Rust 工具链实际可用（第 27 轮实测铁证）**：`/c/Users/Admin/.cargo/bin` 下 cargo/rustc **1.99.0** 存在（`rustup show` 确认 stable-x86_64-pc-windows-msvc active，rust-toolchain.toml 覆盖生效）。**铁证**：本轮 `cargo clippy` 实跑 27s/1m55s 并产出真实错误清单（根 workspace 2 处 doc_lazy_continuation；宿主 sm-sys native **56 处编译错误**）——「无工具链」系此前 9 轮误判（疑为并行 agent/用户间隙安装或探测方式错误）。⇒ **Rust 改动本机可编译验证，首次实跑判定点已从 CI 提前到本地**。
+- **⚠️ native（sm-sys，feature=native）从未通过一次编译**：第 22 轮修 3 处只是冰山一角，第 27 轮宿主 clippy 实测 56 处（windows-rs 0.62.2 API 路径/缺失导入/签名，startup.rs/process.rs/network.rs 为主）。判定命令：`export PATH="/c/Users/Admin/.cargo/bin:$PATH" && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`。
+- **前端链本机可跑（第 27 轮）**：`tsc --noEmit` 实跑输出真实错误（host.ts 隐式 any、main.tsx null Container；exit 2 真实失败码）；`npm ci` 实测失败（package.json 与 lock 不同步，缺 @rolldown/pluginutils/esbuild 0.28.2）——CI 前端门禁此前也会红。vitest 尚待 npm install 后重试（UNC 回退扫 C:\Windows 的老问题仍在）。
+- 新纪律（第 22 轮，仍有效）：**「命令退出码 0」≠「验证通过」**；经管道取 `$?` 得管道末端码；验证须不经管道直接取码 + 看到实干证据 + 不含帮助文本/回退横幅。升版/改写脚本的「成功」输出不可信，须由独立门禁（`check_version_consistency.mjs`）复核（`_bump_178.cjs` 曾把 7 文件写成 `1.8.178427`，靠门禁抓出）。
 - 前端依赖新增必须同步进 package-lock，否则 `npm ci` 失败；`zustand` 已弃用（改用零依赖 store）。单测严禁直接调真实平台实现（须注入探针）。
 
 ## Windows 平台（强约束，历史 Dart 采集经验仍适用）

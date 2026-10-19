@@ -5,6 +5,7 @@
 //! 模块拆分（v1.8.182）：原单文件（287 行）按采样源拆分为子模块，本文件仅保留编排：
 //! - [`cpu`] / [`memory`] / [`disk`] / [`network`]：`native` 门控的 windows-rs 实采采样器；
 //! - [`ping`]：非门控的延迟测速（`probe_network_latency`）。
+//!
 //! 公共 API `collect_metrics` / `probe_network_latency` 保持不变（后者由 [`ping`] 再导出），
 //! `sm_sys::metrics::*` 与 crate 根 `sm_sys::*` 路径均不受影响。
 //!
@@ -16,8 +17,8 @@
 use sm_core::models::SystemMetric;
 
 mod cpu;
-mod memory;
 mod disk;
+mod memory;
 mod network;
 mod ping;
 

@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/process.rs v1.8.170
+//! crates/sm-sys/src/process.rs v1.8.182
 //!
 //! M-07 · 进程枚举与 PID→名称实时复核（对齐 `lib/services/process_service.dart`）。
 //!
@@ -7,10 +7,26 @@
 //! 单进程 OpenProcess 失败（如受保护进程）仅使该进程工作集为 `None`，不中断整表。
 //!
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `CollectList::unavailable`。
-//! 未经本机编译，API 签名以 CI 为准（tasks.md §0.3）。
+//!
+//! v1.8.182：本机工具链就绪，首次真正编译并修正 windows-rs 0.62 API（该 native 代码
+//! 此前从未编译）：`BOOL` 位于 `windows::core`（非 `Win32::Foundation`）；枚举用
+//! `PROCESSENTRY32W`（宽字符，szExeFile 为 [u16;260]）；`Process32FirstW/NextW` 与
+//! `GetProcessMemoryInfo` 返回 `Result<()>`（用 `.is_ok()`，非老版 `.as_bool()`）；
+//! 并修复 `query_process_name` 误将 `Vec<ProcessInfo>` 当 `(pid,name)` 元组解构的 bug。
 
 use sm_core::list_result::CollectList;
 use sm_core::models::{ProcessInfo, ProcessNameQuery};
+
+#[cfg(feature = "native")]
+use windows::Win32::Foundation::{CloseHandle, HANDLE};
+#[cfg(feature = "native")]
+use windows::Win32::System::Diagnostics::ToolHelp::{
+    CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
+};
+#[cfg(feature = "native")]
+use windows::Win32::System::ProcessStatus::{GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
+#[cfg(feature = "native")]
+use windows::Win32::System::Threading::{OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_VM_READ};
 
 /// 系统/受保护进程白名单（结束操作须保护，对齐 Dart `PROTECTED_PROCESS_NAMES`）。
 #[cfg(feature = "native")]
@@ -45,7 +61,10 @@ pub fn list_processes() -> CollectList<ProcessInfo> {
     #[cfg(feature = "native")]
     {
         match enum_processes_native() {
-            Ok(items) => CollectList::ok(items, format!("本机真实进程：共 {} 条", items.len())),
+            Ok(items) => {
+                let n = items.len();
+                CollectList::ok(items, format!("本机真实进程：共 {n} 条"))
+            }
             Err(e) => CollectList::unavailable(format!("进程枚举失败：{e}")),
         }
     }
@@ -61,17 +80,16 @@ pub fn query_process_name(pid: i64) -> ProcessNameQuery {
     #[cfg(feature = "native")]
     {
         match enum_processes_native() {
-            Ok(items) => items
-                .into_iter()
-                .find(|(p, _)| *p == pid as i64)
-                .map(|(_, n)| ProcessNameQuery {
-                    pid: pid as i64,
-                    name: n,
-                })
-                .unwrap_or(ProcessNameQuery {
+            Ok(items) => match items.into_iter().find(|p| p.pid == pid as i64) {
+                Some(p) => ProcessNameQuery {
+                    pid: p.pid,
+                    name: p.name,
+                },
+                None => ProcessNameQuery {
                     pid: pid as i64,
                     name: String::new(),
-                }),
+                },
+            },
             Err(_) => ProcessNameQuery {
                 pid: pid as i64,
                 name: String::new(),
@@ -90,23 +108,15 @@ pub fn query_process_name(pid: i64) -> ProcessNameQuery {
 
 #[cfg(feature = "native")]
 fn enum_processes_native() -> Result<Vec<ProcessInfo>, String> {
-    use windows::Win32::Foundation::{CloseHandle, BOOL, HANDLE};
-    use windows::Win32::System::Diagnostics::ToolHelp::{
-        CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32,
-        TH32CS_SNAPPROCESS,
-    };
-    use windows::Win32::System::ProcessStatus::{GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS_EX};
-    use windows::Win32::System::Threading::{
-        OpenProcess, PROCESS_QUERY_INFORMATION, PROCESS_VM_READ,
-    };
-
     let snap = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) }
         .map_err(|e| format!("CreateToolhelp32Snapshot: {e}"))?;
     let snap = ScopeClose(snap);
 
-    let mut pe = PROCESSENTRY32::default();
-    pe.dwSize = std::mem::size_of::<PROCESSENTRY32>() as u32;
-    if !unsafe { Process32FirstW(snap.0, &mut pe) }.as_bool() {
+    let mut pe = PROCESSENTRY32W {
+        dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
+        ..Default::default()
+    };
+    if !unsafe { Process32FirstW(snap.0, &mut pe) }.is_ok() {
         return Err("Process32FirstW 失败".into());
     }
 
@@ -128,7 +138,7 @@ fn enum_processes_native() -> Result<Vec<ProcessInfo>, String> {
             working_set_mb: working_set,
             is_system,
         });
-        if !unsafe { Process32NextW(snap.0, &mut pe) }.as_bool() {
+        if !unsafe { Process32NextW(snap.0, &mut pe) }.is_ok() {
             break;
         }
     }
@@ -140,20 +150,14 @@ fn working_set_mb(pid: u32) -> Option<f64> {
     if pid == 0 || pid == 4 {
         return None;
     }
-    let handle = unsafe {
-        OpenProcess(
-            PROCESS_QUERY_INFORMATION | PROCESS_VM_READ,
-            BOOL::from(false),
-            pid,
-        )
-    }
-    .ok()?;
+    let handle =
+        unsafe { OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, false, pid) }.ok()?;
     let handle = ScopeClose(handle);
-    let mut counters = PROCESS_MEMORY_COUNTERS_EX::default();
-    counters.dwLength = std::mem::size_of::<PROCESS_MEMORY_COUNTERS_EX>() as u32;
-    if !unsafe { GetProcessMemoryInfo(handle.0, &mut counters as *mut _, counters.dwLength) }
-        .as_bool()
-    {
+    let mut counters = PROCESS_MEMORY_COUNTERS {
+        cb: std::mem::size_of::<PROCESS_MEMORY_COUNTERS>() as u32,
+        ..Default::default()
+    };
+    if !unsafe { GetProcessMemoryInfo(handle.0, &mut counters, counters.cb) }.is_ok() {
         return None;
     }
     Some(counters.WorkingSetSize as f64 / (1024.0 * 1024.0))

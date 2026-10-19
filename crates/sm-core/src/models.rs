@@ -17,19 +17,19 @@
 //! - `SystemMetric` 可空字段 `None` = 本次未测得，**绝不默认 0**（缺键 ≠ 零）；
 //! - 采集类列表的三态「如实」语义见 [`crate::list_result::CollectList`]。
 
+pub mod cleaner;
+pub mod hardware;
+pub mod maintenance;
 pub mod metric;
 pub mod network;
 pub mod process;
-pub mod hardware;
 pub mod startup;
-pub mod maintenance;
-pub mod cleaner;
 
 // 再导出各域公共类型，保持 `sm_core::models::*` 历史路径不变（对外零破坏）。
+pub use cleaner::*;
+pub use hardware::*;
+pub use maintenance::*;
 pub use metric::*;
 pub use network::*;
 pub use process::*;
-pub use hardware::*;
 pub use startup::*;
-pub use maintenance::*;
-pub use cleaner::*;
