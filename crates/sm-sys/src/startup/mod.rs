@@ -9,9 +9,10 @@
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `CollectList::unavailable`。
 //!
 //! v1.8.185（200 行门禁拆分）：原单文件 540 行按来源拆为
-//! `registry.rs`（Run 键枚举 + 读写回 + reg: 开关）/ `folder.rs`（启动文件夹 + lnk: 开关）/
-//! `service.rs`（服务枚举 + svc: 开关）；本文件保留公开 API 与编排，
-//! 公开路径 `sm_sys::startup::{list_startup_items, toggle_startup_item}` 不变。
+//! `registry.rs`（Run 键枚举与读取）/ `registry_write.rs`（`reg:` 开关与写回）/
+//! `folder.rs`（启动文件夹 + lnk: 开关）/ `service.rs`（服务枚举 + svc: 开关）；
+//! 本文件保留公开 API 与编排，公开路径
+//! `sm_sys::startup::{list_startup_items, toggle_startup_item}` 不变。
 
 use sm_core::list_result::CollectList;
 
@@ -24,6 +25,8 @@ use std::os::windows::ffi::OsStrExt;
 mod folder;
 #[cfg(feature = "native")]
 mod registry;
+#[cfg(feature = "native")]
+mod registry_write;
 #[cfg(feature = "native")]
 mod service;
 
@@ -89,7 +92,7 @@ pub fn toggle_startup_item(id: &str, enabled: bool) -> sm_core::models::StartupT
 #[cfg(feature = "native")]
 fn toggle_native(id: &str, enabled: bool) -> Result<String, String> {
     if let Some(name) = id.strip_prefix("reg:") {
-        registry::toggle_registry_run(name, enabled)
+        registry_write::toggle_registry_run(name, enabled)
     } else if let Some(name) = id.strip_prefix("svc:") {
         service::toggle_service_item(name, enabled)
     } else if let Some(name) = id.strip_prefix("lnk:") {

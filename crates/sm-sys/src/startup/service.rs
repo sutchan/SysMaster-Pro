@@ -6,7 +6,8 @@
 
 use sm_core::models::StartupItem;
 
-use super::registry::{read_dword, read_string, set_dword_value};
+use super::registry::{read_dword, read_string};
+use super::registry_write::set_dword_value;
 use super::wide;
 use windows::core::{PCWSTR, PWSTR};
 use windows::Win32::System::Registry::{

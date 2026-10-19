@@ -32,9 +32,11 @@ pub(super) fn gpu_name() -> Option<String> {
 /// 主板厂商 + 型号；两者皆空返回 `None`。
 #[cfg(feature = "native")]
 pub(super) fn motherboard() -> Option<String> {
-    let manu =
-        reg_string("HARDWARE\\DESCRIPTION\\System\\BIOS", "BaseBoardManufacturer")
-            .unwrap_or_default();
+    let manu = reg_string(
+        "HARDWARE\\DESCRIPTION\\System\\BIOS",
+        "BaseBoardManufacturer",
+    )
+    .unwrap_or_default();
     let prod =
         reg_string("HARDWARE\\DESCRIPTION\\System\\BIOS", "BaseBoardProduct").unwrap_or_default();
     if manu.is_empty() && prod.is_empty() {
