@@ -1,4 +1,4 @@
-// check_large_files.mjs v1.8.179 — SysMaster-Pro 单文件行数监控
+// check_large_files.mjs v1.8.182 — SysMaster-Pro 单文件行数监控
 //
 // 扫描源码目录，报告超过 200 行阈值的文件，对齐项目规则：
 // 代码文件单文件 >200 行须按职责拆分（UI / 逻辑 / 常量 / 工具分别成文件）。
@@ -49,8 +49,6 @@ const ALLOWLIST = new Set([
   // M-08 自启项四源枚举（注册表 + 启动文件夹 + 服务 + toggle 写回）职责过宽，
   // 待拆为 registry.rs / folder.rs / service.rs（2026-10-18 记录，尚未拆分）。
   'crates/sm-sys/src/startup.rs',
-  // M-06~M-13 共用数据契约集中于单文件；待按域拆为 metric/process/hardware 等分片。
-  'crates/sm-core/src/models.rs',
   // M-06 原生指标采集（CPU/内存/磁盘/网络 + ping 解析）待按采样源拆分。
   'crates/sm-sys/src/metrics.rs',
   // M-13 硬件透视采集；待按来源拆分。
