@@ -1,8 +1,8 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.179（审查基准；与产品版本对齐）  
+**文档版本**: 1.8.182（审查基准；与产品版本对齐）  
 **更新日期**: 2026-10-19  
-**最后更新时间戳**: 2026-10-18 (UTC+8)　·　**第 23 轮（订正历史「已验证」声明 + 确认第 22 轮修复 9 项 + 同步 1.8.179）** · **第 22 轮（代码审查 + 安全审查）**：修 9 项（严重 4 / 重要 3 / 一般 2），含**主干 3 处编译期错误**、**「结束进程」虚假成功第 8 形态**、**提权白名单前缀越界（SEC-011）**、**大文件门禁根本没扫 Rust**。**🔴 头号发现：「已验证」这个状态本身已不成立**——本机无 Rust 工具链；`vitest` 在 UNC 路径下回退扫 `C:\Windows` 并 EPERM 崩溃（**一条用例都没跑**）；`tsc` 实测输出的是 CLI 帮助文本，且经管道取 `$?` 得到的是**管道末端**退出码（恒 0）。⇒ **作废 2 条历史「已验证」结论**，详见 §4bis · **第 24 轮（核查剩余项可行性：SEC-012/Dependabot 受 `--locked`+无工具链阻断；`check_large_files.mjs` 的 `SCAN_DIRS` 已含 `crates/`（实读确认）；并完成 `sm-elevate` 拆分 ops/validate/token（代码完成·⚠️未经编译验证）；并修复 `check_large_files` 漏排除 `target/`（实跑暴露 web_atoms 自动生成码误报超限））** · **第 25 轮（2026-10-19）：实读 `startup.rs` 发现其调用 `reg_string_in`（定义于 `hardware.rs` 且为私有、未 import）又一处未解析引用编译错误，已做 `pub(crate)` 暴露 + feature 门控 import 的机械修复（⚠️未经编译验证）；再次确认 Rust 文件拆分（含 `startup.rs`）在编译错误未清前不宜盲拆，须 CI/工具链；SEC-012/Dependabot/CI/M-21/release 维持待工具链/CI**  
+**最后更新时间戳**: 2026-10-18 (UTC+8)　·　**第 23 轮（订正历史「已验证」声明 + 确认第 22 轮修复 9 项 + 同步 1.8.179）** · **第 22 轮（代码审查 + 安全审查）**：修 9 项（严重 4 / 重要 3 / 一般 2），含**主干 3 处编译期错误**、**「结束进程」虚假成功第 8 形态**、**提权白名单前缀越界（SEC-011）**、**大文件门禁根本没扫 Rust**。**🔴 头号发现：「已验证」这个状态本身已不成立**——本机无 Rust 工具链；`vitest` 在 UNC 路径下回退扫 `C:\Windows` 并 EPERM 崩溃（**一条用例都没跑**）；`tsc` 实测输出的是 CLI 帮助文本，且经管道取 `$?` 得到的是**管道末端**退出码（恒 0）。⇒ **作废 2 条历史「已验证」结论**，详见 §4bis · **第 24 轮（核查剩余项可行性：SEC-012/Dependabot 受 `--locked`+无工具链阻断；`check_large_files.mjs` 的 `SCAN_DIRS` 已含 `crates/`（实读确认）；并完成 `sm-elevate` 拆分 ops/validate/token（代码完成·⚠️未经编译验证）；并修复 `check_large_files` 漏排除 `target/`（实跑暴露 web_atoms 自动生成码误报超限））** · **第 25 轮（2026-10-19）：实读 `startup.rs` 发现其调用 `reg_string_in`（定义于 `hardware.rs` 且为私有、未 import）又一处未解析引用编译错误，已做 `pub(crate)` 暴露 + feature 门控 import 的机械修复（⚠️未经编译验证）；再次确认 Rust 文件拆分（含 `startup.rs`）在编译错误未清前不宜盲拆，须 CI/工具链；SEC-012/Dependabot/CI/M-21/release 维持待工具链/CI** · **第 25 轮续（2026-10-19）：修复版本一致性门禁**——以部署态 `package.json`(1.8.182) 为基准，将 `Cargo.toml`/`src-tauri`/`site`/`README`/原型/`CHANGELOG`/`package-lock`/文档版本全部展示位对齐至 1.8.182，门禁复绿（本机 Node 可验，15/15=v1.8.182）；若产品版本本应为 1.8.179 可一键回退**  
 **⚠️ 工具链记录矛盾（第 22 轮实测，须知）**：第 12/13 轮记载「`cargo`/`rustc` 1.99.0 位于 `C:\Users\Admin\.cargo\bin`」。**第 22 轮实测该路径不存在**（`ls /c/Users/` 下仅 `admin` 一个用户目录，其下无 `.cargo`/`.rustup`，`which cargo` 无命中）。Windows 路径大小写不敏感，故 `Admin` 与 `admin` 是同一路径 ⇒ **该记录与实测直接矛盾**：或工具链已被移除，或彼时记录有误。**在 CI 回传真实结果前，不得再引用「本地 cargo 全绿」作为依据**。详见 §4bis.0  
 **项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；✅ **Rust 重构代码完成（M-01~M-24 代码 24/24）**，待 CI 实跑绿灯与发布归档——技术栈 **Rust + Tauri 2 + React/TS**。❌ **但「代码完成」不等于「已验证」**：第 22 轮查出主干存在 3 处**编译期错误**（`use sm_app::` 自引用 / 缺 `use tauri::Emitter` / `#[cfg(native)]` 门控下的 unused import），它们自第 13 轮「已实写」起**静默存活 9 轮**，因本机无工具链且 CI 结论从未回传。**首次 CI 运行即为真正判定点**。详见 §4bis
 
@@ -226,7 +226,7 @@ SysMaster-Pro/
 > |------|--------|------|
 > | **🔴 第 22 轮修复的编译验证**（3 处编译期错误 + 2 处 clippy 必红项） | P0 | 🟡 **持续**：本机无工具链无法自证；**第 25 轮实读新增发现** `startup.rs` 调用 `reg_string_in`（定义于 `hardware.rs` 且为私有、未 import）属未解析引用，已做 `pub(crate)`+import 机械修复（⚠️未经编译验证）；首次 CI 运行方为真正判定点 |
 > | **🔴 确认 `check_large_files.mjs` 对 `crates/` 真正生效**（第 22 轮已补目录，本轮实读 `SCAN_DIRS` 确认含 `crates`） | P0 | ✅ 脚本层已生效·⬜ CI 实跑结论待回传 |
-> | 各门禁 CI 实跑绿灯（rust fmt/clippy/build/test/cargo-deny + 宿主门禁 + 前端 tsc/eslint/vitest） | P0 | ⬜ 待用户回传 CI 结论 |
+> | 各门禁 CI 实跑绿灯（rust fmt/clippy/build/test/cargo-deny + 宿主门禁 + 前端 tsc/eslint/vitest） | P0 | 🟡 版本一致性门禁已本机复绿（15/15=v1.8.182）；余待 CI 实跑结论 |
 > | Dependabot 漏洞逐条修复 | P0 | ⬜ 待 CI cargo-deny 精准定位；⚠️ 升版须同步 `Cargo.lock`（CI `--locked`），本机无工具链无法可靠生成锁条目 ⇒ 待工具链/CI |
 > | M-21 测试覆盖 CI 实测 ≥85% | P0 | 🟡 六类单测已写，待实测 |
 > | 切 v2.0.0 + release.yml 打包 MSI/NSIS（未签名） | P0 | ⬜ 待 CI 全绿后执行 |

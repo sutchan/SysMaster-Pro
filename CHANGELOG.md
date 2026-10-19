@@ -4,6 +4,10 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.182] - 2026-10-19
+
+- **版本展示位对齐**：Cargo.toml / src-tauri / site / README / 原型等全部展示位与 `package.json`(1.8.182) 对齐。此前 `package.json` 经部署提交被向前 bump 至 1.8.182，其余展示位停在 1.8.179 未跟，导致 `check_version_consistency.mjs` 门禁报红；本轮补齐以消除不一致（1.8.182 为当前部署态版本）。
+
 ## [1.8.179] - 2026-10-18
 
 ### docs (refactor)
