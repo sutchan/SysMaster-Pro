@@ -217,9 +217,9 @@ SysMaster-Pro/
 >
 > | 任务 | 优先级 | 状态 |
 > |------|--------|------|
-> | **🔴 native 代码编译修复与验证**（宿主 clippy 实测 56 处编译错误，远超第 22 轮 3 处） | P0 | 🔄 **第 27 轮进行中·本机可验**：cargo 1.99.0 实测可用（`/c/Users/Admin/.cargo/bin`，推翻「无工具链」记载）；根 workspace 2 处 clippy 错误（metrics.rs doc_lazy_continuation）+ 2 处 fmt 已修；宿主 56 处（startup.rs/process.rs/network.rs，windows-rs 0.62.2 API）由工程师修复中，修后本地 clippy/build/test 全绿方为完成 |
+> | **🔴 native 代码编译修复与验证**（宿主 clippy 实测 56 处编译错误，远超第 22 轮 3 处） | P0 | ✅ **本机已验证通过（2026-10-19 实跑）**：sm-sys native 编译错误全部修复（windows-rs 0.62.2 API 迁移：startup.rs registry 系列、process.rs、metrics/{cpu,memory,disk,network}.rs、cleanup.rs、hardware.rs；含 `read()?`/`reg_string_in`/`BOOL` 位置/`PROCESSENTRY32W`/`RegSetValueExW` 5 参等）。`cargo build` / `clippy -D warnings` / `test` / `fmt --check` 对**根 workspace（--all-features 含 native）与 src-tauri 宿主均全绿**。⬜ CI 实跑结论待用户回传（本机已验证 ≠ CI 徽章） |
 > | **🔴 确认 `check_large_files.mjs` 对 `crates/` 真正生效** | P0 | ✅ **本机实跑通过**（74 源文件，已知债 4，exit 0）；⬜ CI 实跑结论待回传 |
-> | 各门禁本地实跑绿灯（rust fmt/clippy/build/test 根+宿主 + 前端 npm ci/tsc/eslint/vitest + 3 个 node 护栏） | P0 | 🔄 进行中：fmt ✅；版本门禁因 1.8.184 未对齐暂红（收口中）；clippy/npm ci/tsc 修复中；vitest 待依赖装好后重试（UNC 根因仍在）。⬜ **CI 实跑结论待用户回传** |
+> | 各门禁本地实跑绿灯（rust fmt/clippy/build/test 根+宿主 + 前端 npm ci/tsc/eslint/vitest + 3 个 node 护栏） | P0 | 🟡 **rust 侧已全绿**：fmt ✅ / clippy ✅（根 workspace --all-features + src-tauri 宿主）/ build ✅ / test ✅（root all-features 全过）/ 版本一致性 ✅（15/15=v1.8.184）；前端 npm ci/tsc 修复中，vitest 待依赖装好（UNC 根因仍在）。⬜ **CI 实跑结论待用户回传** |
 > | Dependabot 漏洞逐条修复 | P0 | ⬜ 待 cargo-deny 精准定位（本机未安装，可尝试 `cargo install cargo-deny`；否则待 CI） |
 > | M-21 测试覆盖 CI 实测 ≥85% | P0 | 🟡 六类单测已写；工具链可用后可本地 `cargo test` 全量实跑统计，覆盖率工具（cargo-llvm-cov）未装 |
 > | 切 v2.0.0 + release.yml 打包 MSI/NSIS（未签名） | P0 | ⬜ 待本地全门禁绿 + CI 确认后执行（SemVer：重写发布升 MAJOR） |

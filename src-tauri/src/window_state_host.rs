@@ -1,4 +1,4 @@
-// src-tauri/src/window_state_host.rs v1.8.168
+// src-tauri/src/window_state_host.rs v1.8.184
 // M-05 宿主状态与快照采集：持有 Tauri 类型，把「窗口当前状态」翻译成 sm-core 快照。
 //
 // ⚠️ v1.8.168 修复（第 11 轮审查 C-1）：
@@ -12,7 +12,102 @@ use std::sync::mpsc::Sender;
 use std::sync::Mutex;
 
 use sm_core::WindowStateData;
-use tauri::{PhysicalPosition, PhysicalSize, Window};
+use tauri::{Monitor, PhysicalPosition, PhysicalSize, Window, WebviewWindow};
+
+/// `Window` 与 `WebviewWindow` 的公共几何/状态 API。
+///
+/// Tauri 2 中两者方法签名逐一对应，但**无共同 trait 也无 Deref**：宿主
+/// `on_window_event` 回调交付 `&Window`，而 `get_webview_window` 交付
+/// `WebviewWindow`。以本 trait 抽象后，窗口状态逻辑只需实现一份，
+/// 两种句柄均可传入（见 `window_state_io` 各函数）。
+pub trait WindowGeometry {
+    /// 窗口外框位置（物理像素）。
+    fn outer_position(&self) -> tauri::Result<PhysicalPosition<i32>>;
+    /// 窗口外框尺寸（物理像素）。
+    fn outer_size(&self) -> tauri::Result<PhysicalSize<u32>>;
+    /// 是否处于最小化。
+    fn is_minimized(&self) -> tauri::Result<bool>;
+    /// 是否处于最大化。
+    fn is_maximized(&self) -> tauri::Result<bool>;
+    /// 是否可见。
+    fn is_visible(&self) -> tauri::Result<bool>;
+    /// 当前所在显示器（可能为 `None`）。
+    fn current_monitor(&self) -> tauri::Result<Option<Monitor>>;
+    /// 全部显示器列表。
+    fn available_monitors(&self) -> tauri::Result<Vec<Monitor>>;
+    /// 设置窗口位置。
+    fn set_position(&self, position: PhysicalPosition<i32>) -> tauri::Result<()>;
+    /// 设置窗口尺寸。
+    fn set_size(&self, size: PhysicalSize<u32>) -> tauri::Result<()>;
+    /// 最大化窗口。
+    fn maximize(&self) -> tauri::Result<()>;
+}
+
+impl WindowGeometry for Window {
+    fn outer_position(&self) -> tauri::Result<PhysicalPosition<i32>> {
+        Window::outer_position(self)
+    }
+    fn outer_size(&self) -> tauri::Result<PhysicalSize<u32>> {
+        Window::outer_size(self)
+    }
+    fn is_minimized(&self) -> tauri::Result<bool> {
+        Window::is_minimized(self)
+    }
+    fn is_maximized(&self) -> tauri::Result<bool> {
+        Window::is_maximized(self)
+    }
+    fn is_visible(&self) -> tauri::Result<bool> {
+        Window::is_visible(self)
+    }
+    fn current_monitor(&self) -> tauri::Result<Option<Monitor>> {
+        Window::current_monitor(self)
+    }
+    fn available_monitors(&self) -> tauri::Result<Vec<Monitor>> {
+        Window::available_monitors(self)
+    }
+    fn set_position(&self, position: PhysicalPosition<i32>) -> tauri::Result<()> {
+        Window::set_position(self, position)
+    }
+    fn set_size(&self, size: PhysicalSize<u32>) -> tauri::Result<()> {
+        Window::set_size(self, size)
+    }
+    fn maximize(&self) -> tauri::Result<()> {
+        Window::maximize(self)
+    }
+}
+
+impl WindowGeometry for WebviewWindow {
+    fn outer_position(&self) -> tauri::Result<PhysicalPosition<i32>> {
+        WebviewWindow::outer_position(self)
+    }
+    fn outer_size(&self) -> tauri::Result<PhysicalSize<u32>> {
+        WebviewWindow::outer_size(self)
+    }
+    fn is_minimized(&self) -> tauri::Result<bool> {
+        WebviewWindow::is_minimized(self)
+    }
+    fn is_maximized(&self) -> tauri::Result<bool> {
+        WebviewWindow::is_maximized(self)
+    }
+    fn is_visible(&self) -> tauri::Result<bool> {
+        WebviewWindow::is_visible(self)
+    }
+    fn current_monitor(&self) -> tauri::Result<Option<Monitor>> {
+        WebviewWindow::current_monitor(self)
+    }
+    fn available_monitors(&self) -> tauri::Result<Vec<Monitor>> {
+        WebviewWindow::available_monitors(self)
+    }
+    fn set_position(&self, position: PhysicalPosition<i32>) -> tauri::Result<()> {
+        WebviewWindow::set_position(self, position)
+    }
+    fn set_size(&self, size: PhysicalSize<u32>) -> tauri::Result<()> {
+        WebviewWindow::set_size(self, size)
+    }
+    fn maximize(&self) -> tauri::Result<()> {
+        WebviewWindow::maximize(self)
+    }
+}
 
 /// 宿主状态：落盘通道 + 最近一次正常态几何 + 恢复期抑制标志。
 #[derive(Default)]
@@ -62,7 +157,7 @@ impl Drop for RestoreGuard<'_> {
 }
 
 /// 读取窗口当前几何（物理像素，不做最大化/最小化判定）。
-pub fn geometry(window: &Window) -> Option<(f64, f64, f64, f64)> {
+pub fn geometry(window: &impl WindowGeometry) -> Option<(f64, f64, f64, f64)> {
     let pos: PhysicalPosition<i32> = window.outer_position().ok()?;
     let size: PhysicalSize<u32> = window.outer_size().ok()?;
     Some((
@@ -77,7 +172,7 @@ pub fn geometry(window: &Window) -> Option<(f64, f64, f64, f64)> {
 ///
 /// 契约（对齐 Dart `ad53390`）：最小化不保存（否则还原到错误位置）；
 /// 最大化**要**保存，但存的是最大化前的正常态边界。
-pub fn snapshot(host: &WindowStateHost, window: &Window) -> Option<WindowStateData> {
+pub fn snapshot(host: &WindowStateHost, window: &impl WindowGeometry) -> Option<WindowStateData> {
     let geom = geometry(window)?;
 
     if window.is_minimized().unwrap_or(false) {

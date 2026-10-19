@@ -1,4 +1,4 @@
-// check_large_files.mjs v1.8.182 — SysMaster-Pro 单文件行数监控
+// check_large_files.mjs v1.8.185 — SysMaster-Pro 单文件行数监控
 //
 // 扫描源码目录，报告超过 200 行阈值的文件，对齐项目规则：
 // 代码文件单文件 >200 行须按职责拆分（UI / 逻辑 / 常量 / 工具分别成文件）。
@@ -41,19 +41,12 @@ const EXTS = new Set([
 ]);
 
 // 已知存量超限文件（技术债）。拆分完成一项即从本清单移除一项，使门禁逐步收紧。
-const ALLOWLIST = new Set([
-  // src/stores/system.ts：Zustand store 编排（含多 slice/action），现 218 行；
-  // 待按 slice 拆为子模块（types/constants/纯逻辑）后从清单移除（遵循 200 行拆分规则）。
-  'src/stores/system.ts',
-  // ---- 以下为 v1.8.178 首次纳入 Rust 扫描后暴露的存量超限（技术债，非新增） ----
-  // M-08 自启项四源枚举（注册表 + 启动文件夹 + 服务 + toggle 写回）职责过宽，
-  // 待拆为 registry.rs / folder.rs / service.rs（2026-10-18 记录，尚未拆分）。
-  'crates/sm-sys/src/startup.rs',
-  // M-13 硬件透视采集；待按来源拆分。
-  'crates/sm-sys/src/hardware.rs',
-  // M-14 维护执行器含 5 个单测；待把测试模块移入 tests/ 目录。
-  'crates/sm-core/src/maintenance/mod.rs',
-]);
+// v1.8.185：4 项存量债全部清零——
+//   system.ts → stores/system/{types,actions,store}.ts + barrel；
+//   startup.rs → startup/{mod,registry,folder,service}.rs；
+//   hardware.rs → hardware/{mod,registry,cores,ident}.rs；
+//   maintenance/mod.rs 测试外移 → maintenance/tests.rs（子模块保私有字段访问）。
+const ALLOWLIST = new Set([]);
 
 function walk(dir, out) {
   let entries;

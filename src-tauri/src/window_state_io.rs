@@ -1,4 +1,4 @@
-// src-tauri/src/window_state_io.rs v1.8.168
+// src-tauri/src/window_state_io.rs v1.8.184
 // M-05 宿主接线：恢复窗口、防抖落盘、事件回写抑制、窗口显示聚焦。
 // 快照采集与宿主状态见 `window_state_host.rs`。
 //
@@ -10,20 +10,23 @@
 // - **C-3 恢复期自我回写**：`restore_window` 自身调用 `set_position`/`set_size`
 //   会触发 `Moved`/`Resized`，把刚恢复的值再写回存档，与 C-2 叠加会二次篡改。
 //   现用 RAII 抑制标志在恢复窗口内关闭事件回写。
+//
+// ⚠️ v1.8.184（Tauri 2.12 本机编译修复）：`available_monitors()` 返回
+// `Result<Vec<Monitor>>`（非 `Result<Option<Vec>>`），匹配形态改为 `Ok(monitors)`。
 
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::time::Duration;
 
 use sm_core::{WindowStateData, WindowStateService};
-use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Window, WindowEvent};
+use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WindowEvent};
 
-use crate::window_state_host::{snapshot, WindowStateHost};
+use crate::window_state_host::{snapshot, WindowGeometry, WindowStateHost};
 
 /// 防抖间隔：窗口移动/缩放后 500ms 才落盘（rust-migration-plan §13.4）。
 pub const DEBOUNCE: Duration = Duration::from_millis(500);
 
 /// 同步落盘一次窗口状态（退出/隐藏前调用）；失败如实打印，不静默吞。
-pub fn save_now(host: &WindowStateHost, window: &Window) {
+pub fn save_now(host: &WindowStateHost, window: &impl WindowGeometry) {
     let Some(state) = snapshot(host, window) else {
         return;
     };
@@ -38,8 +41,8 @@ pub fn save_now(host: &WindowStateHost, window: &Window) {
 }
 
 /// 列出全部显示器工作区 `(x, y, w, h)`；无显示器时返回空列表（调用方回退默认）。
-fn monitor_areas(window: &Window) -> Vec<(f64, f64, f64, f64)> {
-    let Ok(Some(monitors)) = window.available_monitors() else {
+fn monitor_areas(window: &impl WindowGeometry) -> Vec<(f64, f64, f64, f64)> {
+    let Ok(monitors) = window.available_monitors() else {
         return Vec::new();
     };
     monitors
@@ -53,7 +56,7 @@ fn monitor_areas(window: &Window) -> Vec<(f64, f64, f64, f64)> {
 }
 
 /// 启动时恢复窗口状态：越界回居中、最小尺寸钳制（§13.4 边界保护）。
-pub fn restore_window(host: &WindowStateHost, window: &Window) {
+pub fn restore_window(host: &WindowStateHost, window: &impl WindowGeometry) {
     let service = WindowStateService::new();
     let Some(path) = service.default_path() else {
         eprintln!("[window_state] 无法解析 Documents 路径，使用默认尺寸");
@@ -150,7 +153,11 @@ pub fn spawn_debouncer(rx: Receiver<WindowStateData>) {
 /// 处理窗口事件：移动/缩放 → 防抖落盘（恢复期与隐藏期抑制）。
 ///
 /// 隐藏期不写：托盘隐藏后 `outer_size` 在部分平台返回 0，写回会污染存档。
-pub fn on_window_event(host: &WindowStateHost, window: &Window, event: &WindowEvent) {
+pub fn on_window_event(
+    host: &WindowStateHost,
+    window: &impl WindowGeometry,
+    event: &WindowEvent,
+) {
     if !matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_)) {
         return;
     }

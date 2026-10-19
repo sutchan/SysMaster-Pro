@@ -1,4 +1,4 @@
-// src-tauri/src/main.rs v1.8.168
+// src-tauri/src/main.rs v1.8.184
 // SysMaster-Pro Tauri 2 宿主入口（M-02）：
 // - 单实例锁（二次启动聚焦既有窗口）；
 // - 关闭主窗口 → 隐藏到系统托盘（真实接线，托盘菜单含「打开 / 退出」）；
@@ -7,6 +7,12 @@
 // ⚠️ v1.8.168（第 11 轮审查）：窗口状态逻辑拆至 `window_state_host.rs`
 // （状态与快照）+ `window_state_io.rs`（恢复/防抖/事件），
 // 本文件只保留宿主装配（原先 240 行，超 200 行门禁且职责混杂）。
+//
+// ⚠️ v1.8.184（Tauri 2.12 本机编译修复）：
+// - `WebviewWindow` 无 `Deref<Target=Window>` 且 `App` 无 `get_window`，窗口状态函数
+//   经 `WindowGeometry` trait 同时接受 `&Window`（事件回调）与 `&WebviewWindow`
+//   （`get_webview_window`），故此处仍取 `WebviewWindow` 直传；
+// - 托盘菜单事件 `event.id()` 为 `&MenuId`，匹配前经 `.as_ref()` 转 `&str`。
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
@@ -55,7 +61,7 @@ fn main() {
             let mut builder = TrayIconBuilder::with_id("main")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
-                .on_menu_event(|app, event| match event.id() {
+                .on_menu_event(|app, event| match event.id().as_ref() {
                     "open" => focus_main(app),
                     "quit" => {
                         // 退出前同步落盘（防抖线程可能有未落盘的尾部状态）。

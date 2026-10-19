@@ -34,19 +34,6 @@ function renderMemoryBars() {
   });
 }
 
-// --------- 清理级别选择器 ---------
-function initCleanupLevels() {
-  const levels = document.querySelectorAll('#cleanupLevels > div');
-  if (!levels.length) return;
-  levels.forEach(el => {
-    el.addEventListener('click', () => {
-      levels.forEach(d => { d.classList.remove('border-primary', 'bg-primary/5'); d.classList.add('border-border'); });
-      el.classList.add('border-primary', 'bg-primary/5');
-      el.classList.remove('border-border');
-    });
-  });
-}
-
 // --------- 大文件夹 ---------
 function renderBigFolders() {
   const container = document.getElementById('bigFolders');

@@ -1,4 +1,4 @@
-//! crates/sm-core/src/maintenance/mod.rs v1.8.172
+//! crates/sm-core/src/maintenance/mod.rs v1.8.185
 //!
 //! 维护编排（M-14）：`MaintenanceExecutor`（注入式探针 + 重入守卫）、
 //! `MaintenanceAction`（与 IPC `action` 字符串对齐）。
@@ -7,6 +7,9 @@
 //! - 执行器**不得直接调用真实平台**，一律经注入的 [`MaintenanceProbe`] ⇒ 单测可注入假探针，
 //!   绝不动真机（对齐 Dart 侧 `MaintenanceExecutor` 探针化经验）。
 //! - 成功计数为 0 时 `ok=false`，**不伪造释放量**（M-09 口径保留）。
+//!
+//! v1.8.185（200 行门禁拆分）：单测外移为子模块 `tests.rs`（保留私有字段访问，
+//! 重入守卫用例需置位 `running`；公开路径 `sm_core::maintenance::*` 不变）。
 
 pub mod idle;
 pub mod log;
@@ -111,128 +114,4 @@ impl MaintenanceExecutor {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    struct FakeProbe {
-        trim: Option<TrimResult>,
-        junk: Option<CleanResult>,
-        trim_calls: usize,
-        junk_calls: usize,
-    }
-
-    impl FakeProbe {
-        fn new(trim: Option<TrimResult>, junk: Option<CleanResult>) -> Self {
-            Self {
-                trim,
-                junk,
-                trim_calls: 0,
-                junk_calls: 0,
-            }
-        }
-    }
-
-    impl MaintenanceProbe for FakeProbe {
-        fn trim_memory(&mut self) -> TrimResult {
-            self.trim_calls += 1;
-            self.trim.clone().unwrap_or(TrimResult {
-                trimmed_count: 0,
-                failed_count: 0,
-                freed_mb: 0.0,
-                message: "未注入".into(),
-            })
-        }
-        fn clean_junk(&mut self) -> CleanResult {
-            self.junk_calls += 1;
-            self.junk.clone().unwrap_or(CleanResult {
-                file_count: 0,
-                cleaned_bytes: 0,
-                categories: vec![],
-                message: "未注入".into(),
-            })
-        }
-    }
-
-    #[test]
-    fn action_parse_roundtrip_and_unknown_is_none() {
-        assert_eq!(
-            MaintenanceAction::parse("clean_junk"),
-            Some(MaintenanceAction::Junk)
-        );
-        assert_eq!(
-            MaintenanceAction::parse("trim_memory"),
-            Some(MaintenanceAction::Memory)
-        );
-        assert_eq!(MaintenanceAction::parse("drop_everything"), None);
-        assert_eq!(MaintenanceAction::Junk.as_str(), "clean_junk");
-        assert_eq!(MaintenanceAction::Memory.as_str(), "trim_memory");
-    }
-
-    #[test]
-    fn memory_run_maps_mb_to_gb_and_ok_when_positive() {
-        let mut ex = MaintenanceExecutor::new();
-        let mut probe = FakeProbe::new(
-            Some(TrimResult {
-                trimmed_count: 3,
-                failed_count: 1,
-                freed_mb: 2048.0,
-                message: "已整理 3 个进程".into(),
-            }),
-            None,
-        );
-        let r = ex.run(MaintenanceAction::Memory, &mut probe);
-        assert!(r.ok);
-        assert_eq!(r.action, "trim_memory");
-        assert_eq!(r.freed_ram_gb, 2.0);
-        assert_eq!(probe.trim_calls, 1);
-        assert!(!ex.is_running(), "执行后须复位重入守卫");
-    }
-
-    #[test]
-    fn zero_trim_is_not_ok_no_fake_release() {
-        let mut ex = MaintenanceExecutor::new();
-        let mut probe = FakeProbe::new(
-            Some(TrimResult {
-                trimmed_count: 0,
-                failed_count: 0,
-                freed_mb: 0.0,
-                message: "无可整理进程".into(),
-            }),
-            None,
-        );
-        let r = ex.run(MaintenanceAction::Memory, &mut probe);
-        assert!(!r.ok, "计数 0 不得伪造成功");
-        assert_eq!(r.freed_ram_gb, 0.0);
-    }
-
-    #[test]
-    fn junk_run_maps_bytes_to_gb() {
-        let mut ex = MaintenanceExecutor::new();
-        let mut probe = FakeProbe::new(
-            None,
-            Some(CleanResult {
-                file_count: 5,
-                cleaned_bytes: 3_000_000_000,
-                categories: vec!["%TEMP%".into()],
-                message: "已软删 5 个文件".into(),
-            }),
-        );
-        let r = ex.run(MaintenanceAction::Junk, &mut probe);
-        assert!(r.ok);
-        assert_eq!(r.action, "clean_junk");
-        assert!((r.freed_disk_gb - 3.0).abs() < 1e-6);
-        assert_eq!(probe.junk_calls, 1);
-    }
-
-    #[test]
-    fn reentrancy_guard_blocks_and_reports_running() {
-        let mut ex = MaintenanceExecutor::new();
-        // 模拟「执行中再次触发」：直接置位重入守卫（tests 为子模块，可访问私有字段）。
-        ex.running = true;
-        let mut probe = FakeProbe::new(None, None);
-        let r = ex.run(MaintenanceAction::Memory, &mut probe);
-        assert!(!r.ok);
-        assert!(r.detail.contains("拒绝重入"));
-        assert_eq!(probe.trim_calls, 0, "重入时不得真正调用探针");
-    }
-}
+mod tests;

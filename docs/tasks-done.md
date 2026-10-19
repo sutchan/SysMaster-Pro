@@ -120,6 +120,22 @@
 ### 衔接层（M-02 / M-04 接线）
 - `sm-app/collection.rs` 把 sm-sys 结果映射为 `PlatformCall<T>` 三态。
 - `src-tauri` 注册 12 个 `#[tauri::command]`（`commands.rs`）并 `generate_handler!`。
+
+---
+
+## 第 27 轮已完成（2026-10-19）· sm-sys native 编译修复与验证（本机全绿）
+
+- **状态**: ✅ 本机已验证通过（2026-10-19 实跑 cargo/rustc 1.99.0）
+- **完成人**: 本会话 + 并行工程团队（修复收敛）
+- **触发**: 推翻「本机无 Rust 工具链」记载——`/c/Users/Admin/.cargo/bin` 实测 cargo/rustc 可用；首次本地实跑即暴露 sm-sys native 大量编译错误（windows-rs 0.62.2 API），再次证伪「native 代码完成」。
+
+### 完成项（实证，非声称）
+- **windows-rs 0.62.2 API 迁移**：`startup.rs`（registry 系列：`PWSTR` 在 `windows::core`、`RegOpenKeyExW` uloptions=`Option`、`RegEnumValueW/RegEnumKeyExW` 的 `Option<PWSTR>`、`RegSetValueExW` 5 参 `&[u8]`、`REG_VALUE_TYPE` 比较、汇总 format 串）；`process.rs`（`BOOL`→`windows::core`、`PROCESSENTRY32W`、`Process32First/NextW`/`GetProcessMemoryInfo` 返回 `Result` 用 `.is_ok()`、`PROCESS_MEMORY_COUNTERS` 基类 + `cb`，并修 borrow-after-move 与元组解构 bug）；`metrics/{cpu,memory,disk,network}.rs`（`GetSystemTimes`→Threading、`GlobalMemoryStatusEx`→SystemInformation、`GetDiskFreeSpaceExW`→Storage::FileSystem、`GetIfTable` bool+u32、`MIB_IFTABLE.table/dwNumEntries`、逐核 WDK 采样如实降级为未接入）；`cleanup.rs`（`SHFILEOPSTRUCTW` 结构体字面量、`OpenProcess` bool、`EmptyWorkingSet` `.is_ok()`）；`hardware.rs`（去多余 `as`、未用 `Result` 包 `let _`）。
+- **门禁全绿（本机）**：`cargo build` / `clippy --all-targets -- -D warnings` / `test` / `fmt --check` 对**根 workspace（--all-features 含 native）** 与 **src-tauri 宿主** 均通过；测试全过（sm-sys / sm-elevate / window_state / maintenance）。
+
+### 遗留 / 待核
+- ⬜ **CI 实跑绿灯徽章**待用户回传（本机已验证 ≠ CI 徽章；src-tauri 宿主 job 为 native 官方判定点）。
+- ⬜ SEC-012（CSPRNG）/ Dependabot / M-21 覆盖率 / 前端 npm ci/tsc/vitest 仍在进行（并行团队）。
 - 前端 `ipc/types.ts` / `api.ts` 类型化封装、Zustand `stores/system.ts`、`ipc/host.ts` 注入 Tauri `invoke`/`listen`。
 
 ### 未接入 / 缺口（如实说明，不伪装）
