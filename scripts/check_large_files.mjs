@@ -49,8 +49,6 @@ const ALLOWLIST = new Set([
   // M-08 自启项四源枚举（注册表 + 启动文件夹 + 服务 + toggle 写回）职责过宽，
   // 待拆为 registry.rs / folder.rs / service.rs（2026-10-18 记录，尚未拆分）。
   'crates/sm-sys/src/startup.rs',
-  // M-06 原生指标采集（CPU/内存/磁盘/网络 + ping 解析）待按采样源拆分。
-  'crates/sm-sys/src/metrics.rs',
   // M-13 硬件透视采集；待按来源拆分。
   'crates/sm-sys/src/hardware.rs',
   // M-14 维护执行器含 5 个单测；待把测试模块移入 tests/ 目录。
