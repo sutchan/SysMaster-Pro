@@ -4,6 +4,11 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.185] - 2026-10-19
+
+### ci (fix)
+- **修复 pages.yml 部署 404**：`configure-pages@v6` 默认 `enablement:false` 不自动启用 Pages，仓库未启用时 `GET /pages` 返回 404。新增 `enablement:true` 并在 workflow `permissions` 加 `administration:write`（启用 Pages 需 admin 权限），首次运行自动启用（Source=GitHub Actions）；同步版本至 v1.8.185。
+
 ## [1.8.184] - 2026-10-19
 
 ### ci (fix)

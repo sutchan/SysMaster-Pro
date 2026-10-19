@@ -2,9 +2,9 @@ name: Deploy Landing Page
 
 # 将 site/ 自包含静态落地页部署到 GitHub Pages —— 这是落地页的**主部署通道**。
 #
-# 前置条件（仅需一次）：仓库 Settings → Pages → Source 选 "GitHub Actions"。
-# 之后推送到 main 且命中下方 paths 时自动部署，无需任何手工操作；
-# 也可在 Actions 面板手动运行（workflow_dispatch）。
+# 部署通道：推送到 main 且命中下方 paths 时自动部署，也可在 Actions 面板手动运行（workflow_dispatch）。
+# Pages 站点由本工作流的 `configure-pages` 步骤（enablement:true）在首次运行时自动启用（Source=GitHub Actions），
+# 无需在仓库 Settings 手工预配置；站点已存在则幂等跳过。
 #
 # 落地页本体（site/）为零依赖自包含静态页：无 CDN、无 fetch、无构建步骤。
 # GA4 统计脚本仅在配置了 Secret 时由 scripts/build-site.mjs 注入，
@@ -25,6 +25,8 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  # 启用 Pages 需要 admin 权限；configure-pages 的 enablement:true 会创建 site
+  administration: write
 
 # Pages 部署排队执行，取消进行中的部署会导致环境不一致
 concurrency:
@@ -76,6 +78,9 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
+        with:
+          # 仓库 Pages 未启用时自动创建（Source=GitHub Actions），避免手动前置条件遗漏导致 GET /pages 404
+          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
