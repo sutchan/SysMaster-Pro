@@ -259,3 +259,20 @@
 - **T-21 关键结构变更**：`SystemMetric` 字段改**可空**——旧模型全为非空 `double`，结构上迫使调用方必须给数字，**编造数据是类型选择的结果而非作者疏忽**；GPU/CPU 温度/显存无可靠来源，保持 `null`（未接入），不由 CPU 负载反推。
 - **虚假成功提示第二形态**：伪装成「进行中」的进度动画（`_runPingTest` 转圈后报「网关 1ms」数值来自 `DateTime.now().millisecond % 8`、`_startScan` 10 步进度条实际未访问磁盘）。教训：审查 UI 动作须额外回答「这个循环里调了什么系统 API」。
 - **T-13 边界**：调度层（空闲感知/CPU 门限/节流/启停/审计）已真实化，但清理/优化逻辑曾内嵌 UI 层，抽为 service 属结构重构故单列 T-13-R2（v1.8.143 完成）。
+
+---
+
+## 第 26 轮（2026-10-19，v1.8.183）· 部署修复与冗余清理
+
+- **状态**: ✅ 已完成
+- **优先级**: P0（部署门禁）
+- **完成人**: 第 26 轮
+
+### 完成项
+- **部署平台 stat(.codebuddy) 修复**：`.codebuddy` 在 git 中由 symlink 改为真实目录（commit 91fc2142，v1.8.183）。根因：平台部署后 `stat .codebuddy` 失败 exit 18，`.codebuddy` 原为指向 `.workbuddy` 的悬空符号链接（`.workbuddy` 未被 git 追踪）；曾尝试追踪 `.workbuddy` 仍依赖平台创建符号链接，最终改为真实目录（含 `.gitkeep`），彻底消除 ENOENT，不再依赖符号链接创建。
+- **冗余文件清理**：删除 `docs/design/` 下 1 个未追踪 `.tmp` 临时文件；确认 `src-tauri/target/`（1484 文件）已被 `.gitignore` 忽略（非仓库冗余，可重建）；保留 `scripts/*.mjs` 辅助脚本（部署不调用、被文档引用）。
+- **代码冗余扫描**：前端 `tsc --noEmit`（noUnusedLocals/Parameters）未使用变量/导入 = 0；Rust 注释死代码块 = 0。
+
+### 验证
+- 远程 `main` 已推进至 `91fc2142`（v1.8.183）；`git ls-tree HEAD .codebuddy` 显示 `040000 tree`（真实目录）。平台拉取最新 `main` 后 `stat .codebuddy` 必成功。
+- ⚠️ 平台此前拉取旧 `3a1ec204`（v1.8.180）缓存，须清除构建缓存/重新拉取最新 `main` 方可生效。
