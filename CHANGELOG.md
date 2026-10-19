@@ -4,6 +4,12 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.183] - 2026-10-19
+
+### docs (refactor)
+- 整理 tasks.md：折叠 §0.3「当前进度快照」M-01~M-24 明细表（明细已在 tasks-done.md），§0.3 仅留概览+指针+纪律块；第 26 轮已完成纪要移至 tasks-done.md。版本一致性对齐至 1.8.183
+
+
 ## [1.8.182] - 2026-10-19
 
 - **版本展示位对齐**：Cargo.toml / src-tauri / site / README / 原型等全部展示位与 `package.json`(1.8.182) 对齐。此前 `package.json` 经部署提交被向前 bump 至 1.8.182，其余展示位停在 1.8.179 未跟，导致 `check_version_consistency.mjs` 门禁报红；本轮补齐以消除不一致（1.8.182 为当前部署态版本）。

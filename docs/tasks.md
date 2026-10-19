@@ -165,15 +165,7 @@ SysMaster-Pro/
 > `1.8.178427`（`String.replace` 回调第 3 参在 2 捕获组正则下是**字符偏移**而非捕获组），
 > **是 `check_version_consistency.mjs` 抓出来的**。⇒ 自称成功 ≠ 做对了。
 
-| 任务 | 状态 | 说明 |
-|------|------|------|
-| **M-01** | ✅ 代码完成·⚠️ 未经编译验证（第 22 轮订正） | workspace 四 crate 骨架 + `rust-toolchain.toml` + release profile 就位。**✅ 第 12 轮修正**：`cargo`/`rustc` 1.99.0 位于 `C:\Users\Admin\.cargo\bin`（历轮"不存在"为误判）；本地 `cargo test --workspace` 36 用例全绿、`clippy -D warnings` 0 告警、`fmt --check` 0 差异（**第 13 轮早些时候误判"缺 SDK 无法 test"，经第 13 轮末实跑推翻**）。`src-tauri` 仍为独立 workspace（见 M-02） |
-| **M-02** | 🟡 骨架已落盘（宿主门禁已接入 CI） | `src-tauri/`：`tauri.conf.json`（窗口 1440×900 / min 1024×720、CSP 禁 `unsafe-inline`/`unsafe-eval`）、`capabilities/default.json` 最小权限（5 条显式权限，无通配）、单实例锁、托盘菜单「打开/退出」。第 11 轮已拆分为 `main.rs` + `window_state_host.rs` + `window_state_io.rs` 并接入 CI 宿主门禁；**Tauri 2 + windows-rs 依赖体量大，本机完整编译耗时极高，首次判定以 CI `src-tauri` 宿主门禁为准** |
-| **M-03** | ✅ 完成（⚠️ 原判定口径不成立） | `src/` 18 路由占位、三套主题令牌。**⚠️ 第 11 轮审查发现：记为「实跑全绿」属实，但没有任何 CI 步骤运行 `tsc`/`eslint`/`vitest` ⇒「前端有测试，但测试从不运行」。本轮已接入 CI 四步** |
-| **M-04** | ✅ 契约已落盘·⚠️ 未经编译验证（第 22 轮订正） | TS 侧 `src/ipc/contract.ts`（三态 + `INVOKE_COMMANDS` 12 条 + `EVENT_CHANNELS` 4 条 + 不变量断言）；Rust 侧 `crates/sm-app/src/ipc.rs`（serde 三态、`degradedFields` rename 对齐）。**第 11 轮修复 `subscribeEvent` 死开关**；**Rust 三态契约经本地 `cargo test` 验证（sm-app 6 用例绿），与 TS 侧契约双侧锁定** |
-| **M-05** | ✅ 代码完成·⚠️ 未经编译验证（第 22 轮订正） | 第 11 轮查出 2 严重 + 1 一般缺陷（最大化死字段 / 多显示器恢复失效 / 恢复期自我回写），均修复并新增回归断言。**✅ 本地 `cargo test` 全绿（window_state 15 用例集成测试覆盖写入侧），死字段修复经真实编译 + 测试双重验证** |
-| **M-06 ~ M-24** | ✅ 代码完成·⚠️ 未经编译验证（第 22 轮订正） | **纯逻辑已落地并本地验证（`cargo test` 36 全绿）**：M-06/M-07/M-08/M-11 的 `models`/`list_result`/`net`/`connections` 数据契约与解析层。**第 13 轮已实写后端原生层（M-06/M-07/M-09/M-10/M-11/M-13 的 windows-rs 采集 + M-12 提权白名单/校验/token + 12 个 Tauri 命令注册），`native` feature 门控、`src-tauri` 已开启；第 14 轮已实写前端屏（M-15~M-20：导航壳/命令面板/仪表盘/进程/网络/启动项/清理/硬件 真实采集接线 + format/api 单测）**。**⚠️ 原生 windows-rs 与前端 TS 均未经本机编译（CI 验证），以 CI 宿主门禁 + 前端 tsc/vitest 为准；`disks`/`S.M.A.R.T.`/计划任务自启项、`runas` 拉起、M-14 维护执行器代码完成·待 CI** |
-
+> 各任务（M-01~M-24）逐条完成状态与验收说明已归档至 [`tasks-done.md`](./tasks-done.md)（M-01~M-05 / M-06~M-20 / M-14 / M-20 / M-22 / M-23 / M-24 各节）；速览见下方「阶段 P0~P3 概览」。
 > **⚠️ 第 11 轮的方法论教训（「本地实跑」≠「有验证」）**：
 >
 > | 说法 | 实际 |
@@ -220,7 +212,6 @@ SysMaster-Pro/
 
 > **✅ 已完成任务归档（第 21 轮整理·明细已移至 tasks-done.md）**：M-01~M-24 **全部完成**，逐条详情已归档至 [`tasks-done.md`](./tasks-done.md)——M-01~M-05 基础设施、M-06~M-20 原生采集与前端屏、M-14 维护执行器、M-20 界面模式、M-22 CI 门禁、M-23 安全审计、M-24 切换发布。§0.3 上表保留作**完成度总览**（不再承载明细）。
 >
-> **✅ **第 26 轮已完成（2026-10-19）**：① 部署平台 stat(.codebuddy) 修复——`.codebuddy` 在 git 中由 symlink 改为真实目录（commit 91fc2142 / v1.8.183），彻底消除部署 ENOENT，不再依赖符号链接创建；② 清理冗余文件——删除 `docs/design/` 未追踪 `.tmp` 临时文件，确认 `src-tauri/target/` 已被 `.gitignore` 忽略（非仓库冗余），保留 `scripts/` 辅助脚本（部署不调用、被文档引用）；③ 代码冗余扫描（前端 tsc 未使用=0 / Rust 注释死代码=0）。
 
 > 🔵 剩余未完成任务（均 CI 门控，按优先级 · 复核 2026-10-19）**：
 >
