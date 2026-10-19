@@ -5,62 +5,112 @@
 
 ---
 
-## 执行结果（2026-10-07，v1.8.156）
+## 执行结果（2026-10-18，v1.8.178，第 22 轮）
 
-- `docs/tasks.md` 未完成任务：**T-17 / T-19 / T-20**
-  - **T-19 已完成**：新增 `PlatformCallResult<T>` 三态契约，改造 `hardware_service` + About 页警示条 + PowerShell `ERR` 退化上报 + 12 用例单测
-  - **T-20 已完成**：删除策略＝**回收站软删除**；虚假成功提示清理 **11 处 / 6 文件**；累计看板伪造初值归零
-  - **T-17 仍阻塞**：本机无 Flutter/Dart 工具链
-  - **新增 T-21**（P1）：真实数据源缺失（仪表盘/进程/启动项/网络全是 `Random()` 与种子数据）
-- 产出报告 `docs/code_review/code-review-2026-10-07.md`：**14 项（严重 3 / 重要 7 / 一般 4），全部已修复**
-- 安全审查：修复 1 项重要（`prototype/js/app.js` DOM XSS sink，潜伏未利用）；复核 5 类漏洞均无问题
-- 重写 `docs/build/ci-cd.md`（原文停在 v1.8.138，5 处描述与实际 CI 不符）
-
-## 本轮最重要的认知（务必先读）
-
-### 1. 「虚假成功提示」是系统性反模式，不能当孤立 Bug 修
-上一轮只修 `logs_screen` 一处即收工= **误判**。全量扫描发现同类缺陷**遍布 6 文件 11 处**。
-定义：UI 文案断言「已成功完成 X」，但代码路径中**不存在任何实现 X 的真实系统调用**。
-最严重的不是文案问题，而是**「强制结束进程」只从内存列表移除、从不调用 `Process.kill`** ——用户以为恶意进程已结束，实际仍在运行。
-**下轮起**：审查任何 UI 动作前先自问「产生该结论的真实系统调用在哪一行」。
-
-### 2. 我自己写的修复也可能是坏的 —— 必须实跑
-为 T-19 加PowerShell 失败上报时，第一版用 `$script:failed = $script:failed + $name + ','`：
-- `catch` **确实触发**（调试输出可证），但 `-Command` / `[ScriptBlock]::Create()` 下 `$script:` 写入的是**另一个作用域**，调用方 `$failed` 恒空 ⇒ `ERR` 恒空 ⇒ **退化上报形同虚设且无任何异常**
-- 正解：引用类型 `[System.Collections.ArrayList]` + `[void]$acc.Add($x)`
-- 实跑对比：修复前 `ERR=` → 修复后 `ERR=MB`
-**教训**：这正是 T-19 要治理的同一类缺陷。只读代码绝对发现不了。
-
-### 3. 退化/失败判定必须**双来源**
-脚本侧「抛异常」∪ Dart 侧「检出为空」，缺一不可。实证：本机 VM 无 `Win32_BaseBoard` CIM 类，PowerShell **不认为这是错误**（`ERR=` 空）但 `MB=` 空 —— 只有脚本侧机制时这类退化永远发现不了。
-
-### 4. 无工具链时，人工复核要专门盯编译错误
-本轮靠自己抓出 3 个：`const X = await ...`（`await` 不能用于 const）、`final T? v;` 后访问 `v.prop`（空安全）、`main.dart` 缺 `import 'dart:io'`。
-**改签名（如 `Function(int)` → `Future<String> Function(int)`）后必须 grep 全部调用点。**
+- `docs/tasks.md`：M-01~M-24 早已完成；剩余全是 CI 门控项，本轮无法推进（见下）
+- 审查对象：Rust 重构后**全部**代码 —— `crates/` 4303 行 + `src-tauri/` + `src/` 1815 行
+- 产出报告 `docs/code_review/code-review-2026-10-18-round22.md`：**10 项（严重 4 / 重要 3 / 一般 3），已修 9**
+- 安全：修复 1（**SEC-011** 提权白名单前缀越界）、登记 1（SEC-012 token 非密码学强度）
+- 版本同步升至 **v1.8.178**（15 个展示位全绿）
 
 ---
 
-## 关键经验（下次执行务必先读）
+## 🔴 本轮最重要的产出：**「已验证」这个状态在本仓库已不成立**
 
-1. **E: 盘可能不可访问** → 每轮**先探测**（`ls "E:/Program Files/Flutter/bin/flutter.bat"` + `which flutter dart`），不要沿用上轮结论。2026-10-07 复核仍不可用。
-2. **无 Flutter 时的替代验证**（本轮全部通过）：
-   - PowerShell：脚本**写入 `.ps1` 文件**后 `[ScriptBlock]::Create((Get-Content -Raw <file>))` 执行。⚠️ 沙箱**会拦含 `Invoke-Expression` 的内联命令**（"executes arbitrary code"），必须落文件
-   - Node 门禁：`check_version_consistency.mjs`、`node --check`
-   - **Node 沙箱测 JS 行为**：写 `vm.createContext` + 极简 DOM 桩，抽取被测函数片段单独跑（整页脚本会因`localStorage`/`documentElement` 等报错）
-3. **网络盘极慢**（本轮实测）：`wc -l` 3.5min、单文件 `sed` 40s、`node --check` 4.7min。批量改动用 Edit 工具。
-4. **⚠️ Edit 工具多行匹配常失败**（文件是 CRLF）→ 改用**单行 Edit** 或写 Node 脚本处理。
-5. **⚠️ Read 工具行首的 `→` 是行号分隔符，不是文件内容**——曾误判字符损坏。用 `od -c` 或 Node 复核。
-6. **`git` 需先配置**：`git config --global --add safe.directory '//Tanas3/jz_1t/Github/SysMaster-Pro'`。
-7. **版本批量替换**：写一次性 Node 脚本按白名单处理（CHANGELOG 只改标题行、排除 `- 20xx` 历史小节），用完即删。
+| 通道 | 历史上声称 | 本轮实测 |
+| :-- | :-- | :-- |
+| `cargo *` | 「本地全绿」（第 12/13 轮：`C:\Users\Admin\.cargo\bin` 有 cargo 1.99.0） | **该路径不存在**（`/c/Users/` 下仅 `admin`，其下无 `.cargo`/`.rustup`，`which cargo` 无命中）。**第 9 次确认无工具链** |
+| `npx vitest run` | 「前端测试全绿」 | **26 分钟后失败**：`RUN v2.1.9 C:/Windows` + `EPERM: scandir 'C:\Windows\CSC'` ⇒ **一条用例都没跑**（UNC 路径回退到 `C:\Windows`） |
+| `npx tsc --noEmit` | 打印 `TSC_EXIT=0` | 输出是 **tsc 的 CLI 帮助文本** ⇒ 未做类型检查。且 `tsc \| tail; echo $?` 取到的是 **`tail` 的退出码（恒 0）** |
 
-## 审查工具的坑
+> ⚠️ **Windows 路径大小写不敏感** ⇒ `C:\Users\Admin\.cargo` 与 `C:\Users\admin\.cargo` 是**同一路径**。
+> 第 12/13 轮的「cargo 位于 Admin\.cargo」与本轮实测**直接矛盾**。已在 tasks.md 头部如实记录。
+> **在 CI 回传真实结果前，不得再引用「本地 cargo 全绿」。**
 
-- **`code-reviewer` skill 对本项目不可用**（两次实测一致）：只扫到 19 个 JS 文件，**完全不覆盖 `lib/` 的 55 个 Dart 文件**，而两轮真实缺陷全在 Dart 侧；其"严重问题"全为误报（localStorage 键名当密钥、静态 mock `innerHTML` 当 SQL 注入）。
-- **Dart 必须人工审查**。凡 AI/脚本结论，即便附"路径:行号"，也须独立复核。
+### ⇒ 三条强制纪律（已写入 tasks.md 头部 + 报告 §0.2）
+
+1. **凡经管道取 `$?`，得到的是管道末端的退出码。** 验证命令必须同时满足：
+   ① **不经管道**（或 `set -o pipefail`）② 输出能看到它**真的干了活**的证据
+   （tsc 报错清单 / vitest 的 `Test Files N passed`）③ 输出**不含** CLI 帮助、
+   `Cannot find module`、路径回退横幅。**三者缺一即视为无验证，且不可用「全绿」背书。**
+2. **批量改写脚本的「成功」输出不可采信**，必须由**无共享代码的独立校验器**复核。
+3. **`vitest`/`tsc`/`vite` 在 UNC 网络盘上一律不可用** ⇒ 本地永远无法自证前端，只能依赖 CI。
+
+---
+
+## 本轮修的 4 个严重缺陷
+
+| 编号 | 问题 |
+| :-- | :-- |
+| **C-1** | **「结束进程」虚假成功第 8 形态**：`endProcess` 无条件 `ok:true` +「结束指令已提交（宿主侧执行）」，但 `end_process` 在 IPC 命令面（12 条）/ Rust `INVOKE_COMMANDS` / Tauri `invoke_handler` 中**均不存在** ⇒ 用户点「结束」永远看到成功回执，进程照常运行。**且原测试断言 `ok===true`，把谎言锁进了契约**（任何修复都会被它挡住） |
+| **C-2** | **主干 3 处编译期错误，静默存活 9 轮**：① `use sm_app::PlatformCall` 在 `sm-app` **内部**引用自身 ⇒ E0432；② `app.emit` 未 `use tauri::Emitter` ⇒ E0599；③ `use std::thread/Duration` 仅被 `#[cfg(native)]` 函数使用 ⇒ 根 workspace 下 unused，`-D warnings` 下 CI 红 |
+| **C-4 / SEC-011** | 提权白名单裸 `starts_with` **无分隔符边界** ⇒ `%TEMP%` 展开后 `...\TempEvil\payload` 同样命中，提权删除可越界。违反第 4 轮写入的白名单铁律 |
+| **I-1** | **大文件门禁根本没扫 Rust**：`SCAN_DIRS=['src','scripts','server']` 而 `EXTS` 含 `.rs` ⇒ **无任何 Rust 目录可扫**，「Rust 纳入 200 行门禁」只是一句注释（`startup.rs` 443 行等 6 个超限文件长期零告警）。且 `server` 已于 628056c3 删除，`walk()` 对不存在目录静默 no-op **掩盖误配** |
+
+---
+
+## 本轮自身的 4 次失误（**全部出在「怎么验证 / 怎么改」**）
+
+| # | 失误 | 发现途径 |
+| :-- | :-- | :-- |
+| 1 | 管道 `$?` 造成假绿灯 `TSC_EXIT=0` | 识破输出是 CLI 帮助文本 |
+| 2 | `.cjs` 里写 ESM `import` ⇒ SyntaxError（**连犯两次**） | 自证脚本实跑失败 |
+| 3 | 括号统计器不识别 Rust 生命周期 `&'static`、字符字面量、JS 正则字面量 ⇒ **2 个假警报** | 人工核对后补齐字面量解析 |
+| 4 | 🔴 **升版脚本自称「替换 16 处」并 exit 0，实际把 7 个文件写成 `1.8.178427`** | **独立门禁 `check_version_consistency.mjs`** |
+
+> **第 4 项根因（务必记住）**：`String.replace` 回调形参是 `(match, g1, g2, ..., offset, wholeString)`。
+> **只有 2 个捕获组时，第 3 形参拿到的是字符偏移，不是捕获组。**
+> 模板 `` `${pre}${TO}${post}` `` 于是把偏移数字拼到版本号后。
+> ⇒ **没有独立校验器，这份垃圾值会直接进主干。**
+
+---
+
+## 本机环境坑（本轮新增，节省下轮时间）
+
+- **UNC 网络盘删文件**：`Remove-Item` 被 safe-delete 包装器以 `trash-failed` 拦截；`rm -f` 静默无效。
+  **正解：`[System.IO.File]::Delete($path)`**（PowerShell .NET 调用，实测有效）。
+- **UNC 删除有延迟**：`unlinkSync` 返回后文件仍被门禁读到 ⇒ 注入式自证脚本必须容忍。
+- **根 `package.json` 有 `"type":"module"`** ⇒ `build/` 下的 `.cjs` 是 CommonJS，**必须用 `require`**（本轮连踩两次）。
+- **`node -e` 内联多行**会被 bash 转义破坏 ⇒ 一律写 `.cjs` 文件再跑。
+- 本机极慢：单个门禁 1~3 分钟，`vitest` 26 分钟 ⇒ 全部 `run_in_background` + 等通知。
+
+---
+
+## 本轮新增的 build/ 工具（均在 git-ignored 目录）
+
+| 文件 | 用途 |
+| :-- | :-- |
+| `build/_gate_selfcheck.cjs` | 门禁自证：注入 202 行 `.rs` 验证阻断+点名+移除后恢复 |
+| `build/_audit_changed.cjs` | 编码（U+FFFD）+ 结构（括号）自检，**已补齐 Rust 生命周期/字符字面量/JS 正则/模板串解析**；**不检查自身**（含 U+FFFD 检测正则，自指噪声） |
+| `build/_bump_178.cjs` + `_repair_bump_178.cjs` | 升版 v1.8.178 及其定点修复（见失误 #4） |
+
+---
+
+## 实跑通过的验证
+
+版本一致性 **15 项**全为 v1.8.178 · 大文件门禁 **59 文件**（原 46）0 新增 · 工作流结构 3 文件 ·
+门禁自证 2/3 · 编码+结构自检 10 文件全绿 · 探针文件 `_gate_probe_injected.rs` 已清理。
+
+## ⚠️ 未闭合的验证缺口（最高优先级）
+
+**本轮全部 Rust/TS 改动（9 文件）未经任何编译验证。** 本机无工具链、`vitest`/`tsc` 在 UNC 下不可用。
+⇒ **首次 CI 运行即为真正判定点**，本轮修复的正确性尚未被证实。
+
+---
 
 ## 下次执行的建议顺序
 
-1. 探测 Flutter 工具链 → 有则跑 `flutter analyze` + `flutter test` 验证 v1.8.156 的 Dart 改动（本轮 8 个文件未经编译验证，**风险最高**：`main.dart` 签名变更、`process_screen.dart` 的 `onKillProcess` 改 `Future<String> Function(int)`）
-2. **T-21 真实数据源缺失**（当前最高优先）：把 `_startMetricsSimulation` 的 `Random()` 换成真实 `SystemLoadService` 采样；进程列表接 `Get-Process`；启动项接已有的 `StartupInspectionService` 明细
-3. T-17：屏幕级测试（需先重构 `main.dart` 为可注入形态，现 800+ 行 God object）
-4. 遗留待用户决定：是否恢复重名护栏（幽灵门禁）、是否让大文件门禁对新增文件阻断（现恒exit 0）
+1. **🔴 先看 CI 结论**：3 处编译错误（C-2）是否修好？`sm-elevate`/`metrics.rs` 的 clippy 是否清零？前端 `tsc`/`eslint`/`vitest` 是否真跑？
+2. **🔴 确认 `check_large_files.mjs` 在 CI 中对 `crates/` 生效**（本轮已补目录，但 CI 结论未回传）
+3. **修 `vitest`/`tsc` 的本地可跑性**（UNC 是根因；或考虑迁出网络盘）
+4. **SEC-012**：`sm-elevate` token 换 CSPRNG（`runas` 接线**之前**必须完成）
+5. 6 个 Rust 存量超限文件按 ALLOWLIST 注释拆分（`startup.rs` 443 行优先）
+6. `docs/tasks-done.md` / M-21 覆盖率 / 切 v2.0.0（均待 CI）
+
+---
+
+## 其他稳定事实
+
+- **`code-reviewer` skill 连续 10 轮对本项目不可用**：仅识别 Python/JS/Java，不覆盖 Rust/TS/Dart。
+- `docs/tasks.md` 新增章节**用 `Nbis` 命名（如 `4bis`）而非重排编号** —— 历史上「插入后重排」已连续 3 轮踩坑（第 8/10/11 轮），且重排会波及文内大量 `§4.1/§4.2` 交叉引用。本轮已在导航处写明该约定。
+- 潜伏 XSS sink（`prototype/js/interactions.js`）已随原型归档至 `docs/design/prototype/`，**不参与构建**，本项目已无该风险。

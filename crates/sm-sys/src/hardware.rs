@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/hardware.rs v1.8.170
+//! crates/sm-sys/src/hardware.rs v1.8.179
 //!
 //! M-13 · 硬件透视 + S.M.A.R.T.（对齐 `lib/services/hardware_service.dart`）。
 //!
@@ -167,7 +167,7 @@ fn reg_string(sub: &str, value: &str) -> Option<String> {
 }
 
 #[cfg(feature = "native")]
-fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<String> {
+pub(crate) fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<String> {
     use windows::core::PCWSTR;
     use windows::Win32::System::Registry::{
         RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY_LOCAL_MACHINE, KEY_READ,

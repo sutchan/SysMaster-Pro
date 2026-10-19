@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/startup.rs v1.8.170
+//! crates/sm-sys/src/startup.rs v1.8.179
 //!
 //! M-08 · 开机自启项四源枚举（对齐 `lib/services/startup_service_script.dart` 口径）：
 //! 注册表 Run/RunOnce（HKCU/HKLM + Wow6432Node）、启动文件夹 `.lnk`、`系统服务`。
@@ -11,6 +11,9 @@
 
 #[cfg(feature = "native")]
 use std::collections::HashSet;
+
+#[cfg(feature = "native")]
+use crate::hardware::reg_string_in;
 
 use sm_core::list_result::CollectList;
 use sm_core::models::StartupItem;
