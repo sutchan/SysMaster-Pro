@@ -24,9 +24,13 @@ use std::os::windows::ffi::OsStrExt;
 #[cfg(feature = "native")]
 mod folder;
 #[cfg(feature = "native")]
+mod reg_io;
+#[cfg(feature = "native")]
 mod registry;
 #[cfg(feature = "native")]
 mod registry_write;
+#[cfg(feature = "native")]
+mod run_hive;
 #[cfg(feature = "native")]
 mod service;
 
@@ -38,9 +42,24 @@ pub fn list_startup_items() -> CollectList<sm_core::models::StartupItem> {
         items.extend(registry::registry_run_items());
         items.extend(folder::startup_folder_items());
         items.extend(service::service_items());
-        // 去重（同路径不同源）。
+        // 去重（同一路径 + 同一类型视为同一项）。
+        // ⚠️ v1.8.186（C-5）：旧实现仅按 `path` 去重，而**服务项常无 ImagePath**
+        // （`path` 为空串）⇒ 所有读不到 ImagePath 的服务共享同一个空串键，
+        // `retain` 只留下第一条 ⇒ **其余服务项被静默丢弃**，UI 上服务数远少于实际。
+        // 现改为「类型 + 路径 + id」联合键：路径为空时仍按 id 区分，
+        // 不会因同为空串而互相吞并；路径非空时保持原有的同路径跨源合并行为。
         let mut seen = HashSet::new();
-        items.retain(|it| seen.insert(it.path.clone()));
+        items.retain(|it| {
+            seen.insert((
+                it.item_type.clone(),
+                it.path.clone(),
+                if it.path.is_empty() {
+                    it.id.clone()
+                } else {
+                    String::new()
+                },
+            ))
+        });
         let svc = items.iter().filter(|i| i.item_type == "service").count();
         let reg = items.iter().filter(|i| i.item_type == "registry").count();
         let lnk = items.iter().filter(|i| i.item_type == "folder").count();
@@ -62,7 +81,10 @@ pub fn list_startup_items() -> CollectList<sm_core::models::StartupItem> {
 ///
 /// 三源策略：
 /// - 注册表：禁用时把值迁移到备份键 `SOFTWARE\SysMaster\DisabledStartup`，启用时还原
-///   （避免删除后无法恢复路径）；同时清理 HKCU/HKLM 两份 Run。
+///   （避免删除后无法恢复路径）。
+///   ⚠️ v1.8.186（C-4）：备份键值名带**来源 hive 前缀**（`TAG\原始名`），
+///   且只删除该 hive 的那一个值——旧实现三处 Run 齐删且备份取错 hive，会连带
+///   删掉其他 hive 的同名项、并在还原时写入错误程序的路径。
 /// - 服务：`Start` 置 2（自动）/ 4（禁用）。
 /// - 文件夹：`.lnk` 在启动文件夹与同级 `Disabled` 子目录间移动。
 pub fn toggle_startup_item(id: &str, enabled: bool) -> sm_core::models::StartupToggleResult {

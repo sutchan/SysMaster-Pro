@@ -46,21 +46,66 @@ pub fn probe_network_latency(target: String) -> Result<LatencyResult, String> {
     })
 }
 
-/// 从 ping 回显文本中提取毫秒数（中文 `时间=`, 英文 `time=`）。
+/// 从 ping 回显文本中提取毫秒数（中文 `时间`、英文 `time`/`Time`）。
+///
+/// ⚠️ v1.8.186（第 28 轮审查 C-2）修复**低延迟回显整条失配**：
+/// 旧实现的标记写死为 `时间=` / `time=` / `Time=`（**必须紧跟等号**），而 Windows
+/// 在延迟极低（本机回环、同一网段网关——恰恰是最常见的测速目标）时回显为
+/// `时间<1ms` / `time<1ms`，**根本没有等号** ⇒ `find` 三个标记全部落空 ⇒ 返回 `None`。
+/// 表现为「ping 本机/网关恒显示未接入」，且越是低延迟越测不出，属自相矛盾。
+///
+/// 现改为：① 标记去掉必须紧跟 `=` 的假设；② 标记后若为 `<`（小于某值语义）直接判0；
+/// ③ 其余情况跳过非数字分隔符后取首段数字（兼容 `时间=14ms` / `time=4.2ms`）。
 fn parse_ping_ms(text: &str) -> Option<i64> {
-    let markers = ["时间=", "time=", "Time="];
+    let markers = ["时间", "time", "Time"];
     for m in markers {
-        if let Some(pos) = text.find(m) {
-            let rest = &text[pos + m.len()..];
-            // 取首段数字（可能含小数，如 4ms / <1ms / 4.2 ms）。
-            let digits: String = rest
-                .chars()
-                .take_while(|c| c.is_ascii_digit() || *c == '.')
-                .collect();
-            let v: f64 = digits.parse().ok()?;
-            // 部分回显为 "<1ms" → 取 0。
-            return Some(if v < 1.0 { 0 } else { v as i64 });
+        let Some(pos) = text.find(m) else {
+            continue;
+        };
+        let rest = &text[pos + m.len()..];
+        // `时间<1ms` / `time<1ms`：小于 1ms 属真实测量（上限语义），取0 而非缺测。
+        if rest.starts_with('<') {
+            return Some(0);
         }
+        // 跳过 `=` 等非数字分隔符，再取首段数字（可含小数）。
+        let rest = rest.trim_start_matches(|c: char| !c.is_ascii_digit() && c != '.');
+        let digits: String = rest
+            .chars()
+            .take_while(|c| c.is_ascii_digit() || *c == '.')
+            .collect();
+        let v: f64 = digits.parse().ok()?;
+        return Some(if v < 1.0 { 0 } else { v as i64 });
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_ping_ms;
+
+    #[test]
+    fn parses_chinese_and_english_echo() {
+        // 无标记文本不得凭空造数（缺测 = None）。
+        assert_eq!(parse_ping_ms("往返延迟的估计值为 12 ms"), None);
+        assert_eq!(
+            parse_ping_ms("  来自 192.168.1.1 的回复: 时间=14ms TTL=64"),
+            Some(14)
+        );
+        assert_eq!(
+            parse_ping_ms("Reply from 10.0.0.1: bytes=32 time=7ms TTL=128"),
+            Some(7)
+        );
+    }
+
+    #[test]
+    fn parses_sub_millisecond_echo_as_zero() {
+        // 回归用例：第 28 轮修复前这两种回显均返回 None。
+        assert_eq!(parse_ping_ms("来自 127.0.0.1 的回复: 时间<1ms TTL=64"), Some(0));
+        assert_eq!(parse_ping_ms("Reply from 127.0.0.1: time<1ms TTL=64"), Some(0));
+    }
+
+    #[test]
+    fn parses_float_echo() {
+        assert_eq!(parse_ping_ms("time=4.2ms TTL=64"), Some(4));
+    }
 }

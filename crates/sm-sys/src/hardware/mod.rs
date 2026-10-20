@@ -14,16 +14,14 @@
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `Err`。
 //!
 //! v1.8.185（200 行门禁拆分）：原单文件 264 行按职责拆为
-//! `registry.rs`（注册表读取，含 `pub(crate) reg_string_in` 供 startup 复用）/
-//! `cores.rs`（核心数与内存）/ `ident.rs`（GPU 与主板标识）；
+//! `registry.rs`（注册表读取）/ `cores.rs`（核心数与内存）/ `ident.rs`（GPU 与主板标识）；
 //! 公开路径 `sm_sys::hardware::collect_hardware` 不变。
+//! v1.8.186（C-4）：`reg_string_in` 不再 `pub(crate)` 导出给 startup 复用
+//! ——它恒读 HKLM、无 hive 参数，跨模块复用会掩盖来源（详见 `registry.rs` 文件头）。
 
 mod cores;
 mod ident;
 mod registry;
-
-#[cfg(feature = "native")]
-pub(crate) use registry::reg_string_in;
 
 use sm_core::models::HardwareInfo;
 #[cfg(feature = "native")]

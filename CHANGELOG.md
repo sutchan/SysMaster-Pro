@@ -4,7 +4,23 @@
 
 ## [Unreleased] - 2026-10-18
 
-## [1.8.185] - 2026-10-19
+## [1.8.186] - 2026-10-20
+
+### fix (security)
+- **自启项「禁用」跨 hive 误删导致数据丢失 / 还原成错误程序**：读侧 `read_reg_run_value` 声明 `(hive, sub)` 却丢弃 `hive`（`for (_hive, sub) in keys`），底层恒读 HKLM；写侧随后把 HKCU/HKLM/WOW6432Node **三处 Run 同名值一并删除**。后果：禁用 HKCU 项时备份的是 HKLM 同名值的路径，HKCU 真实启动命令被永久删除，还原时写入**另一个程序的路径**。新增 `startup/run_hive.rs` 把来源 hive 提升为一等类型，id 改为 `reg:<TAG>\<name>`，读写均**只作用于该项实际所在的 hive**；备份键值名带 TAG 使备份可逆；`delete_value` 修正为幂等（键/值不存在视作已删除，避免误回滚备份导致禁用静默失效）。
+- **ping 低延迟回显整条失配**：`parse_ping_ms` 标记写死 `时间=` / `time=` / `Time=`（必须紧跟等号），而 Windows 低延迟回显为 `时间<1ms`，三个标记全部落空 ⇒ 本机/网关测速**恒显示「未接入」**（越是低延迟越测不出，与功能语义相反）。改为标记不要求等号 + `<` 语义判 0 + 跳过非数字分隔符；补 4 条单测。
+- **网络速率 32 位计数器回绕溢出**：`dwInOctets/dwOutOctets` 为每接口 u32 计数器，旧实现跨接口累加为 u64 后相减，回绕即下溢（release 下输出天文数字 MB/s）。改为保留每接口原始 u32 并用 `saturating_sub` 求增量。
+
+### fix
+- **服务类自启项被静默丢弃**：`list_startup_items` 去重键仅为 `path`，而服务常无 `ImagePath`（空串）⇒ 读不到 ImagePath 的服务共享同一空串键，`retain` 只留第一条。改为「类型 + 路径 + id」联合键，同时修正跨源同路径项被误合并（合并后其中一项永远无法单独开关）。
+- **锁文件工作区状态回退**：`Cargo.lock` / `src-tauri/Cargo.lock` 已提交版本正确（`sm-elevate` 1.8.185 且已声明 `getrandom 0.3.4`），但工作区被回退到旧状态（`sm-*` 1.8.182/1.8.167、缺 `getrandom`），若提交则 `cargo build/test --locked` 直接失败。已还原。
+
+### refactor
+- `startup/` 按职责再拆分以满足 200 行门禁（门禁实际拦下 270 行的 `registry_write.rs`）：新增 `run_hive.rs`（来源 hive 类型，99 行）与 `reg_io.rs`（注册表读写原语，87 行），`registry_write.rs` 收敛为开关策略（163 行）。
+- `hardware::reg_string_in` 由 `pub(crate)` 降回模块私有——「无 hive 参数的读法」不应跨模块复用，那正是上述数据丢失缺陷的传播路径。
+
+### docs
+- 新增第 28 轮代码审查与安全性审查报告 `docs/code_review/code-review-2026-10-20-round28.md`（7 项：严重 2 / 重要 4 / 一般 1，已修 6）。
 
 ### ci (fix)
 - **修复 pages.yml 部署 404**：`configure-pages@v6` 默认 `enablement:false` 不自动启用 Pages，仓库未启用时 `GET /pages` 返回 404。新增 `enablement:true` 并在 workflow `permissions` 加 `administration:write`（启用 Pages 需 admin 权限），首次运行自动启用（Source=GitHub Actions）；同步版本至 v1.8.185。

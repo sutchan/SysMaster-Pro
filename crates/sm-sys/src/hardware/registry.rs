@@ -1,7 +1,12 @@
-//! crates/sm-sys/src/hardware/registry.rs v1.8.185
+//! crates/sm-sys/src/hardware/registry.rs v1.8.186
 //!
 //! 硬件采集的注册表读取辅助（从 `hardware.rs` 拆分，200 行门禁）。
-//! `reg_string_in` 为 `pub(crate)`：`startup` 模块的 Run 键备份读取复用同一入口。
+//!
+//! ⚠️ v1.8.186（第 28 轮审查 C-4）：`reg_string_in` 原有 `pub(crate)` 可见性，
+//! 供 `startup` 模块读取 Run 键备份复用。但该读取**恒定读 HKLM**、不含 hive 参数，
+//! 正是 C-4 数据丢失的成因之一；startup 侧已改为自带 hive 维度的
+//! `read_run_value_with_hive`（见 `startup/registry.rs`），故此处降回模块私有，
+//! 避免「无 hive 参数的读法」再次被跨模块复用。
 
 /// 字符串 → UTF-16LE + null 结尾（windows-rs 宽字符 API 入参）。
 #[cfg(feature = "native")]
@@ -21,7 +26,7 @@ pub(super) fn reg_string(sub: &str, value: &str) -> Option<String> {
 
 /// 读 HKLM `sub\subsub` 下的字符串值（subsub 为空时即 sub 本身）。
 #[cfg(feature = "native")]
-pub(crate) fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<String> {
+pub(super) fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<String> {
     use windows::core::PCWSTR;
     use windows::Win32::System::Registry::{
         RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY_LOCAL_MACHINE, KEY_READ,

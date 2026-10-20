@@ -1,41 +1,36 @@
-//! crates/sm-sys/src/startup/registry.rs v1.8.185
+//! crates/sm-sys/src/startup/registry.rs v1.8.186
 //!
 //! 自启项 · 注册表 Run 键**读侧**（从 `startup/registry.rs` 二拆，200 行门禁）：
 //! HKCU/HKLM（含 Wow6432Node）Run 值枚举、字符串/DWORD 读取。
-//! 写侧（`reg:` 开关与值写回）见 `registry_write.rs`。
+//! 写侧（`reg:` 开关与值写回）见 `registry_write.rs`；来源 hive 定义见 `run_hive.rs`。
+//!
+//! ⚠️ v1.8.186（第 28 轮审查 C-4）修复**跨 hive 误删致数据丢失**：
+//! 旧 `read_reg_run_value` 声明了三元组 `(hive, sub)` 却把 `hive` 丢弃
+//! （写作 `for (_hive, sub) in keys`），而底层 `reg_string_in` 恒读 HKLM
+//! ⇒「按 hive 区分来源」从未成立。写侧据此备份出错误路径后又三处齐删，
+//! 禁用 HKCU 自启项会**永久删掉其真实启动命令、并在还原时写入另一个程序的路径**。
+//! 现按 [`RunHive`] 精确读取；自启项 id 亦改为 `reg:<TAG>\<name>`，
+//! 使同名项在三处 hive 下不再互相覆盖/去重吞条。
 
 use sm_core::models::StartupItem;
 
+use super::run_hive::{RunHive, RUN_HIVES};
 use super::{utf16_to_string, wide};
 use windows::core::{PCWSTR, PWSTR};
 use windows::Win32::System::Registry::{
-    RegCloseKey, RegEnumValueW, RegOpenKeyExW, RegQueryValueExW, HKEY, HKEY_CURRENT_USER,
-    HKEY_LOCAL_MACHINE, KEY_READ, REG_SZ, REG_VALUE_TYPE,
+    RegCloseKey, RegEnumValueW, RegOpenKeyExW, RegQueryValueExW, HKEY, KEY_READ, REG_SZ,
+    REG_VALUE_TYPE,
 };
 
 /// 枚举三处 Run 键的字符串值自启项。
 pub(super) fn registry_run_items() -> Vec<StartupItem> {
-    let roots: Vec<(HKEY, &str)> = vec![
-        (
-            HKEY_LOCAL_MACHINE,
-            "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
-        ),
-        (
-            HKEY_LOCAL_MACHINE,
-            "SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run",
-        ),
-        (
-            HKEY_CURRENT_USER,
-            "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
-        ),
-    ];
     let mut out = Vec::new();
-    for (hive, sub) in roots {
+    for hive in RUN_HIVES {
         let mut key = HKEY::default();
         if unsafe {
             RegOpenKeyExW(
-                hive,
-                PCWSTR::from_raw(wide(sub).as_ptr()),
+                hive.root_key(),
+                PCWSTR::from_raw(wide(hive.run_subkey()).as_ptr()),
                 None,
                 KEY_READ,
                 &mut key,
@@ -73,8 +68,10 @@ pub(super) fn registry_run_items() -> Vec<StartupItem> {
             }
             let name = String::from_utf16_lossy(&name_buf[..name_len as usize]);
             let path = utf16_to_string(&data_buf, data_len);
+            // ⚠️ v1.8.186（C-4）：id 必须**带 hive 前缀**，否则三处 Run 中的同名值
+            // 会生成同一个 `reg:<name>` id ⇒ 列表去重时被吞掉一条，且开关无法定位来源 hive。
             out.push(StartupItem {
-                id: format!("reg:{name}"),
+                id: format!("reg:{}\\{name}", hive.tag()),
                 name,
                 publisher: String::new(),
                 path,
@@ -133,27 +130,35 @@ pub(super) fn read_string(key: HKEY, value: &str) -> Option<String> {
     }
 }
 
-/// 依次读三处 Run 键取首个非空值。
-pub(super) fn read_reg_run_value(name: &str) -> Option<String> {
-    let keys = [
-        (
-            HKEY_CURRENT_USER,
-            "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
-        ),
-        (
-            HKEY_LOCAL_MACHINE,
-            "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
-        ),
-        (
-            HKEY_LOCAL_MACHINE,
-            "SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run",
-        ),
-    ];
-    // ⚠️ reg_string_in 仅按 sub 读（hive 未参与，历史逻辑如此）；此处于此标注，避免误以为按 hive 分别读取。
-    for (_hive, sub) in keys {
-        if let Some(v) = crate::hardware::reg_string_in(sub, "", name) {
-            if !v.is_empty() {
-                return Some(v);
+/// 按来源 hive 精确读取 Run 值；返回 `(hive, 值)`。
+///
+/// 逐个 hive 真正打开对应根键读取。旧实现 [`read_reg_run_value`] 虽声明了
+/// `(hive, sub)` 却丢弃 `hive`（`for (_hive, sub) in keys`），底层恒读 HKLM，
+/// 该缺陷被写侧放大为数据丢失（详见文件头 C-4 说明），故本函数取代它。
+pub(super) fn read_run_value_with_hive(name: &str) -> Option<(RunHive, String)> {
+    for hive in RUN_HIVES {
+        let mut key = HKEY::default();
+        if unsafe {
+            RegOpenKeyExW(
+                hive.root_key(),
+                PCWSTR::from_raw(wide(hive.run_subkey()).as_ptr()),
+                None,
+                KEY_READ,
+                &mut key,
+            )
+        }
+        .is_err()
+        {
+            continue;
+        }
+        let v = read_string(key, name);
+        unsafe {
+            let _ = RegCloseKey(key);
+        };
+        if let Some(s) = v {
+            let s = s.trim_end_matches('\0').to_string();
+            if !s.is_empty() {
+                return Some((hive, s));
             }
         }
     }

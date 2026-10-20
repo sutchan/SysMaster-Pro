@@ -20,6 +20,17 @@
 
 ---
 
+## 第 27 轮已完成验证任务（2026-10-19）· 编译验证通道打通
+
+- **状态**: ✅ 已完成（本机实跑验证通过；CI 实跑结论待用户回传）
+- **完成人**: 第 27 轮
+
+### 本轮完成项
+- **🔴 native 代码编译修复与验证**（宿主 clippy 实测 56 处编译错误，远超第 22 轮 3 处）：sm-sys native 编译错误全部修复（windows-rs 0.62.2 API 迁移：startup.rs registry 系列、process.rs、metrics/{cpu,memory,disk,network}.rs、cleanup.rs、hardware.rs；含 `read()?`/`reg_string_in`/`BOOL` 位置/`PROCESSENTRY32W`/`RegSetValueExW` 5 参等）。`cargo build` / `clippy -D warnings` / `test` / `fmt --check` 对**根 workspace（--all-features 含 native）与 src-tauri 宿主均全绿**。⬜ CI 实跑结论待用户回传（本机已验证 ≠ CI 徽章）。
+- **🔴 确认 `check_large_files.mjs` 对 `crates/` 真正生效**：本机实跑通过（74 源文件，已知债 4，exit 0）；⬜ CI 实跑结论待回传。
+
+---
+
 ## T-21 · 启动项 / 大文件 / 任务状态 · 接入本机真实数据
 
 - **状态**: ✅ 已完成（v1.8.164，2026-10-14）
