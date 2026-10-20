@@ -100,8 +100,14 @@ mod tests {
     #[test]
     fn parses_sub_millisecond_echo_as_zero() {
         // 回归用例：第 28 轮修复前这两种回显均返回 None。
-        assert_eq!(parse_ping_ms("来自 127.0.0.1 的回复: 时间<1ms TTL=64"), Some(0));
-        assert_eq!(parse_ping_ms("Reply from 127.0.0.1: time<1ms TTL=64"), Some(0));
+        assert_eq!(
+            parse_ping_ms("来自 127.0.0.1 的回复: 时间<1ms TTL=64"),
+            Some(0)
+        );
+        assert_eq!(
+            parse_ping_ms("Reply from 127.0.0.1: time<1ms TTL=64"),
+            Some(0)
+        );
     }
 
     #[test]

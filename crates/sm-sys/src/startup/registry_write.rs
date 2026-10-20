@@ -15,11 +15,9 @@
 use super::reg_io::{delete_value, set_string_value};
 use super::registry::read_run_value_with_hive;
 use super::run_hive::RunHive;
-use windows::Win32::System::Registry::{
-    HKEY, HKEY_CURRENT_USER, KEY_READ,
-};
-use windows::Win32::System::Registry::{RegCloseKey, RegOpenKeyExW, RegQueryValueExW};
 use windows::core::PCWSTR;
+use windows::Win32::System::Registry::{RegCloseKey, RegOpenKeyExW, RegQueryValueExW};
+use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, KEY_READ};
 
 use super::wide;
 
@@ -38,7 +36,11 @@ pub(super) fn toggle_registry_run(id: &str, enabled: bool) -> Result<String, Str
         if !set_string_value(root, hive.run_subkey(), &name, &data) {
             return Err("写回 Run 失败".into());
         }
-        delete_value(HKEY_CURRENT_USER, BACKUP_KEY, &backup_value_name(hive, &name));
+        delete_value(
+            HKEY_CURRENT_USER,
+            BACKUP_KEY,
+            &backup_value_name(hive, &name),
+        );
         Ok("ok".into())
     } else {
         // 读取该 hive 现有值 → 写入备份键 → 仅删除该 hive 的这个值。
@@ -56,7 +58,11 @@ pub(super) fn toggle_registry_run(id: &str, enabled: bool) -> Result<String, Str
         }
         if !delete_value(root, hive.run_subkey(), &name) {
             // 删除失败 ⇒ 回滚备份，避免备份键残留孤儿项（下次启用会还原出一个已不存在的项）。
-            delete_value(HKEY_CURRENT_USER, BACKUP_KEY, &backup_value_name(hive, &name));
+            delete_value(
+                HKEY_CURRENT_USER,
+                BACKUP_KEY,
+                &backup_value_name(hive, &name),
+            );
             return Err("删除 Run 值失败（已回滚备份）".into());
         }
         Ok("ok".into())
@@ -80,7 +86,11 @@ fn backup_value_name(hive: RunHive, name: &str) -> String {
 
 /// 从备份键读取指定 hive 的备份值。
 fn read_backup(hive: RunHive, name: &str) -> Option<String> {
-    read_string_value(HKEY_CURRENT_USER, BACKUP_KEY, &backup_value_name(hive, name))
+    read_string_value(
+        HKEY_CURRENT_USER,
+        BACKUP_KEY,
+        &backup_value_name(hive, name),
+    )
 }
 
 /// 读字符串值（REG_SZ）；去掉宽字符尾部 NUL。
@@ -118,7 +128,11 @@ fn read_string_value(hive: HKEY, sub: &str, value: &str) -> Option<String> {
         return None;
     }
     let chars = (len as usize / 2).min(buf.len());
-    Some(String::from_utf16_lossy(&buf[..chars]).trim_end_matches('\0').to_string())
+    Some(
+        String::from_utf16_lossy(&buf[..chars])
+            .trim_end_matches('\0')
+            .to_string(),
+    )
 }
 
 #[cfg(test)]

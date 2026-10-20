@@ -14,8 +14,7 @@ use std::os::windows::ffi::OsStrExt;
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND};
 use windows::Win32::System::Registry::{
-    RegCloseKey, RegDeleteValueW, RegOpenKeyExW, RegSetValueExW, HKEY, KEY_WRITE, REG_DWORD,
-    REG_SZ,
+    RegCloseKey, RegDeleteValueW, RegOpenKeyExW, RegSetValueExW, HKEY, KEY_WRITE, REG_DWORD, REG_SZ,
 };
 
 /// 写字符串值（REG_SZ）。
@@ -83,6 +82,14 @@ pub(super) fn delete_value(hive: HKEY, sub: &str, value: &str) -> bool {
 
 /// 以 `KEY_WRITE` 打开子键。
 fn open_key(hive: HKEY, sub: &str, out: &mut HKEY) -> Result<(), ()> {
-    unsafe { RegOpenKeyExW(hive, PCWSTR::from_raw(wide(sub).as_ptr()), None, KEY_WRITE, out) }
-        .map_err(|_| ())
+    unsafe {
+        RegOpenKeyExW(
+            hive,
+            PCWSTR::from_raw(wide(sub).as_ptr()),
+            None,
+            KEY_WRITE,
+            out,
+        )
+    }
+    .map_err(|_| ())
 }
