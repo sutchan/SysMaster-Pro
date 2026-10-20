@@ -3,6 +3,7 @@ name = "sm-sys"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 description = "SysMaster-Pro 系统交互层：Windows 采集（优先 windows-rs 原生，无法原生化者保留 PowerShell）"
 
 [dependencies]

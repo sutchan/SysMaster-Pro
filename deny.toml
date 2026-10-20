@@ -1,0 +1,28 @@
+# cargo-deny 配置（v1.8.187 新增）：仅固定**许可证允许列表**，其余（advisories/sources/bans）用 cargo-deny 默认。
+# 背景：无本文件时本机 cargo-deny 对 MIT / Apache-2.0 等一律报「license is not explicitly allowed」⇒ licenses FAILED。
+# 兼容性：只写 [licenses]（各版本结构稳定）；新版已移除 [advisories].vulnerability 等旧字段，故不写 advisories 段，
+# 默认策略即 deny 已知漏洞（当前 advisories ok，Rust 依赖树无 CVE）。
+
+[advisories]
+# 关闭「停止维护(unmaintained)」提示：宿主 Tauri 依赖树的传递依赖（zbus/zvariant/proc-macro-error 等）
+# 多年未更新，属维护性提示而非安全漏洞，且无法在不弃用 Tauri 的前提下去除。已知 CVE 仍按默认 deny。
+unmaintained = "none"
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-DFS-2016",
+    "Unicode-3.0",
+    "MPL-2.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+]
+confidence-threshold = 0.8

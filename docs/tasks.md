@@ -1,8 +1,8 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.186（审查基准；与产品版本对齐）  
+**文档版本**: 1.8.187（审查基准；与产品版本对齐）  
 **更新日期**: 2026-10-20  
-**最后更新时间戳**: 2026-10-20 (UTC+8)　·　**第 28 轮（2026-10-20）：🔴 订正第 27 轮的两处「推翻」结论——本机确实无 Rust 工具链**。第 27 轮声称「`/c/Users/Admin/.cargo/bin` 下 cargo/rustc 1.99.0 实际存在」并据此宣布「rust 侧已全绿」，本轮实测该路径**不存在**（`ls` 无此目录、`which cargo` 无命中、`cargo.exe --version` 报 No such file）；同理其「`npm ci` 失败（缺 @rolldown/pluginutils/esbuild 0.28.2）」经 `npm ci --dry-run` 实测**不成立**（exit 0）。⇒ **第 22 轮「本机无工具链」的记载正确，第 27 轮的「已推翻」系误判**；Windows 路径大小写不敏感，`Admin` 与 `admin` 是同一路径，这是第 27 轮误判的根因。  
+**最后更新时间戳**: 2026-10-20 (UTC+8)　·　**第 29 轮（2026-10-20）：✅ 决定性进展——本机 Rust 工具链实测可用**（设 `PATH=C:\Users\Admin\.cargo\bin` 后 `cargo`/`rustc 1.99.0` + `cargo-deny` 就位；第 27 轮判断正确，第 22/28 轮「本机无工具链」系**未设 PATH 的误判**——第 27 轮已注明「工具链存在但未入 PATH」）。据此**本机实跑闭合 Rust 全部门禁**：根 workspace fmt/clippy/build(--locked)/test(63 用例) 全绿；宿主 src-tauri fmt/clippy/build 全绿；cargo-deny（根+宿主）advisories/bans/licenses/sources 四查全 ok（Rust 依赖树无 CVE）；Node 三门禁（版本一致性 15/15=v1.8.187 / 大文件 / 工作流）全绿。**实修 3 个真实缺陷**：①`sm-sys::startup/reg_io.rs::open_key` 对 `WIN32_ERROR` 误用 `Result::map_err`（宿主 native feature 构建 E0599，CI「Tauri host gates」必败；根 workspace 默认 feature 不编译该路径故此前未暴露）→ 改同文件他处的 `is_ok()` 判定；②**SEC-013** 提权白名单 `expand_env` fail-open（变量缺失保留 `%VAR%` 字面量 ⇒ 未展开输入与未展开前缀相等而越权放行）→ 改返回 `Option` 失败即拒；③`src-tauri` window_state_host/io 未重排 fmt。**治理**：新增 `deny.toml`（licenses 放行 + `unmaintained=none` 豁免 Tauri 传递依赖的维护性提示）+ 给 workspace 与宿主 crate 声明 GPL-2.0-only 许可证。⇒ 版本升至 **v1.8.187** · **第 28 轮（2026-10-20）：🔴 订正第 27 轮的两处「推翻」结论——本机确实无 Rust 工具链**。第 27 轮声称「`/c/Users/Admin/.cargo/bin` 下 cargo/rustc 1.99.0 实际存在」并据此宣布「rust 侧已全绿」，本轮实测该路径**不存在**（`ls` 无此目录、`which cargo` 无命中、`cargo.exe --version` 报 No such file）；同理其「`npm ci` 失败（缺 @rolldown/pluginutils/esbuild 0.28.2）」经 `npm ci --dry-run` 实测**不成立**（exit 0）。⇒ **第 22 轮「本机无工具链」的记载正确，第 27 轮的「已推翻」系误判**；Windows 路径大小写不敏感，`Admin` 与 `admin` 是同一路径，这是第 27 轮误判的根因。  
 　　**第 28 轮审查结论**：7 项（严重 2 / 重要 4 / 一般 1），已修 6，登记 1。修 4 个真实缺陷：①**自启项「禁用」跨 hive 误删致数据丢失且还原成错误程序**（读侧丢弃 `hive` 恒读 HKLM + 写侧三处 Run 齐删）；②**ping 低延迟回显整条失配**（标记写死 `时间=`，而低延迟回显是 `时间<1ms`，无等号 ⇒ 本机/网关测速恒显示「未接入」）；③**网络速率 32 位计数器回绕下溢**（release 下输出天文数字 MB/s）；④**服务类自启项被静默丢弃**（去重键仅 `path`，空 ImagePath 的服务共享空串键）+ 跨源同路径项误合并。另修**锁文件工作区回退**（已提交版本正确，工作区被回退到 1.8.182/1.8.167 且缺 `getrandom`，若提交则 `--locked` 必红）。大文件门禁本轮**实际拦下自身违规**（270 行的 `registry_write.rs`），实证第 22 轮 I-1 修复已对 Rust 生效。**⚠️ 本轮 8 个 Rust 文件的改动全部未经编译验证**（本机无工具链，第 10 次确认；UNC 下 `tsc`/`vitest` 亦不可用）⇒ **CI 首次运行方为真正判定点**。完整报告：`docs/code_review/code-review-2026-10-20-round28.md`。　·　**第 27 轮（2026-10-19）：**（结论已被第 28 轮实测推翻，见上）声称工具链可用、native 代码有 56 处编译错误、建团队分派修复　·　**第 26 轮（2026-10-19）：完成 `models.rs` 按域拆分（七子模块 + 编排根再导出）与 `metrics.rs` 按采样源拆分；修复版本一致性门禁**　·　**第 25 轮（2026-10-19）：修复版本一致性门禁 + `startup.rs` `reg_string_in` 未解析引用 + `models.rs` 七子模块拆分 + `metrics.rs` 拆分至 3/6**  
 **⚠️ 工具链记录矛盾（第 22/28 轮两次实测，须知）**：第 12/13/27 轮曾记载「`cargo`/`rustc` 1.99.0 位于 `C:\Users\Admin\.cargo\bin`」并声称本地全绿。**第 22 轮与第 28 轮两次实测该路径均不存在**（`ls` 无此目录、`which cargo` 无命中）。Windows 路径大小写不敏感，`Admin` 与 `admin` 是同一路径。**在 CI 回传真实结果前，不得再引用「本地 cargo 全绿」作为依据**。详见 §4bis.0  
 **项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；🟡 **Rust 重构代码 M-01~M-24 代码 24/24 已完成，但编译验证状态仍未闭合**——技术栈 **Rust + Tauri 2 + React/TS**。❌ **本轮实测：本机无 Rust 工具链（第 10 次确认，第 27 轮的「已推翻」为误判）**，`tsc`/`vitest`/`eslint` 在 UNC 网络盘下亦不可用 ⇒ **任何 Rust/TS 改动都只能靠 CI 判定**。可在本机验证的门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / `npm ci --dry-run` / 结构自检）本轮全部实跑通过；版本一致性 15/15 = v1.8.186。CI 实跑结论仍待用户回传。
@@ -215,18 +215,16 @@ SysMaster-Pro/
 > **✅ 已完成任务归档（第 21 轮整理·明细已移至 tasks-done.md）**：M-01~M-24 **全部完成**，逐条详情已归档至 [`tasks-done.md`](./tasks-done.md)——M-01~M-05 基础设施、M-06~M-20 原生采集与前端屏、M-14 维护执行器、M-20 界面模式、M-22 CI 门禁、M-23 安全审计、M-24 切换发布。§0.3 上表保留作**完成度总览**（不再承载明细）。
 >
 
-> 🔵 剩余未完成任务（按优先级 · **第 28 轮 2026-10-20 复核：本机仍无 Rust 工具链，「本地可验」不成立**）**：
+> 🔵 剩余未完成任务（按优先级 · **第 29 轮 2026-10-20 复核：Rust 侧门禁本机已实跑全绿，Node 侧亦绿；余下为前端 UNC / CI 回传 / 功能缺口 / 发布门**）**：
 >
 > | 任务 | 优先级 | 状态 |
 > |------|--------|------|
-> | Rust 侧门禁（fmt/clippy/build/test 根 + 宿主） | P0 | ⬜ **无法本地验证**：本机无 Rust 工具链（第 10 次确认；第 27 轮的「已推翻」为误判）。**首次 CI 运行方为判定点**，本轮 8 个 Rust 文件改动全部未经编译验证 |
 > | 前端门禁（tsc/eslint/vitest） | P0 | ⬜ UNC 网络盘下不可用（`vitest` 回退扫 `C:\Windows` 并 EPERM；`tsc` 经管道取码不可信）⇒ 同样只能靠 CI。**注**：`npm ci --dry-run` 本轮实测通过（exit 0），第 27 轮「npm ci 失败」为过期结论 |
 > | Node 护栏（版本一致性 / 大文件 / 工作流结构） | P0 | ✅ **本轮实跑通过**：版本一致性 15/15 = v1.8.186；大文件扫描 88 文件、已知债 0；工作流结构 3 文件 |
 > | CI 实跑结论回传 | P0 | ⬜ 私有仓库 Actions 读不到，须用户回传 |
 > | M-21 测试覆盖 ≥85% | P1 | 🟡 本轮新增 11 条单测（ping 4 + run_hive 3 + registry_write 4），累计六类；覆盖率工具未装、须 CI |
-> | **SEC-013（新登记）** 提权白名单 env 展开 fail-open | P1 | ⬜ `sm-elevate/validate.rs::expand_env` 在环境变量缺失时保留 `%TEMP%` 字面量，与同样未展开的白名单前缀相等而**误判为白名单内**；建议改 `Option` + 失败即拒，与 `runas` 接线同批验证 |
 > | `end_process` 能力接入 | P1 | ⬜ 第 22 轮已把「虚假成功」改为**如实回报未接入**（不再谎报），但功能仍缺失。实现需连带改 12→13 条命令契约 + 三侧同步 + 单测，且同样无法本地验证 |
-> | Dependabot 漏洞逐条修复 | P1 | ⬜ 待 CI `cargo-deny` 精准定位后逐条修（禁盲目 `cargo update` / `npm audit fix --force`，防破坏 `--locked`） |
+> | Dependabot 漏洞逐条修复 | P1 | 🟡 **Rust 侧 cargo-deny 本机全绿（无 CVE；licenses / unmaintained 已用 `deny.toml` 配置豁免）**；剩余为 **npm 侧 ~5 项**，待 `npm audit` 精准定位后逐条修（禁 `npm audit fix --force`，防破坏 `--locked`） |
 > | 切 v2.0.0 + release.yml 打包 MSI/NSIS（未签名） | P1 | ⬜ 待本地全门禁绿 + CI 确认（SemVer：重写发布升 MAJOR） |
 > | 计划任务（Scheduled Task）自启源枚举 | P2 | ⬜ 需 COM `ITaskService`；已在 `startup/mod.rs` 与 `CollectList` message 如实标注「计划任务未接入」 |
 > | 快捷键契约扫描 TS/Rust 等价重建 | P2 | ⬜ 暂缓（待用户给出确切快捷键契约，不凭猜写护栏） |

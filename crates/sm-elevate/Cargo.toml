@@ -3,6 +3,7 @@ name = "sm-elevate"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 description = "SysMaster-Pro 提权代理：白名单 op + 参数校验 + 一次性 token 握手（M-12）"
 
 [dependencies]

@@ -1,4 +1,4 @@
-// src-tauri/src/window_state_host.rs v1.8.184
+// src-tauri/src/window_state_host.rs v1.8.187
 // M-05 宿主状态与快照采集：持有 Tauri 类型，把「窗口当前状态」翻译成 sm-core 快照。
 //
 // ⚠️ v1.8.168 修复（第 11 轮审查 C-1）：
@@ -12,7 +12,7 @@ use std::sync::mpsc::Sender;
 use std::sync::Mutex;
 
 use sm_core::WindowStateData;
-use tauri::{Monitor, PhysicalPosition, PhysicalSize, Window, WebviewWindow};
+use tauri::{Monitor, PhysicalPosition, PhysicalSize, WebviewWindow, Window};
 
 /// `Window` 与 `WebviewWindow` 的公共几何/状态 API。
 ///

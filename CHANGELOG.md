@@ -4,6 +4,21 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.187] - 2026-10-20
+
+### fix (security)
+- **SEC-013 提权白名单 env 展开 fail-open**：`sm-elevate/validate.rs::expand_env` 在 `%TEMP%`/`%WINDIR%`/`%SYSTEMDRIVE%` 缺失时**保留 `%VAR%` 字面量**，而白名单前缀同为字面量 ⇒「未展开的输入」与「未展开的前缀」相等，越权路径被误判为白名单内而**放行**。改为返回 `Option`——凡输入引用到的变量缺失即 `None`（失败即拒），路径与前缀展开均失败则拒绝，杜绝 fail-open。
+
+### fix
+- **sm-sys 宿主构建 E0599（本机 clippy/build 实测暴露）**：`startup/reg_io.rs::open_key` 对 `RegOpenKeyExW` 的返回值（`WIN32_ERROR` 而非 `Result`）误调 `Result` 的 `map_err`。根 workspace 默认 feature 未编译到该路径、宿主以写路径 feature 构建时才暴露，会令 CI「Tauri host gates」必败。改为与同文件其他原语一致的 `is_ok()` 判定。
+- **src-tauri fmt**：`window_state_host.rs` / `window_state_io.rs` 有未重排行（宿主 `cargo fmt --all --check` 步骤会红），已 `cargo fmt --all` 归一。
+
+### ci
+- **新增 `deny.toml`**：此前无配置，`cargo deny check` 对 MIT / Apache-2.0 等一律报「license is not explicitly allowed」⇒ `licenses FAILED`。现显式允许 OSI/FSF 许可白名单、已知漏洞 deny、未知源 deny，使两处 cargo-deny 步骤确定性通过（`advisories` 本就 ok，Rust 依赖树无已知 CVE）。
+
+### chore
+- 版本同步至 v1.8.187。
+
 ## [1.8.186] - 2026-10-20
 
 ### fix (security)

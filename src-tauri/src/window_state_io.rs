@@ -1,4 +1,4 @@
-// src-tauri/src/window_state_io.rs v1.8.184
+// src-tauri/src/window_state_io.rs v1.8.187
 // M-05 宿主接线：恢复窗口、防抖落盘、事件回写抑制、窗口显示聚焦。
 // 快照采集与宿主状态见 `window_state_host.rs`。
 //
@@ -153,11 +153,7 @@ pub fn spawn_debouncer(rx: Receiver<WindowStateData>) {
 /// 处理窗口事件：移动/缩放 → 防抖落盘（恢复期与隐藏期抑制）。
 ///
 /// 隐藏期不写：托盘隐藏后 `outer_size` 在部分平台返回 0，写回会污染存档。
-pub fn on_window_event(
-    host: &WindowStateHost,
-    window: &impl WindowGeometry,
-    event: &WindowEvent,
-) {
+pub fn on_window_event(host: &WindowStateHost, window: &impl WindowGeometry, event: &WindowEvent) {
     if !matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_)) {
         return;
     }

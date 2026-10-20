@@ -1,4 +1,4 @@
-//! crates/sm-elevate/src/validate.rs v1.8.179
+//! crates/sm-elevate/src/validate.rs v1.8.187
 //!
 //! 严格校验提权参数：拒绝任意命令、越界路径、非法服务名（消除注入面，对齐 SEC-001~010）。
 //! 从原 `lib.rs` 拆分（v1.8.179，单一职责：参数校验）。
@@ -45,9 +45,18 @@ fn ensure_whitelisted_path(p: &str) -> Result<(), String> {
         return Err("路径含遍历片段（..），拒绝".into());
     }
     // 展开 %VAR% 前缀后须落在白名单目录下。
-    let expanded = expand_env(p);
+    // v1.8.187（SEC-013·安全）：展开失败（引用变量缺失）一律拒绝，绝不保留 %VAR% 字面量参与匹配，
+    // 否则「未展开的输入」与「未展开的前缀」相等 ⇒ fail-open 越权放行。
+    let expanded = match expand_env(p) {
+        Some(e) => e,
+        None => return Err(format!("环境变量缺失，无法展开路径，拒绝：{p}")),
+    };
     let allowed = ALLOWED_PATH_PREFIXES.iter().any(|pre| {
-        let pre = expand_env(pre);
+        // 前缀同样取不到变量 ⇒ 该前缀不参与放行（失败即拒）。
+        let pre = match expand_env(pre) {
+            Some(e) => e,
+            None => return false,
+        };
         // ⚠️ v1.8.178（第 22 轮审查 S-2·安全）：旧实现是裸 `starts_with`，
         // 会把 `...\TempEvil\x` 误判为 `...\Temp` 之内（目录名同前缀即可越界），
         // 违反「白名单按名称精确匹配、不得用前缀/子串匹配」的安全边界铁律。
@@ -83,16 +92,22 @@ fn ensure_zero_or_one(s: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn expand_env(s: &str) -> String {
+fn expand_env(s: &str) -> Option<String> {
     // ⚠️ v1.8.178（第 22 轮审查 S-3）：原实现解构出 `val` 却从不使用，
     // 构成 `unused_variables` 告警 ⇒ `cargo clippy -- -D warnings` 直接失败（CI 红）。
     // 且那几个硬编码回退值（`C:\Users\Admin\...`）从未参与判断，属误导性死数据——
-    // 白名单必须依赖**真实环境变量**，取不到就应拒绝而非用臆测默认值放行。
+    // 白名单必须依赖**真实环境变量**。
+    // ⚠️ v1.8.187（SEC-013·安全）：改返回 Option——凡输入引用到的变量缺失即 None（失败即拒），
+    // 不再把 %VAR% 字面量留在结果里；否则缺失时「%TEMP%\evil」与白名单前缀「%TEMP%」相等 ⇒ fail-open。
     let mut out = s.to_string();
     for var in ["TEMP", "WINDIR", "SYSTEMDRIVE"] {
-        if let Ok(v) = std::env::var(var) {
-            out = out.replace(&format!("%{var}%"), &v);
+        let pat = format!("%{var}%");
+        if out.contains(&pat) {
+            match std::env::var(var) {
+                Ok(v) => out = out.replace(&pat, &v),
+                Err(_) => return None,
+            }
         }
     }
-    out
+    Some(out)
 }

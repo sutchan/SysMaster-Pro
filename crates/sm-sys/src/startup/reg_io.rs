@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/startup/reg_io.rs v1.8.186
+//! crates/sm-sys/src/startup/reg_io.rs v1.8.187
 //!
 //! 注册表**读写原语**（字符串/ DWORD 写入、值删除）。从 `registry_write.rs`
 //! 抽出（v1.8.186，200 行门禁）：本模块只做「打开键 → 写/删 → 关键」，
@@ -82,7 +82,9 @@ pub(super) fn delete_value(hive: HKEY, sub: &str, value: &str) -> bool {
 
 /// 以 `KEY_WRITE` 打开子键。
 fn open_key(hive: HKEY, sub: &str, out: &mut HKEY) -> Result<(), ()> {
-    unsafe {
+    // RegOpenKeyExW 返回 WIN32_ERROR（非 Result）；与同文件其他原语一致用 is_ok() 判定，
+    // 不可对 WIN32_ERROR 调 Result 的 map_err（此前宿主 feature 构建报 E0599）。
+    let r = unsafe {
         RegOpenKeyExW(
             hive,
             PCWSTR::from_raw(wide(sub).as_ptr()),
@@ -90,6 +92,10 @@ fn open_key(hive: HKEY, sub: &str, out: &mut HKEY) -> Result<(), ()> {
             KEY_WRITE,
             out,
         )
+    };
+    if r.is_ok() {
+        Ok(())
+    } else {
+        Err(())
     }
-    .map_err(|_| ())
 }

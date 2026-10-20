@@ -4,7 +4,25 @@
 > 历史已完成任务（T-01 ~ T-24 全表）见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动）**：进行中任务为 `tasks.md` **§0 的 M-01~M-24**；本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-10-18 (UTC+8)　**项目版本**: v1.8.183　**当前进度**: Rust 重构 **24/24 代码完成（native 已编译；M-20 界面模式已实现）**（M-01~M-24；Flutter/Dart 栈已移除）· 收尾待核：M-21 覆盖 ≥85% 待 CI 实测 / release 打包签名 / 各门禁 CI 全绿灯
+> **最后更新时间戳**: 2026-10-20 (UTC+8)　**项目版本**: v1.8.187　**当前进度**: Rust 重构 24/24 代码完成；**第 29 轮起 Rust/Node 侧全部门禁本机实跑全绿**（根 fmt/clippy/build(`--locked`)/test 63 用例 + 宿主 fmt/clippy/build + `cargo-deny` 根&宿主 + 版本一致性/大文件/工作流）· 收尾待核：前端 UNC / CI 徽章回传 / M-21 覆盖 ≥85% / npm 侧 ~5 漏洞 / v2.0.0 发布门
+
+---
+
+## 第 29 轮已完成（2026-10-20）· Rust 全门禁本机闭合 + 三缺陷修复
+
+- **状态**: ✅ 已完成（v1.8.187，2026-10-20；Rust/Node 门禁本机实跑全绿，CI 徽章待用户回传）
+- **完成人**: 第 29 轮
+
+### 本轮完成项
+- **本机 Rust 工具链确认可用，据此闭合 Rust 全部本地门禁**：设 `PATH=C:\Users\Admin\.cargo\bin` 后 `cargo`/`rustc 1.99.0` + `cargo-deny` 可用（第 27 轮「存在但未入 PATH」判断正确；第 22/28 轮「本机无工具链」系**未设 PATH 的误判**）。实跑清洗退出码：根 workspace `fmt --all --check` / `clippy --workspace --all-targets -- -D warnings` / `build --locked` / `test --locked`（**63 用例全过**）✅；宿主 `src-tauri` fmt / clippy / build ✅；`cargo deny check`（根+宿主）advisories/bans/licenses/sources 四查全 ok；Node 三门禁（版本一致性 15/15=v1.8.187、大文件、工作流）✅。
+- **修 `sm-sys` 宿主构建 E0599（CI「Tauri host gates」必败项）**：`startup/reg_io.rs::open_key` 对 `RegOpenKeyExW` 的返回（`WIN32_ERROR` 而非 `Result`）误调 `Result::map_err`。该路径仅宿主以 `native` feature 构建时编译、根 workspace 默认 feature 下不暴露，故此前根 clippy 通过而宿主失败。改为与同文件其他原语一致的 `is_ok()` 判定，宿主 clippy/build 复跑转绿。
+- **修 SEC-013（提权白名单 env 展开 fail-open）**：`sm-elevate/validate.rs::expand_env` 在 `%TEMP%`/`%WINDIR%`/`%SYSTEMDRIVE%` 缺失时保留 `%VAR%` 字面量，与同为字面量的白名单前缀相等 ⇒ 越权路径被误判为白名单内而放行。改为返回 `Option`——凡输入引用到的变量缺失即 `None`（失败即拒），路径/前缀展开均失败则拒绝。sm-elevate 9 条单测复跑仍全过。
+- **依赖许可/审计治理**：新增 `deny.toml`（`[licenses]` 放行 OSI/FSF 白名单 + `[advisories] unmaintained=none` 豁免 Tauri 传递依赖的维护性提示，CVE 仍默认 deny）；给 root `[workspace.package]` 与 `sysmaster-tauri` 声明 `GPL-2.0-only`（对应仓库根 LICENSE = GPL v2）并令各 crate `license.workspace = true` 继承，修复此前 `cargo deny` 的「unlicensed + licenses FAILED」。
+- **src-tauri fmt**：`window_state_host.rs` / `window_state_io.rs` 未重排行已 `cargo fmt --all` 归一。
+- 版本同步至 v1.8.187（12 展示位；`Cargo.lock`/`src-tauri/Cargo.lock` 重建后 `--locked` 复绿）。
+
+### 未闭合（移交后续轮）
+- 前端 `tsc/eslint/vitest`（UNC 根因）、CI 徽章回传、M-21 覆盖率 ≥85%、npm 侧 ~5 Dependabot 漏洞、v2.0.0 发布门（切 MAJOR + release 打包）、`end_process` 能力接入、计划任务 COM 枚举（P2）、快捷键契约（P2，待用户给定）。
 
 ---
 

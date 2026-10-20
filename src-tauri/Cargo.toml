@@ -3,6 +3,7 @@ name = "sysmaster-tauri"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 description = "SysMaster-Pro Tauri 2 宿主：窗口/托盘/IPC 命令注册（M-02）"
 build = "build.rs"
 
@@ -12,9 +13,11 @@ build = "build.rs"
 # 独立 workspace 自身即根，需自带 workspace.package 供 `*.workspace = true` 继承
 # （版本权威同根 workspace：scripts/check_version_consistency.mjs 统一校验）。
 [workspace.package]
-version = "1.8.186"
+version = "1.8.187"
 edition = "2021"
 rust-version = "1.77"
+# 许可证 = 仓库根 LICENSE（GNU GPL v2）；宿主 [package] 以 license.workspace = true 继承，满足 cargo-deny licenses。
+license = "GPL-2.0-only"
 
 [dependencies]
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
