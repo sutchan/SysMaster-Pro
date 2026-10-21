@@ -1,8 +1,12 @@
 version: 2
 
-# Auto-update GitHub Actions dependencies.
-# Action versions are hard-coded in workflows (e.g. actions/checkout@v6), so upgrades
-# require manual edits and tend to lag behind. Let Dependabot raise PRs to bump them.
+# 依赖自动更新：覆盖仓库在用的全部三类生态。
+#   - github-actions：workflow 中硬编码的 action 版本（如 actions/checkout@v7），
+#     升级需手改 workflow，最易滞后。
+#   - npm：前端依赖（vite / react / vitest 等）；安全漏洞可自动开修复 PR
+#     （GitHub 基础扫描只报警，不建 PR）。
+#   - cargo：Rust 依赖。注意仓库有**两个 workspace**（根 crates/ 与 src-tauri 宿主），
+#     各自独立 Cargo.toml/Cargo.lock，须分别配置 directory。
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -15,3 +19,41 @@ updates:
       - "ci"
     commit-message:
       prefix: "ci"
+
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "frontend"
+    # 大版本（如 vite 5→7）可能带破坏性变更：PR 由 CI 全门禁判定，人工核对后再合入，
+    # 不做自动合并；版本策略遵循 SemVer，勿盲目接受 major。
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "rust"
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: "cargo"
+    directory: "/src-tauri"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "rust"
+    commit-message:
+      prefix: "chore(deps)"

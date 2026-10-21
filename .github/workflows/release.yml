@@ -52,8 +52,12 @@ jobs:
         run: |
           $tag = $env:INPUT_TAG
           if ([string]::IsNullOrWhiteSpace($tag)) { $tag = $env:REF_NAME }
-          if ($tag -notmatch '^v?\d+\.\d+\.\d+$') {
-            throw "标签格式非法：$tag（应为 v<major>.<minor>.<patch>，如 v1.8.172）"
+          # 放行预发布/构建后缀（-rc.1、-beta.2 等）：与下方 $isPre / make_latest 逻辑
+          # 及 tag 触发器模式 v[0-9]+.[0-9]+.[0-9]+* 保持一致。此前正则拒绝后缀，
+          # 令 prerelease 判定与 make_latest 分支永不可达（死代码），且预发布 tag
+          # 会「触发后在校验处失败」。
+          if ($tag -notmatch '^v?\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
+            throw "标签格式非法：$tag（应为 v<major>.<minor>.<patch>[-prerelease]，如 v2.0.0 或 v2.0.0-rc.1）"
           }
           $version = $tag.TrimStart('v')
           # 权威源：Cargo.toml [workspace.package].version（pubspec.yaml 已随 Dart 栈删除）。
@@ -147,6 +151,8 @@ jobs:
           if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
           Copy-Item -Path (Join-Path $src '*') -Destination $stage -Recurse -Force
+          # 剔除调试符号（*.pdb 体积大且终端用户无需），缩小发布产物。
+          Get-ChildItem $stage -Recurse -Filter *.pdb -ErrorAction SilentlyContinue | Remove-Item -Force
 
           $zip = Join-Path $dist "SysMaster-Pro-$env:APP_VERSION-windows-x64.zip"
           if (Test-Path $zip) { Remove-Item $zip -Force }

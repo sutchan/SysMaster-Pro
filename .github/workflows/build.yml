@@ -41,7 +41,10 @@ jobs:
   rust:
     name: Rust + frontend gates
     runs-on: windows-latest
-    timeout-minutes: 20
+    # 单 job 串联：根+宿主两套 Rust 门禁（默认 + --all-features 两轮 test）、
+    # cargo-deny 根+宿主、npm ci + 前端三门禁、3 个 node 护栏。
+    # windows-latest 冷缓存下 windows-rs 编译慢，35 分钟留足余量。
+    timeout-minutes: 35
 
     steps:
       - name: Checkout repository

@@ -4,7 +4,22 @@
 > 历史已完成任务（T-01 ~ T-24 全表）见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动）**：进行中任务为 `tasks.md` **§0 的 M-01~M-24**；本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-10-21 (UTC+8)　**项目版本**: v1.8.189　**当前进度**: Rust 重构 24/24 代码完成；**Rust / Node / 前端（tsc/eslint/vitest/vite build）全部门禁本机实跑全绿**，npm 依赖漏洞已修复（0 漏洞）· 收尾待核：CI 徽章回传 / v2.0.0 发布门 / 计划任务 COM（P2） / 快捷键契约（P2，待用户给定）（M-21 覆盖 ≥85%、end_process 已于 2026-10-21 闭合）
+> **最后更新时间戳**: 2026-10-21 (UTC+8)　**项目版本**: v1.8.190　**当前进度**: Rust 重构 24/24 代码完成；**Rust / Node / 前端（tsc/eslint/vitest/vite build）全部门禁本机实跑全绿**，npm 依赖漏洞已修复（0 漏洞）· 收尾待核：CI 徽章回传 / v2.0.0 发布门 / 计划任务 COM（P2） / 快捷键契约（P2，待用户给定）（M-21 覆盖 ≥85%、end_process 已于 2026-10-21 闭合）
+
+---
+
+## 第 32 轮已完成（2026-10-21）· CI 审查余项修复
+
+- **状态**: ✅ 已完成（v1.8.190，2026-10-21；workflow 结构校验通过）
+- **完成人**: 第 32 轮
+
+### 本轮完成项
+- **dependabot.yml 补齐生态**：新增 `npm`（前端依赖，安全漏洞可自动开修复 PR——GitHub 基础扫描只报警不建 PR）与 `cargo` 两条目（仓库有根 `crates/` 与 `src-tauri` 两个独立 workspace，分别配置 `directory`）；大版本 PR 由 CI 门禁判定、人工合入，不做自动合并。
+- **release.yml 预发布死代码修复**：tag 校验正则 `^v?\d+\.\d+\.\d+$` 拒绝 `-suffix`，与 tag 触发器 `v[0-9]+.[0-9]+.[0-9]+*` 及 `$isPre`/`make_latest` 逻辑矛盾（prerelease 分支永不可达、预发布 tag 触发后校验必失败）。正则放行 `(-[0-9A-Za-z.-]+)?`。
+- **release.yml 打包剔除 `*.pdb`**：调试符号体积大且终端用户无需，缩小发布产物。
+- **build.yml job 超时 20→35 分钟**：单 job 已串联两轮 test（默认 + `--all-features`）、cargo-deny 根+宿主、npm ci + 前端三门禁、3 个 node 护栏。
+- **pages.yml `administration: write` 经评估保留**：仍为 `configure-pages enablement:true` 首次自愈启用 Pages 之必需；无 CI 回传无法确认 Pages 已启用，降权有风险，待 CI 确认启用后再议。
+- 版本同步至 v1.8.190。
 
 ---
 

@@ -4,6 +4,17 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.190] - 2026-10-21
+
+### ci
+- **dependabot.yml 补齐依赖生态**：原仅配 `github-actions`；新增 `npm`（前端依赖，安全漏洞可自动开修复 PR——GitHub 基础扫描只报警不建 PR）与 `cargo` 两个条目（仓库有根 `crates/` 与 `src-tauri` 两个独立 workspace，须分别配置 `directory`）。
+- **release.yml 修复预发布逻辑死代码**：tag 校验正则 `^v?\d+\.\d+\.\d+$` 拒绝带后缀的预发布版本，与 tag 触发器 `v[0-9]+.[0-9]+.[0-9]+*` 及 `$isPre`/`make_latest` 逻辑矛盾（prerelease 分支永不可达，且预发布 tag 会「触发后校验失败」）。正则放行 `(-[0-9A-Za-z.-]+)?` 后缀。
+- **release.yml 打包剔除 `*.pdb`**：调试符号体积大且终端用户无需，缩小发布产物。
+- **build.yml job 超时 20→35 分钟**：单 job 已串联根+宿主两轮 test（默认 + `--all-features`）、cargo-deny 根+宿主、npm ci + 前端三门禁、3 个 node 护栏，windows-latest 冷缓存下 windows-rs 编译慢，留足余量。
+
+### chore
+- 版本同步至 v1.8.190。
+
 ## [1.8.189] - 2026-10-21
 
 ### ci (fix)
