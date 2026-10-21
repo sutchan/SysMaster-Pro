@@ -104,15 +104,21 @@ jobs:
           $ver = '0.20.2'
           $asset = "cargo-deny-$ver-x86_64-pc-windows-msvc.tar.gz"
           $base = "https://github.com/EmbarkStudios/cargo-deny/releases/download/$ver"
-          Invoke-WebRequest -Uri "$base/$asset" -OutFile "$env:RUNNER_TEMP\$asset"
-          Invoke-WebRequest -Uri "$base/$asset.sha256" -OutFile "$env:RUNNER_TEMP\$asset.sha256"
-          $expected = (Get-Content "$env:RUNNER_TEMP\$asset.sha256" -Raw).Split(' ')[0].Trim().ToLower()
-          $actual = (Get-FileHash -Algorithm SHA256 -Path "$env:RUNNER_TEMP\$asset").Hash.ToLower()
+          $dl = "$env:RUNNER_TEMP\$asset"
+          Invoke-WebRequest -Uri "$base/$asset" -OutFile $dl
+          Invoke-WebRequest -Uri "$base/$asset.sha256" -OutFile "$dl.sha256"
+          $expected = (Get-Content "$dl.sha256" -Raw).Split(' ')[0].Trim().ToLower()
+          $actual = (Get-FileHash -Algorithm SHA256 -Path $dl).Hash.ToLower()
           if ($expected -ne $actual) { throw "cargo-deny 二进制 SHA256 校验失败（expected $expected, got $actual）" }
-          New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\cargo-deny" -Force | Out-Null
-          tar -xzf "$env:RUNNER_TEMP\$asset" -C "$env:RUNNER_TEMP\cargo-deny"
-          "$env:RUNNER_TEMP\cargo-deny" >> $env:GITHUB_PATH
-          cargo-deny --version
+          $xdir = "$env:RUNNER_TEMP\cargo-deny-x"
+          New-Item -ItemType Directory -Path $xdir -Force | Out-Null
+          tar -xzf $dl -C $xdir
+          # 压缩包内为单层子目录，exe 不在解压根目录 ⇒ 递归定位 exe，把**其所在目录**加入 PATH。
+          $exe = Get-ChildItem $xdir -Recurse -Filter cargo-deny.exe | Select-Object -First 1
+          if (-not $exe) { throw "解压后未找到 cargo-deny.exe" }
+          $exe.DirectoryName >> $env:GITHUB_PATH
+          # 注意：GITHUB_PATH 仅对**后续 step** 生效，当前 step 内必须用全路径自检。
+          & $exe.FullName --version
 
       - name: Dependency audit (root workspace)
         run: cargo-deny check

@@ -4,6 +4,14 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.191] - 2026-10-21
+
+### ci (fix)
+- **修复 Install cargo-deny 步骤两处 bug（CI 实测报 `cargo-deny 不是已知命令`）**：①官方 tar.gz 内为**单层子目录**，`cargo-deny.exe` 不在解压根目录——此前把解压根目录加入 `GITHUB_PATH` 导致后续 step 同样找不到；改为 `Get-ChildItem -Recurse` 定位 exe，把**其所在目录**加入 PATH。②`GITHUB_PATH` **只对后续 step 生效**，同 step 内 `cargo-deny --version` 必然失败；自检改用 `& $exe.FullName --version`（全路径）。修正逻辑已在本机完整复现验证（下载→SHA256 校验→解压→定位→运行 `cargo-deny 0.20.2` 全通过）。
+
+### chore
+- 版本同步至 v1.8.191。
+
 ## [1.8.190] - 2026-10-21
 
 ### ci

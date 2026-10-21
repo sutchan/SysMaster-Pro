@@ -4,7 +4,27 @@
 > 历史已完成任务（T-01 ~ T-24 全表）见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动）**：进行中任务为 `tasks.md` **§0 的 M-01~M-24**；本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-10-21 (UTC+8)　**项目版本**: v1.8.190　**当前进度**: Rust 重构 24/24 代码完成；**Rust / Node / 前端（tsc/eslint/vitest/vite build）全部门禁本机实跑全绿**，npm 依赖漏洞已修复（0 漏洞）· 收尾待核：CI 徽章回传 / v2.0.0 发布门 / 计划任务 COM（P2） / 快捷键契约（P2，待用户给定）（M-21 覆盖 ≥85%、end_process 已于 2026-10-21 闭合）
+> **最后更新时间戳**: 2026-10-21 (UTC+8)　**项目版本**: v1.8.191　**当前进度**: Rust 重构 24/24 代码完成；**Rust / Node / 前端（tsc/eslint/vitest/vite build）全部门禁本机实跑全绿**，npm 依赖漏洞已修复（0 漏洞）· 收尾待核：CI 徽章回传 / v2.0.0 发布门 / 计划任务 COM（P2） / 快捷键契约（P2，待用户给定）（M-21 覆盖 ≥85%、end_process 已于 2026-10-21 闭合）
+
+---
+
+## Node 护栏核查通过（2026-10-21）· 自 tasks.md 剩余表归档
+
+- **版本一致性 / 大文件 / 工作流结构**三网关本机实跑通过：版本一致性 15/15；大文件扫描无新增超限（已知债 0）；工作流结构校验通过。属 CI 常驻门禁，本轮确认通过，自 `tasks.md`「剩余未完成」表移出归档。
+
+---
+
+## 第 33 轮已完成（2026-10-21）· CI 修复（Install cargo-deny 两处 bug）
+
+- **状态**: ✅ 已完成（v1.8.191，2026-10-21；修正逻辑本机完整复现验证通过）
+- **完成人**: 第 33 轮
+
+### 本轮完成项
+- **修复 CI 实测报错**（`The term 'cargo-deny' is not recognized`）——上轮「弃用 cargo-deny-action 改下载官方二进制」的安装步骤有两处疏漏：
+  1. **压缩包内为单层子目录**：`cargo-deny-0.20.2-x86_64-pc-windows-msvc.tar.gz` 解压后 exe 位于 `cargo-deny-<ver>-x86_64-pc-windows-msvc\cargo-deny.exe`，不在解压根目录；此前把解压根目录加入 `GITHUB_PATH` ⇒ 后续 step 同样找不到。改为 `Get-ChildItem -Recurse -Filter cargo-deny.exe` 定位，把 **exe 所在目录**加入 PATH。
+  2. **`GITHUB_PATH` 只对后续 step 生效**：同 step 内的 `cargo-deny --version` 自检必然失败。改为 `& $exe.FullName --version`（全路径调用）。
+- 修正逻辑已在本机完整复现：下载 → SHA256 校验（匹配）→ 解压 → 递归定位 → 全路径运行 `cargo-deny 0.20.2`（exit 0）。
+- 版本同步至 v1.8.191。
 
 ---
 
