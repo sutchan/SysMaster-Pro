@@ -1,6 +1,6 @@
 /* ============================================================
    SysMaster-Pro 原型 — 演示数据 (Mock Data)
-   path: prototype/js/data.js  v1.8.177
+   path: docs/design/prototype/js/data.js  v1.8.191
    集中管理所有演示/占位数据，便于统一修改与接入真实 API
    ============================================================ */
 'use strict';
@@ -74,7 +74,7 @@ const MOCK_MAINTENANCE = [
 // 日志：[级别, 时间, 消息, 标签]
 const MOCK_LOGS = [
   ['info', '10:24:18', 'SysMaster-Pro 启动完成', 'Core'],
-  ['info', '10:24:21', '已成功加载监控模块 (v1.8.177)', 'Monitoring'],
+  ['info', '10:24:21', '已成功加载监控模块 (v1.8.191)', 'Monitoring'],
   ['warning', '10:26:02', '检测到 C: 盘可用空间低于 10%', 'Disk'],
   ['info', '10:26:40', '已扫描 241,302 个文件，耗时 38.1 秒', 'Scanner'],
   ['warning', '10:27:12', '内存工作集持续增长，建议清理', 'Memory'],
@@ -163,24 +163,18 @@ const MOCK_OPTIMIZE_CARDS = [
 const MOCK_CPU_HEATMAP = [32, 45, 18, 72, 28, 50, 15, 60, 22, 35, 40, 8, 55, 25, 30, 42, 15, 20, 48, 38];
 
 // 命令面板条目：expertOnly=true 的条目在简单版（非专家模式）下不显示
-// 与导航栏 data-mode 及 Flutter kCoreRoutesInSimpleMode 保持一致
+// 与导航栏 data-mode 及 Rust/Tauri 重写后的简单版/专家版 10 路由保持一致
 const MOCK_CMDK_ITEMS = [
-  { label: '仪表盘', screen: 'dashboard', icon: 'layout-dashboard', expertOnly: false, keywords: 'home 首页 概览' },
-  { label: '性能监控', screen: 'monitoring', icon: 'activity', expertOnly: true, keywords: 'cpu 性能 monitor' },
-  { label: '系统信息', screen: 'system-info', icon: 'cpu', expertOnly: true, keywords: 'sysinfo hardware 硬件 设备' },
-  { label: '内存清理', screen: 'memory', icon: 'memory-stick', expertOnly: false, keywords: 'ram 内存 clean 清理' },
-  { label: '磁盘分析', screen: 'disk', icon: 'hard-drive', expertOnly: false, keywords: '磁盘 storage scan 扫描' },
-  { label: '系统清理', screen: 'system-clean', icon: 'trash-2', expertOnly: false, keywords: '缓存 cache 垃圾 temp 临时' },
-  { label: '系统优化', screen: 'optimize', icon: 'zap', expertOnly: false, keywords: 'boost 优化 speed 提速' },
-  { label: '进程管理', screen: 'process', icon: 'binary', expertOnly: false, keywords: '任务 进程 task manager 结束' },
+  { label: '系统概览', screen: 'dashboard', icon: 'layout-dashboard', expertOnly: false, keywords: 'home 首页 概览' },
+  { label: 'C盘瘦身与清理', screen: 'system-clean', icon: 'trash-2', expertOnly: false, keywords: '缓存 cache 垃圾 temp 临时 瘦身' },
   { label: '启动项管理', screen: 'startup', icon: 'rocket', expertOnly: false, keywords: '开机自启 boot startup 启动' },
+  { label: '系统深度优化', screen: 'optimize', icon: 'zap', expertOnly: false, keywords: 'boost 优化 speed 提速' },
+  { label: '系统设置', screen: 'settings', icon: 'settings', expertOnly: false, keywords: '偏好 选项 options 配置' },
+  { label: '关于与架构', screen: 'system-info', icon: 'cpu', expertOnly: false, keywords: 'sysinfo hardware 硬件 设备 about 关于' },
+  { label: '进程管理', screen: 'process', icon: 'binary', expertOnly: true, keywords: '任务 进程 task manager 结束' },
   { label: '网络监控', screen: 'network', icon: 'network', expertOnly: true, keywords: 'net 网络 bandwidth wifi 带宽' },
-  { label: '计划任务', screen: 'scheduled-tasks', icon: 'calendar-clock', expertOnly: true, keywords: '定时 schedule 任务 scheduler' },
-  { label: '维护任务', screen: 'maintenance', icon: 'wrench', expertOnly: true, keywords: '维护 chkdsk sfc dism 磁盘检查' },
-  { label: '日志管理', screen: 'logs', icon: 'scroll-text', expertOnly: true, keywords: 'log 日志 记录' },
-  { label: '应用设置', screen: 'settings', icon: 'settings', expertOnly: false, keywords: '偏好 选项 options 配置' },
-  // 组件库为开发者/设计校验页，仅在专家版命令面板可达（A1/A2：移出终端用户左导航）
-  { label: '组件库', screen: 'components', icon: 'layout-grid', expertOnly: true, keywords: 'design 设计 令牌 token 组件库' },
+  { label: '审计日志', screen: 'logs', icon: 'scroll-text', expertOnly: true, keywords: 'log 日志 记录 audit 审计' },
+  { label: '定时维护任务', screen: 'scheduled-tasks', icon: 'calendar-clock', expertOnly: true, keywords: '定时 schedule 任务 scheduler 维护' },
 ];
 
 // 通知中心数据（D4：铃铛展开通知列表，支持已读）

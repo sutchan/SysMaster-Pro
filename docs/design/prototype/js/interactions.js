@@ -452,7 +452,7 @@ const cmdkList = document.getElementById('cmdkList');
 const cmdkItems = MOCK_CMDK_ITEMS;
 let cmdkActive = 0;
 function renderCmdk(q) {
-  // 简单版仅展示非 expertOnly 条目，对齐 Flutter filteredNavigationItems
+  // 简单版仅展示非 expertOnly 条目，对齐 Rust/Tauri 重写后的简单版/专家版路由
   const mode = window.SM_UI_MODE || 'simple';
   const ql = q.toLowerCase();
   const list = cmdkItems.filter(i =>

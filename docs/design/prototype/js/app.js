@@ -1,6 +1,6 @@
 ﻿/* ============================================================
    SysMaster-Pro 原型 — 应用外壳 (App Shell)
-   path: prototype/js/app.js  v1.8.177
+   path: docs/design/prototype/js/app.js  v1.8.191
    Windows 桌面应用外壳：标题栏 / 主题切换 / 界面模式(简单/专家) /
    导航面板折叠 / 屏幕切换 / 窗口控制(demo) / Toast / 全局快捷键
    ============================================================ */
@@ -55,7 +55,7 @@ contrastToggle && contrastToggle.addEventListener('click', () => {
 });
 
 // --------- UI mode: 简单版 / 专家版 ---------
-const UI_MODE_KEY = 'sm-ui-mode';
+const UI_MODE_KEY = 'sysmaster.uiMode';
 const uiModeToggle = document.getElementById('uiModeToggle');
 const iconSimple = document.getElementById('iconSimple');
 const iconExpert = document.getElementById('iconExpert');
@@ -298,7 +298,7 @@ tagDemoData();                              // D1：统一演示数据角标
 if (typeof updateNotifBadge === 'function') updateNotifBadge(); // D4：未读角标
 // E1：单一版本源注入标题徽标与页脚
 const vb = document.getElementById('appVersionBadge'); if (vb) vb.textContent = 'v' + APP_VERSION;
-const vf = document.getElementById('appVersionFooter'); if (vf) vf.textContent = '© 2026 SysMaster-Pro · 高保真原型 v' + APP_VERSION + ' · 仅供产品评审';
+const vf = document.getElementById('appVersionFooter'); if (vf) vf.textContent = '© 2026 SysMaster-Pro · Rust/Tauri 桌面应用原型 v' + APP_VERSION + ' · 仅供产品评审';
 setTimeout(() => {
   renderChartsFor('dashboard');
   if (window.lucide) lucide.createIcons();

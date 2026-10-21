@@ -1,11 +1,11 @@
 # SysMaster-Pro 文档导航
 
-**文档版本**: 1.8.177
-**更新日期**: 2026-10-18
+**文档版本**: 1.8.189
+**更新日期**: 2026-10-21
 **作者**: Sut
-**对应应用版本**: 1.8.177
+**对应应用版本**: 1.8.189
 
-> **🟢 Rust 重构（2026-10-18 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写。重构任务拆分（M-01~M-24）、目标架构与迁移原则见 **[tasks.md §0](tasks.md)**；路线图 R-13 见 [ROADMAP.md](ROADMAP.md)。本索引中描述 Flutter/Dart 实现的文档在重构完成前仍描述 v1.8.x 主线，v2.0 切换时按 M-24 统一收口。
+> **🟢 Rust 重构（2026-10-18 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写。重构任务拆分（M-01~M-24）、目标架构与迁移原则见 **[tasks.md §0](tasks.md)**；路线图 R-13 见 [ROADMAP.md](ROADMAP.md)。Rust 重写已完成并切换（当前 v1.8.189，[tasks.md §0](tasks.md) M-24），本索引中 Flutter/Dart 实现文档已统一转为历史归档，现行以 Rust/Tauri 2 + React/TS 工序为准。
 
 > 2026-10-01 目录结构重构：docs/ 子目录索引文档统一改名为 `README.md`（原 `spec.md`，避免与 `openspec/specs/*/spec.md` 同名歧义），规范类文档集中到 `docs/standards/`，docs 根目录只保留 `INDEX.md` / `ROADMAP.md` / `docs-changelog.md` 三个索引级文件。
 
