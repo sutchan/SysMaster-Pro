@@ -4,6 +4,18 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.189] - 2026-10-21
+
+### ci (fix)
+- **修复 cargo-deny 审计在 Windows CI 必失败**：`cargo-deny-action@v2` 已被上游重写为 Docker 容器动作，仅支持 Linux，在 `windows-latest` 上直接报「Container action is only supported on Linux」，其 `use-installer` 输入亦被新版移除。build.yml 两处审计改为下载官方预编译 Windows 二进制（`cargo-deny 0.20.2`，SHA256 校验）后直跑 `cargo-deny check`（根 + 宿主）。
+- **native 测试进入 CI**：新增 `cargo test --workspace --all-features --locked` 步骤——默认 feature 下 sm-sys 的 native 模块（end_process 安全回归、startup run_hive/registry_write 测试）不编译不运行，此前 CI 完全漏跑（实测 sm-sys 9→17 例）。
+- **根依赖审计覆盖 windows-rs**：`deny.toml` 增加 `[graph] all-features = true`——sm-sys 的 `windows` 依赖为 optional/native 门控，根 workspace 默认 feature 下整棵树不可见（最大依赖此前漏审）。
+- **宿主门禁启用 `--locked`**：`src-tauri/Cargo.lock` 已入库，移除「尚未入库」过期注释，宿主 fmt/clippy/build 均以 `--locked` 跑。
+- **修复 release.yml 宿主发布构建缺前端产物**：`cargo build --release` 前补 `npm ci` + `npm run build`——`frontendDist: ../dist` 而 `/dist/` 已被 gitignore，CI 全新 checkout 会在 `tauri::generate_context!()` 编译期失败。
+
+### chore
+- 版本同步至 v1.8.189。
+
 ## [1.8.188] - 2026-10-21
 
 ### fix

@@ -4,7 +4,25 @@
 > 历史已完成任务（T-01 ~ T-24 全表）见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动）**：进行中任务为 `tasks.md` **§0 的 M-01~M-24**；本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-10-21 (UTC+8)　**项目版本**: v1.8.188　**当前进度**: Rust 重构 24/24 代码完成；**Rust / Node / 前端（tsc/eslint/vitest/vite build）全部门禁本机实跑全绿**，npm 依赖漏洞已修复（0 漏洞）· 收尾待核：CI 徽章回传 / M-21 覆盖 ≥85% / v2.0.0 发布门 / end_process / 计划任务 / 快捷键契约
+> **最后更新时间戳**: 2026-10-21 (UTC+8)　**项目版本**: v1.8.189　**当前进度**: Rust 重构 24/24 代码完成；**Rust / Node / 前端（tsc/eslint/vitest/vite build）全部门禁本机实跑全绿**，npm 依赖漏洞已修复（0 漏洞）· 收尾待核：CI 徽章回传 / v2.0.0 发布门 / 计划任务 COM（P2） / 快捷键契约（P2，待用户给定）（M-21 覆盖 ≥85%、end_process 已于 2026-10-21 闭合）
+
+---
+
+## 第 31 轮已完成（2026-10-21）· CI 修复（cargo-deny 容器化 / native 测试 / release 前端构建）
+
+- **状态**: ✅ 已完成（v1.8.189，2026-10-21；workflow 结构校验通过，本机复跑 cargo-deny 根+宿主全绿）
+- **完成人**: 第 31 轮
+
+### 本轮完成项
+- **修复 cargo-deny 审计在 Windows CI 必失败**：`cargo-deny-action@v2` 被上游重写为 Docker 容器动作（仅支持 Linux），在 `windows-latest` 上报「Container action is only supported on Linux」，`use-installer` 输入亦被移除。build.yml 两处审计改为下载官方预编译 Windows 二进制（`cargo-deny 0.20.2`，SHA256 校验）后直跑 `cargo-deny check`。
+- **native 测试进入 CI**：新增 `cargo test --workspace --all-features --locked`——默认 feature 下 sm-sys native 模块（end_process 安全回归、startup run_hive/registry_write 测试）不编译不运行，此前 CI 完全漏跑（实测 sm-sys 9→17 例）。
+- **根依赖审计覆盖 windows-rs**：`deny.toml` 增加 `[graph] all-features = true`——`windows` 为 optional/native 门控，根 workspace 默认 feature 审计整棵树不可见（最大依赖此前漏审）；复跑根+宿主 `cargo deny check` 均绿。
+- **宿主门禁启用 `--locked`**：`src-tauri/Cargo.lock` 已入库，移除过期注释。
+- **修复 release.yml 宿主发布构建缺前端产物**：`cargo build --release` 前补 `npm ci` + `npm run build`——`frontendDist: ../dist` 而 `/dist/` 被 gitignore，CI 全新 checkout 会在 `tauri::generate_context!()` 编译期失败。
+- 版本同步至 v1.8.189。
+
+### 未闭合（移交后续轮）
+- CI 实跑结论回传（上述修复需下次 push 后由 CI 验证）；v2.0.0 发布门（切 MAJOR + release 打包）；计划任务 COM 枚举（P2）；快捷键契约（P2，待用户给定）。
 
 ---
 
@@ -19,7 +37,7 @@
 - **修复 npm Dependabot 漏洞（2 项）**：`npm audit` 定位 `esbuild <=0.24.2`（GHSA-67mh-4wv8-2f99，moderate，dev server 任意请求读取）经 `vite <=6.4.3` 依赖传入（high）。定向升级 `vite ^5.4.10 → ^7.3.7`（esbuild `^0.27 || ^0.28`）+ `@vitejs/plugin-react ^4.3.3 → ^5.2.0`（兼容 vite 7），**未用** `npm audit fix --force`。升级后 `npm audit` exit 0（0 漏洞），且 tsc/eslint/vitest/vite build 复跑全绿，`package-lock.json` 同步（`npm ci` 可用）。
 - **M-21 覆盖率 ≥85% 本机实测达标**：安装 `cargo-llvm-cov` 实跑，默认 features 口径 **regions 88.61% / lines 86.20%**（均 ≥85%；`--all-features` 含 native FFI 为 43%，native 模块本不可单测）。补 12 条单测：ping 探测成功/失败路径与解析边界、`window_state_io` 全模块（此前 0 覆盖）、metric vram/disk 派生、sm-elevate `run_elevated` 与白名单边界。
 - **`process.rs` 按 200 行门禁拆分**：262 行（结束进程功能接入后涨过阈值，被大文件门禁拦下）拆为编排根 `process.rs` + `process/enumerate.rs`（ToolHelp 枚举/工作集/RAII）+ `process/terminate.rs`（终止逻辑+安全回归测试），公开 API 与行为不变；宿主 clippy/build 复跑验证。
-- **end_process（M-07）能力接入完成**：Rust 实现 / IPC 命令 / 契约由用户提交（`521c09a8`）；前端 store 接线（`actions/types/system.test`）本机实跑 `tsc`/`eslint`/`vitest`（35 用例）全绿（该部分为用户 WIP，待其提交）。
+- **end_process（M-07）能力接入完成**：Rust 实现 / IPC 命令（12→13）/ 双锁契约 + 前端 store 接线（`actions/types/system.test`）全部落地；本机实跑 `cargo`（clippy/test/fmt，含 `process::terminate` 安全回归测试与契约计数 13）、宿主 clippy、`tsc`/`vitest`（35 用例）全绿；已提交（git 干净）。
 - 版本同步至 v1.8.188。
 
 ### 未闭合（移交后续轮）

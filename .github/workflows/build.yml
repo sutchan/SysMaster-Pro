@@ -81,10 +81,38 @@ jobs:
       - name: Test workspace
         run: cargo test --workspace --locked
 
-      - name: Dependency audit (cargo-deny)
-        uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          use-installer: true
+      - name: Test workspace (all features, incl. native)
+        # 默认 feature 下 sm-sys 的 native 模块（end_process 安全回归、startup 的
+        # run_hive/registry_write 测试）不编译也不运行；windows-latest 可编译 native，
+        # 以 --all-features 全量跑，确保 native 测试进入 CI（此前完全漏跑，实测 9→17 例）。
+        run: cargo test --workspace --all-features --locked
+
+      # ------------------------------------------------------------------
+      # 依赖审计（cargo-deny）：cargo-deny-action@v2 已被上游重写为 Docker 容器动作，
+      # 仅支持 Linux，在 windows-latest 上直接失败（Container action is only
+      # supported on Linux）；其 use-installer 输入亦被新版移除（仅告警）。
+      # 故弃用该 action，改为下载官方预编译 Windows 二进制（SHA256 校验）直接运行。
+      # deny.toml 已开 [graph] all-features：根 workspace 默认 feature 看不到
+      # native 门控的 windows-rs，开启后根审计也覆盖完整依赖树。
+      # ------------------------------------------------------------------
+      - name: Install cargo-deny
+        shell: pwsh
+        run: |
+          $ver = '0.20.2'
+          $asset = "cargo-deny-$ver-x86_64-pc-windows-msvc.tar.gz"
+          $base = "https://github.com/EmbarkStudios/cargo-deny/releases/download/$ver"
+          Invoke-WebRequest -Uri "$base/$asset" -OutFile "$env:RUNNER_TEMP\$asset"
+          Invoke-WebRequest -Uri "$base/$asset.sha256" -OutFile "$env:RUNNER_TEMP\$asset.sha256"
+          $expected = (Get-Content "$env:RUNNER_TEMP\$asset.sha256" -Raw).Split(' ')[0].Trim().ToLower()
+          $actual = (Get-FileHash -Algorithm SHA256 -Path "$env:RUNNER_TEMP\$asset").Hash.ToLower()
+          if ($expected -ne $actual) { throw "cargo-deny 二进制 SHA256 校验失败（expected $expected, got $actual）" }
+          New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\cargo-deny" -Force | Out-Null
+          tar -xzf "$env:RUNNER_TEMP\$asset" -C "$env:RUNNER_TEMP\cargo-deny"
+          "$env:RUNNER_TEMP\cargo-deny" >> $env:GITHUB_PATH
+          cargo-deny --version
+
+      - name: Dependency audit (root workspace)
+        run: cargo-deny check
 
       # ------------------------------------------------------------------
       # Tauri 宿主门禁（v1.8.168 新增 · 第 11 轮审查 C-4）
@@ -99,18 +127,12 @@ jobs:
         run: |
           cargo fmt --all --check
           cargo clippy --all-targets -- -D warnings
-          # 此处**故意不用** --locked：src-tauri/Cargo.lock 尚未入库。
-          # 待本机或本地跑通一次 `cargo build` 生成后，应立即提交该锁文件并把本行改回 `--locked`。
-          cargo build
-          if (Test-Path Cargo.lock) {
-            Write-Host "src-tauri/Cargo.lock 已生成，请提交以启用 --locked"
-          }
+          # src-tauri/Cargo.lock 已入库（git 跟踪），启用 --locked 保证依赖解析确定性。
+          cargo build --locked
 
       - name: Tauri host dependency audit
-        uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          manifest-path: src-tauri/Cargo.toml
-          use-installer: true
+        working-directory: src-tauri
+        run: cargo-deny check
 
       # ------------------------------------------------------------------
       # 前端门禁（v1.8.168 新增 · 第 11 轮审查 C-5）

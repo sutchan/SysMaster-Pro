@@ -3,6 +3,11 @@
 # 兼容性：只写 [licenses]（各版本结构稳定）；新版已移除 [advisories].vulnerability 等旧字段，故不写 advisories 段，
 # 默认策略即 deny 已知漏洞（当前 advisories ok，Rust 依赖树无 CVE）。
 
+[graph]
+# 根 workspace 默认 feature 下 sm-sys 的 windows-rs（optional，native 门控）整棵树不可见，
+# 依赖审计会漏掉这颗最大依赖。开启 all-features 让根审计也覆盖 native 依赖树。
+all-features = true
+
 [advisories]
 # 关闭「停止维护(unmaintained)」提示：宿主 Tauri 依赖树的传递依赖（zbus/zvariant/proc-macro-error 等）
 # 多年未更新，属维护性提示而非安全漏洞，且无法在不弃用 Tauri 的前提下去除。已知 CVE 仍按默认 deny。
