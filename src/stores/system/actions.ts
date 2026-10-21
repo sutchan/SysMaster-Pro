@@ -45,21 +45,19 @@ export function createActions(deps: ActionDeps) {
       });
     },
     async endProcess(pid: number) {
-      // 先查真实进程名，确认 PID 仍归属该进程（避免复用误杀，T-21 红线）。
+      // 结束前先复核 PID 归属（防 PID 复用误杀，T-21 红线）；宿主侧另有白名单防御性拒绝。
       const q = await api.queryProcessName(pid);
       if (q.status === 'failed') {
         return { ok: false, message: q.message };
       }
       const name = q.value?.name ?? '';
-      // ⚠️ v1.8.178（第 22 轮审查 S-1「虚假成功提示」第 8 形态）：
-      // 旧实现无条件返回 `ok:true` + 「结束指令已提交（宿主侧执行）」，但 IPC
-      // 命令面**根本没有结束进程命令**（INVOKE_COMMANDS 12 条中无 end_process），
-      // 即：无论点什么，界面永远显示「已提交」，而系统上什么都没发生。
-      // 现改为**如实说明能力未接入**，不谎报成功（对齐 Unlocker/Game Turbo 的既有口径）。
-      return {
-        ok: false,
-        message: `已校验 PID ${pid} → ${name || '未知'}，但结束进程能力尚未接入宿主（无 end_process 命令），未执行任何终止操作`,
-      };
+      // 调用宿主真实结束进程命令（end_process，M-07；受保护进程在 sm-sys 侧拒绝）。
+      const r = await api.endProcess(pid);
+      if (r.status === 'failed') {
+        return { ok: false, message: r.message };
+      }
+      const suffix = name ? `（${name}）` : '';
+      return { ok: r.value?.ok === true, message: `${r.value?.message ?? ''}${suffix}` };
     },
     async loadConnections() {
       setState({ connectionsLoading: true, connectionsError: null });

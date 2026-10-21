@@ -1,4 +1,4 @@
-//! crates/sm-core/src/models/metric.rs v1.8.182
+//! crates/sm-core/src/models/metric.rs v1.8.188
 //!
 //! 实时系统指标快照契约。从 `models.rs` 拆分（v1.8.182，单一职责：系统指标与派生计算）。
 
@@ -136,5 +136,20 @@ mod tests {
         assert!(v.get("cpuFreqGHz").is_some(), "须为 cpuFreqGHz");
         assert!(v.get("ramUsedGb").is_none());
         assert!(v.get("netDownloadMbs").is_none());
+    }
+
+    #[test]
+    fn vram_and_disk_derived_when_measured() {
+        // 覆盖 vram_percent / disk_percent / disk_free_gb 派生路径（此前无用例）。
+        let m = SystemMetric {
+            vram_used_gb: Some(2.0),
+            vram_total_gb: Some(8.0),
+            disk_used_gb: Some(100.0),
+            disk_total_gb: Some(500.0),
+            ..SystemMetric::unavailable()
+        };
+        assert_eq!(m.vram_percent(), Some(25.0));
+        assert_eq!(m.disk_percent(), Some(20.0));
+        assert_eq!(m.disk_free_gb(), Some(400.0));
     }
 }

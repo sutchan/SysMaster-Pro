@@ -80,24 +80,24 @@ describe('useSystemStore', () => {
     expect(result.current.processesError).toBe('进程枚举失败');
   });
 
-  it('endProcess：复核 PID 归属，但如实回报「未接入」而非谎报已提交', async () => {
-    // ⚠️ v1.8.178（第 22 轮审查 S-1）：本用例原断言 `ok===true`，
-    // 等于**把虚假成功提示锁进了测试**。结束进程命令不存在，任何 ok=true 都是假话。
-    const invoke = ((cmd: string) =>
-      cmd === 'query_process_name'
-        ? Promise.resolve(ok({ pid: 4242, name: 'svchost.exe' }))
-        : Promise.resolve(failed('unexpected'))) as unknown as InvokeFn;
+  it('endProcess：复核 PID 归属后调用宿主 end_process，如实透传结果（不谎报）', async () => {
+    // v1.8.188（M-07 接入）：end_process 命令已真实接入；受保护进程由宿主拒绝（ok:false），
+    // 前端透传真实结果并附带 PID 归属上下文，绝不伪造「已提交/已结束」。
+    const invoke = ((cmd: string) => {
+      if (cmd === 'query_process_name') return Promise.resolve(ok({ pid: 4242, name: 'svchost.exe' }));
+      if (cmd === 'end_process')
+        return Promise.resolve(ok({ pid: 4242, ok: false, message: '受保护进程，已拒绝终止' }));
+      return Promise.resolve(failed('unexpected'));
+    }) as unknown as InvokeFn;
     setInvoke(invoke);
     const { result } = renderHook(() => useSystemStore());
     let out: { ok: boolean; message: string } | undefined;
     await act(async () => {
       out = await result.current.endProcess(4242);
     });
-    expect(out?.ok).toBe(false);
-    expect(out?.message).toContain('svchost.exe');
-    expect(out?.message).toContain('未接入');
-    // 断言不得出现「已提交/已结束」等虚假措辞
-    expect(out?.message).not.toContain('已提交');
+    expect(out?.ok).toBe(false); // 受保护进程被拒
+    expect(out?.message).toContain('受保护');
+    expect(out?.message).toContain('svchost.exe'); // 附带 PID 归属上下文
   });
 
   it('endProcess：宿主 failed 时如实透传失败原因', async () => {

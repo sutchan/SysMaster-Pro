@@ -1,4 +1,4 @@
-//! crates/sm-elevate/src/lib.rs v1.8.179
+//! crates/sm-elevate/src/lib.rs v1.8.188
 //!
 //! SysMaster-Pro **提权代理**：Rust 重写现有 `windows/elevated_helper/`（C++ 子项目）。
 //!
@@ -143,5 +143,40 @@ mod tests {
             &["C:\\Windows\\System32\\drivers\\etc\\hosts".into()]
         )
         .is_err());
+    }
+
+    /// 覆盖 ensure_whitelisted_path 的遍历拒绝与「恰等于白名单目录」的边界放行。
+    #[test]
+    fn whitelist_rejects_traversal_and_allows_exact_dir() {
+        let Ok(temp) = std::env::var("TEMP") else {
+            eprintln!("跳过：TEMP 未设置");
+            return;
+        };
+        // `..` 遍历片段一律拒（即使最终仍在前缀内也不信）。
+        assert!(validate_args(WhitelistedOp::DeleteFile, &[format!("{temp}\\..\\x")]).is_err());
+        // 恰等于白名单目录本身（无尾部字符）应放行（覆盖分隔符边界的 None 分支）。
+        assert!(validate_args(WhitelistedOp::DeleteFile, std::slice::from_ref(&temp)).is_ok());
+    }
+
+    #[test]
+    fn run_elevated_rejects_bad_args_first() {
+        // 参数非法 ⇒ 先被 validate_args 拒（覆盖 run_elevated 的校验短路，任何 feature 下一致）。
+        let t = issue_token();
+        assert!(run_elevated(WhitelistedOp::CleanJunk, &t, &["x".into()]).is_err());
+    }
+
+    #[test]
+    fn run_elevated_reports_not_wired_without_native() {
+        // 非 native 构建：合法参数 ⇒ 如实返回「未接线」而非谎报成功（覆盖 not(native) 分支）。
+        #[cfg(not(feature = "native"))]
+        {
+            let t = issue_token();
+            let r = run_elevated(WhitelistedOp::TrimMemory, &t, &[]);
+            assert!(r.is_err());
+            assert!(
+                r.unwrap_err().contains("native"),
+                "应如实提示 native 未启用"
+            );
+        }
     }
 }

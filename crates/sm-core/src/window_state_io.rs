@@ -1,4 +1,4 @@
-//! crates/sm-core/src/window_state_io.rs v1.8.168
+//! crates/sm-core/src/window_state_io.rs v1.8.188
 //!
 //! M-05 · 窗口状态**持久化**：加载/保存 `%USERPROFILE%\Documents\window_state.json`。
 //! 数据契约与边界判定见 [`crate::window_state`]。
@@ -68,5 +68,69 @@ impl WindowStateService {
         }
         fs::rename(&tmp, path)?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::window_state::WindowStateData;
+
+    fn scratch(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("sm_ws_io_{name}"));
+        let _ = fs::remove_dir_all(&d);
+        d
+    }
+
+    #[test]
+    fn default_path_is_window_state_json_under_documents() {
+        let svc = WindowStateService::new();
+        let p = svc.default_path().expect("USERPROFILE 应存在");
+        assert!(p.ends_with(WindowStateService::FILE_NAME));
+        assert!(p.parent().is_some_and(|d| d.ends_with("Documents")));
+    }
+
+    #[test]
+    fn load_missing_or_corrupt_returns_none() {
+        let svc = WindowStateService::new();
+        // 不存在 ⇒ Ok(None)（首次启动）。
+        assert_eq!(
+            svc.load_from(&scratch("missing").join("window_state.json"))
+                .unwrap(),
+            None
+        );
+        // 内容损坏 ⇒ Ok(None)（脏数据走默认，不静默吞成 Err）。
+        let dir = scratch("corrupt");
+        fs::create_dir_all(&dir).unwrap();
+        let p = dir.join(WindowStateService::FILE_NAME);
+        fs::write(&p, "{ not json").unwrap();
+        assert_eq!(svc.load_from(&p).unwrap(), None);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn load_from_directory_is_err_not_swallowed() {
+        let svc = WindowStateService::new();
+        let dir = scratch("isdir");
+        fs::create_dir_all(&dir).unwrap();
+        // 读目录得到非 NotFound 的 I/O 错误 ⇒ 如实 Err 上抛（对齐「不静默吞」）。
+        assert!(svc.load_from(&dir).is_err());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn save_then_load_roundtrip_and_overwrite() {
+        let svc = WindowStateService::new();
+        let dir = scratch("roundtrip");
+        fs::create_dir_all(&dir).unwrap();
+        let p = dir.join(WindowStateService::FILE_NAME);
+        let s1 = WindowStateData::new(10.0, 20.0, 800.0, 600.0, false);
+        svc.save_to(&p, &s1).unwrap();
+        assert_eq!(svc.load_from(&p).unwrap(), Some(s1));
+        // 覆盖保存：Windows 上 rename 前需删旧文件，该常态路径必须可用。
+        let s2 = WindowStateData::new(30.0, 40.0, 1024.0, 768.0, true);
+        svc.save_to(&p, &s2).unwrap();
+        assert_eq!(svc.load_from(&p).unwrap(), Some(s2));
+        let _ = fs::remove_dir_all(&dir);
     }
 }

@@ -165,7 +165,7 @@ export interface MaintenanceResult {
   freedDiskGB: number;
 }
 
-/** 12 个命令 → 返回值类型的映射（单一真源，api.ts 复用）。 */
+/** 13 个命令 → 返回值类型的映射（单一真源，api.ts 复用）。 */
 export interface InvokeResultMap {
   collect_metrics: SystemMetric;
   list_processes: CollectList<ProcessInfo>;
@@ -179,6 +179,7 @@ export interface InvokeResultMap {
   probe_network_latency: LatencyResult;
   collect_hardware: HardwareInfo;
   run_maintenance: MaintenanceResult;
+  end_process: ProcessTerminateResult;
 }
 
 export type CommandName = keyof InvokeResultMap;

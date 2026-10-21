@@ -12,6 +12,10 @@
 ### deps (security)
 - **修复 npm Dependabot 漏洞**：`npm audit` 精准定位 `esbuild <=0.24.2`（GHSA-67mh-4wv8-2f99，moderate，dev server 请求泄露）经 `vite <=6.4.3` 传入（high）。定向升级 `vite ^5.4.10 → ^7.3.7`（依赖 esbuild `^0.27||^0.28`）+ `@vitejs/plugin-react ^4.3.3 → ^5.2.0`，**未用** `npm audit fix --force`。升级后 `npm audit` exit 0（0 漏洞），且 `tsc`/`eslint`/`vitest`/`vite build` 全绿，`Cargo`/`node` 锁文件同步。
 
+### test
+- **M-21 覆盖率 ≥85% 本机实测达标**：安装 `cargo-llvm-cov` 实跑，默认 features 口径 **regions 88.61% / lines 86.20%**（均 ≥85%；`--all-features` 含 native FFI 为 43%，native 模块本不可单测）。补 12 条单测：`ping` 探测成功/失败路径与解析边界、`window_state_io` 全模块（此前 0 覆盖）、`metric` vram/disk 派生、`sm-elevate` `run_elevated` 与白名单遍历/精确目录边界。
+- **`process.rs` 按 200 行门禁拆分**：262 行（第 28 轮 windows-rs 修复后涨过阈值，被大文件门禁拦下）拆为编排根 `process.rs` + `process/enumerate.rs`（ToolHelp 枚举/工作集/RAII 句柄）+ `process/terminate.rs`（终止逻辑 + 安全回归测试），公开 API 与行为不变；宿主 clippy/build 复跑验证。
+
 ### chore
 - 版本同步至 v1.8.188。
 
