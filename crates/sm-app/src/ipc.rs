@@ -84,6 +84,7 @@ pub const INVOKE_COMMANDS: &[&str] = &[
     "probe_network_latency",
     "collect_hardware",
     "run_maintenance",
+    "end_process",
 ];
 
 /// event 事件面（`domain:event`，与 TS `EVENT_CHANNELS` 一一对应）。
@@ -148,7 +149,7 @@ mod tests {
     fn command_and_event_lists_lock_to_ts_contract() {
         // 与 src/ipc/contract.ts 的 INVOKE_COMMANDS / EVENT_CHANNELS 锁定；
         // 任一侧增删必须同步修改，否则本测试失败（防静默漂移）。
-        assert_eq!(INVOKE_COMMANDS.len(), 12);
+        assert_eq!(INVOKE_COMMANDS.len(), 13);
         assert_eq!(EVENT_CHANNELS.len(), 4);
         assert_eq!(INVOKE_COMMANDS[0], "collect_metrics");
         assert_eq!(EVENT_CHANNELS[0], "metrics:sample");

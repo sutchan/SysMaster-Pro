@@ -10,7 +10,8 @@ use crate::PlatformCall;
 use sm_core::list_result::CollectList;
 use sm_core::models::{
     CleanResult, HardwareInfo, LargeFileItem, LatencyResult, MaintenanceResult, NetworkConnection,
-    ProcessInfo, ProcessNameQuery, StartupItem, StartupToggleResult, SystemMetric, TrimResult,
+    ProcessInfo, ProcessNameQuery, ProcessTerminateResult, StartupItem, StartupToggleResult,
+    SystemMetric, TrimResult,
 };
 
 /// 实时指标（M-06）。
@@ -29,6 +30,14 @@ pub fn list_processes() -> PlatformCall<CollectList<ProcessInfo>> {
 /// PID→名称复核（M-07）。
 pub fn query_process_name(pid: i64) -> PlatformCall<ProcessNameQuery> {
     PlatformCall::ok(sm_sys::query_process_name(pid))
+}
+
+/// 结束进程（M-07）。受保护进程在 sm-sys 侧拒绝，`Ok{ok:false}` 透传；采集失败转 failed。
+pub fn end_process(pid: i64) -> PlatformCall<ProcessTerminateResult> {
+    match sm_sys::end_process(pid) {
+        Ok(r) => PlatformCall::ok(r),
+        Err(e) => PlatformCall::failed(e),
+    }
 }
 
 /// 连接列表（M-10）。

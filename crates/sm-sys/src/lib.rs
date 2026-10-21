@@ -32,5 +32,5 @@ pub use connections_native::list_connections;
 pub use hardware::collect_hardware;
 pub use large_file::list_large_files;
 pub use metrics::{collect_metrics, probe_network_latency};
-pub use process::{list_processes, query_process_name};
+pub use process::{end_process, list_processes, query_process_name};
 pub use startup::{list_startup_items, toggle_startup_item};

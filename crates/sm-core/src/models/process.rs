@@ -28,3 +28,12 @@ pub struct ProcessNameQuery {
     pub pid: i64,
     pub name: String,
 }
+
+/// 结束进程结果（M-07 `end_process`）。受保护/非法 PID 以 `ok:false` 如实回报，不谎报成功。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProcessTerminateResult {
+    pub pid: i64,
+    pub ok: bool,
+    pub message: String,
+}

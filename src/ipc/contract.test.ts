@@ -65,8 +65,8 @@ describe('assertPlatformCallInvariants', () => {
 });
 
 describe('command / event surface', () => {
-  it('固定 12 个 invoke 命令', () => {
-    expect(INVOKE_COMMANDS.length).toBe(12);
+  it('固定 13 个 invoke 命令', () => {
+    expect(INVOKE_COMMANDS.length).toBe(13);
   });
 
   it('固定 4 个事件通道', () => {

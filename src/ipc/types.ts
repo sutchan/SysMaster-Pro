@@ -49,6 +49,13 @@ export interface ProcessNameQuery {
   name: string;
 }
 
+/** 结束进程结果（M-07）。受保护/非法 PID 以 ok:false 如实回报。 */
+export interface ProcessTerminateResult {
+  pid: number;
+  ok: boolean;
+  message: string;
+}
+
 /** 活动网络连接（M-10）。 */
 export interface NetworkConnection {
   protocol: string;

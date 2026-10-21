@@ -19,6 +19,8 @@ export const collectMetrics = () => callCommand('collect_metrics');
 export const listProcesses = () => callCommand('list_processes');
 /** M-07 PID→进程名实时复核（结束进程前必调，防 PID 复用误杀）。 */
 export const queryProcessName = (pid: number) => callCommand('query_process_name', { pid });
+/** M-07 结束进程（受保护进程在宿主侧拒绝，防误杀）。 */
+export const endProcess = (pid: number) => callCommand('end_process', { pid });
 /** M-10 TCP/UDP 连接表。 */
 export const listConnections = () => callCommand('list_connections');
 /** M-08 自启项四源枚举。 */

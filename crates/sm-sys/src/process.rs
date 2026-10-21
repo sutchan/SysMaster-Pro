@@ -15,7 +15,7 @@
 //! 并修复 `query_process_name` 误将 `Vec<ProcessInfo>` 当 `(pid,name)` 元组解构的 bug。
 
 use sm_core::list_result::CollectList;
-use sm_core::models::{ProcessInfo, ProcessNameQuery};
+use sm_core::models::{ProcessInfo, ProcessNameQuery, ProcessTerminateResult};
 
 #[cfg(feature = "native")]
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
@@ -103,6 +103,90 @@ pub fn query_process_name(pid: i64) -> ProcessNameQuery {
             pid: pid as i64,
             name: String::new(),
         }
+    }
+}
+
+/// 结束指定进程（M-07）。native：先按白名单/系统进程拒绝受保护目标，再 OpenProcess+TerminateProcess；
+/// 非 native：返回 `Err`（由 sm-app 门面转 failed）。受保护/非法 PID 以 `Ok{ok:false}` 如实回报，不谎报成功。
+pub fn end_process(pid: i64) -> Result<ProcessTerminateResult, String> {
+    #[cfg(feature = "native")]
+    {
+        end_process_native(pid)
+    }
+    #[cfg(not(feature = "native"))]
+    {
+        let _ = pid;
+        Err("native 结束进程未启用（feature=native 未开启）".into())
+    }
+}
+
+/// 受保护进程判定：系统进程（pid ≤ 4）或命中 `PROTECTED` 白名单（防御性纵深，防误杀，T-21 红线）。
+#[cfg(feature = "native")]
+fn is_protected_pid(pid: u32) -> bool {
+    if pid <= 4 {
+        return true;
+    }
+    if let Ok(items) = enum_processes_native() {
+        if let Some(p) = items.into_iter().find(|p| p.pid == pid as i64) {
+            return PROTECTED.iter().any(|n| p.name.eq_ignore_ascii_case(n));
+        }
+    }
+    false
+}
+
+#[cfg(feature = "native")]
+fn end_process_native(pid: i64) -> Result<ProcessTerminateResult, String> {
+    use windows::Win32::System::Threading::{TerminateProcess, PROCESS_TERMINATE};
+
+    if pid <= 0 {
+        return Ok(ProcessTerminateResult {
+            pid,
+            ok: false,
+            message: format!("非法 PID：{pid}"),
+        });
+    }
+    // 受保护进程在触达终止调用前即拒绝（绝不 OpenProcess/TerminateProcess）。
+    if is_protected_pid(pid as u32) {
+        return Ok(ProcessTerminateResult {
+            pid,
+            ok: false,
+            message: format!("PID {pid} 为受保护进程，已拒绝终止"),
+        });
+    }
+    let handle = unsafe { OpenProcess(PROCESS_TERMINATE, false, pid as u32) }
+        .map_err(|e| format!("OpenProcess 失败（PID {pid}，可能权限不足）：{e}"))?;
+    let r = unsafe { TerminateProcess(handle, 1) };
+    unsafe {
+        let _ = CloseHandle(handle);
+    }
+    match r {
+        Ok(()) => Ok(ProcessTerminateResult {
+            pid,
+            ok: true,
+            message: format!("已结束 PID {pid}"),
+        }),
+        Err(e) => Ok(ProcessTerminateResult {
+            pid,
+            ok: false,
+            message: format!("终止 PID {pid} 失败：{e}"),
+        }),
+    }
+}
+
+#[cfg(all(test, feature = "native"))]
+mod end_process_tests {
+    use super::*;
+
+    #[test]
+    fn rejects_invalid_and_protected_pid_without_terminating() {
+        // 非法/受保护 PID 必须在 OpenProcess 之前即被拒，绝不触达终止调用（安全）。
+        let invalid = end_process(0).expect("非法 PID 应返回 Ok{ok:false}");
+        assert!(!invalid.ok);
+        assert!(invalid.message.contains("非法"));
+
+        let protected = end_process(4).expect("受保护 PID 应返回 Ok{ok:false}");
+        assert!(!protected.ok);
+        assert!(protected.message.contains("受保护"));
     }
 }
 

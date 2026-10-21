@@ -120,6 +120,7 @@ fn main() {
             commands::probe_network_latency,
             commands::collect_hardware,
             commands::run_maintenance,
+            commands::end_process,
         ])
         .run(tauri::generate_context!())
         .expect("SysMaster-Pro 宿主启动失败");

@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/metrics/ping.rs v1.8.182
+//! crates/sm-sys/src/metrics/ping.rs v1.8.188
 //!
 //! 网络延迟测速（经系统 ping.exe，非 PowerShell，无注入面）。从 `metrics.rs` 拆分（v1.8.182）。
 //! 非 `native` 门控：原生/非原生均可用。
@@ -81,7 +81,7 @@ fn parse_ping_ms(text: &str) -> Option<i64> {
 
 #[cfg(test)]
 mod tests {
-    use super::parse_ping_ms;
+    use super::{parse_ping_ms, probe_network_latency};
 
     #[test]
     fn parses_chinese_and_english_echo() {
@@ -113,5 +113,37 @@ mod tests {
     #[test]
     fn parses_float_echo() {
         assert_eq!(parse_ping_ms("time=4.2ms TTL=64"), Some(4));
+    }
+
+    #[test]
+    fn parses_sub_unit_float_as_zero() {
+        // 0 < v < 1ms 同样取 0（真实测量的下限语义，非缺测）。
+        assert_eq!(parse_ping_ms("时间=0.5ms TTL=64"), Some(0));
+        assert_eq!(parse_ping_ms("time=0.75ms TTL=64"), Some(0));
+    }
+
+    #[test]
+    fn returns_none_when_marker_has_no_digits() {
+        // 标记后直到串尾都无可解析数字 ⇒ None，不凭空造数（覆盖 parse().ok()? 的 None 分支）。
+        // 注：trim_start_matches 会跳过所有非数字字符，故此处不能用带 TTL 的串（会取到 TTL 值）。
+        assert_eq!(parse_ping_ms("时间=ms"), None);
+        assert_eq!(parse_ping_ms("time=T"), None);
+    }
+
+    #[test]
+    fn probe_loopback_succeeds_with_low_latency() {
+        // 127.0.0.1 回环必通：低延迟回显 ⇒ Some(0)，message=ok（覆盖 probe_network_latency 成功路径）。
+        let r = probe_network_latency("127.0.0.1".to_string()).expect("ping 127.0.0.1 应成功");
+        assert_eq!(r.target, "127.0.0.1");
+        assert!(r.ping_ms.is_some(), "回环应测得延迟（低延迟为 0）");
+        assert_eq!(r.message, "ok");
+    }
+
+    #[test]
+    fn probe_unreachable_reports_none_not_fabricated() {
+        // RFC 5737 TEST-NET-1 不可达：ping 失败 ⇒ ping_ms=None、message 如实标注（覆盖失败路径，不造数）。
+        let r = probe_network_latency("192.0.2.1".to_string()).expect("失败也应返回 Ok");
+        assert_eq!(r.ping_ms, None);
+        assert!(r.message.contains("失败"), "应如实标注失败：{}", r.message);
     }
 }

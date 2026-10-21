@@ -59,6 +59,7 @@ export const INVOKE_COMMANDS = [
   'probe_network_latency', // 网络延迟测速
   'collect_hardware', // M-13 硬件/SMART
   'run_maintenance', // M-14 维护执行器
+  'end_process', // M-07 结束进程（受保护进程宿主侧拒绝）
 ] as const;
 
 export type InvokeCommand = (typeof INVOKE_COMMANDS)[number];

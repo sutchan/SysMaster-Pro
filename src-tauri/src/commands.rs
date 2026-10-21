@@ -12,7 +12,8 @@ use sm_app::PlatformCall;
 use sm_core::list_result::CollectList;
 use sm_core::models::{
     CleanResult, HardwareInfo, LargeFileItem, LatencyResult, MaintenanceResult, NetworkConnection,
-    ProcessInfo, ProcessNameQuery, StartupItem, StartupToggleResult, SystemMetric, TrimResult,
+    ProcessInfo, ProcessNameQuery, ProcessTerminateResult, StartupItem, StartupToggleResult,
+    SystemMetric, TrimResult,
 };
 
 /// 实时指标（M-06）。
@@ -31,6 +32,12 @@ pub fn list_processes() -> PlatformCall<CollectList<ProcessInfo>> {
 #[tauri::command]
 pub fn query_process_name(pid: i64) -> PlatformCall<ProcessNameQuery> {
     sm_app::collection::query_process_name(pid)
+}
+
+/// 结束进程（M-07）。受保护进程在 sm-sys 侧拒绝（防御性纵深）。
+#[tauri::command]
+pub fn end_process(pid: i64) -> PlatformCall<ProcessTerminateResult> {
+    sm_app::collection::end_process(pid)
 }
 
 /// 连接列表（M-10）。
