@@ -8,7 +8,7 @@
 >
 > | 领域 | 目标技术 | 说明 |
 > |------|----------|------|
-> | 系统语言 | **Rust**（stable，MSRV 钉死于 `rust-toolchain.toml`） | `windows-rs` 原生 API，消除 PowerShell 外部进程依赖 |
+> | 系统语言 | **Rust**（stable，MSRV **1.99**，钉死于 `rust-toolchain.toml`） | `windows-rs` 原生 API，消除 PowerShell 外部进程依赖 |
 > | UI 框架 | **Tauri 2** | Rust 桌面壳：窗口/托盘/快捷键/单实例/CSP 权限模型 |
 > | 前端 | **React 18 + TypeScript + Vite** | `src/` 目录，路由对齐现有 18 条 |
 > | 状态管理 | **Zustand（前端）+ Tauri commands/events（IPC）** | 替代 Provider/ChangeNotifier |

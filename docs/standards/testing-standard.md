@@ -1,10 +1,10 @@
 # 测试规范
-**文档版本**: 1.8.166
-**更新日期**: 2026-10-15
+**文档版本**: 1.8.189
+**更新日期**: 2026-10-21
 **作者**: Sut
-**对应应用版本**: 1.8.166
+**对应应用版本**: 1.8.189
 
-> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+> **🟢 Rust 重构（2026-10-15 启动）已完成并切换（当前 v1.8.189，[tasks.md §0](../tasks.md) M-24）**：项目已全面转用 **Rust + Tauri 2 + React/TS** 重写（R-13）。本文 **v1.8.x（Flutter/Dart）部分已转为历史归档（仅供回溯）**，行为契约与现行 Rust/TS 对照见「Rust/Tauri 对照（v2.0）」节，门禁为 `cargo clippy/fmt/test` + `tsc --noEmit` + `vitest`。
 
 ## Rust/Tauri 对照（v2.0）
 

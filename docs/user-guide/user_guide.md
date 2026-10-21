@@ -1,11 +1,11 @@
 # SysMaster-Pro User Guide
 
-> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**的使用方式，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；v2.0 切换后按新版本界面收口。
+> **🟢 Rust 重构（2026-10-15 启动）已完成并切换（当前 v1.8.189，[tasks.md §0](../tasks.md) M-24）**：项目已全面转用 **Rust + Tauri 2 + React/TS** 重写（R-13）。本文 **v1.8.x（Flutter/Dart）User Guide 已转为历史归档**，现行应用为 Rust/Tauri 2 + React/TS。
 
-**Document Version**: 1.8.89
-**Update Date**: 2026-08-19
+**Document Version**: 1.8.189
+**Update Date**: 2026-10-21
 **Author**: Sut
-**Corresponding Application Version**: 1.8.89
+**Corresponding Application Version**: 1.8.189
 
 ## 1. Introduction
 
