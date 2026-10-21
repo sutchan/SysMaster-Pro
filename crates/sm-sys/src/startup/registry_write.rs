@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/startup/registry_write.rs v1.8.186
+//! crates/sm-sys/src/startup/registry_write.rs v1.8.187
 //!
 //! 自启项 · 注册表 Run 键**写侧策略**（`reg:` 开关）：禁用 = 备份后删除，
 //! 启用 = 从备份键还原。读写原语见 [`reg_io`]，来源 hive 定义见 [`run_hive`]。
@@ -9,6 +9,7 @@
 //! - 禁用 HKCU 项时，备份进备份键的是 **HKLM 同名值的路径**（HKLM 无同名值时直接
 //!   报错、根本禁不掉）；而 HKCU 里真正的启动命令已被删除 ⇒ **还原时恢复成另一个程序**；
 //! - 三处存在同名值时，一次禁用连带删掉另外两个 hive 的启动项。
+//!
 //! 现改为：id 形如 `reg:<TAG>\<name>`（TAG ∈ HKCU/HKLM/HKLM64），
 //! **按来源 hive 精确定位**，只备份与删除该 hive 的那一个值。
 
@@ -135,9 +136,11 @@ fn read_string_value(hive: HKEY, sub: &str, value: &str) -> Option<String> {
     )
 }
 
-#[cfg(test)]
+// ⚠️ 本测试模块依赖 `run_hive`（native 门控的 windows-rs 类型），须随 `native` 一起编译；
+// 默认 feature 下 `run_hive` 不存在 ⇒ 整模块排除，避免 `cargo test --workspace`（默认 feature）编译失败。
+#[cfg(all(test, feature = "native"))]
 mod tests {
-    use super::run_hive::RunHive;
+    use super::super::run_hive::RunHive;
     use super::{backup_value_name, split_run_id};
 
     #[test]
