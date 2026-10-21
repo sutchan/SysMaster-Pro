@@ -4,7 +4,23 @@
 > 历史已完成任务（T-01 ~ T-24 全表）见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动）**：进行中任务为 `tasks.md` **§0 的 M-01~M-24**；本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-10-20 (UTC+8)　**项目版本**: v1.8.187　**当前进度**: Rust 重构 24/24 代码完成；**第 29 轮起 Rust/Node 侧全部门禁本机实跑全绿**（根 fmt/clippy/build(`--locked`)/test 63 用例 + 宿主 fmt/clippy/build + `cargo-deny` 根&宿主 + 版本一致性/大文件/工作流）· 收尾待核：前端 UNC / CI 徽章回传 / M-21 覆盖 ≥85% / npm 侧 ~5 漏洞 / v2.0.0 发布门
+> **最后更新时间戳**: 2026-10-21 (UTC+8)　**项目版本**: v1.8.188　**当前进度**: Rust 重构 24/24 代码完成；**Rust / Node / 前端（tsc/eslint/vitest/vite build）全部门禁本机实跑全绿**，npm 依赖漏洞已修复（0 漏洞）· 收尾待核：CI 徽章回传 / M-21 覆盖 ≥85% / v2.0.0 发布门 / end_process / 计划任务 / 快捷键契约
+
+---
+
+## 第 30 轮已完成（2026-10-21）· 前端门禁本机闭合 + npm 漏洞修复
+
+- **状态**: ✅ 已完成（v1.8.188，2026-10-21；前端三门禁 + `vite build` 本机实跑全绿，npm 漏洞 0）
+- **完成人**: 第 30 轮
+
+### 本轮完成项
+- **推翻「前端 UNC 不可用」误判，本机闭合前端门禁**：实测 E: 为 FileSystem 盘（非网络盘），`npm run typecheck`（tsc --noEmit）✅ / `npm run lint`（eslint .）✅ / `vitest run` 35 用例 ✅ / `vite build` ✅ 全部本机实跑通过（此前数轮以 UNC 为由从未运行过前端门禁）。
+- **修复 vitest 持久化单测真实失败（4 例）**：`src/stores/uiMode.test.ts` 因 jsdom 环境 `window.localStorage` 的 getter 返回 undefined、叠加 Node ≥22 同名实验性全局（无 `--localstorage-file` 时为 undefined 的 getter）遮蔽，`localStorage.clear()` 抛「Cannot read properties of undefined」。修复：新增 `vitest.setup.ts`（jsdom 未提供可用 Storage 时注入等价内存 Storage 并覆盖 `globalThis.localStorage`）+ `vite.config.ts` 增加 `environmentOptions.jsdom.url`（给 jsdom origin）与 `setupFiles`。复跑 35/35 全过。
+- **修复 npm Dependabot 漏洞（2 项）**：`npm audit` 定位 `esbuild <=0.24.2`（GHSA-67mh-4wv8-2f99，moderate，dev server 任意请求读取）经 `vite <=6.4.3` 依赖传入（high）。定向升级 `vite ^5.4.10 → ^7.3.7`（esbuild `^0.27 || ^0.28`）+ `@vitejs/plugin-react ^4.3.3 → ^5.2.0`（兼容 vite 7），**未用** `npm audit fix --force`。升级后 `npm audit` exit 0（0 漏洞），且 tsc/eslint/vitest/vite build 复跑全绿，`package-lock.json` 同步（`npm ci` 可用）。
+- 版本同步至 v1.8.188。
+
+### 未闭合（移交后续轮）
+- CI 徽章实跑结论回传（私有仓库、无 `gh`）；M-21 覆盖率 ≥85%（需 `cargo-llvm-cov`，未装）；v2.0.0 发布门（切 MAJOR + release 打包）；`end_process` 能力接入；计划任务 COM 枚举（P2）；快捷键契约（P2，待用户给定）。
 
 ---
 

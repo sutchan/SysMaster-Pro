@@ -4,6 +4,17 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.188] - 2026-10-21
+
+### fix
+- **前端门禁本机实跑闭合 + 修复 vitest 持久化单测失败**：此前 `tsc`/`eslint`/`vitest` 以「UNC 不可用」为由从未在本机运行；本轮实测 E: 为 FileSystem 盘，三门禁本机全部实跑通过（`tsc --noEmit` ✅ / `eslint .` ✅ / `vitest run` 35 用例 ✅ / `vite build` ✅）。实跑暴露并修复真实失败：`src/stores/uiMode.test.ts` 4 例因 jsdom 环境 `window.localStorage` 的 getter 返回 undefined、叠加 Node ≥22 同名实验性全局遮蔽而抛「Cannot read properties of undefined」⇒ 新增 `vitest.setup.ts`（jsdom 未提供可用 Storage 时注入内存实现并覆盖 `globalThis.localStorage`）+ `vite.config.ts` 增加 `environmentOptions.jsdom.url` 与 `setupFiles`。
+
+### deps (security)
+- **修复 npm Dependabot 漏洞**：`npm audit` 精准定位 `esbuild <=0.24.2`（GHSA-67mh-4wv8-2f99，moderate，dev server 请求泄露）经 `vite <=6.4.3` 传入（high）。定向升级 `vite ^5.4.10 → ^7.3.7`（依赖 esbuild `^0.27||^0.28`）+ `@vitejs/plugin-react ^4.3.3 → ^5.2.0`，**未用** `npm audit fix --force`。升级后 `npm audit` exit 0（0 漏洞），且 `tsc`/`eslint`/`vitest`/`vite build` 全绿，`Cargo`/`node` 锁文件同步。
+
+### chore
+- 版本同步至 v1.8.188。
+
 ## [1.8.187] - 2026-10-20
 
 ### fix (security)
