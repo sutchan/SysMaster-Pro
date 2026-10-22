@@ -11,7 +11,7 @@ serde = { version = "1", features = ["derive"] }
 # SEC-012：一次性握手 token 改用 OS CSPRNG（getrandom 零 feature 最小依赖，
 # Windows 走 BCryptGenRandom/RtlGenRandom），替代原先「时间戳纳秒 + pid」
 # 的可预测构造（见 token.rs v1.8.184）。
-getrandom = "0.3"
+getrandom = "0.4"
 # windows-rs 仅在 native feature 下引入，避免根 workspace 纯 crate 编译需 SDK。
 windows = { version = "0.62", features = [
   "Win32_Foundation",
