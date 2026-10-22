@@ -111,10 +111,10 @@ pub fn query_process_name(pid: i64) -> ProcessNameQuery {
 
 /// 结束指定进程（M-07）。native：先按白名单/系统进程拒绝受保护目标，再 OpenProcess+TerminateProcess；
 /// 非 native：返回 `Err`（由 sm-app 门面转 failed）。受保护/非法 PID 以 `Ok{ok:false}` 如实回报，不谎报成功。
-pub fn end_process(pid: i64) -> Result<ProcessTerminateResult, String> {
+pub fn end_process(pid: i64, expected_name: Option<String>) -> Result<ProcessTerminateResult, String> {
     #[cfg(feature = "native")]
     {
-        end_process_native(pid)
+        end_process_native(pid, expected_name.as_deref())
     }
     #[cfg(not(feature = "native"))]
     {

@@ -126,3 +126,4 @@ node_modules/.vite/
 # 工作区数据目录
 .workbuddy/
 node_modules/
+docs/code_review/

@@ -52,7 +52,9 @@ export function createActions(deps: ActionDeps) {
       }
       const name = q.value?.name ?? '';
       // 调用宿主真实结束进程命令（end_process，M-07；受保护进程在 sm-sys 侧拒绝）。
-      const r = await api.endProcess(pid);
+      // 把刚复核到的进程名作为 expected_name 传给宿主，由宿主在终止前再次比对 PID 身份，
+      // 彻底消弭「枚举→点击」之间的 PID 复用竞态（否则可能误杀被复用 PID 的无关进程）。
+      const r = await api.endProcess(pid, name);
       if (r.status === 'failed') {
         return { ok: false, message: r.message };
       }

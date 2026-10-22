@@ -33,8 +33,9 @@ pub fn query_process_name(pid: i64) -> PlatformCall<ProcessNameQuery> {
 }
 
 /// 结束进程（M-07）。受保护进程在 sm-sys 侧拒绝，`Ok{ok:false}` 透传；采集失败转 failed。
-pub fn end_process(pid: i64) -> PlatformCall<ProcessTerminateResult> {
-    match sm_sys::end_process(pid) {
+/// `expected_name`：前端传来的预期进程名，用于宿主侧进程身份复核（消弭 PID 复用竞态）。
+pub fn end_process(pid: i64, expected_name: Option<String>) -> PlatformCall<ProcessTerminateResult> {
+    match sm_sys::end_process(pid, expected_name) {
         Ok(r) => PlatformCall::ok(r),
         Err(e) => PlatformCall::failed(e),
     }
