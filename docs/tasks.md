@@ -221,12 +221,14 @@ SysMaster-Pro/
 > |------|--------|------|
 > | CI 实跑结论回传 | P0 | ⬜ 私有仓库 Actions 读不到，须用户回传 |
 > | 切 v2.0.0 + release.yml 打包 MSI/NSIS（未签名） | P1 | ⬜ 待本地全门禁绿 + CI 确认（SemVer：重写发布升 MAJOR） |
-> | 计划任务（Scheduled Task）自启源枚举 | P2 | ⬜ 需 COM `ITaskService`；已在 `startup/mod.rs` 与 `CollectList` message 如实标注「计划任务未接入」 |
+> | 计划任务自启项**写回**（启用/禁用，`task:` 开关） | P2 | ⬜ 暂未接入——只读枚举已接入并编译验证（见 tasks-done.md）；写回需 `IRegisteredTask::put_Enabled`，待运行时验证后再做 |
 > | 快捷键契约扫描 TS/Rust 等价重建 | P2 | ⬜ 暂缓（待用户给出确切快捷键契约，不凭猜写护栏） |
 >
 > **阶段出口**：MS-1~MS-4 均已达到或基本达到，最终以 **CI 实跑绿灯**为准；出口未确认前不切 v2.0.0、不发布。
 >
-> **🔵 第 34 轮（2026-10-22 · 自动化 code-reviewer）**：全仓代码审查 + 安全专项完成；历史缺陷（C-2/C-3/C-4/I-3/连接状态归一化/提权 fail-closed/日志脱敏/IPC 契约/无危险 sink）实证已闭环。**新增 1 个中危缺陷已修复**：`end_process` 原仅按 PID 终止、缺失「进程身份复核」，存在 PID 复用误杀竞态（TOCTOU，即 2026-10-10 同名缺陷在 Rust 重写初版未携带）；本轮把 `expected_name` 贯穿前端→Tauri→sm-app→sm-sys→native 全链路，宿主在 `TerminateProcess` 前重查 PID 当前进程名并比对，不一致即 fail-closed 拒绝。验证：`cargo clippy --workspace --all-features --locked` Finished（0 error，1 预存 `is_multiple_of` warning）。前端 `tsc`/`eslint`/`vitest` 因当前路径为 UNC（`//Tanas3/...`）无法本地跑（round-22/28 既有约束），TS 改动按模式审查、以 CI 为最终判定。详情：`docs/code_review/code-review-2026-10-22-round34.md`。其余 4 项剩余任务（CI 回传 / v2.0.0 发布 / 计划任务 COM / 快捷键契约）仍依赖外部动作或诚实标注「未接入」，非代码缺陷。
+> **🔵 第 34 轮（2026-10-22 · 自动化 code-reviewer）**：全仓代码审查 + 安全专项完成；历史缺陷（C-2/C-3/C-4/I-3/连接状态归一化/提权 fail-closed/日志脱敏/IPC 契约/无危险 sink）实证已闭环。**新增 1 个中危缺陷已修复**：`end_process` 原仅按 PID 终止、缺失「进程身份复核」，存在 PID 复用误杀竞态（TOCTOU，即 2026-10-10 同名缺陷在 Rust 重写初版未携带）；本轮把 `expected_name` 贯穿前端→Tauri→sm-app→sm-sys→native 全链路，宿主在 `TerminateProcess` 前重查 PID 当前进程名并比对，不一致即 fail-closed 拒绝。验证：`cargo clippy --workspace --all-features --locked` Finished（0 error，1 预存 `is_multiple_of` warning）。前端 `tsc`/`eslint`/`vitest` 因当前路径为 UNC（`//Tanas3/...`）无法本地跑（round-22/28 既有约束），TS 改动按模式审查、以 CI 为最终判定。详情：`docs/code_review/code-review-2026-10-22-round34.md`。其余 3 项剩余任务（CI 回传 / v2.0.0 发布 / 快捷键契约）仍依赖外部动作 / 用户给定契约，非代码缺陷（计划任务只读枚举已于第 35 轮接入，写回为残留 P2 缺口）。
+
+> **🔵 第 35 轮（2026-10-22 · 本会话）**：**计划任务自启源枚举（M-08 第四源）只读侧接入并编译验证**——经 COM `ITaskService` 枚举根文件夹计划任务（`sm-sys/startup/scheduled.rs`），`list_startup_items` 聚入四源；`sm-sys/Cargo.toml` 启用 `Win32_System_TaskScheduler`/`Com`/`Ole`/`Variant`（仅 windows 子 feature，不动 `Cargo.lock`）。**每源成败如实**：枚举失败在 message 标注「枚举失败（原因）」，绝不伪装「0 条」。Rust 全门禁本机绿（build/clippy/test/fmt，根 all-features + 宿主）；Node 三门禁绿（版本一致性 15/15=v1.8.192、大文件 0 债、工作流）。顺带修 `large_file.rs` 一处 clippy `manual_is_multiple_of`（`% 1000 == 0` → `.is_multiple_of(1000)`，即第 34 轮记录的同款预存 warning）。**⚠️ 计划任务枚举运行时未验证**（COM + Task Scheduler 服务，仅编译验证，待 CI/实跑迭代）；**写回（启用/禁用）暂未接入**（`task:` 分支如实回报），已在剩余表保留 ⬜。该枚举条目已移入 [`tasks-done.md`](./tasks-done.md)。
 
 > **⚠️ 第 13 轮继续·剩余任务可行性（铁律·末实跑订正）**：M-01~M-05 与 M-06/M-07/M-08/M-11 的**纯逻辑**已落盘并经本地 `clippy`/`fmt`/`build`/`test` 验证（根 workspace 四库 crate 的 `cargo test` **可本地运行**，36 用例全绿——**此前"缺 SDK 无法 test"误判经第 13 轮末实跑推翻**），已达成 §0.2 完成门禁（须 `cargo test` 绿）并归档 `tasks-done.md`。**原生层（M-06/M-07/M-09/M-10/M-11/M-12/M-13 的 windows-rs 实采）与 Tauri 宿主（M-02）仍待续**——`src-tauri` 含 windows-rs 依赖、体量大，本机完整编译/测试以 CI（`windows-latest` 自带 SDK）为准；逐屏 UI（M-15~M-20）属 TS/React，可本地 `tsc`/`vitest` 验证。故「完成 M-06~M-24」须分批推进并以 CI 结论为准。
 

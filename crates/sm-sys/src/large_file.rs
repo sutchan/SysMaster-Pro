@@ -113,7 +113,7 @@ fn scan_dir(
                 stack.push(p);
             } else {
                 *scanned += 1;
-                if *scanned % 1000 == 0 {
+                if (*scanned).is_multiple_of(1000) {
                     if let Some(cb) = progress {
                         cb(*scanned);
                     }

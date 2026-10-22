@@ -8,6 +8,17 @@
 
 ---
 
+## 计划任务自启源枚举完成（2026-10-22）· M-08 第四源（只读，编译验证）
+
+- **状态**: ✅ 只读枚举已接入并编译验证（Rust 全门禁本机绿：build / clippy / test / fmt，根 `--all-features` + 宿主）
+- **完成人**: 本会话（Q2 决策：现在实现只读枚举）
+- **实现**：`sm-sys` 新增 `startup/scheduled.rs`——经 COM `ITaskService`（`CoCreateInstance(TaskScheduler)` → `Connect` → `GetFolder("\\")` → `GetTasks` → 逐项 `Name/Path/State`）枚举根文件夹计划任务为第四源；`sm-sys/Cargo.toml` 启用 `Win32_System_TaskScheduler`/`Com`/`Ole`/`Variant`（仅 windows 子 feature，不动 `Cargo.lock`）；`list_startup_items` 聚入四源、文案改「四源」。
+- **诚实性**：**每源成败如实**——枚举失败在汇总 message 标注「枚举失败（原因）」，绝不伪装「0 条」；`State` 读取失败保守视为未启用。
+- **⚠️ 运行时未验证**：COM + Task Scheduler 服务仅编译验证，运行时边界待 CI / 实跑迭代（同 end_process 的迭代 loop）。
+- **残留缺口**：计划任务**写回（启用/禁用）暂未接入**（`toggle_native` 的 `task:` 分支如实回报），已在 `tasks.md` 剩余表保留为 ⬜。
+
+---
+
 ## Node 护栏核查通过（2026-10-21）· 自 tasks.md 剩余表归档
 
 - **版本一致性 / 大文件 / 工作流结构**三网关本机实跑通过：版本一致性 15/15；大文件扫描无新增超限（已知债 0）；工作流结构校验通过。属 CI 常驻门禁，本轮确认通过，自 `tasks.md`「剩余未完成」表移出归档。

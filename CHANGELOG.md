@@ -4,6 +4,14 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.192] - 2026-10-22
+
+### style
+- **修复 CI `cargo fmt --all --check` 失败**：`crates/sm-app/src/collection.rs` 与 `crates/sm-sys/src/process.rs` 的 `end_process` 函数签名超出行宽，按 rustfmt 默认换行规则改写为多行参数形式；全仓 `cargo fmt --all` 已执行并通过复检。
+
+### chore
+- 版本同步至 v1.8.192。
+
 ## [1.8.191] - 2026-10-21
 
 ### ci (fix)
