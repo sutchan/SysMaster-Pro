@@ -1,4 +1,4 @@
-//! crates/sm-app/src/collection.rs v1.8.178
+//! crates/sm-app/src/collection.rs v1.8.192
 //!
 //! 采集用例门面（M-06~M-14 命令的业务编排）：把 `sm-sys` 原生采集结果映射为
 //! `PlatformCall<T>` 三态，供 Tauri 宿主 `#[tauri::command]` 直接返回。
@@ -34,7 +34,10 @@ pub fn query_process_name(pid: i64) -> PlatformCall<ProcessNameQuery> {
 
 /// 结束进程（M-07）。受保护进程在 sm-sys 侧拒绝，`Ok{ok:false}` 透传；采集失败转 failed。
 /// `expected_name`：前端传来的预期进程名，用于宿主侧进程身份复核（消弭 PID 复用竞态）。
-pub fn end_process(pid: i64, expected_name: Option<String>) -> PlatformCall<ProcessTerminateResult> {
+pub fn end_process(
+    pid: i64,
+    expected_name: Option<String>,
+) -> PlatformCall<ProcessTerminateResult> {
     match sm_sys::end_process(pid, expected_name) {
         Ok(r) => PlatformCall::ok(r),
         Err(e) => PlatformCall::failed(e),

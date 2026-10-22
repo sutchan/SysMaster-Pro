@@ -3,8 +3,10 @@
 //! M-08 · 开机自启项四源枚举（对齐 `lib/services/startup_service_script.dart` 口径）：
 //! 注册表 Run/RunOnce（HKCU/HKLM + Wow6432Node）、启动文件夹 `.lnk`、`系统服务`。
 //!
-//! ⚠️ **已知缺口（如实未接入）**：计划任务（Scheduled Task）需 COM `ITaskService`，
-//! 本模块暂未实现，枚举不含该来源；UI 不得把「三源之和」误标为「四源齐全」。
+//! 第四源计划任务（Scheduled Task）经 COM `ITaskService` **只读枚举**（见 `scheduled.rs`）；
+//! 其**开关（写回）暂未接入**（`toggle_native` 的 `task:` 分支如实回报）。
+//! ⚠️ 计划任务枚举的**运行时行为未经本机验证**（COM + Task Scheduler 服务，仅编译验证）；
+//! 枚举失败会在汇总 message 如实标注「枚举失败」，绝不伪装「0 条」。
 //!
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `CollectList::unavailable`。
 //!
@@ -32,9 +34,11 @@ mod registry_write;
 #[cfg(feature = "native")]
 mod run_hive;
 #[cfg(feature = "native")]
+mod scheduled;
+#[cfg(feature = "native")]
 mod service;
 
-/// 枚举开机自启项（三源）。
+/// 枚举开机自启项（四源：注册表 / 启动文件夹 / 服务 / 计划任务）。
 pub fn list_startup_items() -> CollectList<sm_core::models::StartupItem> {
     #[cfg(feature = "native")]
     {
@@ -42,6 +46,14 @@ pub fn list_startup_items() -> CollectList<sm_core::models::StartupItem> {
         items.extend(registry::registry_run_items());
         items.extend(folder::startup_folder_items());
         items.extend(service::service_items());
+        // 第四源：计划任务（COM ITaskService，只读）。枚举失败如实标注，绝不伪装「0 条」。
+        let task_note = match scheduled::scheduled_task_items() {
+            Ok(tasks) => {
+                items.extend(tasks);
+                String::new()
+            }
+            Err(e) => format!("（枚举失败：{e}）"),
+        };
         // 去重（同一路径 + 同一类型视为同一项）。
         // ⚠️ v1.8.186（C-5）：旧实现仅按 `path` 去重，而**服务项常无 ImagePath**
         // （`path` 为空串）⇒ 所有读不到 ImagePath 的服务共享同一个空串键，
@@ -63,11 +75,12 @@ pub fn list_startup_items() -> CollectList<sm_core::models::StartupItem> {
         let svc = items.iter().filter(|i| i.item_type == "service").count();
         let reg = items.iter().filter(|i| i.item_type == "registry").count();
         let lnk = items.iter().filter(|i| i.item_type == "folder").count();
+        let tsk = items.iter().filter(|i| i.item_type == "task").count();
         let total = items.len();
         CollectList::ok(
             items,
             format!(
-                "本机自启项：共 {total} 条（注册表 {reg} / 服务 {svc} / 文件夹 {lnk}；计划任务未接入）"
+                "本机自启项：共 {total} 条（注册表 {reg} / 服务 {svc} / 文件夹 {lnk} / 计划任务 {tsk}{task_note}）"
             ),
         )
     }
@@ -119,6 +132,9 @@ fn toggle_native(id: &str, enabled: bool) -> Result<String, String> {
         service::toggle_service_item(name, enabled)
     } else if let Some(name) = id.strip_prefix("lnk:") {
         folder::toggle_folder_item(name, enabled)
+    } else if id.starts_with("task:") {
+        // 计划任务写回（启用/禁用）暂未接入；如实回报，不谎报成功。
+        Err("计划任务开关暂未接入（写回未实现）".into())
     } else {
         Err("未知自启项类型".into())
     }

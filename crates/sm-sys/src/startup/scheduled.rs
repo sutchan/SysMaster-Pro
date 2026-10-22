@@ -5,7 +5,7 @@
 //!
 //! ⚠️ **运行时行为未经本机验证**（COM + Task Scheduler 服务，仅编译验证）。策略：
 //! **优雅降级 + 每源成败如实**——COM 任一环节失败即返回 `Err`，由调用方在汇总 message 中
-//! 标注「计划任务枚举失败（原因）」，**绝不把失败伪装成「0 条」**（对齐缺测不造假红线）。
+//! 标注「枚举失败（原因）」，**绝不把失败伪装成「0 条」**（对齐缺测不造假红线）。
 //! 计划任务**开关（写回）暂未接入**，见 `toggle_native` 的 `task:` 分支。
 //!
 //! `native` feature 门控。
@@ -34,30 +34,32 @@ pub(super) fn scheduled_task_items() -> Result<Vec<StartupItem>, String> {
             .map_err(|e| format!("CoCreateInstance(TaskScheduler)：{e}"))?;
     // 本地连接：server/user/domain/password 四个 VARIANT 均空。
     let empty = VARIANT::default();
-    service
-        .Connect(&empty, &empty, &empty, &empty)
+    unsafe { service.Connect(&empty, &empty, &empty, &empty) }
         .map_err(|e| format!("ITaskService::Connect：{e}"))?;
-    let folder = service
-        .GetFolder(&windows::core::BSTR::from("\\"))
+    let folder = unsafe { service.GetFolder(&windows::core::BSTR::from("\\")) }
         .map_err(|e| format!("GetFolder(\\)：{e}"))?;
-    let tasks = folder
-        .GetTasks(0)
-        .map_err(|e| format!("GetTasks：{e}"))?;
-    let count = tasks.Count().map_err(|e| format!("IRegisteredTaskCollection::Count：{e}"))?;
+    let tasks = unsafe { folder.GetTasks(0) }.map_err(|e| format!("GetTasks：{e}"))?;
+    let count =
+        unsafe { tasks.Count() }.map_err(|e| format!("IRegisteredTaskCollection::Count：{e}"))?;
 
     let mut out = Vec::new();
     for i in 0..count {
         // get_Item 以 VARIANT 作索引；单项失败仅跳过该任务，不中断整体枚举。
         let idx = VARIANT::from(i);
-        let task = match tasks.get_Item(&idx) {
+        let task = match unsafe { tasks.get_Item(&idx) } {
             Ok(t) => t,
             Err(_) => continue,
         };
-        let name = task.Name().ok().map(|b| b.to_string()).unwrap_or_default();
-        let path = task.Path().ok().map(|b| b.to_string()).unwrap_or_default();
+        let name = unsafe { task.Name() }
+            .ok()
+            .map(|b| b.to_string())
+            .unwrap_or_default();
+        let path = unsafe { task.Path() }
+            .ok()
+            .map(|b| b.to_string())
+            .unwrap_or_default();
         // State 读取失败 ⇒ 保守视为「未启用」，不谎报已启用。
-        let enabled = task
-            .State()
+        let enabled = unsafe { task.State() }
             .map(|s| s != TASK_STATE_DISABLED)
             .unwrap_or(false);
         out.push(StartupItem {
