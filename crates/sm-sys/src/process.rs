@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/process.rs v1.8.192
+//! crates/sm-sys/src/process.rs v1.8.193
 //!
 //! M-07 · 进程枚举与 PID→名称实时复核（对齐 `lib/services/process_service.dart`）。
 //!
@@ -121,7 +121,7 @@ pub fn end_process(
     }
     #[cfg(not(feature = "native"))]
     {
-        let _ = pid;
+        let _ = (pid, expected_name);
         Err("native 结束进程未启用（feature=native 未开启）".into())
     }
 }

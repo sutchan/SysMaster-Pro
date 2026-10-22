@@ -1,7 +1,13 @@
-//! crates/sm-sys/src/metrics/ping.rs v1.8.188
+//! crates/sm-sys/src/metrics/ping.rs v1.8.193
 //!
 //! 网络延迟测速（经系统 ping.exe，非 PowerShell，无注入面）。从 `metrics.rs` 拆分（v1.8.182）。
 //! 非 `native` 门控：原生/非原生均可用。
+//!
+//! v1.8.193（GBK 回显解码修复）：`probe_network_latency` 旧实现用 `read_to_string`
+//! **严格 UTF-8** 读 ping.exe stdout；中文 Windows 回显为 GBK(CP936) ⇒ 读取整体失败
+//! ⇒ 文本为空 ⇒ `ping_ms=None`，表现为「中文系统回环/网关恒测不出延迟」。现改为读
+//! **原始字节**并下沉到字节级解析：标记「时间」同时匹配 UTF-8 与 CP936 两种字节序，
+//! 数字/分隔符（`=`/`<`/`ms`/`TTL`）为 ASCII、各编码字节一致，故无需引入解码依赖。
 
 use std::io::Read;
 use std::process::Command;
@@ -13,7 +19,7 @@ use sm_core::models::LatencyResult;
 /// 经系统 `ping.exe` 单次探测。**非 PowerShell**；目标以独立参数传入（`Command::arg`），
 /// 不经 shell 拼接，规避命令注入面。无 windows-rs 依赖，原生/非原生均可用。
 ///
-/// 解析按中/英文回显（`时间=` / `time=`）尽力提取毫秒；解析失败则 `ping_ms=None`
+/// 解析按中/英文回显（`时间` / `time`）尽力提取毫秒；解析失败则 `ping_ms=None`
 /// （如实「未测得」），不伪装 0。
 pub fn probe_network_latency(target: String) -> Result<LatencyResult, String> {
     let mut child = Command::new("ping.exe")
@@ -22,9 +28,12 @@ pub fn probe_network_latency(target: String) -> Result<LatencyResult, String> {
         .stderr(std::process::Stdio::piped())
         .spawn()
         .map_err(|e| format!("启动 ping.exe 失败：{e}"))?;
-    let mut out = String::new();
+    // ⚠️ v1.8.193：读原始字节而非严格 UTF-8 字符串——中文 Windows 的 ping.exe
+    // 输出 GBK(CP936)，read_to_string 会整体失败（InvalidData）导致文本为空、
+    // 延迟恒为 None。字节级解析见 parse_ping_ms_bytes。
+    let mut raw: Vec<u8> = Vec::new();
     if let Some(mut s) = child.stdout.take() {
-        let _ = s.read_to_string(&mut out);
+        let _ = s.read_to_end(&mut raw);
     }
     let status = child.wait().map_err(|e| format!("等待 ping 失败：{e}"))?;
     if !status.success() {
@@ -34,7 +43,7 @@ pub fn probe_network_latency(target: String) -> Result<LatencyResult, String> {
             message: format!("ping {target} 失败/超时"),
         });
     }
-    let ping_ms = parse_ping_ms(&out);
+    let ping_ms = parse_ping_ms_bytes(&raw);
     Ok(LatencyResult {
         target,
         ping_ms,
@@ -56,94 +65,58 @@ pub fn probe_network_latency(target: String) -> Result<LatencyResult, String> {
 ///
 /// 现改为：① 标记去掉必须紧跟 `=` 的假设；② 标记后若为 `<`（小于某值语义）直接判0；
 /// ③ 其余情况跳过非数字分隔符后取首段数字（兼容 `时间=14ms` / `time=4.2ms`）。
+///
+/// v1.8.193：实体下沉为字节级 [`parse_ping_ms_bytes`]（兼容 GBK 回显），本函数
+/// 仅为文本入口（测试直接以 `text.as_bytes()` 调字节版，故不保留该包装以免死代码）。
+#[cfg(test)]
 fn parse_ping_ms(text: &str) -> Option<i64> {
-    let markers = ["时间", "time", "Time"];
-    for m in markers {
-        let Some(pos) = text.find(m) else {
-            continue;
-        };
-        let rest = &text[pos + m.len()..];
-        // `时间<1ms` / `time<1ms`：小于 1ms 属真实测量（上限语义），取0 而非缺测。
-        if rest.starts_with('<') {
-            return Some(0);
+    parse_ping_ms_bytes(text.as_bytes())
+}
+
+/// 字节级解析（v1.8.193）：兼容 UTF-8 与中文 Windows GBK(CP936) 两种回显编码。
+///
+/// 标记字节序：
+/// - 英文 `time` / `Time`：纯 ASCII，两种编码下字节一致；
+/// - 中文「时间」：UTF-8 为 `E6 97 B6 E9 97 B4`，CP936 为 `CA B1 BC E4`——两者都匹配，
+///   任一编码回显均可定位；标记之后的数字与 `<`/`=`/`ms`/`TTL` 均为 ASCII，无需解码。
+fn parse_ping_ms_bytes(raw: &[u8]) -> Option<i64> {
+    // 中文标记优先（与原实现顺序一致：时间 → time → Time）。
+    const SHI_JIAN_UTF8: &[u8] = "\u{65f6}\u{95f4}".as_bytes();
+    const SHI_JIAN_CP936: [u8; 4] = [0xCA, 0xB1, 0xBC, 0xE4];
+    for m in [SHI_JIAN_UTF8, &SHI_JIAN_CP936[..], b"time", b"Time"] {
+        if let Some(pos) = find_subslice(raw, m) {
+            return parse_after_marker(raw, pos + m.len());
         }
-        // 跳过 `=` 等非数字分隔符，再取首段数字（可含小数）。
-        let rest = rest.trim_start_matches(|c: char| !c.is_ascii_digit() && c != '.');
-        let digits: String = rest
-            .chars()
-            .take_while(|c| c.is_ascii_digit() || *c == '.')
-            .collect();
-        let v: f64 = digits.parse().ok()?;
-        return Some(if v < 1.0 { 0 } else { v as i64 });
     }
     None
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{parse_ping_ms, probe_network_latency};
-
-    #[test]
-    fn parses_chinese_and_english_echo() {
-        // 无标记文本不得凭空造数（缺测 = None）。
-        assert_eq!(parse_ping_ms("往返延迟的估计值为 12 ms"), None);
-        assert_eq!(
-            parse_ping_ms("  来自 192.168.1.1 的回复: 时间=14ms TTL=64"),
-            Some(14)
-        );
-        assert_eq!(
-            parse_ping_ms("Reply from 10.0.0.1: bytes=32 time=7ms TTL=128"),
-            Some(7)
-        );
+/// 在字节串中找子串首位置（无重叠语义需求，线性扫描足矣）。
+fn find_subslice(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    if needle.is_empty() {
+        return None;
     }
-
-    #[test]
-    fn parses_sub_millisecond_echo_as_zero() {
-        // 回归用例：第 28 轮修复前这两种回显均返回 None。
-        assert_eq!(
-            parse_ping_ms("来自 127.0.0.1 的回复: 时间<1ms TTL=64"),
-            Some(0)
-        );
-        assert_eq!(
-            parse_ping_ms("Reply from 127.0.0.1: time<1ms TTL=64"),
-            Some(0)
-        );
-    }
-
-    #[test]
-    fn parses_float_echo() {
-        assert_eq!(parse_ping_ms("time=4.2ms TTL=64"), Some(4));
-    }
-
-    #[test]
-    fn parses_sub_unit_float_as_zero() {
-        // 0 < v < 1ms 同样取 0（真实测量的下限语义，非缺测）。
-        assert_eq!(parse_ping_ms("时间=0.5ms TTL=64"), Some(0));
-        assert_eq!(parse_ping_ms("time=0.75ms TTL=64"), Some(0));
-    }
-
-    #[test]
-    fn returns_none_when_marker_has_no_digits() {
-        // 标记后直到串尾都无可解析数字 ⇒ None，不凭空造数（覆盖 parse().ok()? 的 None 分支）。
-        // 注：trim_start_matches 会跳过所有非数字字符，故此处不能用带 TTL 的串（会取到 TTL 值）。
-        assert_eq!(parse_ping_ms("时间=ms"), None);
-        assert_eq!(parse_ping_ms("time=T"), None);
-    }
-
-    #[test]
-    fn probe_loopback_succeeds_with_low_latency() {
-        // 127.0.0.1 回环必通：低延迟回显 ⇒ Some(0)，message=ok（覆盖 probe_network_latency 成功路径）。
-        let r = probe_network_latency("127.0.0.1".to_string()).expect("ping 127.0.0.1 应成功");
-        assert_eq!(r.target, "127.0.0.1");
-        assert!(r.ping_ms.is_some(), "回环应测得延迟（低延迟为 0）");
-        assert_eq!(r.message, "ok");
-    }
-
-    #[test]
-    fn probe_unreachable_reports_none_not_fabricated() {
-        // RFC 5737 TEST-NET-1 不可达：ping 失败 ⇒ ping_ms=None、message 如实标注（覆盖失败路径，不造数）。
-        let r = probe_network_latency("192.0.2.1".to_string()).expect("失败也应返回 Ok");
-        assert_eq!(r.ping_ms, None);
-        assert!(r.message.contains("失败"), "应如实标注失败：{}", r.message);
-    }
+    haystack.windows(needle.len()).position(|w| w == needle)
 }
+
+/// 标记之后取延迟值：`<` 开头判 0（小于 1ms 的上限语义）；否则跳过非数字
+/// 分隔符取首段数字（可含小数），`<1.0` 取 0。无数可解析则 `None`（不造数）。
+fn parse_after_marker(raw: &[u8], pos: usize) -> Option<i64> {
+    let rest = raw.get(pos..)?;
+    if rest.first() == Some(&b'<') {
+        return Some(0);
+    }
+    let start = rest.iter().position(|c| c.is_ascii_digit() || *c == b'.')?;
+    let digits = &rest[start..];
+    let end = digits
+        .iter()
+        .position(|c| !c.is_ascii_digit() && *c != b'.')
+        .unwrap_or(digits.len());
+    let v: f64 = std::str::from_utf8(&digits[..end]).ok()?.parse().ok()?;
+    Some(if v < 1.0 { 0 } else { v as i64 })
+}
+
+// 单元测试外移见 `ping/tests.rs`（200 行门禁：GBK 修复后本文件达 208 行，
+// 按 maintenance/mod.rs → maintenance/tests.rs 既有模式拆分为子模块）。
+#[cfg(test)]
+mod tests;

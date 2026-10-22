@@ -4,6 +4,21 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.193] - 2026-10-22
+
+### fix
+- **修复中文 Windows 下网络测速恒「未解析到延迟」**：根因——`metrics/ping.rs` 的 `probe_network_latency` 用 `read_to_string`（严格 UTF-8）读 `ping.exe` stdout，而中文 Windows（ANSI 代码页 936）回显为 GBK（如「时间」= 字节 `CA B1 BC E4`），高位字节致读取整体失败（`InvalidData` 被 `let _ =` 吞掉）⇒ 文本为空串 ⇒ 解析无标记 ⇒ `ping_ms=None`，表现为中文用户面回环/网关恒测不出延迟（v1.8.186 只修了解析层标记匹配，**解码屏障始终未修**）。现改为读**原始字节**并下沉字节级解析：「时间」标记同时匹配 UTF-8（`E6 97 B6 E9 97 B4`）与 CP936（`CA B1 BC E4`）两种字节序；标记之后的数字与 `<`/`=`/`ms`/`TTL` 均为 ASCII、各编码字节一致，故**零新增依赖**、非 native 门控不变。支持矩阵：GBK(936) 与英文（UTF-8 代码页）Windows；其他 ANSI 代码页不在支持矩阵（项目定位 zh-CN Windows）。
+- **修复非 native 构建的 HEAD 既有 clippy 错误**：`process.rs` 非 native 分支 `let _ = pid;` 漏静默 `expected_name`，plain `cargo clippy --workspace --all-targets -- -D warnings` 在修复前即失败；改为 `let _ = (pid, expected_name);`。
+
+### refactor
+- **`metrics/ping.rs` 测试外移**（200 行门禁）：GBK 修复后文件达 209 行触发 `check_large_files` 阻断（ALLOWLIST 已清零），按项目既有模式（maintenance/mod.rs → maintenance/tests.rs）将 `#[cfg(test)] mod tests` 外移为子模块 `metrics/ping/tests.rs`，公开 API 与行为不变。
+
+### test
+- 新增 2 条字节级回归用例（本机实采 GBK 回显、hexdump 逐字节核对）：完整回环片段（`CA B1 BC E4` 标记 + `<1ms`）得 `Some(0)`；`时间=14ms` 形态得 `Some(14)`；`probe_loopback_succeeds_with_low_latency` 由红转绿，workspace all-features 85 例全过。
+
+### chore
+- 版本同步至 v1.8.193。
+
 ## [1.8.192] - 2026-10-22
 
 ### style
