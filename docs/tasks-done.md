@@ -8,6 +8,25 @@
 
 ---
 
+## 快捷键契约扫描（TS 侧）完成（2026-10-22）· M-22 / T-11 缺口闭合
+
+- **状态**: ✅ TS 侧已接入并验证（`tsc` exit 0；`vitest run` 39/39 passed，含 4 个新增契约用例）；Rust / 全局快捷键 **N/A**（经核查未实现）
+- **完成人**: 本会话（第 37 轮）
+- **实现**：新增 `src/shortcuts/contract.ts`——从**现有前端实现提取事实**（非臆造）：仅 `Ctrl/Cmd+K`（开命令面板）、`Escape`（关面板），均在 `MainLayout.tsx`；`SHORTCUTS` 常量作为单一真源。配套 `src/shortcuts/contract.test.ts`：①契约完整性（id/combo 不重复、key 非空、modifiers 仅含 ctrl/meta、handler 非空）；②**防漂移扫描**——逐条读取 `handler` 源文件，确证键字面量与修饰键判断确实存在（实现删改则测试红）；③如实标注「当前无 Rust/全局快捷键（TS/Rust 等价暂无对照）」。
+- **事实核查**：前端仅 2 个应用内快捷键；Rust 侧（`src-tauri`）无任何快捷键实现——`grep global_shortcut/GlobalShortcut/accelerator` 命中仅为 `gen/schemas` 生成文件。**故「TS/Rust 等价重建」前提不成立**，仅完成 TS 侧契约 + 扫描护栏，不虚构 Rust 对照。
+- **闭合缺口**：M-22（§0.3「快捷键契约扫描等价重建待补」）/ T-11（Dart 时代 `shortcut_contract_scan`）遗留的等价重建项，在 Rust/Tauri 重写后仅余 TS 侧契约，已于本轮补齐并接入测试护栏。
+
+---
+
+## 计划任务自启项写回完成（2026-10-22）· M-08 第四源（启用/禁用，编译验证）
+
+- **状态**: ✅ 写回已接入并编译验证（Rust 全门禁本机绿：build / clippy / test / fmt，根 `--all-features` + 宿主）
+- **实现**：`sm-sys/startup/scheduled.rs::toggle_scheduled_task(path, enabled)`——按路径拆（父文件夹, 任务名）→ `ITaskService` → `GetFolder` → `GetTask` → `SetEnabled(VARIANT_BOOL)` 启用/禁用；`toggle_native` 的 `task:` 分支由「暂未接入」改为真实调用。写回前读当前启用态，幂等且如实回报（含原状态）。
+- **⚠️ 运行时未验证**：COM + Task Scheduler 服务仅编译验证；**且为写操作、会修改系统计划任务状态**，运行时边界待 CI / 实跑迭代——比只读枚举风险更高，须实测确认导航到正确任务（无误禁用系统任务）。
+- **至此 M-08 计划任务自启源「读 + 写」双侧均接入**（只读枚举见下一条）。
+
+---
+
 ## 计划任务自启源枚举完成（2026-10-22）· M-08 第四源（只读，编译验证）
 
 - **状态**: ✅ 只读枚举已接入并编译验证（Rust 全门禁本机绿：build / clippy / test / fmt，根 `--all-features` + 宿主）
@@ -301,7 +320,7 @@
 
 ## M-22 · 护栏与 CI 切换（第 16 轮核对，v1.8.173，2026-10-17）
 
-- **状态**: ✅ 基本完成（快捷键契约扫描等价重建待补）
+- **状态**: ✅ 已完成（快捷键契约 TS 侧已补，Rust/全局快捷键 N/A）
 - **优先级**: P0
 - **完成人**: 第 11 轮接入 + 第 16 轮核对
 
@@ -313,7 +332,7 @@
 - **并发**：分组键用提交 SHA，push/PR 互斥 + cancel-in-progress。
 
 ### 遗留 / 缺口（如实）
-- **快捷键契约扫描等价重建未补**：Dart 侧 `shortcut_contract_scan`（含 Shift 判别）尚未在 Rust/TS 目标等价重建并接入 CI。
+- **快捷键契约扫描等价重建（TS 侧）已于第 37 轮补完**：新增 `src/shortcuts/contract.ts` + `contract.test.ts`（契约完整性 + 逐条扫描 handler 源文件防漂移），`tsc`/`vitest` 实跑全绿；Rust / 全局快捷键经核查未实现（`ITaskService` 仅用于计划任务），故「TS/Rust 等价」N/A——如实标注，不虚构 Rust 对照。
 - 各门禁**尚未见 CI 实跑绿灯**（本机无法触发/读取私有仓库 Actions）；`npm ci` 依赖 package.json↔lock 同步（本轮已将 store 改零依赖并移除未锁定的 zustand 以对齐）。
 
 ---
