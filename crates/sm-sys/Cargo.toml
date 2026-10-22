@@ -28,6 +28,11 @@ windows = { version = "0.62", features = [
   "Win32_Security",
   "Win32_Storage_FileSystem",
   "Win32_System_WindowsProgramming",
+  # M-08 第四源：计划任务（COM ITaskService）；Com/Ole/Variant 为 Connect 与索引所需。
+  "Win32_System_TaskScheduler",
+  "Win32_System_Com",
+  "Win32_System_Ole",
+  "Win32_System_Variant",
 ], optional = true }
 
 [features]
