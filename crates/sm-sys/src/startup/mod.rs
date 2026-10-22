@@ -3,8 +3,8 @@
 //! M-08 · 开机自启项四源枚举（对齐 `lib/services/startup_service_script.dart` 口径）：
 //! 注册表 Run/RunOnce（HKCU/HKLM + Wow6432Node）、启动文件夹 `.lnk`、`系统服务`。
 //!
-//! 第四源计划任务（Scheduled Task）经 COM `ITaskService` **只读枚举**（见 `scheduled.rs`）；
-//! 其**开关（写回）暂未接入**（`toggle_native` 的 `task:` 分支如实回报）。
+//! 第四源计划任务（Scheduled Task）经 COM `ITaskService` **只读枚举 + 开关写回**（见 `scheduled.rs`；
+//! `toggle_native` 的 `task:` 分支经 `SetEnabled` 落地，⚠️运行时未验证）。
 //! ⚠️ 计划任务枚举的**运行时行为未经本机验证**（COM + Task Scheduler 服务，仅编译验证）；
 //! 枚举失败会在汇总 message 如实标注「枚举失败」，绝不伪装「0 条」。
 //!
@@ -132,9 +132,9 @@ fn toggle_native(id: &str, enabled: bool) -> Result<String, String> {
         service::toggle_service_item(name, enabled)
     } else if let Some(name) = id.strip_prefix("lnk:") {
         folder::toggle_folder_item(name, enabled)
-    } else if id.starts_with("task:") {
-        // 计划任务写回（启用/禁用）暂未接入；如实回报，不谎报成功。
-        Err("计划任务开关暂未接入（写回未实现）".into())
+    } else if let Some(path) = id.strip_prefix("task:") {
+        // 计划任务开关（启用/禁用）：经 COM SetEnabled 写回（⚠️运行时未验证）。
+        scheduled::toggle_scheduled_task(path, enabled)
     } else {
         Err("未知自启项类型".into())
     }

@@ -6,7 +6,7 @@
 //! ⚠️ **运行时行为未经本机验证**（COM + Task Scheduler 服务，仅编译验证）。策略：
 //! **优雅降级 + 每源成败如实**——COM 任一环节失败即返回 `Err`，由调用方在汇总 message 中
 //! 标注「枚举失败（原因）」，**绝不把失败伪装成「0 条」**（对齐缺测不造假红线）。
-//! 计划任务**开关（写回）暂未接入**，见 `toggle_native` 的 `task:` 分支。
+//! 计划任务**开关（写回）已接入**（`toggle_scheduled_task`，见 `toggle_native` 的 `task:` 分支；⚠️运行时未验证）。
 //!
 //! `native` feature 门控。
 
@@ -74,4 +74,51 @@ pub(super) fn scheduled_task_items() -> Result<Vec<StartupItem>, String> {
         });
     }
     Ok(out)
+}
+
+/// 启用/禁用计划任务（写回，`task:` 开关）。经 COM `ITaskService` 导航到该任务路径的
+/// 父文件夹 → `GetTask` → `SetEnabled`。`path` 形如 `\Folder\Sub\TaskName`（取枚举侧 `Path`）。
+///
+/// ⚠️ 运行时未验证（COM）；任一环节失败返回 `Err`（调用方如实透传为失败），不谎报成功。
+#[cfg(feature = "native")]
+pub(super) fn toggle_scheduled_task(path: &str, enabled: bool) -> Result<String, String> {
+    use windows::Win32::Foundation::VARIANT_BOOL;
+    use windows::Win32::System::Com::{
+        CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED,
+    };
+    use windows::Win32::System::TaskScheduler::{ITaskService, TaskScheduler};
+    use windows::Win32::System::Variant::VARIANT;
+
+    // 拆分为（父文件夹, 任务名）：按最后一个反斜杠；根下任务（\Task）父夹取 "\"。
+    let (folder_path, task_name) = match path.rsplit_once('\\') {
+        Some((f, n)) if !n.is_empty() => (if f.is_empty() { "\\" } else { f }, n),
+        _ => return Err(format!("无效计划任务路径：{path}")),
+    };
+
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+    }
+    let service: ITaskService =
+        unsafe { CoCreateInstance(&TaskScheduler, None, CLSCTX_INPROC_SERVER) }
+            .map_err(|e| format!("CoCreateInstance(TaskScheduler)：{e}"))?;
+    let empty = VARIANT::default();
+    unsafe { service.Connect(&empty, &empty, &empty, &empty) }
+        .map_err(|e| format!("ITaskService::Connect：{e}"))?;
+    let folder = unsafe { service.GetFolder(&windows::core::BSTR::from(folder_path)) }
+        .map_err(|e| format!("GetFolder({folder_path})：{e}"))?;
+    let task = unsafe { folder.GetTask(&windows::core::BSTR::from(task_name)) }
+        .map_err(|e| format!("GetTask({task_name})：{e}"))?;
+    // 写回前读当前启用态，便于如实回报（幂等）。
+    let before = unsafe { task.Enabled() }.ok().map(|b| b.0 != 0);
+    unsafe { task.SetEnabled(VARIANT_BOOL::from(enabled)) }
+        .map_err(|e| format!("SetEnabled({enabled})：{e}"))?;
+    let verb = if enabled { "启用" } else { "禁用" };
+    let before_s = match before {
+        Some(true) => "已启用",
+        Some(false) => "已禁用",
+        None => "未知",
+    };
+    Ok(format!(
+        "已{verb}计划任务「{task_name}」（原状态：{before_s}）"
+    ))
 }
