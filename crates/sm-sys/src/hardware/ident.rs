@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/hardware/ident.rs v1.8.185
+//! crates/sm-sys/src/hardware/ident.rs v1.8.194
 //!
 //! GPU 与主板标识采集（从 `hardware.rs` 拆分，200 行门禁）。
 //! GPU：显示适配器类 GUID 子键 0000/0001/... 的 DriverDesc；

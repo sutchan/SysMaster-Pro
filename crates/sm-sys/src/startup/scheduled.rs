@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/startup/scheduled.rs v1.8.191
+//! crates/sm-sys/src/startup/scheduled.rs v1.8.194
 //!
 //! M-08 · 计划任务（Scheduled Task）自启源枚举——第四源，经 COM `ITaskService` 读取
 //! 根文件夹 `\` 下的已注册任务。从 `startup/mod.rs` 拆分（200 行门禁）。

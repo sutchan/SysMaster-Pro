@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/startup/mod.rs v1.8.185
+//! crates/sm-sys/src/startup/mod.rs v1.8.194
 //!
 //! M-08 · 开机自启项四源枚举（对齐 `lib/services/startup_service_script.dart` 口径）：
 //! 注册表 Run/RunOnce（HKCU/HKLM + Wow6432Node）、启动文件夹 `.lnk`、`系统服务`。

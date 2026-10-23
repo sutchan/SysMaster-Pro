@@ -1,4 +1,4 @@
-//! crates/sm-core/src/maintenance/tests.rs v1.8.185
+//! crates/sm-core/src/maintenance/tests.rs v1.8.194
 //!
 //! `maintenance` 执行器单测（从 `mod.rs` 外移，v1.8.185，200 行门禁拆分）。
 //! 作为 `maintenance` 的**子模块**保留私有字段（`running`）访问权——

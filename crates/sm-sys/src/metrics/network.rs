@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/metrics/network.rs v1.8.182
+//! crates/sm-sys/src/metrics/network.rs v1.8.194
 //!
 //! 网络吞吐采样（GetIfTable 双采样求速率）。从 `metrics.rs` 拆分（v1.8.182）。`native` 门控。
 //!

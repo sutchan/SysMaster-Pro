@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/large_file.rs v1.8.170
+//! crates/sm-sys/src/large_file.rs v1.8.194
 //!
 //! M-11 · 大文件（>1GB）枚举（替代 PowerShell `Get-ChildItem -Recurse`）。
 //! 全本地固定盘递归遍历，限量前 200，超时预算 420s（对齐 Dart v1.8.164 实跑结论：
