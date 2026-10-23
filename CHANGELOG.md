@@ -15,7 +15,13 @@
 ### docs
 - **规范对齐**：`standards/README.md` §3.1 与文档头同步至 v1.8.197；将 `site/index.html`（301 行，纯 HTML 标记、非「应用源码」、零依赖落地页一部分）明确纳入 200 行拆分例外（与 `site/app.js` 同属零依赖静态落地页，拆分无收益且违背「零依赖」设计）。
 
+### ci
+- **完善 `build.yml` / `release.yml` 工作流**（无版本号文件，并入本版本，未跳号）：
+  - `build.yml`：src-tauri `cargo clippy` 补 `--locked`（与其 `cargo build --locked` 锁策略一致，防 clippy 静默变更 lock 后被 build 拦截）；新增 src-tauri `cargo test --locked` 门禁（宿主单测占位，当前 0 通过即成功）。
+  - `release.yml`：release `cargo build` 补 `--locked`；新增**自包含** `cargo-deny` 依赖审计（tag 可能指向历史 commit，不假设 `build.yml` 已审计）；新增 `actions/upload-artifact@v4` 兜底（Publish 失败时仍可在 Actions Artifacts 取回产物，避免重跑构建）。
+
 ### chore
+- 移除 `.github/dependabot.yml`（停止 Dependabot 自动依赖更新 PR 与 GitHub Actions 版本巡检）。
 - 版本同步至 v1.8.197。
 
 ## [1.8.196] - 2026-10-23
