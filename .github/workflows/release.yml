@@ -84,6 +84,27 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
 
+      - name: Install cargo-deny
+        # 发布链路自包含依赖审计：复用 build.yml 的 Windows 二进制+SHA256 校验方式
+        # （cargo-deny-action@v2 已改为仅 Linux 的 Docker 容器动作，Windows 不可用）。
+        shell: pwsh
+        run: |
+          $ver = '0.20.2'
+          $asset = "cargo-deny-$ver-x86_64-pc-windows-msvc.tar.gz"
+          $base = "https://github.com/EmbarkStudios/cargo-deny/releases/download/$ver"
+          $dl = "$env:RUNNER_TEMP\$asset"
+          Invoke-WebRequest -Uri "$base/$asset" -OutFile $dl
+          Invoke-WebRequest -Uri "$base/$asset.sha256" -OutFile "$dl.sha256"
+          $expected = (Get-Content "$dl.sha256" -Raw).Split(' ')[0].Trim().ToLower()
+          $actual = (Get-FileHash -Algorithm SHA256 -Path $dl).Hash.ToLower()
+          if ($expected -ne $actual) { throw "cargo-deny 二进制 SHA256 校验失败（expected $expected, got $actual）" }
+          $xdir = "$env:RUNNER_TEMP\cargo-deny-x"
+          New-Item -ItemType Directory -Path $xdir -Force | Out-Null
+          tar -xzf $dl -C $xdir
+          $exe = Get-ChildItem $xdir -Recurse -Filter cargo-deny.exe | Select-Object -First 1
+          if (-not $exe) { throw "解压后未找到 cargo-deny.exe" }
+          $exe.DirectoryName >> $env:GITHUB_PATH
+          & $exe.FullName --version
 
       # ── Tauri 宿主构建（发布产物）────────────────────────────────────────
       # Flutter 构建已随 Dart 栈移除；现以 Tauri 宿主为发布产物。
@@ -97,7 +118,12 @@ jobs:
       - name: Build Tauri host (release)
         shell: pwsh
         working-directory: src-tauri
-        run: cargo build --release --features custom-protocol
+        run: cargo build --release --features custom-protocol --locked
+
+      - name: Dependency audit (Tauri host)
+        # 发布链路自包含依赖审计：tag 可能指向历史 commit，不假设 build.yml 已审计。
+        working-directory: src-tauri
+        run: cargo-deny check
 
       - name: Package artifact & checksum
         id: package
@@ -178,6 +204,18 @@ jobs:
             build/dist/*.zip.sha256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload release artifact (fallback)
+        # 兜底：Publish 失败时仍可在 Actions Artifacts 取回产物，无需重跑构建。
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SysMaster-Pro-${{ steps.version.outputs.version }}-windows-x64
+          path: |
+            build/dist/*.zip
+            build/dist/*.zip.sha256
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Release summary
         shell: pwsh

@@ -135,9 +135,11 @@ jobs:
         working-directory: src-tauri
         run: |
           cargo fmt --all --check
-          cargo clippy --all-targets -- -D warnings
+          cargo clippy --all-targets --locked -- -D warnings
           # src-tauri/Cargo.lock 已入库（git 跟踪），启用 --locked 保证依赖解析确定性。
           cargo build --locked
+          # 宿主单测：当前无测试代码（0 通过即成功），保留门禁以便未来补测时自动纳入 CI。
+          cargo test --locked
 
       - name: Tauri host dependency audit
         working-directory: src-tauri
