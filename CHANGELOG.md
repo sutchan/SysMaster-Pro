@@ -19,6 +19,7 @@
 - **完善 `build.yml` / `release.yml` 工作流**（无版本号文件，并入本版本，未跳号）：
   - `build.yml`：src-tauri `cargo clippy` 补 `--locked`（与其 `cargo build --locked` 锁策略一致，防 clippy 静默变更 lock 后被 build 拦截）；新增 src-tauri `cargo test --locked` 门禁（宿主单测占位，当前 0 通过即成功）。
   - `release.yml`：release `cargo build` 补 `--locked`；新增**自包含** `cargo-deny` 依赖审计（tag 可能指向历史 commit，不假设 `build.yml` 已审计）；新增 `actions/upload-artifact@v4` 兜底（Publish 失败时仍可在 Actions Artifacts 取回产物，避免重跑构建）。
+  - `build.yml` 新增 `windows-app` job：以 release 配置（`--features custom-protocol --locked`）构建 Tauri 宿主并将 `sysmaster-tauri.exe` 上传为 Actions Artifact（保留 7 天），使 PR / 主干审查可直接下载真实 Windows 应用二进制验证（`rust` job 仅做 debug 编译门禁，不交付产物）。
 
 ### chore
 - 移除 `.github/dependabot.yml`（停止 Dependabot 自动依赖更新 PR 与 GitHub Actions 版本巡检）。

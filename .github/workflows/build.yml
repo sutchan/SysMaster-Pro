@@ -162,3 +162,46 @@ jobs:
       # （src/React 已迁为 Rust + 纯 HTML 落地页 site/），CI 不再跑
       # tsc / eslint / vitest。node 仅用于上方版本一致性门禁脚本。
       # ------------------------------------------------------------------
+
+  # ============================================================================
+  # Windows 应用构建（产出可下载二进制）
+  #
+  # 上面的 `rust` job 仅做编译门禁验证（debug 构建），不产出可交付的
+  # Windows 应用二进制。本 job 专门以 release 配置构建 Tauri 宿主
+  # （与 release.yml 一致：--features custom-protocol 自包含加载 site/ 落地页），
+  # 并将 `sysmaster-tauri.exe` 上传为 Actions Artifact，供 PR / 主干审查者
+  # 直接下载真实 Windows 应用进行验证（默认保留 7 天）。
+  # 正式发布版仍由 release.yml 在打 tag 时构建并发布 GitHub Release。
+  # ============================================================================
+  windows-app:
+    name: Build Windows app
+    runs-on: windows-latest
+    # 与 `rust` 门禁 job 并行；upload-artifact 需要 actions: write 权限。
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build Tauri host (release)
+        shell: pwsh
+        working-directory: src-tauri
+        # 与 release.yml 保持一致的 release 构建，产出自包含 Windows 应用。
+        run: cargo build --release --features custom-protocol --locked
+
+      - name: Upload Windows app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sysmaster-tauri-${{ github.sha }}
+          path: src-tauri/target/release/sysmaster-tauri.exe
+          if-no-files-found: error
+          retention-days: 7
