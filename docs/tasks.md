@@ -1,14 +1,14 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.197（审查基准；与产品版本对齐）
+**文档版本**: 1.8.198（审查基准；与产品版本对齐）
 **更新日期**: 2026-10-23
-**最新轮次**: 第 43 轮（2026-10-23）· 综合代码审查 / 200 行拆分合规（v1.8.197，详见顶部 🆕 块与 CHANGELOG）；上一轮第 42 轮为 CI 工作流审查与修复（v1.8.195），第 41 轮为综合代码审查/安全/规范/清理（v1.8.194）。历轮要点见 §4~§11 专节与下方 `> 🔴/⚠️` 速查块。
+**最新轮次**: 第 44 轮（2026-10-23）· 综合代码审查 / 格式合规修复（v1.8.198，详见顶部 🆕 块与 CHANGELOG）；上一轮第 43 轮为综合代码审查/200 行拆分合规（v1.8.197），第 42 轮为 CI 工作流审查与修复（v1.8.195），第 41 轮为综合代码审查/安全/规范/清理（v1.8.194）。历轮要点见 §4~§11 专节与下方 `> 🔴/⚠️` 速查块。
 **工具链现状（已厘清）**: 本机 Rust 工具链位于 `C:\Users\Admin\.cargo\bin`，MSRV 1.99（`rust-toolchain.toml`）；`cargo`/`rustc 1.99.0` 就位，全部门禁本机实跑通过（含 sm-sys `--features native`）。第 22/28 轮「本机无工具链」系未显式定位该路径的误判（第 30 轮已厘清），勿再引用旧结论作无 CI 依据。
-**项目状态**: ✅ **Flutter 时代任务（24/24）+ Rust 重构 M-01~M-24（24/24）均完成**，编译验证闭合（HEAD 已合 `origin/main`，当前 v1.8.197）；技术栈 **Rust + Tauri 2**（React/TS 前端 `src/` 规划中、尚未落地，当前 Web 产物为零依赖静态落地页 `site/`）。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全实跑通过；版本一致性 10/10 = v1.8.197。
+**项目状态**: ✅ **Flutter 时代任务（24/24）+ Rust 重构 M-01~M-24（24/24）均完成**，编译验证闭合（HEAD 已合 `origin/main`，当前 v1.8.198）；技术栈 **Rust + Tauri 2**（React/TS 前端 `src/` 规划中、尚未落地，当前 Web 产物为零依赖静态落地页 `site/`）。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全实跑通过；版本一致性 10/10 = v1.8.198。
 
 ## 📑 文档结构导航
 
-> 当前状态见顶部五行；历轮审查专节见 §4~§11（**第 4/7/8/10/11 轮为 Flutter 时代详述，已归档**；§4ter/§4bis/§4 与 🆕 第 41/42/43 轮为 Rust 时代），完整报告见 `docs/code_review/code-review-*.md`。
+> 当前状态见顶部五行；历轮审查专节见 §4~§11（**第 4/7/8/10/11 轮为 Flutter 时代详述，已归档**；§4ter/§4bis/§4 与 🆕 第 41/42/43/44 轮为 Rust 时代），完整报告见 `docs/code_review/code-review-*.md`。
 
 - **顶部滚动日志**：文档状态 + 历轮审查「头号发现」摘要（R-04~R-11，见下方 `> 🔴/⚠️` 块）
 - **§0 Rust 重构任务拆分（M-01~M-24）**：决策 / 架构 / 原则 / 任务清单 / 里程碑 / 与既有任务关系
@@ -30,6 +30,18 @@
 | **「死开关」多形态** | 接口存在无消费点 / State↔控件仅传递无消费 / 循环里无系统 API / 操作本身不存在 | §4.2 / §6.4 / §8.4 |
 | **虚假成功提示系统性反模式** | 11 处 / 6 文件：文案/日志/SnackBar 互证却无对应行为 | §11.1 |
 | **主干编译错误连续累积** | 连续多轮在刚写完的代码里发现编译期错误且能躲过多轮审查 | §7.1 / §10.1 |
+
+---
+
+## 🆕 第 44 轮（2026-10-23）· 综合代码审查 / 格式合规修复（v1.8.198，详见 CHANGELOG）
+
+> **本轮核心交付**：
+> - **代码格式合规修复（本轮唯一真实代码问题）**：`src-tauri/src/commands.rs` 的 `end_process` 命令签名单行超长未换行，导致 `cargo fmt --all --check` 失败（即 `build.yml` 的 src-tauri 门禁会红）；`cargo fmt --all` 格式化为多行签名（**纯换行、无语义变更**），`fmt --check` / `clippy --all-targets --locked -D warnings` / `test --locked` 全部恢复通过。
+> - **全量门禁复核**：根 workspace `fmt` / `clippy --all-features`（`-D warnings`）/ `test`（默认 + `--all-features`，实测 **85 例全通过**）；src-tauri `fmt` / `clippy --locked` / `test` 全绿。
+> - **200 行拆分复核**：Rust 源码 60 个文件**最大 199 行**，无超规（第 43 轮 `cleanup.rs` 拆分持续生效）；`site/app.js`(308) 与 `site/index.html`(301) 属零依赖静态落地页例外（已入 `standards/README` §3）。
+> - **语义 ID 复核**：`prototype.html` 15 屏语义 ID 齐全（`data-testid="screen:X"` 与 `id="screen-X"` 双锚点各 15 处），无需改动。
+> - **CI 工作流完善（并入本版本）**：`build.yml` 新增 `windows-app` job（release 构建 Rust/Tauri 宿主 → `sysmaster-tauri.exe` 上传 Artifact）；移除 `.github/dependabot.yml`。
+> - 版本同步至 v1.8.198；版本一致性 10/10 通过。
 
 ---
 

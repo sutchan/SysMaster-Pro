@@ -4,6 +4,14 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.198] - 2026-10-23
+
+### fix
+- **修复 `src-tauri/src/commands.rs` 代码格式不合规**（本轮综合审查发现的唯一真实代码问题）：`end_process` 命令签名单行超长未换行，导致 `cargo fmt --all --check` 失败——即 `build.yml` 的 src-tauri 门禁（fmt/clippy/build/test）会变红。已用 `cargo fmt --all` 格式化为多行签名（**纯换行，无语义变更**），`fmt --check` / `clippy --all-targets --locked -D warnings` / `test --locked` 全部恢复通过。
+
+### chore
+- 版本同步至 v1.8.198（10 个展示位 + 两个 `Cargo.lock`）。
+
 ## [1.8.197] - 2026-10-23
 
 ### refactor

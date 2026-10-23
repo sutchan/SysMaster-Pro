@@ -37,7 +37,10 @@ pub fn query_process_name(pid: i64) -> PlatformCall<ProcessNameQuery> {
 /// 结束进程（M-07）。受保护进程在 sm-sys 侧拒绝（防御性纵深）；宿主侧再按 `expected_name`
 /// 复核 PID 当前进程身份，消弭 PID 复用竞态（TOCTOU）。
 #[tauri::command]
-pub fn end_process(pid: i64, expected_name: Option<String>) -> PlatformCall<ProcessTerminateResult> {
+pub fn end_process(
+    pid: i64,
+    expected_name: Option<String>,
+) -> PlatformCall<ProcessTerminateResult> {
     sm_app::collection::end_process(pid, expected_name)
 }
 

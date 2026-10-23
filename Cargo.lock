@@ -325,7 +325,7 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 
 [[package]]
 name = "sm-app"
-version = "1.8.197"
+version = "1.8.198"
 dependencies = [
  "serde",
  "serde_json",
@@ -335,7 +335,7 @@ dependencies = [
 
 [[package]]
 name = "sm-core"
-version = "1.8.197"
+version = "1.8.198"
 dependencies = [
  "serde",
  "serde_json",
@@ -344,7 +344,7 @@ dependencies = [
 
 [[package]]
 name = "sm-elevate"
-version = "1.8.197"
+version = "1.8.198"
 dependencies = [
  "getrandom 0.3.4",
  "serde",
@@ -353,7 +353,7 @@ dependencies = [
 
 [[package]]
 name = "sm-sys"
-version = "1.8.197"
+version = "1.8.198"
 dependencies = [
  "chrono",
  "sm-core",
