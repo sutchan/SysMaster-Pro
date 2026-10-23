@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue?logo=windows" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/Rust-重构进行中-dea584?logo=rust" alt="Rust Rewrite">
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri" alt="Tauri 2">
-  <img src="https://img.shields.io/badge/Version-v1.8.194-brightgreen" alt="Version">
+  <img src="https://img.shields.io/badge/Version-v1.8.195-brightgreen" alt="Version">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
   <img src="https://img.shields.io/badge/Status-Stable-blueviolet" alt="Status">
 </p>
@@ -109,7 +109,7 @@
 
 1. 从 [GitHub Releases](https://github.com/sutchan/SysMaster-Pro/releases) 下载最新版本
 2. 解压到任意目录
-3. 双击 `sysmaster_pro.exe` 运行
+3. 双击 `sysmaster-tauri.exe` 运行（需系统装有 WebView2 Runtime，Windows 11 默认自带）
 
 ### 构建（GitHub Actions）
 
@@ -117,8 +117,8 @@
 
 | 工作流 | 触发 | 作用 |
 |---|---|---|
-| `build.yml` | push `main`、PR → `main` | Rust(cargo fmt/clippy/build/test) + Tauri 宿主门禁 + 前端构建/校验 + 版本/大文件/工作流门禁 |
-| `release.yml` | push tag `v*.*.*` / 手动 | 校验 tag 与 `Cargo.toml` 版本一致后构建、打包 zip + SHA256、发布 **GitHub Release**（用户下载入口） |
+| `build.yml` | push `main`、PR → `main` | Rust(cargo fmt/clippy/build/test，含 `--all-features` native 测试) + Tauri 宿主门禁 + cargo-deny 依赖审计（根+宿主） + 版本一致性门禁 |
+| `release.yml` | push tag `v*.*.*` / 手动 | 校验 tag 与 `Cargo.toml` 版本一致后构建（`--features custom-protocol`）、打包 zip + SHA256、发布 **GitHub Release**（用户下载入口） |
 
 > 落地页 `site/` 部署主通道为 **EdgeOne Pages**；原 `pages.yml`（GitHub Pages 备用）已移除，部署不再经 GitHub Actions。
 
@@ -160,7 +160,7 @@ cd src-tauri && cargo tauri build
 | 本地存储 | JSON 文件（`serde`）+ Tauri store |
 | 系统交互 | windows-rs 原生调用（PowerShell 仅保留无法原生化者） |
 | 目标平台 | Windows 10/11 64 位 |
-| 持续集成 | GitHub Actions（cargo fmt/clippy/build/test + 前端构建/校验 + 版本/大文件/工作流门禁） |
+| 持续集成 | GitHub Actions（cargo fmt/clippy/build/test + Tauri 宿主门禁 + cargo-deny + 版本一致性门禁） |
 
 > 详细选型与迁移方案见 [docs/tasks.md §0](docs/tasks.md)。
 
@@ -255,7 +255,7 @@ A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删�
 ---
 
 **最后更新**: 2026-10-18
-**版本**: v1.8.194
+**版本**: v1.8.195
 **状态**: 稳定版
 **许可证**: MIT
 **界面语言**: 中文简体（文案内置于源码，暂无多语言切换）

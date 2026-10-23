@@ -1,10 +1,10 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.194（审查基准；与产品版本对齐）
+**文档版本**: 1.8.195（审查基准；与产品版本对齐）
 **更新日期**: 2026-10-23
-**最新轮次**: 第 41 轮（2026-10-23）· 综合代码审查/安全/规范/清理（详见 CHANGELOG v1.8.194）；v1.8.193 为 cargo fmt 格式修复与全仓库版本同步（详见 CHANGELOG）。历轮审查要点见下方 `> 🔴/⚠️` 速查块与 §4ter/§4bis/§4 专节。
+**最新轮次**: 第 42 轮（2026-10-23）· CI 工作流审查与修复（Release 链路两个 P0 + 版本门禁重接，详见 CHANGELOG v1.8.195）；第 41 轮为综合代码审查/安全/规范/清理（详见 CHANGELOG v1.8.194）。历轮审查要点见下方 `> 🔴/⚠️` 速查块与 §4ter/§4bis/§4 专节。
 **工具链现状（已厘清）**: 本机 Rust 工具链位于 `C:\Users\Admin\.cargo\bin`，此前第 22/28 轮「本机无工具链」系未显式定位该路径的误判（根因：仅查 `PATH`；Windows 大小写不敏感，`Admin`/`admin` 同一路径）。设 `PATH` 后 `cargo`/`rustc 1.99.0` 就位，全部门禁本机实跑通过（含 sm-sys `--features native`）；前端门禁（`tsc`/`eslint`/`vitest`/`vite build`）本机实测全绿（E: 为 FileSystem 盘，UNC 不可用为误判）。第 27 轮「推翻」结论已被第 28 轮推翻、第 30 轮最终厘清，勿再引用「本地全绿」作无 CI 依据。
-**项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；✅ **Rust 重构 M-01~M-24 代码 24/24 完成，编译验证已闭合**（第 30 轮本机实跑 `fmt/clippy/test` 全绿，含 native 路径；HEAD 已合入 `origin/main`，当前 v1.8.194）；技术栈 **Rust + Tauri 2**（React/TS 前端 `src/` 规划中、尚未落地，当前 Web 产物为静态落地页 `site/`）。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全部实跑通过；版本一致性 10/10 = v1.8.194（移除已删的 `package.json` 展示位）。
+**项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；✅ **Rust 重构 M-01~M-24 代码 24/24 完成，编译验证已闭合**（第 30 轮本机实跑 `fmt/clippy/test` 全绿，含 native 路径；HEAD 已合入 `origin/main`，当前 v1.8.195）；技术栈 **Rust + Tauri 2**（React/TS 前端 `src/` 规划中、尚未落地，当前 Web 产物为静态落地页 `site/`）。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全部实跑通过；版本一致性 10/10 = v1.8.195（移除已删的 `package.json` 展示位）。
 
 ## 📑 文档结构导航
 
@@ -17,6 +17,20 @@
 - **§3 关键功能验证清单（Flutter 时代，已归档）**
 - **§4ter 第 28 轮审查（v1.8.186，最新）** · **§4bis 第 22 轮审查（v1.8.178）** · **§4 第 11 轮审查（v1.8.168）** · **§5 第 10 轮审查（v1.8.166）** · **§6 第 8 轮审查（v1.8.163）** · **§7 第 7 轮审查（v1.8.162）** · **§8 第 4 轮审查（v1.8.159）**
 - ⚠️ **编号说明**：第 22 轮章节用 **`4bis`** 而非重排 §5~§11。原因是历史上「插入章节后重排编号」已连续 3 轮踩坑（第 8/10/11 轮），而重排会波及文内大量 `§4.1/§4.2` 交叉引用；**保持既有编号不动是更小的风险面**。后续新增轮次建议沿用 `Nbis` 约定。
+
+## 🆕 第 42 轮（2026-10-23）· CI 工作流审查与修复（v1.8.195，详见 CHANGELOG）
+
+> **本轮核心交付**（审查 `.github/workflows/` 构建 Windows 应用链路，联网核实 action 版本真实性）：
+> - **P0-1 Release 链路必断**：`release.yml` 打包步骤查找 `sysmaster_pro.exe`（Flutter 时代遗留名），而 `src-tauri/Cargo.toml` 包名为 `sysmaster-tauri` 且无 `[[bin]]` 覆盖 ⇒ 实际产物 `sysmaster-tauri.exe`，打包步骤必 `throw "未找到主程序"`、发布永远无法完成。已修正 exe 名。
+> - **P0-2 Release 产物白屏**：Tauri v2 中 `custom-protocol` feature 由 `tauri build` CLI 自动注入；裸 `cargo build --release` 不带它时 release 二进制 webview 回退加载 `devUrl`（`http://localhost:5173`），用户机器无 dev server ⇒ 白屏（tauri issue #85 同款症状）。已改为 `cargo build --release --features custom-protocol`。
+> - **P1 打包体积失控**：`Copy-Item target/release/* -Recurse` 把 `deps/`（GB 级依赖中间产物）、`build/`、`.fingerprint/`、`incremental/` 一并打进 zip，逼近 GitHub Release 单文件 2GB 上限；已改为仅拷 `*.exe` + `*.dll`。
+> - **CI 门禁缺口**：`scripts/check_version_consistency.mjs` 被重建后无任何 workflow 引用（v1.8.194 前清理时移除，仅剩"如需保留须改用 Rust/PowerShell 实现"注释）⇒ 版本漂移无 CI 拦截，与规范"提交前必跑"矛盾。已在 `build.yml` 重新接入 `node scripts/check_version_consistency.mjs`（windows-latest runner 自带 Node.js，零依赖可直接运行）。
+> - **联网核实排除的疑点**：`actions/checkout@v7`（v7.0.1，2026-07 最新）与 `cargo-deny 0.20.2`（2026-07-09 发布）均真实有效，非虚构版本。
+> - **README 同步**：`sysmaster_pro.exe` → `sysmaster-tauri.exe`（含 WebView2 Runtime 提示）、构建表格与技术栈表的 CI 描述对齐真实门禁。
+> - **既存 lock 漂移（本轮顺带修复）**：`src-tauri/Cargo.lock` 中 4 个 crate 停在 v1.8.193（v1.8.194 bump 时漏同步）⇒ `cargo build --locked` 必失败；已同步至 v1.8.195，本机 `cargo metadata --locked`（根+宿主）实测通过。
+> - 版本同步至 v1.8.195；版本一致性 10/10 通过。
+
+---
 
 ## 🆕 第 41 轮（2026-10-23）· 综合代码审查 / 安全 / 规范 / 清理（v1.8.194，详见 CHANGELOG）
 

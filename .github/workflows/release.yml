@@ -88,10 +88,16 @@ jobs:
       # ── Tauri 宿主构建（发布产物）────────────────────────────────────────
       # Flutter 构建已随 Dart 栈移除；现以 Tauri 宿主为发布产物。
       # 临时以 `cargo build --release` 产出可执行文件打包（Tauri bundle 待接入 M-24 收尾）。
+      #
+      # ⚠️ --features custom-protocol 必须显式开启：Tauri v2 中该 feature 由
+      # `tauri build` CLI 自动注入，裸 `cargo build --release` 不带它时，
+      # release 二进制的 webview 仍回退加载 devUrl（http://localhost:5173），
+      # 用户机器上无 dev server ⇒ 窗口白屏（tauri issue #85 同款症状）。
+      # 开启后 release 走 frontendDist（../site 已由 tauri-build 嵌入）自包含加载。
       - name: Build Tauri host (release)
         shell: pwsh
         working-directory: src-tauri
-        run: cargo build --release
+        run: cargo build --release --features custom-protocol
 
       - name: Package artifact & checksum
         id: package
@@ -100,7 +106,10 @@ jobs:
           APP_VERSION: ${{ steps.version.outputs.version }}
         run: |
           $src = 'src-tauri\target\release'
-          $exe = Join-Path $src 'sysmaster_pro.exe'
+          # 产物 exe 名 = src-tauri/Cargo.toml [package].name（无 [[bin]] 覆盖）⇒ sysmaster-tauri.exe。
+          # 历史遗留的 sysmaster_pro.exe 为 Flutter 时代产物名，迁移 Rust 后未同步，
+          # 曾致本步骤必 throw「未找到主程序」、发布链路彻底中断。
+          $exe = Join-Path $src 'sysmaster-tauri.exe'
           if (-not (Test-Path $exe)) { throw "未找到主程序 $exe，构建产物不完整。" }
 
           $dist = 'build\dist'
@@ -108,7 +117,11 @@ jobs:
           New-Item -ItemType Directory -Path $dist -Force | Out-Null
           if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
-          Copy-Item -Path (Join-Path $src '*') -Destination $stage -Recurse -Force
+          # 仅拷可执行文件与运行时依赖 dll：整目录 Copy-Item '*' -Recurse 会把
+          # deps/（依赖 rlib/exe 中间产物，可达 GB 级）、build/、.fingerprint/、
+          # incremental/ 一并打进 zip，逼近 GitHub Release 单文件 2GB 上限。
+          # MSVC 产物为静态运行时，通常仅有 exe；保留 dll 规则兜底未来动态依赖。
+          Get-ChildItem -Path $src -File | Where-Object { $_.Extension -in '.exe', '.dll' } | Copy-Item -Destination $stage -Force
           # 剔除调试符号（*.pdb 体积大且终端用户无需），缩小发布产物。
           Get-ChildItem $stage -Recurse -Filter *.pdb -ErrorAction SilentlyContinue | Remove-Item -Force
 

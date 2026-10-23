@@ -144,8 +144,19 @@ jobs:
         run: cargo-deny check
 
       # ------------------------------------------------------------------
-      # 前端门禁（Node）已随根 npm 工程删除而移除：仓库前端已无 npm 工程
+      # 版本一致性门禁（v1.8.195 重新接入）
+      #
+      # 本步骤在 v1.8.194 前的清理中曾被移除（仅剩"如需保留须改用
+      # Rust/PowerShell 实现"的注释），导致权威版本漂移无 CI 拦截。
+      # windows-latest runner 自带 Node.js，mjs 脚本零依赖可直接运行，
+      # 无需重写为 Rust/PowerShell；校验 Cargo.toml / src-tauri/Cargo.toml /
+      # README / CHANGELOG / prototype / site / tauri.conf.json 共 10 个展示位。
+      # ------------------------------------------------------------------
+      - name: Version consistency check
+        run: node scripts/check_version_consistency.mjs
+
+      # ------------------------------------------------------------------
+      # 前端门禁（Node 工程）已随根 npm 工程删除而移除：仓库前端已无 npm 工程
       # （src/React 已迁为 Rust + 纯 HTML 落地页 site/），CI 不再跑
-      # tsc / eslint / vitest 与 node scripts/*.mjs 护栏。
-      # 版本一致性 / 大文件（200 行）门禁如需保留，须改用 Rust/PowerShell 实现。
+      # tsc / eslint / vitest。node 仅用于上方版本一致性门禁脚本。
       # ------------------------------------------------------------------

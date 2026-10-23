@@ -4,6 +4,22 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.195] - 2026-10-23
+
+### fix
+- **修复 Release 工作流 exe 名错配（发布链路必断）**：`release.yml` 打包步骤查找 `sysmaster_pro.exe`（Flutter 时代遗留名），而 `src-tauri/Cargo.toml` 包名为 `sysmaster-tauri` 且无 `[[bin]]` 覆盖，实际产物为 `sysmaster-tauri.exe` ⇒ 打包步骤必 `throw "未找到主程序"`、发布永远无法完成。改为 `sysmaster-tauri.exe`。
+- **修复 Release 产物白屏（Tauri v2 custom-protocol）**：裸 `cargo build --release` 未启用 `custom-protocol` feature 时，release 二进制的 webview 回退加载 `devUrl`（`http://localhost:5173`），用户机器无 dev server ⇒ 窗口白屏（tauri issue #85 同款症状）。改为 `cargo build --release --features custom-protocol`，release 走 `frontendDist`（`../site`）嵌入自包含加载。
+
+### perf
+- **Release 打包剔除 GB 级构建中间产物**：`Copy-Item target/release/* -Recurse` 会把 `deps/`（依赖 rlib/exe 中间产物，可达 GB 级）、`build/`、`.fingerprint/`、`incremental/` 一并打进 zip，逼近 GitHub Release 单文件 2GB 上限；改为仅拷 `*.exe` + `*.dll`。
+
+### ci
+- **重新接入版本一致性门禁**：`scripts/check_version_consistency.mjs` 在 v1.8.194 前的清理中被移除引用（CI 不再拦截版本漂移，与规范"提交前必跑"矛盾）。`build.yml` 新增 `node scripts/check_version_consistency.mjs` 步骤（windows-latest runner 自带 Node.js，零依赖可直接运行），覆盖 Cargo.toml / src-tauri/Cargo.toml / README / CHANGELOG / prototype / site / tauri.conf.json 共 10 个展示位。
+- **修复 `src-tauri/Cargo.lock` 版本漂移致 `--locked` 构建失败**：v1.8.194 bump 时漏同步宿主 lock（4 个 crate 停在 1.8.193），`cargo build --locked`（build.yml Tauri 宿主门禁与 release 构建）会报 lock 需更新而失败；已同步 sm-app/sm-core/sm-sys/sysmaster-tauri 至 1.8.195，本机 `cargo metadata --locked`（根+宿主）实测通过。
+
+### chore
+- 版本同步至 v1.8.195。
+
 ## [1.8.194] - 2026-10-23
 
 ### fix
