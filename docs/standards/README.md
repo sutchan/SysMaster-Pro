@@ -1,9 +1,9 @@
 # SysMaster-Pro 规范文档总览（Standards Index）
 
-**文档版本**: 1.8.194
+**文档版本**: 1.8.197
 **更新日期**: 2026-10-23
 **作者**: Sut
-**对应应用版本**: 1.8.194
+**对应应用版本**: 1.8.197
 
 > **🟢 Rust 重构（2026-10-15 启动）**：项目已全面转用 **Rust + Tauri 2**（crates workspace + `src-tauri` 宿主）；React/TS 前端 `src/` 规划中、尚未落地，当前 Web 产物为零依赖静态落地页 `site/`。本文对 Flutter/Dart 主线部分已转为历史归档（仅供回溯），现行权威源与版本门禁见 §3.1。
 
@@ -71,7 +71,7 @@
 ## 3. 文档维护总流程（所有规范通用）
 
 ### 3.1 版本字段约定
-- **唯一权威源**：`Cargo.toml` 的 `[workspace.package].version` 字段（当前 **1.8.194**），`src-tauri/Cargo.toml` 同步。
+- **唯一权威源**：`Cargo.toml` 的 `[workspace.package].version` 字段（当前 **1.8.197**），`src-tauri/Cargo.toml` 同步。
 - 每个规范文档头部四字段须与权威源一致：修改文档时，`**文档版本**` 与 `**对应应用版本**` 同步为权威源当前值，`**更新日期**` 改为当天。
 - 全仓展示位一致性由 `scripts/check_version_consistency.mjs` 校验（覆盖 `Cargo.toml` / `src-tauri/Cargo.toml` / `README.md` 徽章+页脚 / `CHANGELOG.md` / `prototype` 的 `js`+`html`+`wireframes` / `site/index.html`+`site/app.js` / `src-tauri/tauri.conf.json` 共 **10** 项）。**提交前必跑**。
 
@@ -79,7 +79,7 @@
 1. **改代码影响规范**：代码重构/新增模块/约定变更后，定位受影响的规范文件，更新其正文与版本头。
 2. **新增文档**：置于对应子目录，补四字段头，并在 `INDEX.md` 对应小节与本文档 §1 表格登记。
 3. **不拆分文档**：`.md` 文档无论多长**不拆分**（仅代码文件 >200 行需按职责拆分）；超长文档保持完整。
-4. **`site/app.js` 200 行规则例外（明确豁免）**：该文件为**零依赖静态落地页脚本**（当前 307 行），拆成 ES Module 会破坏 `file://` 本地预览或被迫引入打包器，违背「零依赖」设计；故作为单文件自包含脚本的明确例外**不拆分**。其余 Rust 源码（`crates/`、`src-tauri/`）均已 ≤199 行合规。
+4. **`site/` 零依赖落地页不拆分（明确豁免）**：`site/app.js`（当前 308 行）与 `site/index.html`（当前 301 行）同属**零依赖静态落地页**——前者为自包含脚本，拆成 ES Module 会破坏 `file://` 本地预览或被迫引入打包器；后者为纯 HTML 标记（非「应用源码」、无构建器可模块化），二者拆分均无收益且违背「零依赖」设计，故作为明确例外**不拆分**。其余 Rust 源码（`crates/`、`src-tauri/`）均已 ≤199 行合规。
 5. **改动登记**：规范文档变更同步记录于 `docs/docs-changelog.md`，重大架构变更同步 `docs/ROADMAP.md`。
 
 ### 3.3 跨文档去重原则

@@ -1,14 +1,14 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.196（审查基准；与产品版本对齐）
+**文档版本**: 1.8.197（审查基准；与产品版本对齐）
 **更新日期**: 2026-10-23
-**最新轮次**: 第 42 轮（2026-10-23）· CI 工作流审查与修复（v1.8.196，详见顶部 🆕 块与 CHANGELOG）；上一轮第 41 轮为综合代码审查/安全/规范/清理（v1.8.194）。历轮要点见 §4~§11 专节与下方 `> 🔴/⚠️` 速查块。
+**最新轮次**: 第 43 轮（2026-10-23）· 综合代码审查 / 200 行拆分合规（v1.8.197，详见顶部 🆕 块与 CHANGELOG）；上一轮第 42 轮为 CI 工作流审查与修复（v1.8.195），第 41 轮为综合代码审查/安全/规范/清理（v1.8.194）。历轮要点见 §4~§11 专节与下方 `> 🔴/⚠️` 速查块。
 **工具链现状（已厘清）**: 本机 Rust 工具链位于 `C:\Users\Admin\.cargo\bin`，MSRV 1.99（`rust-toolchain.toml`）；`cargo`/`rustc 1.99.0` 就位，全部门禁本机实跑通过（含 sm-sys `--features native`）。第 22/28 轮「本机无工具链」系未显式定位该路径的误判（第 30 轮已厘清），勿再引用旧结论作无 CI 依据。
-**项目状态**: ✅ **Flutter 时代任务（24/24）+ Rust 重构 M-01~M-24（24/24）均完成**，编译验证闭合（HEAD 已合 `origin/main`，当前 v1.8.196）；技术栈 **Rust + Tauri 2**（React/TS 前端 `src/` 规划中、尚未落地，当前 Web 产物为零依赖静态落地页 `site/`）。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全实跑通过；版本一致性 10/10 = v1.8.196。
+**项目状态**: ✅ **Flutter 时代任务（24/24）+ Rust 重构 M-01~M-24（24/24）均完成**，编译验证闭合（HEAD 已合 `origin/main`，当前 v1.8.197）；技术栈 **Rust + Tauri 2**（React/TS 前端 `src/` 规划中、尚未落地，当前 Web 产物为零依赖静态落地页 `site/`）。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全实跑通过；版本一致性 10/10 = v1.8.197。
 
 ## 📑 文档结构导航
 
-> 当前状态见顶部五行；历轮审查专节见 §4~§11（**第 4/7/8/10/11 轮为 Flutter 时代详述，已归档**；§4ter/§4bis/§4 与 🆕 第 41/42 轮为 Rust 时代），完整报告见 `docs/code_review/code-review-*.md`。
+> 当前状态见顶部五行；历轮审查专节见 §4~§11（**第 4/7/8/10/11 轮为 Flutter 时代详述，已归档**；§4ter/§4bis/§4 与 🆕 第 41/42/43 轮为 Rust 时代），完整报告见 `docs/code_review/code-review-*.md`。
 
 - **顶部滚动日志**：文档状态 + 历轮审查「头号发现」摘要（R-04~R-11，见下方 `> 🔴/⚠️` 块）
 - **§0 Rust 重构任务拆分（M-01~M-24）**：决策 / 架构 / 原则 / 任务清单 / 里程碑 / 与既有任务关系
@@ -33,7 +33,18 @@
 
 ---
 
-## 🆕 第 42 轮（2026-10-23）· CI 工作流审查与修复（v1.8.196，详见 CHANGELOG）
+## 🆕 第 43 轮（2026-10-23）· 综合代码审查 / 200 行拆分合规（v1.8.197，详见 CHANGELOG）
+
+> **本轮核心交付**：
+> - **200 行拆分合规**：`crates/sm-sys/src/cleanup.rs`（209 行，违反规范）按职责拆为 `cleanup.rs`（公开入口 `clean_junk`/`trim_memory`）+ `cleanup/junk.rs`（垃圾清理原生实现）+ `cleanup/trim.rs`（内存整理原生实现）；`lib.rs` 的 `pub use cleanup::{clean_junk, trim_memory}` 与 crate 级调用方（`sm-app`/`sm-core`/`maintenance_probe`）完全不变，行为一致；`cargo fmt` / `clippy --all-features`（`-D warnings`）/ `test --all-features` 全绿（含 native）。
+> - **clippy 新 lint 修复（rustc 1.99）**：`cleanup/junk.rs` 的 `read_dir(&dir)`（`dir` 已为 `&Path`）触发 `needless_borrows`（`-D warnings` 阻断），改为 `read_dir(dir)`。
+> - **原型 / 规范对齐复查**：`prototype.html` 15 屏语义 ID（`data-testid="screen:X"`）已统一；`site/index.html`（301 行）补入 200 行拆分例外（与 `site/app.js` 同属零依赖静态落地页，`standards/README` §3 同步）。
+> - **Rust 既有修复复核**：第 41 轮 7 项 bug/安全修复 + 第 42 轮 CI 修复经编译/门禁复核无回归。
+> - 版本同步至 v1.8.197；版本一致性 10/10 通过。
+
+---
+
+## 🆕 第 42 轮（2026-10-23）· CI 工作流审查与修复（v1.8.195，详见 CHANGELOG）
 
 > **本轮核心交付**（审查 `.github/workflows/` 构建 Windows 应用链路，联网核实 action 版本真实性）：
 > - **P0-1 Release 链路必断**：`release.yml` 打包步骤查找 `sysmaster_pro.exe`（Flutter 时代遗留名），而 `src-tauri/Cargo.toml` 包名为 `sysmaster-tauri` 且无 `[[bin]]` 覆盖 ⇒ 实际产物 `sysmaster-tauri.exe`，打包步骤必 `throw "未找到主程序"`、发布永远无法完成。已修正 exe 名。
@@ -42,8 +53,8 @@
 > - **CI 门禁缺口**：`scripts/check_version_consistency.mjs` 被重建后无任何 workflow 引用（v1.8.194 前清理时移除，仅剩"如需保留须改用 Rust/PowerShell 实现"注释）⇒ 版本漂移无 CI 拦截，与规范"提交前必跑"矛盾。已在 `build.yml` 重新接入 `node scripts/check_version_consistency.mjs`（windows-latest runner 自带 Node.js，零依赖可直接运行）。
 > - **联网核实排除的疑点**：`actions/checkout@v7`（v7.0.1，2026-07 最新）与 `cargo-deny 0.20.2`（2026-07-09 发布）均真实有效，非虚构版本。
 > - **README 同步**：`sysmaster_pro.exe` → `sysmaster-tauri.exe`（含 WebView2 Runtime 提示）、构建表格与技术栈表的 CI 描述对齐真实门禁。
-> - **既存 lock 漂移（本轮顺带修复）**：`src-tauri/Cargo.lock` 中 4 个 crate 停在 v1.8.193（v1.8.194 bump 时漏同步）⇒ `cargo build --locked` 必失败；已同步至 v1.8.196，本机 `cargo metadata --locked`（根+宿主）实测通过。
-> - 版本同步至 v1.8.196；版本一致性 10/10 通过。
+> - **既存 lock 漂移（本轮顺带修复）**：`src-tauri/Cargo.lock` 中 4 个 crate 停在 v1.8.193（v1.8.194 bump 时漏同步）⇒ `cargo build --locked` 必失败；已同步至 v1.8.195，本机 `cargo metadata --locked`（根+宿主）实测通过。
+> - 版本同步至 v1.8.195；版本一致性 10/10 通过。
 
 ---
 
@@ -83,7 +94,7 @@
 
 | 轮次 / 日期 | 版本 | 头号发现（一句话） | 详述 |
 |------|------|------|------|
-| 第 42 轮 · 2026-10-23 | v1.8.196 | Release 链路两 P0（exe 名错配致发布必断 / 缺 custom-protocol 致白屏）+ lock 漂移 + 版本门禁重接 | 顶部 🆕 块 |
+| 第 42 轮 · 2026-10-23 | v1.8.195 | Release 链路两 P0（exe 名错配致发布必断 / 缺 custom-protocol 致白屏）+ lock 漂移 + 版本门禁重接 | 顶部 🆕 块 |
 | 第 41 轮 · 2026-10-23 | v1.8.194 | Rust 6 项 bug + 自启路径遍历安全 + 语义 ID 规范 + 目录清理 + 版本门禁恢复 | 顶部 🆕 块 |
 | 第 38 轮 · 2026-10-21 | v1.8.191 | CI 修复与收尾核验（详见 git log `2118df29`） | git log |
 | 第 30 轮 · 2026-10-21 | v1.8.19x | 工具链误判最终厘清 + M-24 收尾完成（「本机无工具链」旧结论作废，见文件头） | 文件头 |

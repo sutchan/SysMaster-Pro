@@ -4,6 +4,20 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.197] - 2026-10-23
+
+### refactor
+- **拆分 `cleanup.rs`（209 行，违反 200 行规则）**：按职责拆为 `cleanup.rs`（公开入口 `clean_junk`/`trim_memory`，委派逻辑不变）+ `cleanup/junk.rs`（垃圾清理原生实现）+ `cleanup/trim.rs`（内存整理原生实现）；`lib.rs` 的 `pub use cleanup::{clean_junk, trim_memory}` 与 crate 级调用方（`sm-app`/`sm-core`/`maintenance_probe`）完全不变，行为一致。`cargo fmt` / `clippy --all-features` / `test --all-features` 全绿（含 native）。
+
+### fix
+- **clippy 新 lint 修复（rustc 1.99）**：`cleanup/junk.rs` 的 `std::fs::read_dir(&dir)` 中 `dir` 已是 `&Path`，多余借用触发 `needless_borrows_for_generic_args`（`-D warnings` 阻断），改为 `read_dir(dir)`。
+
+### docs
+- **规范对齐**：`standards/README.md` §3.1 与文档头同步至 v1.8.197；将 `site/index.html`（301 行，纯 HTML 标记、非「应用源码」、零依赖落地页一部分）明确纳入 200 行拆分例外（与 `site/app.js` 同属零依赖静态落地页，拆分无收益且违背「零依赖」设计）。
+
+### chore
+- 版本同步至 v1.8.197。
+
 ## [1.8.196] - 2026-10-23
 
 ### docs
