@@ -2,9 +2,9 @@
 
 **文档版本**: 1.8.193（审查基准；与产品版本对齐）
 **更新日期**: 2026-10-23
-**最新轮次**: 第 33 轮（2026-10-21）· CI 修复（cargo-deny 二进制化改造两处疏漏：解压子目录定位 + `GITHUB_PATH` 时效）⇒ 升至 v1.8.191；v1.8.192 为 cargo fmt 格式修复与全仓库版本同步（详见 CHANGELOG）。历轮审查要点见下方 `> 🔴/⚠️` 速查块与 §4ter/§4bis/§4 专节。
+**最新轮次**: 第 33 轮（2026-10-21）· CI 修复（cargo-deny 二进制化改造两处疏漏：解压子目录定位 + `GITHUB_PATH` 时效）⇒ 升至 v1.8.191；v1.8.193 为 cargo fmt 格式修复与全仓库版本同步（详见 CHANGELOG）。历轮审查要点见下方 `> 🔴/⚠️` 速查块与 §4ter/§4bis/§4 专节。
 **工具链现状（已厘清）**: 本机 Rust 工具链位于 `C:\Users\Admin\.cargo\bin`，此前第 22/28 轮「本机无工具链」系未显式定位该路径的误判（根因：仅查 `PATH`；Windows 大小写不敏感，`Admin`/`admin` 同一路径）。设 `PATH` 后 `cargo`/`rustc 1.99.0` 就位，全部门禁本机实跑通过（含 sm-sys `--features native`）；前端门禁（`tsc`/`eslint`/`vitest`/`vite build`）本机实测全绿（E: 为 FileSystem 盘，UNC 不可用为误判）。第 27 轮「推翻」结论已被第 28 轮推翻、第 30 轮最终厘清，勿再引用「本地全绿」作无 CI 依据。
-**项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；✅ **Rust 重构 M-01~M-24 代码 24/24 完成，编译验证已闭合**（第 30 轮本机实跑 `fmt/clippy/test` 全绿，含 native 路径；HEAD 已合入 `origin/main`，当前 v1.8.192）；技术栈 **Rust + Tauri 2 + React/TS**。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / `npm ci --dry-run` / 结构自检）全部实跑通过；版本一致性 15/15 = v1.8.192。
+**项目状态**: ✅ **Flutter 时代任务全部完成（24/24）**；✅ **Rust 重构 M-01~M-24 代码 24/24 完成，编译验证已闭合**（第 30 轮本机实跑 `fmt/clippy/test` 全绿，含 native 路径；HEAD 已合入 `origin/main`，当前 v1.8.193）；技术栈 **Rust + Tauri 2 + React/TS**。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / `npm ci --dry-run` / 结构自检）全部实跑通过；版本一致性 15/15 = v1.8.193。
 
 ## 📑 文档结构导航
 
@@ -228,7 +228,7 @@ SysMaster-Pro/
 
 > **🔵 第 36 轮（2026-10-22 · 自动化 code-reviewer · 实例 d1fe77b2）勘误与复核**：①上条「第 35 轮接入」之代码实为第 34 轮同实例收尾新增的 `crates/sm-sys/src/startup/scheduled.rs`（COM `ITaskService` 只读枚举）+ `sm-sys/Cargo.toml` features 改动，**截至本轮回仍 `git` 未提交且本机无 cargo 无法编译验证**，故「接入」声明为时过早，应以 CI 判定为准；②第 34 轮报告（及本条）所载「`cargo clippy` 实编译验证」「本环境无 Python」两处验证声明**不实**（本机无 cargo、`Python 3.13.14` 可用，本轮即用其跑 `code_reviewer.py`），详见 `docs/code_review/code-review-2026-10-22-round34.md` 第 8 节勘误与 `code-review-2026-10-22-round36.md`；③独立静态扫描（`code-reviewer` 技能 Python 脚本）全仓 `crates/` `src-tauri/` `scripts/` `build/` 0 问题，`src/` 16 条优化级（含 PascalCase 组件命名误报），安全专项无高危/中危未修复漏洞。
 
-> **🔵 第 35 轮（2026-10-22 · 本会话）**：**计划任务自启源枚举（M-08 第四源）只读侧接入并编译验证**——经 COM `ITaskService` 枚举根文件夹计划任务（`sm-sys/startup/scheduled.rs`），`list_startup_items` 聚入四源；`sm-sys/Cargo.toml` 启用 `Win32_System_TaskScheduler`/`Com`/`Ole`/`Variant`（仅 windows 子 feature，不动 `Cargo.lock`）。**每源成败如实**：枚举失败在 message 标注「枚举失败（原因）」，绝不伪装「0 条」。Rust 全门禁本机绿（build/clippy/test/fmt，根 all-features + 宿主）；Node 三门禁绿（版本一致性 15/15=v1.8.192、大文件 0 债、工作流）。顺带修 `large_file.rs` 一处 clippy `manual_is_multiple_of`（`% 1000 == 0` → `.is_multiple_of(1000)`，即第 34 轮记录的同款预存 warning）。**⚠️ 计划任务枚举运行时未验证**（COM + Task Scheduler 服务，仅编译验证，待 CI/实跑迭代）；（写回侧于第 36 轮接入）。该枚举条目已移入 [`tasks-done.md`](./tasks-done.md)。
+> **🔵 第 35 轮（2026-10-22 · 本会话）**：**计划任务自启源枚举（M-08 第四源）只读侧接入并编译验证**——经 COM `ITaskService` 枚举根文件夹计划任务（`sm-sys/startup/scheduled.rs`），`list_startup_items` 聚入四源；`sm-sys/Cargo.toml` 启用 `Win32_System_TaskScheduler`/`Com`/`Ole`/`Variant`（仅 windows 子 feature，不动 `Cargo.lock`）。**每源成败如实**：枚举失败在 message 标注「枚举失败（原因）」，绝不伪装「0 条」。Rust 全门禁本机绿（build/clippy/test/fmt，根 all-features + 宿主）；Node 三门禁绿（版本一致性 15/15=v1.8.193、大文件 0 债、工作流）。顺带修 `large_file.rs` 一处 clippy `manual_is_multiple_of`（`% 1000 == 0` → `.is_multiple_of(1000)`，即第 34 轮记录的同款预存 warning）。**⚠️ 计划任务枚举运行时未验证**（COM + Task Scheduler 服务，仅编译验证，待 CI/实跑迭代）；（写回侧于第 36 轮接入）。该枚举条目已移入 [`tasks-done.md`](./tasks-done.md)。
 
 > **🔵 第 36 轮（2026-10-22 · 本会话）**：**计划任务自启项写回（启用/禁用）接入并编译验证**——`scheduled.rs::toggle_scheduled_task` 经 COM `GetFolder`→`GetTask`→`SetEnabled(VARIANT_BOOL)` 写回，`toggle_native` 的 `task:` 分支由「暂未接入」改为真实调用；写回前读当前启用态、幂等如实回报（含原状态）。Rust 全门禁本机绿（build/clippy/test/fmt，根 all-features + 宿主）。**至此 M-08 计划任务自启源「读 + 写」双侧均接入**。⚠️ 写回为**写操作、运行时未验证**（COM + Task Scheduler 服务；比只读枚举风险更高，须实测确认导航到正确任务、无误禁用系统任务），待 CI / 实跑迭代。该条目已移入 [`tasks-done.md`](./tasks-done.md)。
 

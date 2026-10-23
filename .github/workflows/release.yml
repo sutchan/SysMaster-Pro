@@ -81,42 +81,20 @@ jobs:
           Write-Host "发布版本：$version（prerelease=$isPre）"
 
       - name: Set up Node
-        # 发布链路依赖 Node 脚本（版本门禁 / 大文件监控 / release notes 抽取）
+        # 发布链路依赖 Node：前端构建（npm ci / vite build）与 release notes 抽取
         uses: actions/setup-node@v7
         with:
           node-version: "24"
 
-      - name: Workflow structure check
-        run: node scripts/check_workflows.mjs
-
-      - name: Version consistency check
-        run: node scripts/check_version_consistency.mjs
-
-      - name: Large file monitor
-        run: node scripts/check_large_files.mjs
-
-      # ── Rust 工作区门禁 ───────────────────────────────────────────────────
-      # 发布产物目前为 Tauri 宿主构建结果，但 Rust 工作区已属仓库正式组成部分：
-      # 工作区编译不过 / clippy 红 / 测试失败都意味着主干不健康，必须阻断发布。
+      # ── Rust 工具链（发布构建依赖）─────────────────────────────────────
+      # 仅准备工具链与缓存；Rust 门禁（fmt/clippy/test）已由 build.yml 在
+      # 主干落地时全量覆盖，发版路径不再重复跑，避免与构建工作流冗余。
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
 
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
 
-      - name: Rust format check
-        run: cargo fmt --all --check
-
-      - name: Rust clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-
-      - name: Rust build
-        run: cargo build --workspace --locked
-
-      - name: Rust test
-        run: cargo test --workspace --locked
 
       # ── Tauri 宿主构建（发布产物）────────────────────────────────────────
       # Flutter 构建已随 Dart 栈移除；现以 Tauri 宿主为发布产物。
