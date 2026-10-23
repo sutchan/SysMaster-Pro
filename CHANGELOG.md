@@ -4,6 +4,27 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.194] - 2026-10-23
+
+### fix
+- **修复 `network.rs` 采样切片越界必崩**：`&table.table[..dwNumEntries]` 对 `MIB_IFTABLE`（柔性数组成员）在接口数 > 1 时越界 panic；改以 `std::slice::from_raw_parts(table.table.as_ptr(), dwNumEntries)` 按实际接口数重建切片（对齐 `connections_native.rs`）。
+- **修复 `cleanup.rs` 误删整个 Temp 目录**：软删逻辑把 `%TEMP%` 根目录整体移入回收站（破坏系统临时目录）；改为逐个移动目录内条目。
+- **修复 `scheduled.rs` 计划任务 off-by-one**：COM `IRegisteredTaskCollection` 为 1-based，`0..count` 静默丢弃最后一个任务，改为 `1..=count`。
+- **修复 `large_file.rs` / `cleanup.rs` 递归跟随 junction 无限递归**：目录遍历用 `is_dir()` 会跟随 Windows 自指 junction（如 `AppData\Local\Application Data`），导致栈溢出/OOM；改以 `file_type()`（不跟随链接）跳过符号链接/重解析点。
+- **修复 `ident.rs` GPU 读取**：硬编码 `ControlSet001` 在活动控制集为 002 等机器上读不到 GPU；改为枚举所有 `ControlSet00N` 查询。
+- **修复 `maintenance/mod.rs` 单位口径**：清理字节→GB 由十进制 `1e9` 改为二进制 `1024³`，与全应用一致（同步修正单元测试断言）。
+
+### security
+- **`startup/mod.rs` 自启项开关加路径遍历校验**：`toggle_native` 边界拒绝 `..` / `\` / `/` / `:`（`task:` 仅拒 `..`），堵住 sm-elevate 接线后潜在越权写/删（对齐 `sm-elevate` validate 的 SEC 铁律）。
+
+### refactor
+- **原型语义 ID 统一**：`prototype.html` 15 个屏幕 `data-id="screen-X"` 改为 `data-testid="screen:X"`（保留 `id` 作锚点，去掉冗余），导航维持可工作的裸名+拼前缀逻辑。
+- **README 一致性**：修正前端 `src/` 未落地（实际为 Rust 重写主线 + 静态落地页 `site/`）、CI 门禁（去掉不存在的 tsc/eslint/vitest 字面）、移除已删的 `pages.yml` 行。
+
+### chore
+- **重建 `scripts/check_version_consistency.mjs`**：该 CI 版本门禁脚本被误删（`build.yml`/`release.yml` 仍引用 → CI 会断），按当前「零依赖落地页、无根 npm 工程」现状重建（移除已不存在的 `package.json` 展示位，核对 10 个展示位）。
+- 版本同步至 v1.8.194。
+
 ## [1.8.193] - 2026-10-22
 
 ### fix

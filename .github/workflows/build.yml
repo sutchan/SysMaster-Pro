@@ -27,22 +27,22 @@ permissions:
 # ============================================================================
 # 单栈门禁（Flutter/Dart 栈移除后 · M-24）
 #
-# 仓库已完成从 Flutter/Dart 到 Rust(crates) + Tauri 2(src-tauri) + React/TS(src)
-# 的迁移：lib/、test/、windows/、web/、pubspec.yaml、analysis_options.yaml 等
-# Dart 栈已删除，CI 不再依赖 Flutter 工具链。
+# 仓库已完成从 Flutter/Dart 到 Rust(crates) + Tauri 2(src-tauri) 的迁移，
+# 并进一步移除根 npm 工程（package.json / src React 前端 / node_modules 等）：
+# Dart 栈与 Node 前端栈均已删除，CI 不再依赖 Flutter / Node 工具链。
+# 前端现为纯 HTML 静态落地页 site/（由 tauri.conf.json frontendDist=../site 嵌入）。
 #
 # 现按一套 job 覆盖全部门禁：
 #   - Rust 工作区门禁（fmt / clippy / build / test / cargo-deny 依赖审计）
 #   - Tauri 宿主门禁（src-tauri 独立 workspace）
-#   - 前端门禁（Node 脚本 / tsc / eslint / vitest）
 # ============================================================================
 
 jobs:
   rust:
-    name: Rust + frontend gates
+    name: Rust gates
     runs-on: windows-latest
     # 单 job 串联：根+宿主两套 Rust 门禁（默认 + --all-features 两轮 test）、
-    # cargo-deny 根+宿主、npm ci + 前端三门禁、3 个 node 护栏。
+    # cargo-deny 根+宿主。
     # windows-latest 冷缓存下 windows-rs 编译慢，35 分钟留足余量。
     timeout-minutes: 35
 
@@ -144,38 +144,8 @@ jobs:
         run: cargo-deny check
 
       # ------------------------------------------------------------------
-      # 前端门禁（v1.8.168 新增 · 第 11 轮审查 C-5）
-      # M-03 落地了 src/ 与 package.json，此前没有任何 CI 步骤跑过它们。
+      # 前端门禁（Node）已随根 npm 工程删除而移除：仓库前端已无 npm 工程
+      # （src/React 已迁为 Rust + 纯 HTML 落地页 site/），CI 不再跑
+      # tsc / eslint / vitest 与 node scripts/*.mjs 护栏。
+      # 版本一致性 / 大文件（200 行）门禁如需保留，须改用 Rust/PowerShell 实现。
       # ------------------------------------------------------------------
-      - name: Set up Node (frontend gates)
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: npm
-
-      - name: Install frontend dependencies
-        run: npm ci
-
-      - name: Frontend typecheck
-        run: npm run typecheck
-
-      - name: Frontend lint
-        run: npm run lint
-
-      - name: Frontend tests
-        run: npm run test
-
-      # ------------------------------------------------------------------
-      # Node 脚本门禁（仓库统一护栏）
-      # 原在 flutter job 中运行，Flutter 栈移除后并入本 job。
-      # ------------------------------------------------------------------
-      - name: Workflow structure check
-        run: node scripts/check_workflows.mjs
-
-      - name: Version consistency check
-        # 权威源为 Cargo.toml [workspace.package].version（pubspec.yaml 已随 Dart 栈删除）
-        run: node scripts/check_version_consistency.mjs
-
-      - name: Large file monitor
-        # 单文件 200 行阈值监控（项目规则：代码文件 >200 行须按职责拆分）
-        run: node scripts/check_large_files.mjs

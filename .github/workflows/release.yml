@@ -67,24 +67,13 @@ jobs:
           if ($cargoVer -ne $version) {
             throw "标签 $version 与 Cargo.toml 的 $cargoVer 不一致。请先 bump 版本并提交，再打 tag。"
           }
-          # 前端包版本（package.json）应与权威源对齐，否则门禁脚本会单独捕获；
-          # 此处再断言一次，避免门禁脚本被改动时静默放过。
-          $pm = [regex]::Match((Get-Content package.json -Raw), '(?m)"version":\s*"([^"]+)"')
-          if ($pm.Success -and $pm.Groups[1].Value -ne $cargoVer) {
-            throw "package.json 版本 $($pm.Groups[1].Value) 与 Cargo.toml 的 $cargoVer 不一致。"
-          }
-          Write-Host "版本权威一致：Cargo.toml = package.json = $cargoVer"
+          # 权威源现仅 Cargo.toml（package.json 已随根 npm 工程删除）。
+          Write-Host "版本权威一致：Cargo.toml = $cargoVer"
           $isPre = $version.Contains('-')
           "version=$version" >> $env:GITHUB_OUTPUT
           "tag=v$version" >> $env:GITHUB_OUTPUT
           "prerelease=$($isPre.ToString().ToLower())" >> $env:GITHUB_OUTPUT
           Write-Host "发布版本：$version（prerelease=$isPre）"
-
-      - name: Set up Node
-        # 发布链路依赖 Node：前端构建（npm ci / vite build）与 release notes 抽取
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
 
       # ── Rust 工具链（发布构建依赖）─────────────────────────────────────
       # 仅准备工具链与缓存；Rust 门禁（fmt/clippy/test）已由 build.yml 在
@@ -99,15 +88,6 @@ jobs:
       # ── Tauri 宿主构建（发布产物）────────────────────────────────────────
       # Flutter 构建已随 Dart 栈移除；现以 Tauri 宿主为发布产物。
       # 临时以 `cargo build --release` 产出可执行文件打包（Tauri bundle 待接入 M-24 收尾）。
-      - name: Install frontend dependencies
-        run: npm ci
-
-      - name: Build frontend (Tauri frontendDist)
-        # tauri.conf.json 的 frontendDist=../dist 由 vite build 产出；/dist/ 已被
-        # .gitignore，CI 全新 checkout 不存在 ⇒ 缺此步宿主 cargo build --release
-        # 会在 tauri::generate_context!() 编译期失败。
-        run: npm run build
-
       - name: Build Tauri host (release)
         shell: pwsh
         working-directory: src-tauri
@@ -154,10 +134,21 @@ jobs:
           Write-Host "产物：$(Split-Path $zip -Leaf)（${sizeMb}MB） SHA256=$hash"
 
       - name: Extract release notes
-        # 从 CHANGELOG.md 抽取本版本小节；缺失时脚本生成降级说明，不阻断发布
+        # 从 CHANGELOG.md 抽取本版本小节（PowerShell，无需 Node）；
+        # 缺失时生成降级说明，不阻断发布。frontendDist=../site 已静态嵌入宿主。
         env:
           APP_VERSION: ${{ steps.version.outputs.version }}
-        run: node scripts/extract_release_notes.mjs $env:APP_VERSION --output build/dist/release-notes.md
+        shell: pwsh
+        run: |
+          $version = $env:APP_VERSION
+          $esc = [regex]::Escape($version)
+          $changelog = Get-Content CHANGELOG.md -Raw
+          $m = [regex]::Match($changelog, "##\s*\[$esc\][\s\S]*?(?=\r?\n##\s*\[)")
+          if ($m.Success) { $body = $m.Value.Trim() }
+          else { $body = "# SysMaster-Pro v$version`n`n本次发布说明详见仓库 CHANGELOG.md。" }
+          New-Item -ItemType Directory -Path build/dist -Force | Out-Null
+          [System.IO.File]::WriteAllText((Join-Path 'build/dist' 'release-notes.md'), $body, [System.Text.Encoding]::UTF8)
+          Write-Host "release notes for v$version ready"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
