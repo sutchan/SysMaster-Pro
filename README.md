@@ -15,7 +15,7 @@
 
 > 🔧 **Rust 重构进行中（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 重写（一次性重写策略）。
 > 任务拆分与里程碑见 **[docs/tasks.md §0](docs/tasks.md)**，路线图见 [docs/ROADMAP.md](docs/ROADMAP.md)。
-> 当前仓库主线为 **Rust (crates) + Tauri 2 (src-tauri) + React/TS (src)** 重写实现；Flutter/Dart 栈（lib/、test/、windows/、web/、pubspec.yaml 等）已在 M-24 移除。
+> 当前仓库主线为 **Rust (crates) + Tauri 2 (src-tauri)** 重写实现；**React/TS 前端（`src/`）规划中、尚未落地**——当前 Web 产物为静态落地页 `site/`。Flutter/Dart 栈（lib/、test/、windows/、web/、pubspec.yaml 等）已在 M-24 移除。
 
 ---
 
@@ -113,27 +113,32 @@
 
 ### 构建（GitHub Actions）
 
-项目采用 **GitHub Actions 云端构建**，无需本地构建。三条流水线：
+项目采用 **GitHub Actions 云端构建**，无需本地构建。两条流水线（build + release）：
 
 | 工作流 | 触发 | 作用 |
 |---|---|---|
-| `build.yml` | push `main`、PR → `main` | Rust(cargo fmt/clippy/build/test) + Tauri 宿主门禁 + 前端(tsc/eslint/vitest) + 版本/大文件/工作流门禁 |
+| `build.yml` | push `main`、PR → `main` | Rust(cargo fmt/clippy/build/test) + Tauri 宿主门禁 + 前端构建/校验 + 版本/大文件/工作流门禁 |
 | `release.yml` | push tag `v*.*.*` / 手动 | 校验 tag 与 `Cargo.toml` 版本一致后构建、打包 zip + SHA256、发布 **GitHub Release**（用户下载入口） |
-| `pages.yml` | `site/**` 变更 / 手动 | 落地页部署到 GitHub Pages（主通道为 EdgeOne Pages，此为备用） |
+
+> 落地页 `site/` 部署主通道为 **EdgeOne Pages**；原 `pages.yml`（GitHub Pages 备用）已移除，部署不再经 GitHub Actions。
 
 发布流程与细节见 [docs/build/ci-cd.md](docs/build/ci-cd.md)。
 
 如需在本地源码构建（Tauri 桌面应用）：
+
+> ⚠️ **前端 `src/`（React 18 + TS + Vite）尚未落地**——Rust 重写进行中，当前仓库主线为
+> `crates/`（Rust 系统能力）+ `src-tauri/`（Tauri 2 宿主）+ `site/`（静态落地页，零依赖 HTML/CSS/JS，
+> 由 `src-tauri/tauri.conf.json` 的 `frontendDist: ../site` 载入）。下述第 2/3 步在 `src/` 落地前不适用。
 
 ```bash
 # 1. 克隆项目
 git clone https://github.com/sutchan/SysMaster-Pro.git
 cd SysMaster-Pro
 
-# 2. 安装前端依赖
+# 2. 安装前端依赖（仅当 src/ React 前端落地后）
 npm install
 
-# 3. 运行前端开发服务器（Tauri 窗口内）
+# 3. 运行前端开发服务器（仅当 src/ 落地后；否则直接打开 site/index.html）
 npm run dev
 
 # 4. 构建并打包 Windows 安装包（需 Rust 工具链与 WebView2）
@@ -150,12 +155,12 @@ cd src-tauri && cargo tauri build
 |------|----------|
 | 系统语言 | **Rust**（`windows-rs` 原生 API，crates/ 工作区） |
 | 宿主框架 | **Tauri 2**（src-tauri） |
-| 前端 | **React 18 + TypeScript + Vite**（src/） |
+| 前端 | **React 18 + TypeScript + Vite**（`src/`，规划中，尚未落地） |
 | 状态管理 | Zustand（前端）+ Tauri 命令/事件通道 |
 | 本地存储 | JSON 文件（`serde`）+ Tauri store |
 | 系统交互 | windows-rs 原生调用（PowerShell 仅保留无法原生化者） |
 | 目标平台 | Windows 10/11 64 位 |
-| 持续集成 | GitHub Actions（clippy + fmt + test + tsc + eslint + vitest + build） |
+| 持续集成 | GitHub Actions（cargo fmt/clippy/build/test + 前端构建/校验 + 版本/大文件/工作流门禁） |
 
 > 详细选型与迁移方案见 [docs/tasks.md §0](docs/tasks.md)。
 
@@ -163,11 +168,11 @@ cd src-tauri && cargo tauri build
 
 ## 项目架构
 
-> 以下为 **当前 Rust + Tauri + React 主线** 的目录结构（详见 [docs/tasks.md §0.1](docs/tasks.md)）。
+> 以下为 **当前 Rust + Tauri 主线** 的目录结构（React 前端 `src/` 规划中、尚未落地；详见 [docs/tasks.md §0.1](docs/tasks.md)）。
 
 ```
 SysMaster-Pro/
-├── src/                # React 18 + TS + Vite 前端（UI 与各屏）
+├── src/                # React 18 + TS + Vite 前端（规划中，尚未落地）
 ├── src-tauri/          # Tauri 2 宿主（窗口/托盘/命令注册，独立 Cargo workspace）
 ├── crates/             # Rust 系统能力层四 crate（sm-core/sm-sys/sm-elevate/sm-app）
 ├── docs/               # 项目文档
@@ -203,7 +208,7 @@ SysMaster-Pro/
 
 ## 界面语言
 
-- 界面文案为**中文简体**，直接内置于 React 组件源码；应用未接入 i18n 框架，运行时无翻译查找表
+- 界面文案为**中文简体**，内置于前端组件源码（前端落地后）；应用未接入 i18n 框架，运行时无翻译查找表
 - 日期与数字按系统区域格式显示；**暂无应用内语言切换入口**
 
 ---

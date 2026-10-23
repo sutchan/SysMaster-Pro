@@ -239,7 +239,7 @@
     <main id="mainContent" role="region" aria-label="主内容区" class="main-content flex-1 min-w-0 p-4 md:p-6 space-y-6 overflow-y-auto">
 
       <!-- ============================ DASHBOARD ============================ -->
-      <section id="screen-dashboard" data-id="screen-dashboard" class="screen active space-y-6">
+      <section id="screen-dashboard" data-testid="screen:dashboard" class="screen active space-y-6">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">仪表盘</h1>
@@ -534,7 +534,7 @@
       </section>
 
       <!-- ============================ MONITORING ============================ -->
-      <section id="screen-monitoring" data-id="screen-monitoring" class="screen space-y-6" data-expert-only="true">
+      <section id="screen-monitoring" data-testid="screen:monitoring" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <nav class="breadcrumb" aria-label="面包屑"><a href="#" onclick="showScreen('dashboard'); return false;">首页</a><span class="bc-sep">/</span><span>概览</span><span class="bc-sep">/</span><span aria-current="page">性能监控</span></nav>
@@ -609,7 +609,7 @@
       </section>
 
       <!-- ============================ SYSTEM INFO ============================ -->
-      <section id="screen-system-info" data-id="screen-system-info" class="screen space-y-6">
+      <section id="screen-system-info" data-testid="screen:system-info" class="screen space-y-6">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">关于与架构</h1>
@@ -665,7 +665,7 @@
       </section>
 
       <!-- ============================ MEMORY ============================ -->
-      <section id="screen-memory" data-id="screen-memory" class="screen space-y-6">
+      <section id="screen-memory" data-testid="screen:memory" class="screen space-y-6">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">内存清理</h1>
@@ -732,7 +732,7 @@
       </section>
 
       <!-- ============================ DISK ============================ -->
-      <section id="screen-disk" data-id="screen-disk" class="screen space-y-6">
+      <section id="screen-disk" data-testid="screen:disk" class="screen space-y-6">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">磁盘分析</h1>
@@ -778,7 +778,7 @@
       </section>
 
       <!-- ============================ SYSTEM CLEAN ============================ -->
-      <section id="screen-system-clean" data-id="screen-system-clean" class="screen space-y-6">
+      <section id="screen-system-clean" data-testid="screen:system-clean" class="screen space-y-6">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">C盘瘦身与清理</h1>
@@ -813,7 +813,7 @@
       </section>
 
       <!-- ============================ OPTIMIZE ============================ -->
-      <section id="screen-optimize" data-id="screen-optimize" class="screen space-y-6">
+      <section id="screen-optimize" data-testid="screen:optimize" class="screen space-y-6">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">系统深度优化</h1>
@@ -863,7 +863,7 @@
       </section>
 
       <!-- ============================ PROCESS ============================ -->
-      <section id="screen-process" data-id="screen-process" class="screen space-y-6" data-expert-only="true">
+      <section id="screen-process" data-testid="screen:process" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">进程管理</h1>
@@ -913,7 +913,7 @@
       </section>
 
       <!-- ============================ STARTUP ============================ -->
-      <section id="screen-startup" data-id="screen-startup" class="screen space-y-6">
+      <section id="screen-startup" data-testid="screen:startup" class="screen space-y-6">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">启动项管理</h1>
@@ -961,7 +961,7 @@
       </section>
 
       <!-- ============================ NETWORK ============================ -->
-      <section id="screen-network" data-id="screen-network" class="screen space-y-6" data-expert-only="true">
+      <section id="screen-network" data-testid="screen:network" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <nav class="breadcrumb" aria-label="面包屑"><a href="#" onclick="showScreen('dashboard'); return false;">首页</a><span class="bc-sep">/</span><span>管理 &amp; 设置</span><span class="bc-sep">/</span><span aria-current="page">网络监控</span></nav>
@@ -1002,7 +1002,7 @@
       </section>
 
       <!-- ============================ SCHEDULED TASKS ============================ -->
-      <section id="screen-scheduled-tasks" data-id="screen-scheduled-tasks" class="screen space-y-6" data-expert-only="true">
+      <section id="screen-scheduled-tasks" data-testid="screen:scheduled-tasks" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <nav class="breadcrumb" aria-label="面包屑"><a href="#" onclick="showScreen('dashboard'); return false;">首页</a><span class="bc-sep">/</span><span>管理 &amp; 设置</span><span class="bc-sep">/</span><span aria-current="page">计划任务</span></nav>
@@ -1026,7 +1026,7 @@
       </section>
 
       <!-- ============================ MAINTENANCE ============================ -->
-      <section id="screen-maintenance" data-id="screen-maintenance" class="screen space-y-6" data-expert-only="true">
+      <section id="screen-maintenance" data-testid="screen:maintenance" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <nav class="breadcrumb" aria-label="面包屑"><a href="#" onclick="showScreen('dashboard'); return false;">首页</a><span class="bc-sep">/</span><span>管理 &amp; 设置</span><span class="bc-sep">/</span><span aria-current="page">维护任务</span></nav>
@@ -1039,7 +1039,7 @@
       </section>
 
       <!-- ============================ LOGS ============================ -->
-      <section id="screen-logs" data-id="screen-logs" class="screen space-y-6" data-expert-only="true">
+      <section id="screen-logs" data-testid="screen:logs" class="screen space-y-6" data-expert-only="true">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <nav class="breadcrumb" aria-label="面包屑"><a href="#" onclick="showScreen('dashboard'); return false;">首页</a><span class="bc-sep">/</span><span>管理 &amp; 设置</span><span class="bc-sep">/</span><span aria-current="page">日志管理</span></nav>
@@ -1080,7 +1080,7 @@
       </section>
 
       <!-- ============================ SETTINGS ============================ -->
-      <section id="screen-settings" data-id="screen-settings" class="screen space-y-6">
+      <section id="screen-settings" data-testid="screen:settings" class="screen space-y-6">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 class="text-2xl md:text-3xl font-bold tracking-tight">系统设置</h1>
@@ -1100,7 +1100,7 @@
       </section>
 
       <!-- ============================ COMPONENT LIBRARY ============================ -->
-      <section id="screen-components" data-id="screen-components" class="screen space-y-8" data-expert-only="true">
+      <section id="screen-components" data-testid="screen:components" class="screen space-y-8" data-expert-only="true">
         <div>
           <h1 class="text-2xl md:text-3xl font-bold tracking-tight">组件库 · Component Library</h1>
           <p class="text-sm text-muted-foreground mt-1">用于统一构建 SysMaster-Pro 界面的视觉与交互标准。</p>
