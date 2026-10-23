@@ -126,14 +126,28 @@ pub fn toggle_startup_item(id: &str, enabled: bool) -> sm_core::models::StartupT
 /// 按 id 前缀分发到三源开关实现（native）。
 #[cfg(feature = "native")]
 fn toggle_native(id: &str, enabled: bool) -> Result<String, String> {
+    // 安全边界：拒绝路径遍历与非法分隔符，防止越权写/删（对齐 sm-elevate validate 的 SEC 铁律）。
+    // reg/svc/lnk 名不允许出现 `..` `\` `/` `:`；task 路径合法含 `\`（层级），仅拒绝 `..`。
     if let Some(name) = id.strip_prefix("reg:") {
+        if name.contains("..") || name.contains('\\') || name.contains('/') || name.contains(':') {
+            return Err(format!("非法自启项名：{name}"));
+        }
         registry_write::toggle_registry_run(name, enabled)
     } else if let Some(name) = id.strip_prefix("svc:") {
+        if name.contains("..") || name.contains('\\') || name.contains('/') || name.contains(':') {
+            return Err(format!("非法服务名：{name}"));
+        }
         service::toggle_service_item(name, enabled)
     } else if let Some(name) = id.strip_prefix("lnk:") {
+        if name.contains("..") || name.contains('\\') || name.contains('/') || name.contains(':') {
+            return Err(format!("非法启动项名：{name}"));
+        }
         folder::toggle_folder_item(name, enabled)
     } else if let Some(path) = id.strip_prefix("task:") {
-        // 计划任务开关（启用/禁用）：经 COM SetEnabled 写回（⚠️运行时未验证）。
+        // 计划任务路径合法含 `\`（文件夹层级），仅拒绝遍历片段。
+        if path.contains("..") {
+            return Err(format!("非法计划任务路径：{path}"));
+        }
         scheduled::toggle_scheduled_task(path, enabled)
     } else {
         Err("未知自启项类型".into())

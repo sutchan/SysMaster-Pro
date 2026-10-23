@@ -11,14 +11,23 @@ use super::registry::{reg_string, reg_string_in, subkey_names};
 #[cfg(feature = "native")]
 pub(super) fn gpu_name() -> Option<String> {
     // 显示适配器类 GUID 子键 0000/0001/... 的 DriverDesc。
-    const KEY: &str =
-        "SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}";
-    let names = subkey_names(KEY)?;
+    // 活动控制集可能是 ControlSet002 等（非恒为 ControlSet001），故枚举所有
+    // ControlSet00N 子键逐一查询，避免大量机器上 gpu_name() 静默返回 None。
+    const CLASS_GUID: &str = "{4d36e968-e325-11ce-bfc1-08002be10318}";
+    let system = subkey_names("SYSTEM")?;
     let mut gpus = Vec::new();
-    for sub in names {
-        if let Some(desc) = reg_string_in(KEY, &sub, "DriverDesc") {
-            if !desc.is_empty() {
-                gpus.push(desc);
+    for cs in system {
+        if !cs.starts_with("ControlSet00") {
+            continue;
+        }
+        let key = format!("SYSTEM\\{cs}\\Control\\Class\\{CLASS_GUID}");
+        if let Some(subs) = subkey_names(&key) {
+            for sub in subs {
+                if let Some(desc) = reg_string_in(&key, &sub, "DriverDesc") {
+                    if !desc.is_empty() {
+                        gpus.push(desc);
+                    }
+                }
             }
         }
     }

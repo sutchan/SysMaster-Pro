@@ -36,7 +36,12 @@ pub(crate) fn sample_network() -> (Option<f64>, Option<f64>) {
             return None;
         }
         let table = unsafe { &*table };
-        let rows = &table.table[..table.dwNumEntries as usize];
+        // 安全：MIB_IFTABLE.table 是 `[MIB_IFROW; 1]` 柔性数组成员，不能按 dwNumEntries
+        // 直接切片（接口数 > 1 必越界 panic）。须按实际元素数从首地址重建切片（与
+        // connections_native.rs 一致）。
+        let rows = unsafe {
+            std::slice::from_raw_parts(table.table.as_ptr(), table.dwNumEntries as usize)
+        };
         // ⚠️ v1.8.186：保留**每接口原始 u32 计数器**，不在此处跨接口累加——
         // 累加后再相减无法区分「某接口回绕」与「总量下降」，会掩盖回绕并导致下溢。
         Some(

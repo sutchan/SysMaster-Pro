@@ -112,7 +112,9 @@ fn junk_run_maps_bytes_to_gb() {
     let r = ex.run(MaintenanceAction::Junk, &mut probe);
     assert!(r.ok);
     assert_eq!(r.action, "clean_junk");
-    assert!((r.freed_disk_gb - 3.0).abs() < 1e-6);
+    // 字节→GB 使用二进制口径（1024³），与 size_gb / 内存换算一致。
+    let expected = 3_000_000_000f64 / 1024.0f64.powi(3);
+    assert!((r.freed_disk_gb - expected).abs() < 1e-6);
     assert_eq!(probe.junk_calls, 1);
 }
 

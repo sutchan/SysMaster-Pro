@@ -108,10 +108,17 @@ fn scan_dir(
             continue;
         };
         for e in entries.flatten() {
+            // 用 file_type()（不跟随符号链接）：跳过 junction/符号链接类目录，
+            // 避免 Windows 自指 junction（如 AppData\Local\Application Data → 自身父目录）
+            // 导致的无限递归 / 栈溢出 / OOM。
+            let ft = match e.file_type() {
+                Ok(ft) => ft,
+                Err(_) => continue,
+            };
             let p = e.path();
-            if p.is_dir() {
+            if ft.is_dir() && !ft.is_symlink() {
                 stack.push(p);
-            } else {
+            } else if !ft.is_dir() {
                 *scanned += 1;
                 if (*scanned).is_multiple_of(1000) {
                     if let Some(cb) = progress {

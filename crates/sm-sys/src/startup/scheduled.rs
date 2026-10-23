@@ -43,7 +43,9 @@ pub(super) fn scheduled_task_items() -> Result<Vec<StartupItem>, String> {
         unsafe { tasks.Count() }.map_err(|e| format!("IRegisteredTaskCollection::Count：{e}"))?;
 
     let mut out = Vec::new();
-    for i in 0..count {
+    // COM IRegisteredTaskCollection 为 1-based：索引 0 非法、索引 == count 取不到，
+    // 故枚举区间必须为 1..=count，否则最后一个计划任务被静默丢弃。
+    for i in 1..=count {
         // get_Item 以 VARIANT 作索引；单项失败仅跳过该任务，不中断整体枚举。
         let idx = VARIANT::from(i);
         let task = match unsafe { tasks.get_Item(&idx) } {

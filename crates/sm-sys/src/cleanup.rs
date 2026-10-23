@@ -59,8 +59,20 @@ fn clean_junk_native() -> Result<CleanResult, String> {
         if count == 0 {
             continue;
         }
-        // 回收站软删：先列文件再整体移动目录（FOF_ALLOWUNDO 可还原）。
-        if recycle_move(&resolved) {
+        // 回收站软删：逐个移动目录内条目（FOF_ALLOWUNDO 可还原），
+        // 严禁移动目录本身——否则会把 %TEMP% 根目录整体移入回收站，破坏系统临时目录。
+        let mut all_moved = true;
+        if let Ok(entries) = std::fs::read_dir(&dir) {
+            for e in entries.flatten() {
+                let p = e.path().to_string_lossy().to_string();
+                if !recycle_move(&p) {
+                    all_moved = false;
+                }
+            }
+        } else {
+            all_moved = false;
+        }
+        if all_moved {
             total_count += count as i64;
             total_bytes += bytes;
             categories.push(raw.to_string());
@@ -103,12 +115,21 @@ fn walk_bytes(dir: &std::path::Path) -> (usize, u64) {
             continue;
         };
         for e in entries.flatten() {
+            // 用 file_type()（不跟随符号链接）：跳过 junction/符号链接类目录，
+            // 避免 Windows 自指 junction（如 AppData\Local\Application Data → 自身父目录）
+            // 导致的无限递归 / 栈溢出。
+            let ft = match e.file_type() {
+                Ok(ft) => ft,
+                Err(_) => continue,
+            };
             let p = e.path();
-            if p.is_dir() {
+            if ft.is_dir() && !ft.is_symlink() {
                 stack.push(p);
-            } else if let Ok(meta) = p.metadata() {
-                count += 1;
-                bytes += meta.len();
+            } else if !ft.is_dir() {
+                if let Ok(meta) = p.metadata() {
+                    count += 1;
+                    bytes += meta.len();
+                }
             }
         }
     }

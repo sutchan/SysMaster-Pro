@@ -104,7 +104,8 @@ impl MaintenanceExecutor {
                     ok: c.file_count > 0,
                     detail: c.message,
                     freed_ram_gb: 0.0,
-                    freed_disk_gb: c.cleaned_bytes as f64 / 1e9,
+                    // 统一使用二进制 GB（1024³），与 size_gb / 内存 / 磁盘换算口径一致。
+                    freed_disk_gb: c.cleaned_bytes as f64 / 1024.0f64.powi(3),
                 }
             }
         };
