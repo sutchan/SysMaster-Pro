@@ -1,11 +1,11 @@
 # SysMaster-Pro 文档导航
 
-**文档版本**: 1.8.189
-**更新日期**: 2026-10-21
+**文档版本**: 1.8.197
+**更新日期**: 2026-10-23
 **作者**: Sut
-**对应应用版本**: 1.8.189
+**对应应用版本**: 1.8.197
 
-> **🟢 Rust 重构（2026-10-18 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写。重构任务拆分（M-01~M-24）、目标架构与迁移原则见 **[tasks.md §0](tasks.md)**；路线图 R-13 见 [ROADMAP.md](ROADMAP.md)。Rust 重写已完成并切换（当前 v1.8.189，[tasks.md §0](tasks.md) M-24），本索引中 Flutter/Dart 实现文档已统一转为历史归档，现行以 Rust/Tauri 2 + React/TS 工序为准。
+> **🟢 Rust 重构（2026-10-18 启动）已完成并切换（M-24，当前 v1.8.197）**：项目已从 Flutter/Dart 全面迁移至 **Rust（`crates/`）+ Tauri 2 宿主（`src-tauri/`）**；前端现为纯静态 `site/`（HTML/JS，经 `tauri-build` 内嵌进 exe，**无 Node/React 构建步骤**）。重构任务拆分（M-01~M-24）、目标架构与迁移原则见 **[tasks.md §0](tasks.md)**；路线图 R-13 见 [ROADMAP.md](ROADMAP.md)。Dart/Flutter 栈与 npm 工程（package.json / `src` React 前端 / node_modules）已整体移除。
 
 > 2026-10-01 目录结构重构：docs/ 子目录索引文档统一改名为 `README.md`（原 `spec.md`，避免与 `openspec/specs/*/spec.md` 同名歧义），规范类文档集中到 `docs/standards/`，docs 根目录只保留 `INDEX.md` / `ROADMAP.md` / `docs-changelog.md` 三个索引级文件。
 
@@ -18,7 +18,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 - **监控的系统资源**：CPU、内存、磁盘、网络的实时使用情况，以及进程、启动项等系统运行状态。
 - **清理与优化范围**：临时文件 / 缓存清理、启动项管理、内存优化、系统优化（系统服务 / 网络适配器 / 虚拟内存）、磁盘空间分析与系统维护。
 
-原基于 Flutter 框架开发（v1.8.x 主线）；已于 **M-24（2026-10-17）全面迁移至 Rust + Tauri 2 + React/TS**，Dart/Flutter 栈已整体移除，当前唯一真源为 `crates/`(Rust)+`src/`(React/TS)+`src-tauri/`。**仅支持 Windows 10/11（64 位）**。
+原基于 Flutter 框架开发（v1.8.x 主线）；已于 **M-24（2026-10-17）全面迁移至 Rust + Tauri 2**，Dart/Flutter 栈与 npm 前端工程已整体移除。当前唯一真源为 `crates/`(Rust 后端) + `src-tauri/`(Tauri 2 宿主)；前端为纯静态 `site/`（无构建步骤，经 `tauri-build` 内嵌）。**仅支持 Windows 10/11（64 位）**。
 
 ### 1.1 主要功能
 
@@ -40,8 +40,8 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 | 文档 | 说明 |
 |------|------|
 | [项目定义和规范](architecture/project.md) | 项目定义和规范 |
-| [技术栈](architecture/tech-stack.md) | 技术栈与依赖说明 |
-| [应用变更日志](../CHANGELOG.md) | 应用版本变更记录（v1.8.138） |
+| [技术栈](architecture/tech-stack.md) | 技术栈与依赖说明（Rust + Tauri 2；前端静态 site/） |
+| [应用变更日志](../CHANGELOG.md) | 应用版本变更记录（v1.8.197） |
 | [文档格式规范](standards/doc-format.md) | 文档编写格式规范 |
 
 ### 2.2 系统架构
@@ -52,38 +52,42 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 | [项目架构规范](standards/architecture-spec.md) | 架构分层规范 |
 | [模块详细设计规范](standards/module-design-spec.md) | 模块设计细则 |
 
-### 2.3 开发文档
+### 2.3 开发文档（R-13 前 Flutter 历史归档）
+
+> 📌 **归档提示**：`development/` 下文档为 **R-13 前的 Flutter/Dart 开发文档**，已随重构归档，非现行规范；现行以 `crates/` + `src-tauri/` + `site/` 为准。
 
 | 文档 | 说明 |
 |------|------|
-| [开发指南](development/README.md) | 开发流程和规范 |
-| [开发规范](development/开发规范.md) | 编码与协作规范 |
-| [UI 规范](development/ui_specification.md) | 用户界面设计规范 |
-| [Windows 应用构建规范](development/windows_app_build_spec.md) | Windows 平台构建指南 |
-| [开发者指南](development/developer-guide.md) | 开发者使用指南 |
-| [架构设计](development/架构设计.md) | 详细架构设计 |
-| [VS2026 支持](development/VS2026_SUPPORT.md) / [Flutter VS2026 升级](development/UPGRADE_FLUTTER_VS2026.md) | Windows 10/11 兼容说明 |
+| [开发指南](development/README.md) | 开发流程和规范（历史） |
+| [开发规范](development/开发规范.md) | 编码与协作规范（历史） |
+| [UI 规范](development/ui_specification.md) | 用户界面设计规范（历史） |
+| [Windows 应用构建规范](development/windows_app_build_spec.md) | Windows 平台构建指南（历史） |
+| [开发者指南](development/developer-guide.md) | 开发者使用指南（历史） |
+| [架构设计](development/架构设计.md) | 详细架构设计（历史） |
+| [VS2026 支持](development/VS2026_SUPPORT.md) / [Flutter VS2026 升级](development/UPGRADE_FLUTTER_VS2026.md) | Windows 10/11 兼容说明（历史，Flutter 相关） |
 
-### 2.4 功能模块
+### 2.4 功能模块（R-13 前 Flutter 历史归档）
+
+> 📌 **归档提示**：`features/`、`openspec/` 均为 **R-13 前的 Flutter/Dart 历史文档**，已随重构归档，非现行规范；现行以 `crates/` + `src-tauri/` + `site/` 为准。
 
 | 模块文档 | 对应 openspec feature |
 |----------|----------------------|
-| [功能模块概述](features/README.md) | 功能模块总览与映射 |
-| [内存清理模块](features/内存清理模块.md) | memory-cleaner |
-| [启动项管理模块](features/启动项管理模块.md) | startup-manager |
-| [性能监控模块](features/性能监控模块.md) | performance-monitor |
-| [日志管理模块](features/日志管理模块.md) | log-viewer |
-| [系统优化模块](features/系统优化模块.md) | system-optimizer |
-| [网络监控模块](features/网络监控模块.md) | network-monitor |
-| [进程管理模块](features/进程管理模块.md) | process-manager |
-| [设置模块](features/设置模块.md) | settings |
-| [界面模式模块](features/界面模式模块.md) | design-system（全局约束） |
+| [功能模块概述](features/README.md) | 功能模块总览与映射（历史） |
+| [内存清理模块](features/内存清理模块.md) | memory-cleaner（历史） |
+| [启动项管理模块](features/启动项管理模块.md) | startup-manager（历史） |
+| [性能监控模块](features/性能监控模块.md) | performance-monitor（历史） |
+| [日志管理模块](features/日志管理模块.md) | log-viewer（历史） |
+| [系统优化模块](features/系统优化模块.md) | system-optimizer（历史） |
+| [网络监控模块](features/网络监控模块.md) | network-monitor（历史） |
+| [进程管理模块](features/进程管理模块.md) | process-manager（历史） |
+| [设置模块](features/设置模块.md) | settings（历史） |
+| [界面模式模块](features/界面模式模块.md) | design-system（全局约束，历史） |
 
-> 各模块权威规范见 `openspec/specs/<feature>/spec.md`（共 10 个已交付 feature + 3 个占位 spec，详见 [openspec/README](openspec/README.md)）。
+> 各模块历史规范见 `openspec/specs/<feature>/spec.md`（共 10 个历史 feature + 3 个占位 spec，R-13 前 Flutter 时代，已归档）。
 
 #### 其他已接入导航的功能路由（暂无独立 feature 文档）
 
-以下模块已实现并作为真实导航路由接入应用（React/TS 路由，见 `src/`），但暂未建立独立的 `docs/features/*.md` 与 `openspec/specs` 文档，其实现以代码与交互原型为准：
+以下模块已实现并作为真实导航路由接入应用（纯静态落地页 `site/`，见 `tauri.conf.json` `frontendDist=../site`），但暂未建立独立的 `docs/features/*.md` 与 `openspec/specs` 文档，其实现以代码与交互原型为准：
 
 | 路由 | 说明 |
 |------|------|
@@ -97,13 +101,15 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 
 > 注：v1.8.17 曾将计划任务/维护任务等作为孤儿代码清理，后续版本已重新接入为真实导航路由（截至 v1.8.89 共 18 个），故上文"已移除"表述已不适用。
 
-### 2.5 安装部署
+### 2.5 安装部署（R-13 前 Flutter 历史归档）
+
+> 📌 **归档提示**：`installation/` 下文档为 **R-13 前的 Flutter/Dart 安装部署文档**，已随重构归档；现行安装以 Tauri NSIS 打包（见 [CI/CD 与发布分发](build/ci-cd.md)）为准。
 
 | 文档 | 说明 |
 |------|------|
-| [安装部署](installation/README.md) | 安装部署总览 |
-| [安装说明](installation/安装说明.md) | 系统安装说明 |
-| [配置指南](installation/配置指南.md) | 系统配置指南 |
+| [安装部署](installation/README.md) | 安装部署总览（历史） |
+| [安装说明](installation/安装说明.md) | 系统安装说明（历史） |
+| [配置指南](installation/配置指南.md) | 系统配置指南（历史） |
 
 ### 2.6 运维文档
 
@@ -122,9 +128,9 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 |------|------|
 | [技术总览](technical/README.md) | 技术文档总览 |
 | [安全设计](technical/安全设计.md) | 安全架构与最佳实践 |
-| [开发环境搭建](technical/开发环境搭建.md) | 开发环境配置 |
+| [开发环境搭建](technical/开发环境搭建.md) | 开发环境配置（Rust + VS2022 MSVC + Tauri 2 CLI） |
 | [数据存储与访问](technical/数据存储与访问.md) | 数据持久化设计 |
-| [测试策略与方法](technical/测试策略与方法.md) | 测试方法论 |
+| [测试策略与方法](technical/测试策略与方法.md) | 测试方法论（Rust：cargo test） |
 
 ### 2.8 测试文档
 
@@ -160,18 +166,18 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 | [目录结构优化方案](standards/directory-structure.md) | 目录结构提案（已执行，留痕） |
 | [文档格式规范](standards/doc-format.md) | Markdown 格式与元信息 |
 | [命名与代码风格规范](standards/naming-conventions.md) | 命名与风格约定 |
-| [测试规范](standards/testing-standard.md) | 测试分类、位置、命名 |
+| [测试规范](standards/testing-standard.md) | 测试分类、位置、命名（Rust：cargo test） |
 | [国际化(L10n)规范](standards/l10n-standard.md) | 国际化规范（当前未接入） |
-| [数据模型与状态管理规范](standards/state-management.md) | 数据与状态管理 |
+| [数据模型与状态管理规范](standards/state-management.md) | 数据与状态管理（Rust 状态 + Tauri 通道） |
 | [错误处理与日志规范](standards/error-handling.md) | 错误与日志规范 |
-| [UI 组件设计规范](standards/ui-component-spec.md) | UI 组件层次与目录 |
+| [UI 组件设计规范](standards/ui-component-spec.md) | UI 组件层次与目录（历史/参考） |
 | [代码审查速查清单](code_review/checklist.md) | 代码审查要点（配合 standard.md/process.md） |
 
 ---
 
-## 3. OpenSpec 规范
+## 3. OpenSpec 规范（已归档）
 
-OpenSpec 规范体系索引见 [openspec/README.md](openspec/README.md)，包含 **10 个已交付 feature** 的 `spec.md`（位于 `openspec/specs/<feature>/`），实现「原型屏幕 id ↔ Flutter 文件 ↔ 规范」的最小颗粒度对齐。另有 **3 个 `status: planned` 占位 spec**（`ai-recommend` / `remote-monitor` / `plugin-system`）对应未来方向，见 [发展路线图](ROADMAP.md)。跨会话协作 SOP 见 [openspec/AGENTS.md](../openspec/AGENTS.md)。
+OpenSpec 规范体系（**R-13 前的 Flutter/Dart 规范，已归档，仅供回溯**）索引见 [openspec/README.md](openspec/README.md)；含 10 个历史 feature 的 `spec.md`（位于 `openspec/specs/<feature>/`）与 3 个 `status: planned` 占位 spec（`ai-recommend` / `remote-monitor` / `plugin-system`）。跨会话协作 SOP 见 [openspec/AGENTS.md](../openspec/AGENTS.md)。
 
 ---
 
@@ -190,10 +196,10 @@ OpenSpec 规范体系索引见 [openspec/README.md](openspec/README.md)，包含
 
 | 文档 | 说明 |
 |------|------|
-| [发展路线图](ROADMAP.md) | 带状态机的中长期规划（与 OpenSpec/Issue 关联） |
-| [任务清单](tasks.md) | **唯一任务来源**；§0 = Rust 重构任务拆分（M-01~M-24，进行中），§1~ = Flutter 时代任务与审查记录 |
+| [发展路线图](ROADMAP.md) | 带状态机的中长期规划（与 OpenSpec/Issue 关联）；R-13 已完成 |
+| [任务清单](tasks.md) | **唯一任务来源**；§0 = Rust 重构任务拆分（M-01~M-24，已完成），§1~ = Flutter 时代任务与审查记录 |
 | [Rust 迁移规格](rust-migration/rust-migration-plan.md) | Rust 迁移映射参考（Dart→Rust 分层映射、行为契约、Windows API 对照）；进度以 tasks.md §0 为准 |
-| [CI/CD 与发布分发](build/ci-cd.md) | GitHub Actions 流水线、产物与签名策略 |
+| [CI/CD 与发布分发](build/ci-cd.md) | GitHub Actions 流水线、产物与签名策略（Rust/Tauri 构建，无 Node 前端门禁） |
 
 ---
 

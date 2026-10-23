@@ -1,13 +1,11 @@
-# SysMaster-Pro Cargo workspace v1.8.177
+# SysMaster-Pro Cargo workspace v1.8.197
 # 迁移规格：docs/rust-migration/rust-migration-plan.md
 # 任务来源：docs/tasks.md §0 · M-01（Rust 工具链与 workspace 初始化）
 #
-# 目标结构（spec §2.3）：
-#   src/        React 18 + TS + Vite 前端   → M-03
-#   src-tauri/  Tauri 2 宿主               → M-02
-#   crates/     本 workspace 四 crate       → M-01
-#   scripts/    迁移后门禁等价物             → M-22
-#   installer/  Tauri bundler 分发          → M-22
+# 目标结构（spec §2.3，R-13 后）：
+#   src-tauri/  Tauri 2 宿主（前端为纯静态 site/，经 tauri-build 内嵌，无 Node 构建）
+#   crates/     本 workspace 四 crate（Rust 后端）
+#   scripts/    仅 check_version_consistency.mjs（CI 版本门禁，Node 必需，build.yml 明文保留）
 
 [workspace]
 resolver = "2"
@@ -19,9 +17,9 @@ members = [
 ]
 
 [workspace.package]
-# 版本权威 = 本 [workspace.package].version（M-24 后 pubspec.yaml 已删，Cargo workspace
-# 成为唯一权威；scripts/check_version_consistency.mjs 以此为基准核对 README/prototype/
-# site/package*/tauri.conf 等展示位；src-tauri 为独立 workspace，其版本须单独一致）。
+# 版本权威 = 本 [workspace.package].version（M-24 后 pubspec.yaml 已删、npm 工程亦删，
+# Cargo workspace 成为唯一权威；scripts/check_version_consistency.mjs 以此为基准核对
+# README/CHANGELOG/prototype/site/tauri.conf 等展示位；src-tauri 为独立 workspace，其版本须单独一致）。
 version = "1.8.197"
 edition = "2021"
 rust-version = "1.99"

@@ -166,11 +166,16 @@ jobs:
   # ============================================================================
   # Windows 应用构建（产出可下载二进制）
   #
-  # 上面的 `rust` job 仅做编译门禁验证（debug 构建），不产出可交付的
-  # Windows 应用二进制。本 job 专门以 release 配置构建 Tauri 宿主
-  # （与 release.yml 一致：--features custom-protocol 自包含加载 site/ 落地页），
-  # 并将 `sysmaster-tauri.exe` 上传为 Actions Artifact，供 PR / 主干审查者
-  # 直接下载真实 Windows 应用进行验证（默认保留 7 天）。
+  # 构建对象 = Rust/Tauri 宿主代码（src-tauri/），产物 = Windows 应用
+  # sysmaster-tauri.exe。上面的 `rust` job 仅做 debug 编译门禁，不交付产物；
+  # 本 job 以 release 配置构建真实可用的 Windows 应用。
+  #
+  # ⚠️ 关键澄清（避免误解）：site/ 是纯静态前端落地页（HTML/JS），
+  # **不是**被编译成应用程序的对象。它经 `tauri-build`（Rust 编译期）作为
+  # 资源内嵌进 sysmaster-tauri.exe（类似于把图标嵌入 exe），`--features
+  # custom-protocol` 即开启「内嵌 frontendDist（../site）自包含加载」。
+  # 这与「把落地页构建成 app」无关；本工作流**不编译、不打包 site/**，
+  # 只构建 Rust 应用代码为 Windows 应用程序。
   # 正式发布版仍由 release.yml 在打 tag 时构建并发布 GitHub Release。
   # ============================================================================
   windows-app:
