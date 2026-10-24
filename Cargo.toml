@@ -14,6 +14,7 @@ members = [
     "crates/sm-sys",
     "crates/sm-elevate",
     "crates/sm-app",
+    "crates/sm-ui",
 ]
 
 [workspace.package]
