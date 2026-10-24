@@ -4,9 +4,28 @@
 > 历史已完成任务（T-01 ~ T-24 全表）见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-10-23 (UTC+8) · 订正进度摘要（快捷键契约已于第 37 轮完成归档、移出本待核清单）　**项目版本**: v1.8.198　**当前进度**: Rust 重构 24/24 代码完成；**本机全门禁实跑绿**（Rust：fmt / clippy 双 feature 态 / test 85 例 / 宿主 clippy+build+test / `--locked`；Node：版本一致性 10 项 / 大文件 0 债 / 工作流）；**M-08 计划任务「读+写」双侧均接入并落地提交**（05cce061 / 34b37163）；**ping GBK 解码屏障修复**（34b37163，85 例全过）；**快捷键契约扫描（TS 侧）已于第 37 轮完成并归档**（注：其依赖的 React/TS 前端 `src/` 已随 R-13 移除，该契约现无载体；Rust/全局快捷键经核查未实现，N/A）。⬜ 收尾待核（均需外部输入）：CI 实跑结论回传 / v2.0.0 发布门
+> **最后更新时间戳**: 2026-10-24 (UTC+8) · 进度摘要　**项目版本**: v1.8.198　**当前进度**: Rust 重构 24/24 代码完成（后端）；**本机全门禁实跑绿**（Rust：fmt / clippy 双 feature 态 / test 85 例 / 宿主 clippy+build+test / `--locked`；Node 仅余 `check_version_consistency.mjs` 10/10）。**CI Node-free 改造完成**（build/release/dependabot 去 Node，已归档下方条目）。**纯 Rust(Iced) 重构基础完成**：`crates/sm-ui` 骨架已建 + 不漂移守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui（均归档下方条目）；P0 待用户 `cargo run -p sm-ui` 验证。⬜ 收尾待核（均需外部输入）：CI 实跑结论回传 / v2.0.0 发布门
 
 ---
+
+## CI Node-free 改造完成（2026-10-24）· 去 Node 门禁与发布链路
+
+- **状态**: ✅ 已完成（build.yml / release.yml / dependabot.yml 已落地，并经并行流程提交 HEAD）
+- **完成人**: 本会话（重构前置清理）
+- **实现**：移除根 npm 工程残留带来的 CI/发布 Node 依赖——`build.yml` 删 `setup-node`+`npm ci`+`typecheck/lint/test`+3 个 `node scripts/check_*.mjs` 护栏（仅保留单步跑 `check_version_consistency.mjs`）；`release.yml` 删 `package.json` 版本断言、`setup-node`、`npm ci`、`npm run build`，release notes 改 **PowerShell 读 CHANGELOG.md**（零 Node）；`dependabot.yml` 删 npm 生态块。`.github/*.yml` 已无任何步骤级 Node 引用（仅余「已移除」解释性注释）。
+- **动机**：与「纯 Rust 完全重构、弃 React/TS/Node 前端」方向一致；原 workflow 仍残留 Node 步骤（CHANGELOG v1.8.194 已记录该意图但未落地文件），导致 CI 在 `setup-node` 因缺 `package-lock.json` 红。
+- **验证**：`.github/*.yml` 扫描无 `npm`/`setup-node`/`node scripts`/`tsc`/`eslint`/`vitest` 步骤级引用；YAML 无 lint 错误。
+
+## 纯 Rust 重构基础完成（2026-10-24）· 不漂移双保险 + CI 隔离
+
+- **状态**: ✅ 已完成（守卫测试 + AGENTS.md 硬约束已落盘；build.yml sm-ui 隔离已落盘）
+- **完成人**: 本会话（纯 Rust 重构共识 Q1–Q10 落地）
+- **实现**：
+  - **Q8 不漂移守卫**：新增 `crates/sm-core/tests/no_frontend_drift.rs`——断言仓库根无 `package.json`/`vite.config.ts`/`tsconfig.json`/`src/*.tsx`/`node_modules`/根 `index.html`/根 `src/`，由 CI `cargo test` 自动拦截；允许 `site/`、`docs/design/prototype/`、`src-tauri/`、`crates/*/src`、`scripts/check_version_consistency.mjs`。
+  - **Q7 硬约束 + AGENTS 订正**：`docs/openspec/AGENTS.md` 技术栈由「Rust + Tauri 2 + React/TS」订正为「纯 Rust（Iced）」，新增「架构硬约束（不漂移）」章节（禁止 React/TS/Node 前端、允许项、`src-tauri` 过渡说明、守卫引用）。
+  - **Q3 CI 隔离**：`build.yml` 主 `rust` job 的 fmt/clippy/build/test 全部 `--exclude sm-ui`；新增 `sm-ui` 独立 job（60min timeout + `Swatinem/rust-cache`），隔离 iced/wgpu 重编译，避免拖垮主门禁。
+- **动机**：落实「桌面应用 UI 仅 Rust(Iced)、禁 React/TS/Node」硬约束（用户 2026-10-23/24 决策），让漂移被 CI 机械拦截而非仅文档约束。
+- **验证**：守卫为 std-only 集成测试，随 `cargo test` 运行；AGENTS.md / build.yml 已落盘，YAML 无 lint 错误；`cargo fmt --all` 已对 `sm-ui` 源码格式化（exit 0）。
 
 ## 第 37 轮已完成（2026-10-22）· ping GBK 修复 + 写回落地 + 看板重构
 

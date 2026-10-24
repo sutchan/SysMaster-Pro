@@ -73,22 +73,26 @@ jobs:
           Write-Host "MSRV (declared): $msrv"
 
       - name: Format check
+        # fmt 覆盖全部成员（含 sm-ui）；纯格式化、不编译，开销可忽略。
         run: cargo fmt --all --check
 
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        # sm-ui（iced/wgpu 重编译）隔离到专属 job，避免拖累本快速门禁；
+        # 不漂移守卫（sm-core::tests::no_frontend_drift）随 sm-core 在本 job 运行。
+        run: cargo clippy --workspace --all-targets --exclude sm-ui -- -D warnings
 
       - name: Build workspace
-        run: cargo build --workspace --locked
+        run: cargo build --workspace --locked --exclude sm-ui
 
       - name: Test workspace
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --exclude sm-ui
 
       - name: Test workspace (all features, incl. native)
         # 默认 feature 下 sm-sys 的 native 模块（end_process 安全回归、startup 的
         # run_hive/registry_write 测试）不编译也不运行；windows-latest 可编译 native，
         # 以 --all-features 全量跑，确保 native 测试进入 CI（此前完全漏跑，实测 9→17 例）。
-        run: cargo test --workspace --all-features --locked
+        # 同样排除 sm-ui（iced/wgpu 重编译隔离），避免本快速门禁超时。
+        run: cargo test --workspace --all-features --locked --exclude sm-ui
 
       # ------------------------------------------------------------------
       # 依赖审计（cargo-deny）：cargo-deny-action@v2 已被上游重写为 Docker 容器动作，
@@ -162,6 +166,43 @@ jobs:
       # （src/React 已迁为 Rust + 纯 HTML 落地页 site/），CI 不再跑
       # tsc / eslint / vitest。node 仅用于上方版本一致性门禁脚本。
       # ------------------------------------------------------------------
+
+  # ============================================================================
+  # sm-ui（Iced）独立门禁
+  #
+  # sm-ui 引入 iced/wgpu，编译极重且需 GPU 构建环境；与纯 Rust 后端门禁隔离，
+  # 单独占用更长 timeout + 独立 Swatinem 缓存，避免拖垮主门禁（35min）或误超时。
+  # 不漂移守卫不在此 job（位于 sm-core::tests，随主门禁运行）。
+  # ============================================================================
+  sm-ui:
+    name: sm-ui (Iced) gates
+    runs-on: windows-latest
+    # 仅构建/门禁本 crate，避免 --workspace 连带其它成员；iced/wgpu 重编译需更长时限。
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache cargo (sm-ui)
+        uses: Swatinem/rust-cache@v2
+
+      - name: Format check
+        run: cargo fmt -p sm-ui -- --check
+
+      - name: Clippy
+        run: cargo clippy -p sm-ui --all-targets -- -D warnings
+
+      - name: Build
+        run: cargo build -p sm-ui --locked
+
+      - name: Test
+        # iced 渲染需 GPU，CI 仅做编译 + 单测（含不漂移守卫以外的 sm-ui 单测）。
+        run: cargo test -p sm-ui --locked
 
   # ============================================================================
   # Windows 应用构建（产出可下载二进制）

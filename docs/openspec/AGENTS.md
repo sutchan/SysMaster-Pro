@@ -1,10 +1,18 @@
 # OpenSpec 协作指南（AGENTS）
 
-> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；v2.0 切换后按 Rust 工序收口。
+> **🟢 纯 Rust 重构（进行中）**：项目正全面转用 **纯 Rust**——后端 `crates/`（sm-core / sm-sys / sm-app / sm-elevate），桌面应用 UI 用 **Iced**（`crates/sm-ui`，[iced](https://iced.rs) 0.13）重建 15 屏，**彻底移除 React/TS/Node 前端**；`site/` 仅为独立纯 HTML 项目介绍页（经 Tauri `frontendDist=../site` 内嵌）。本文描述 v1.8.x 主线，v2.0 切换后按 Rust 工序收口。
 
-> openspec spec 是行为契约、跨技术栈不变；实现锚点从 Flutter 文件路径改为 `crates/` + `src/` 映射（[tasks.md §0.1](../tasks.md)），v2.0 时统一更新 spec 内的实现锚点。
+> openspec spec 是行为契约、跨技术栈不变；实现锚点从 Flutter 文件路径改为 `crates/` Rust 模块映射（[tasks.md §0.1](../tasks.md)），v2.0 时统一更新 spec 内的实现锚点。
 
 本文件为跨会话协作（含 AI 代理）提供 OpenSpec 规范的编写与对齐 SOP。规范格式权威定义见 [README.md](README.md)。
+
+## 0. 架构硬约束（不漂移 · 2026-10-24 锁定）
+
+> **桌面应用 UI 仅用 Rust（Iced），禁止 React/TS/Node 前端。** 违反示例（任一出现即视为漂移，CI 不漂移守卫会判失败）：仓库根 `package.json` / `vite.config.ts` / `tsconfig.json` / `src/*.tsx` / `node_modules` / 根 `index.html` / 根 `src/`。
+> - **允许**：`site/`（纯 HTML 介绍页，独立保留）、`docs/design/prototype/`（原型静态资产）、`src-tauri/`、`crates/*/src/`（Rust 源码）、`scripts/check_version_consistency.mjs`（CI 版本门禁）。
+> - **状态**：`src-tauri`（Tauri 2 宿主）暂留作参考/过渡，已退出应用交付路径；其托盘/单实例/窗口状态能力待 P3 移植进 `sm-ui` 后弃用。
+> - **守卫**：`crates/sm-core/tests/no_frontend_drift.rs` 由 CI `cargo test` 自动执行，拦截上述漂移。
+> - **依据**：用户 2026-10-23 决策「删除所有 Node 文件」+ 2026-10-24 决策「完全重构、只用 Rust」；规格见 `docs/architecture/iced-refactor-plan.md`。
 
 ## 1. 目录约定
 
@@ -20,7 +28,7 @@
 **feature**: <kebab-case>
 **状态**: planned | in-progress | done
 **原型屏幕**: screen-<id> 或 待定
-**Flutter 文件**: lib/modules/<x>.dart（真实 API）
+**Rust 实现锚点**: crates/<crate>/src/<module>.rs（真实 API）
 **依赖**: design-system、component_library、interaction_standards
 
 ## Requirements
@@ -35,7 +43,7 @@
 
 ## 3. 对齐原则（不可违背）
 
-- **原型 ↔ 代码 ↔ 规范** 最小颗粒度对齐：spec 的 Requirement 必须来自 `lib/modules/*.dart` 真实 API 与 `prototype.html` 实际交互。
+- **原型 ↔ 代码 ↔ 规范** 最小颗粒度对齐：spec 的 Requirement 必须来自 `crates/*/src` 真实 API 与 `prototype.html` 实际交互。
 - 修改 spec 时同步检查 `prototype.html` 对应 `screen-<id>` 交互是否一致。
 - 新增 feature 必须在 `../features/` 有对应文档，并在 `../INDEX.md` §2.4 功能模块表登记。
 
@@ -47,7 +55,7 @@
 
 ## 5. 版本与变更
 
-- spec 文档头注释版本随应用版本（`pubspec.yaml`）同步，仅被改文件更新。
+- spec 文档头注释版本随应用版本（`Cargo.toml` [workspace.package].version）同步，仅被改文件更新。
 - 交付的功能在 `../docs-changelog.md` 与根 `CHANGELOG.md` 记录版本。
 
 ## 6. 校验清单（提交前）

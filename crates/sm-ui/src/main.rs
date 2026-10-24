@@ -75,7 +75,10 @@ impl Sandbox for App {
         .padding(10u16)
         .spacing(10u16);
 
-        let body = column![topbar, scrollable(self.dashboard.view().map(Message::Dashboard))];
+        let body = column![
+            topbar,
+            scrollable(self.dashboard.view().map(Message::Dashboard))
+        ];
 
         let content = container(body)
             .width(Length::Fill)
