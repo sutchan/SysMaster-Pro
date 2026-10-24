@@ -1,12 +1,12 @@
 # SysMaster-Pro Rust 迁移规格说明 (Rust Migration Spec)
 
-> **状态**: 🟢 已立项（进行中）　**作者**: Sut　**创建日期**: 2026-10-15　**对应应用版本**: v1.8.166
+> **状态**: ✅ 迁移已完成（R-13：Rust + Tauri 2 + 纯静态 `site/` 前端已落地）　**作者**: Sut　**创建日期**: 2026-10-15　**对应应用版本**: v1.8.198（迁移基准 v1.8.166）
 > **目标**: 将现有基于 Dart/Flutter 的全部功能与模块完整迁移重构为 Rust 实现，保持业务逻辑、功能特性与接口行为一致。
 > **来源**: `docs/architecture/README.md §11.2` 远期畅想「Rust 集成：核心性能模块使用 Rust 开发，提高性能」——本规格将其正式立项为可执行的迁移计划。
 >
 > **职责定位**：本文是迁移**规格/映射参考**（Dart→Rust 逐层映射、行为契约、Windows API 对照）；**任务拆分与进度的唯一来源（SSOT）是 [tasks.md §0](../tasks.md)**（M-01~M-24、MS-1~MS-4）。
 >
-> **⚠️ 选型已拍板（2026-10-15，与本文初稿不同）**：GUI 框架 = **Tauri 2 + React 18/TS/Vite**（非 egui/iced）；迁移策略 = **一次性重写**；状态管理 = Zustand。§2/§10 中标注「待拍板/推荐 egui」的内容按此决策执行，相关评估表仅作历史记录保留。
+> **⚠️ 选型已拍板（2026-10-15，与本文初稿不同）**：GUI 框架 = **Tauri 2 + React 18/TS/Vite**（非 egui/iced）；迁移策略 = **一次性重写**；状态管理 = Zustand。§2/§10 中标注「待拍板/推荐 egui」的内容按此决策执行，相关评估表仅作历史记录保留。（**后续修订**：实际迁移完成后，前端于 R-13 阶段改为纯静态 `site/` 落地页（HTML/JS，经 `tauri-build` 内嵌进 exe），React/TS/Vite 前端与 `src/` 目录已随 R-13 移除，CI 仅保留 `scripts/check_version_consistency.mjs` 版本门禁；本选型中「React 18/TS/Vite」「Zustand」仅作历史决策记录，非当前架构。）
 
 ---
 

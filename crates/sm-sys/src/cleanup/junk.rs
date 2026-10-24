@@ -25,26 +25,29 @@ pub fn clean_junk_native() -> Result<CleanResult, String> {
         if !dir.exists() {
             continue;
         }
-        let (count, bytes) = walk_bytes(dir);
+        let (count, _bytes) = walk_bytes(dir);
         if count == 0 {
             continue;
         }
         // 回收站软删：逐个移动目录内条目（FOF_ALLOWUNDO 可还原），
         // 严禁移动目录本身——否则会把 %TEMP% 根目录整体移入回收站，破坏系统临时目录。
-        let mut all_moved = true;
+        // 逐条累计「实际已移动」条目数与体积（按 entry_size 取准确量），即使部分条目
+        // 移动失败也如实反映已移动量，绝不把已清理的内容报成「0 文件 / 0 字节」（如实原则）。
+        let mut moved_count: i64 = 0;
+        let mut moved_bytes: u64 = 0;
         if let Ok(entries) = std::fs::read_dir(dir) {
             for e in entries.flatten() {
-                let p = e.path().to_string_lossy().to_string();
-                if !recycle_move(&p) {
-                    all_moved = false;
+                let p = e.path();
+                let (c, b) = entry_size(&p);
+                if recycle_move(p.to_string_lossy().as_ref()) {
+                    moved_count += c as i64;
+                    moved_bytes += b;
                 }
             }
-        } else {
-            all_moved = false;
         }
-        if all_moved {
-            total_count += count as i64;
-            total_bytes += bytes;
+        if moved_count > 0 {
+            total_count += moved_count;
+            total_bytes += moved_bytes;
             categories.push(raw.to_string());
         }
     }
@@ -104,6 +107,16 @@ fn walk_bytes(dir: &std::path::Path) -> (usize, u64) {
         }
     }
     (count, bytes)
+}
+
+#[cfg(feature = "native")]
+fn entry_size(path: &std::path::Path) -> (usize, u64) {
+    // 单条目准确体积：文件取自身 len，目录递归 walk_bytes；其余（设备/不可访问）记 0。
+    match path.metadata() {
+        Ok(m) if m.is_file() => (1, m.len()),
+        Ok(m) if m.is_dir() => walk_bytes(path),
+        _ => (0, 0),
+    }
 }
 
 #[cfg(feature = "native")]
