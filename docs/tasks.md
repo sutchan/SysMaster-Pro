@@ -3,7 +3,7 @@
 **文档版本**: 1.8.198（审查基准；与产品版本对齐）
 **更新日期**: 2026-10-24
 **最新轮次**: 第 47 轮（2026-10-24）· 纯 Rust 重构共识落地（不漂移守卫 + AGENTS.md 硬约束 + CI 隔离 sm-ui）；上一轮第 46 轮综合代码审查 / 门禁闭环修复 / 安全复扫（v1.8.198），第 45 轮综合代码审查/安全专项/文档一致性（v1.8.198），第 44 轮格式合规修复（v1.8.198），第 43 轮 200 行拆分合规（v1.8.197）。**2026-10-24 追加（用户拍板）**：前端完全重构为纯 Rust（Iced）、弃 React/TS/Node，`site/` 降为独立介绍页；剩余任务表已据实订正。历轮要点见 §4~§11 与下方速查块；**历轮日志中的 React/`src/` 与 `tsc`/`eslint`/`vitest`/`npm`/UNC 前端表述均属历史记录（前端已于 2026-10-23 删除），勿作现状依据**。
-**工具链现状（已厘清）**: 本机 Rust 工具链位于 `C:\Users\Admin\.cargo\bin`，MSRV 1.99（`rust-toolchain.toml`）；`cargo`/`rustc 1.99.0` 就位，全部门禁本机实跑通过（含 sm-sys `--features native`）。第 22/28 轮「本机无工具链」系未显式定位该路径的误判（第 30 轮已厘清），勿再引用旧结论作无 CI 依据。
+**工具链现状（已厘清）**: 本机 Rust 工具链位于 `C:\Users\Admin\.cargo\bin`，MSRV 1.99（`rust-toolchain.toml`）；`cargo`/`rustc 1.99.0` 就位，全部门禁本机实跑通过（含 sm-sys `--features native`）。第 22/28 轮「本机无工具链」系未显式定位该路径的误判（第 30 轮已厘清），勿再引用旧结论作无 CI 依据。**⚠️ 自动化沙箱编译限制（2026-10-24 实证）**：沙箱内 `link.exe` **不在 PATH**（MSVC 2022 生成工具虽在磁盘 `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools`，含 `vcvars64.bat`/`link.exe`，但未被注入），导致 `cargo check -p sm-ui` 的**所有 build script 链接失败**（`proc-macro2`/`syn`/`quote`/`windows_x86_64_msvc`…），**非代码错误**；且 `cmd /c` 注入 vcvars 失败（exit 255）、.bat 分离启动无产出、长命令被 watch 后台化。⇒ **沙箱内无法编译验证 iced/wgpu**（可用 `cargo fmt --all` 做语法校验，exit 0 即语法有效）。`sm-ui` 编译验证须走 **CI `sm-ui` job（`windows-latest` runner 自带 MSVC）** 或用户本机 `cargo run -p sm-ui`。
 **项目状态**: ✅ **Flutter 时代任务（24/24）+ Rust 重构 M-01~M-24（后端 24/24 完成）**，编译验证闭合（HEAD 已合 `origin/main`，当前 v1.8.198）。**前端方向已定（2026-10-24）**：完全重构为纯 Rust，不再使用 React/TS/Node 前端——`site/` 仅作独立项目介绍页（纯 HTML，保留）；桌面应用 UI 以 **Iced**（新 crate `crates/sm-ui`，P0 骨架已建，规格 `docs/architecture/iced-refactor-plan.md`）重建。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全实跑通过；版本一致性 10/10 = v1.8.198。
 
 ## 📑 文档结构导航
@@ -326,7 +326,7 @@ SysMaster-Pro/
 >
 > | 任务 | 优先级 | 状态 |
 > |------|--------|------|
-> | 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **进行中**：P0 骨架代码已建（不漂移基础已立：守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui 完成）；P0 待用户 `cargo run -p sm-ui` 验证；P1 简单版 6 屏（启动项管理→设置→清理/内存/优化→概览）/ P2 专家版 4 屏 / P3 外壳移植+打包待推进；`site/` 仅独立介绍页 |
+> | 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **进行中**：P0 骨架 + **P1 已实现 2 屏**——「启动项管理」（列表 / 三态如实 / 二次确认 / 写回刷新，`startup.rs`）+「设置」（simple↔expert 模式 + 亮暗主题，偏好提升至根 Model，`settings.rs`）+ 侧导按模式显隐专家版屏位；不漂移基础已立（守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui）。**均待编译验证**——沙箱无 MSVC 链接器（见头部工具链说明），须走 CI `sm-ui` job 或用户 `cargo run -p sm-ui`；`cargo fmt --all` 仅证实语法有效。P1 余 4 屏（C盘清理→内存清理→系统优化→概览完善）/ P2 / P3 待推进 |
 > | CI 实跑结论回传 | P0 | ⬜ **门控**：Node-free + CI 隔离 sm-ui 已完成并归档；仅剩「用户 push + 私有仓库 Actions 结论回传」 |
 > | 切 v2.0.0 + 打包 MSI/NSIS（未签名） | P1 | ⬜ **门控**：纯 Rust 重构属破坏性变更，达「全部屏接真实后端可用 + 外壳移植 + 未签名包可产出」里程碑后升 v2.0.0，仅待用户拍板 SemVer MAJOR |
 >
