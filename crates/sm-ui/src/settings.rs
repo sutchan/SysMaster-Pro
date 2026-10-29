@@ -25,33 +25,33 @@ pub enum Message {
 /// 设置屏：偏好由根 Model 传入，本屏仅渲染 + 发消息。
 pub fn view(mode: AppMode, theme: AppTheme) -> Element<'static, Message> {
     let mode_row = row![
-        text("界面模式").size(14u16),
+        text("界面模式").size(14.0),
         Space::with_width(Length::Fill),
         choice_button("简单版", AppMode::Simple, mode, Message::SetMode),
         choice_button("专家版", AppMode::Expert, mode, Message::SetMode),
     ]
     .align_y(iced::Alignment::Center)
-    .spacing(10u16);
+    .spacing(10.0);
 
     let theme_row = row![
-        text("主题").size(14u16),
+        text("主题").size(14.0),
         Space::with_width(Length::Fill),
         choice_button("亮色", AppTheme::Light, theme, Message::SetTheme),
         choice_button("暗色", AppTheme::Dark, theme, Message::SetTheme),
     ]
     .align_y(iced::Alignment::Center)
-    .spacing(10u16);
+    .spacing(10.0);
 
     container(
         column![
-            text("设置").size(18u16),
-            Space::with_height(12u16),
+            text("设置").size(18.0),
+            Space::with_height(12.0),
             mode_row,
             theme_row,
-            Space::with_height(12u16),
-            text("模式切换后侧边栏显示对应屏幕；专家版屏幕 P2 逐屏接入。").size(12u16),
+            Space::with_height(12.0),
+            text("模式切换后侧边栏显示对应屏幕；专家版屏幕 P2 逐屏接入。").size(12.0),
         ]
-        .spacing(8u16),
+        .spacing(8.0),
     )
     .width(Length::Fill)
     .into()

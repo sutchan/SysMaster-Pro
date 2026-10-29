@@ -83,19 +83,19 @@ impl State {
 
     pub fn view(&self) -> Element<'_, Message> {
         let header = row![
-            text("启动项管理").size(18u16),
+            text("启动项管理").size(18.0),
             Space::with_width(Length::Fill),
             button("刷新").on_press(Message::Refresh),
         ]
         .align_y(iced::Alignment::Center)
-        .spacing(10u16);
+        .spacing(10.0);
 
-        let mut body = column![header, Space::with_height(12u16)].spacing(8u16);
+        let mut body = column![header, Space::with_height(12.0)].spacing(8.0);
 
         // 三态如实呈现（失败原因 / 退化字段）。
         match self.call.status {
             PlatformCallStatus::Failed => {
-                body = body.push(text(format!("采集失败：{}", self.call.message)).size(14u16));
+                body = body.push(text(format!("采集失败：{}", self.call.message)).size(14.0));
             }
             PlatformCallStatus::Fallback => {
                 body = body.push(
@@ -103,14 +103,14 @@ impl State {
                         "部分数据未接入（退化字段：{}）",
                         self.call.degraded_fields.join("、")
                     ))
-                    .size(14u16),
+                    .size(14.0),
                 );
             }
             PlatformCallStatus::Ok => {}
         }
 
         if let Some(n) = &self.notice {
-            body = body.push(text(n.as_str()).size(14u16));
+            body = body.push(text(n.as_str()).size(14.0));
         }
 
         // 二次确认横幅（破坏性操作）。
@@ -123,27 +123,27 @@ impl State {
                             if p.enabled { "启用" } else { "禁用" },
                             p.name
                         ))
-                        .size(14u16),
+                        .size(14.0),
                         Space::with_width(Length::Fill),
                         button("确认").on_press(Message::ConfirmToggle),
                         button("取消").on_press(Message::CancelToggle),
                     ]
                     .align_y(iced::Alignment::Center)
-                    .spacing(10u16),
+                    .spacing(10.0),
                 )
-                .padding(10u16)
+                .padding(10.0)
                 .width(Length::Fill),
             );
         }
 
         match &self.call.value {
-            None => body = body.push(text("未接入").size(14u16)),
+            None => body = body.push(text("未接入").size(14.0)),
             Some(list) => {
                 if !list.ok {
                     // 红线：采集未成功 ⇒ 空列表不等于「本机无数据」。
-                    body = body.push(text(format!("未接入：{}", list.message)).size(14u16));
+                    body = body.push(text(format!("未接入：{}", list.message)).size(14.0));
                 } else if list.items.is_empty() {
-                    body = body.push(text("本机真实数据：0 条启动项").size(14u16));
+                    body = body.push(text("本机真实数据：0 条启动项").size(14.0));
                 } else {
                     let pending_id = self.pending.as_ref().map(|p| p.id.as_str());
                     for item in &list.items {
@@ -159,7 +159,7 @@ impl State {
 
 fn startup_row<'a>(item: &'a StartupItem, pending_id: Option<&str>) -> Element<'a, Message> {
     let action: Element<'a, Message> = if pending_id == Some(item.id.as_str()) {
-        text("待确认…").size(12u16).into()
+        text("待确认…").size(12.0).into()
     } else {
         button(if item.is_enabled { "禁用" } else { "启用" })
             .on_press(Message::RequestToggle {
@@ -173,27 +173,27 @@ fn startup_row<'a>(item: &'a StartupItem, pending_id: Option<&str>) -> Element<'
     container(
         row![
             column![
-                text(item.name.as_str()).size(14u16),
+                text(item.name.as_str()).size(14.0),
                 text(format!(
                     "{} · {} · 影响{} · 开机 +{:.1}s",
                     item.item_type, item.publisher, item.impact, item.boot_delay_seconds
                 ))
-                .size(12u16),
+                .size(12.0),
             ]
-            .spacing(4u16)
+            .spacing(4.0)
             .width(Length::Fill),
             text(if item.is_enabled {
                 "已启用"
             } else {
                 "已禁用"
             })
-            .size(12u16),
+            .size(12.0),
             action,
         ]
         .align_y(iced::Alignment::Center)
-        .spacing(10u16),
+        .spacing(10.0),
     )
-    .padding(10u16)
+    .padding(10.0)
     .width(Length::Fill)
     .into()
 }

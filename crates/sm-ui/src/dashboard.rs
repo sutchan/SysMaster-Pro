@@ -33,12 +33,12 @@ impl State {
 
     pub fn view(&self) -> Element<'_, Message> {
         let header = row![
-            text("实时指标").size(18u16),
+            text("实时指标").size(18.0),
             Space::with_width(Length::Fill),
             button("刷新").on_press(Message::Refresh),
         ]
         .align_y(iced::Alignment::Center)
-        .spacing(10u16);
+        .spacing(10.0);
 
         let cards = match &self.call.value {
             Some(m) => column![
@@ -48,11 +48,11 @@ impl State {
                 metric_card("网络下载", mbs(m.net_download_mbs)),
                 metric_card("健康度", score(m.health_score)),
             ]
-            .spacing(8u16),
-            None => column![text(self.status_text()).size(14u16)],
+            .spacing(8.0),
+            None => column![text(self.status_text()).size(14.0)],
         };
 
-        container(column![header, Space::with_height(12u16), cards])
+        container(column![header, Space::with_height(12.0), cards])
             .width(Length::Fill)
             .into()
     }
@@ -91,9 +91,9 @@ fn metric_card<'a>(label: &'a str, value: String) -> Element<'a, Message> {
     container(
         row![text(label).width(Length::Fixed(120.0)), text(value)]
             .align_y(iced::Alignment::Center)
-            .spacing(10u16),
+            .spacing(10.0),
     )
-    .padding(12u16)
+    .padding(12.0)
     .width(Length::Fill)
     .into()
 }

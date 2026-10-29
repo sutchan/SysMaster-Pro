@@ -8,7 +8,7 @@ publish = false
 # P0 骨架：仅引入 iced 与既有后端。sm-sys 显式开 native，保证 Windows 上采集真实数据
 # （collection 门面委托 sm-sys；native 由宿主侧开启，此处显式开启以拿到真实指标）。
 [dependencies]
-iced = "0.13"
+iced = "0.14"
 sm-core = { path = "../sm-core" }
 sm-app = { path = "../sm-app" }
 sm-sys = { path = "../sm-sys", features = ["native"] }

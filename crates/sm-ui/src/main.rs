@@ -2,6 +2,9 @@
 //!
 //! P0：可运行原生窗口 + 侧导/顶栏 + 亮暗主题 + 系统概览接真实 collect_metrics。
 //! P1：启动项管理（列表 + 二次确认 + 写回）、设置（模式 + 主题）。其余屏幕逐屏接入。
+//!
+//! iced 0.14：以 `iced::application(boot, update, view)` 构建器取代旧 `Sandbox` trait；
+//! `update` 须返回 `Task`（无副作用时用 `Task::none()`）。所有尺寸/间距/内边距参数为 f32。
 
 mod dashboard;
 mod settings;
@@ -9,14 +12,17 @@ mod startup;
 mod theme;
 
 use iced::widget::{button, column, container, row, scrollable, text, Space};
-use iced::{Element, Length, Sandbox, Settings};
+use iced::{Element, Length, Task};
 
 use dashboard::{Message as DashMessage, State as DashState};
 use settings::{AppMode, Message as SettingsMessage};
 use startup::{Message as StartupMessage, State as StartupState};
 
 fn main() -> iced::Result {
-    App::run(Settings::default())
+    iced::application(App::new, App::update, App::view)
+        .title(|_app: &App| "SysMaster-Pro".to_string())
+        .theme(|app: &App| app.theme.to_iced())
+        .run()
 }
 
 /// 当前屏幕（P1 起逐屏扩展）。
@@ -46,19 +52,8 @@ struct App {
     startup: StartupState,
 }
 
-#[derive(Debug, Clone)]
-enum Message {
-    ToggleTheme,
-    Go(Screen),
-    Dashboard(DashMessage),
-    Startup(StartupMessage),
-    Settings(SettingsMessage),
-}
-
-impl Sandbox for App {
-    type Message = Message;
-
-    fn new() -> Self {
+impl App {
+    pub fn new() -> Self {
         Self {
             theme: theme::AppTheme::default(),
             mode: AppMode::Simple,
@@ -68,15 +63,7 @@ impl Sandbox for App {
         }
     }
 
-    fn title(&self) -> String {
-        "SysMaster-Pro".to_string()
-    }
-
-    fn theme(&self) -> iced::Theme {
-        self.theme.to_iced()
-    }
-
-    fn update(&mut self, message: Message) {
+    pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::ToggleTheme => self.theme = self.theme.toggle(),
             Message::Go(s) => self.screen = s,
@@ -87,32 +74,33 @@ impl Sandbox for App {
                 SettingsMessage::SetTheme(t) => self.theme = t,
             },
         }
+        Task::none()
     }
 
-    fn view(&self) -> Element<'_, Message> {
+    pub fn view(&self) -> Element<'_, Message> {
         let sidebar = container(
             column![
-                text("SysMaster-Pro").size(22u16),
-                Space::with_height(16u16),
+                text("SysMaster-Pro").size(22.0),
+                Space::with_height(16.0),
                 nav_button("系统概览", Screen::Dashboard, self.screen),
                 nav_button("启动项管理", Screen::Startup, self.screen),
                 nav_button("设置", Screen::Settings, self.screen),
                 expert_section(self.mode),
             ]
-            .spacing(8u16)
-            .padding(12u16)
+            .spacing(8.0)
+            .padding(12.0)
             .width(Length::Fixed(220.0)),
         )
         .height(Length::Fill);
 
         let topbar = row![
-            text(self.screen.title()).size(18u16),
+            text(self.screen.title()).size(18.0),
             Space::with_width(Length::Fill),
             button("切换主题").on_press(Message::ToggleTheme),
         ]
         .align_y(iced::Alignment::Center)
-        .padding(10u16)
-        .spacing(10u16);
+        .padding(10.0)
+        .spacing(10.0);
 
         let body: Element<'_, Message> = match self.screen {
             Screen::Dashboard => scrollable(self.dashboard.view().map(Message::Dashboard)),
@@ -125,18 +113,24 @@ impl Sandbox for App {
         let content = container(column![topbar, body])
             .width(Length::Fill)
             .height(Length::Fill)
-            .padding(16u16);
+            .padding(16.0);
 
         row![sidebar, content].into()
     }
 }
 
+/// 根消息。
+#[derive(Debug, Clone)]
+enum Message {
+    ToggleTheme,
+    Go(Screen),
+    Dashboard(DashMessage),
+    Startup(StartupMessage),
+    Settings(SettingsMessage),
+}
+
 /// 侧边栏导航按钮：当前屏以 `>` 前缀标记（自定义令牌配色留待 P1 后续）。
-fn nav_button(
-    label: &'static str,
-    target: Screen,
-    current: Screen,
-) -> iced::widget::Button<'static, Message> {
+fn nav_button(label: &'static str, target: Screen, current: Screen) -> Element<'static, Message> {
     let label = if current == target {
         format!("> {label}")
     } else {
@@ -145,21 +139,25 @@ fn nav_button(
     button(label)
         .width(Length::Fill)
         .on_press(Message::Go(target))
+        .into()
 }
 
 /// 专家版屏位：仅在专家模式显示；屏幕本体 P2 逐屏接入，当前标为待接入。
-fn expert_section(mode: AppMode) -> iced::widget::Column<'static, Message> {
+fn expert_section(mode: AppMode) -> Element<'static, Message> {
     if mode == AppMode::Expert {
         column![
-            Space::with_height(12u16),
-            text("专家版").size(12u16),
-            text("· 进程管理（P2）").size(12u16),
-            text("· 网络连接（P2）").size(12u16),
-            text("· 日志查看（P2）").size(12u16),
-            text("· 定时维护（P2）").size(12u16),
+            Space::with_height(12.0),
+            text("专家版").size(12.0),
+            text("· 进程管理（P2）").size(12.0),
+            text("· 网络连接（P2）").size(12.0),
+            text("· 日志查看（P2）").size(12.0),
+            text("· 定时维护（P2）").size(12.0),
         ]
-        .spacing(4u16)
+        .spacing(4.0)
+        .into()
     } else {
-        column![text("其余屏幕 P1/P2 接入").size(12u16)].spacing(4u16)
+        column![text("其余屏幕 P1/P2 接入").size(12.0)]
+            .spacing(4.0)
+            .into()
     }
 }

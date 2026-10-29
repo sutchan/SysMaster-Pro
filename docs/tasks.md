@@ -372,11 +372,11 @@ SysMaster-Pro/
 > **✅ 已完成任务归档（第 21 轮整理·明细已移至 tasks-done.md）**：M-01~M-24 **全部完成**，逐条详情已归档至 [`tasks-done.md`](./tasks-done.md)——M-01~M-05 基础设施、M-06~M-20 原生采集与前端屏、M-14 维护执行器、M-20 界面模式、M-22 CI 门禁、M-23 安全审计、M-24 切换发布。§0.3 上表保留作**完成度总览**（不再承载明细）。**订正（2026-10-24）**：其中 M-15~M-20 的 React/TS「前端屏」已随前端完全重构（纯 Rust Iced）废弃重做，详见「纯 Rust UI 重构」项；后端采集/编排能力持续有效、不受影响。
 >
 
-> 🔵 剩余未完成任务（**2026-10-24 更新** · 纯 Rust 重构进行中；2026-10-24 时间戳）：
+> 🔵 剩余未完成任务（**2026-10-29 更新** · 纯 Rust 重构进行中；2026-10-29 时间戳）：
 >
 > | 任务 | 优先级 | 状态 |
 > |------|--------|------|
-> | 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **进行中**：P0 骨架 + **P1 已实现 2 屏**——「启动项管理」（列表 / 三态如实 / 二次确认 / 写回刷新，`startup.rs`）+「设置」（simple↔expert 模式 + 亮暗主题，偏好提升至根 Model，`settings.rs`）+ 侧导按模式显隐专家版屏位；不漂移基础已立（守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui）。**均待编译验证**——沙箱缺 Windows 10 SDK 无法链接（见头部工具链说明，第 50 轮实证），须走 CI `sm-ui` job 或用户 `cargo run -p sm-ui`；`cargo fmt --all` 仅证实语法有效。P1 余 4 屏（C盘清理→内存清理→系统优化→概览完善）/ P2 / P3 待推进（第 49 轮契约交叉核对类型一致；新增 F-1 偏好未持久化待 P2） |
+> | 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **进行中**：**iced 0.13→0.14 升级完成（清除 lru 传递漏洞：lru 0.16.4 经 `iced_wgpu 0.14`/`cryoglyph` 引入，Dependabot `security_update_not_possible` 已解）**；`main.rs` 已迁移至 `iced::application()` 构建器（取代废弃的 `Sandbox` trait）+ 全 widget 尺寸/间距/内边距改 f32（`.size(Nu16)`/`.spacing(Nu16)`/`.padding(Nu16)` 等预存类型错已修）；`cargo fmt --all` 语法绿、`cargo tree -p sm-ui` 解析正常。**真实编译仍待 CI/本机（沙箱无 MSVC 链接器）**。P0 骨架 + **P1 已实现 2 屏**——「启动项管理」（列表 / 三态如实 / 二次确认 / 写回刷新，`startup.rs`）+「设置」（simple↔expert 模式 + 亮暗主题，偏好提升至根 Model，`settings.rs`）+ 侧导按模式显隐专家版屏位；不漂移基础已立（守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui）。P1 余 4 屏（C盘清理→内存清理→系统优化→概览完善）/ P2 / P3 待推进（F-1 偏好未持久化待 P2） |
 > | CI 实跑结论回传 | P0 | ⬜ **门控**：Node-free + CI 隔离 sm-ui 已完成并归档；仅剩「用户 push + 私有仓库 Actions 结论回传」 |
 > | 切 v2.0.0 + 打包 MSI/NSIS（未签名） | P1 | ⬜ **门控**：纯 Rust 重构属破坏性变更，达「全部屏接真实后端可用 + 外壳移植 + 未签名包可产出」里程碑后升 v2.0.0，仅待用户拍板 SemVer MAJOR |
 >
