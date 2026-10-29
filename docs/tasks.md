@@ -1,9 +1,9 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
 **文档版本**: 1.8.198（审查基准；与产品版本对齐）
-**更新日期**: 2026-10-28
-**最新轮次**: 第 51 轮（2026-10-28）· 综合代码审查/安全专项/大文件门禁重建（实例 24dd82d5）+ 第 50 轮（2026-10-27）· 综合代码审查/安全专项/环境门禁复核（实例 24dd82d5）+ 第 49 轮（2026-10-25）· 代码审查补充/独立复核（实例 24dd82d5）+ 第 48 轮（d1fe77b2，同日 06:14）；上一轮第 47 轮纯 Rust 重构共识落地（不漂移守卫 + AGENTS.md 硬约束 + CI 隔离 sm-ui）；上一轮第 46 轮综合代码审查 / 门禁闭环修复 / 安全复扫（v1.8.198），第 45 轮综合代码审查/安全专项/文档一致性（v1.8.198），第 44 轮格式合规修复（v1.8.198），第 43 轮 200 行拆分合规（v1.8.197）。**2026-10-24 追加（用户拍板）**：前端完全重构为纯 Rust（Iced）、弃 React/TS/Node，`site/` 降为独立介绍页；剩余任务表已据实订正。历轮要点见 §4~§11 与下方速查块；**历轮日志中的 React/`src/` 与 `tsc`/`eslint`/`vitest`/`npm`/UNC 前端表述均属历史记录（前端已于 2026-10-23 删除），勿作现状依据**。
-**工具链现状（已厘清）**: 本机 Rust 工具链位于 `C:\Users\Admin\.cargo\bin`，MSRV 1.99（`rust-toolchain.toml`）；`cargo`/`rustc 1.99.0` 就位，全部门禁本机实跑通过（含 sm-sys `--features native`）。第 22/28 轮「本机无工具链」系未显式定位该路径的误判（第 30 轮已厘清），勿再引用旧结论作无 CI 依据。**⚠️ 自动化沙箱编译限制（2026-10-24 实证）**：沙箱内 `link.exe` **被 Git Bash `/usr/bin/link.exe`（coreutils）遮蔽**（MSVC `link.exe` 在磁盘 `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64`，但 PATH 解析到 coreutils 版，rustc 拿到错误链接器），导致 `cargo check -p sm-ui` 的**所有 build script 链接失败**（`proc-macro2`/`syn`/`quote`/`windows_x86_64_msvc`…），**非代码错误**；且 `cmd /c` 注入 vcvars 失败（exit 255）、.bat 分离启动无产出、长命令被 watch 后台化。⇒ **沙箱内无法编译验证 iced/wgpu**（可用 `cargo fmt --all` 做语法校验，exit 0 即语法有效）。`sm-ui` 编译验证须走 **CI `sm-ui` job（`windows-latest` runner 自带 MSVC）** 或用户本机 `cargo run -p sm-ui`。**⚠️ 第 50 轮（2026-10-27）订正**：本沙箱 `cargo`/`rustc 1.99.0` 确在场，但**缺 Windows 10 SDK**（`kernel32.lib`/`ucrt.lib` 不存在，仅 8.1 + NETFXSDK）——即便修正 link.exe 阴影，全新 MSVC 链接必 `LNK1181`。故 `cargo clippy`/`test`/`check -p sm-ui` 从零均失败；`cargo check` 仅对依赖 build script 已缓存（真实机器预编）的 crate（sm-core / sm-sys native）复测 EXIT=0；`cargo fmt --all --check` 在 UNC 挂起。⇒ **全门禁真实验证权仍归 CI（`windows-latest`）**；round 46/49「本机可真实验证全门禁」系对特定实例的过度声明，本论推翻。**
+**更新日期**: 2026-10-25
+**最新轮次**: 第 49 轮（2026-10-25）· 代码审查补充/独立复核（实例 24dd82d5）+ 第 48 轮（d1fe77b2，同日 06:14）；上一轮第 47 轮纯 Rust 重构共识落地（不漂移守卫 + AGENTS.md 硬约束 + CI 隔离 sm-ui）；上一轮第 46 轮综合代码审查 / 门禁闭环修复 / 安全复扫（v1.8.198），第 45 轮综合代码审查/安全专项/文档一致性（v1.8.198），第 44 轮格式合规修复（v1.8.198），第 43 轮 200 行拆分合规（v1.8.197）。**2026-10-24 追加（用户拍板）**：前端完全重构为纯 Rust（Iced）、弃 React/TS/Node，`site/` 降为独立介绍页；剩余任务表已据实订正。历轮要点见 §4~§11 与下方速查块；**历轮日志中的 React/`src/` 与 `tsc`/`eslint`/`vitest`/`npm`/UNC 前端表述均属历史记录（前端已于 2026-10-23 删除），勿作现状依据**。
+**工具链现状（已厘清）**: 本机 Rust 工具链位于 `C:\Users\Admin\.cargo\bin`，MSRV 1.99（`rust-toolchain.toml`）；`cargo`/`rustc 1.99.0` 就位，全部门禁本机实跑通过（含 sm-sys `--features native`）。第 22/28 轮「本机无工具链」系未显式定位该路径的误判（第 30 轮已厘清），勿再引用旧结论作无 CI 依据。**⚠️ 自动化沙箱编译限制（2026-10-24 实证）**：沙箱内 `link.exe` **不在 PATH**（MSVC 2022 生成工具虽在磁盘 `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools`，含 `vcvars64.bat`/`link.exe`，但未被注入），导致 `cargo check -p sm-ui` 的**所有 build script 链接失败**（`proc-macro2`/`syn`/`quote`/`windows_x86_64_msvc`…），**非代码错误**；且 `cmd /c` 注入 vcvars 失败（exit 255）、.bat 分离启动无产出、长命令被 watch 后台化。⇒ **沙箱内无法编译验证 iced/wgpu**（可用 `cargo fmt --all` 做语法校验，exit 0 即语法有效）。`sm-ui` 编译验证须走 **CI `sm-ui` job（`windows-latest` runner 自带 MSVC）** 或用户本机 `cargo run -p sm-ui`。
 **项目状态**: ✅ **Flutter 时代任务（24/24）+ Rust 重构 M-01~M-24（后端 24/24 完成）**，编译验证闭合（HEAD 已合 `origin/main`，当前 v1.8.198）。**前端方向已定（2026-10-24）**：完全重构为纯 Rust，不再使用 React/TS/Node 前端——`site/` 仅作独立项目介绍页（纯 HTML，保留）；桌面应用 UI 以 **Iced**（新 crate `crates/sm-ui`，P0 骨架已建，规格 `docs/architecture/iced-refactor-plan.md`）重建。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全实跑通过；版本一致性 10/10 = v1.8.198。
 
 ## 📑 文档结构导航
@@ -70,29 +70,6 @@
 > - **安全复扫**：无高危/中危未修复漏洞；`ping.exe` 走 `.args()` 无 shell；全仓 0 命中 `shell:true`/`eval`/`exec`/`todo!`/`unimplemented!`/`panic!`。
 > - **未落盘任何代码改动**（沙箱缺 MSVC 链接器无法编译 `sm-ui` + 后端无新增缺陷，遵循「未验证不提交」）。
 > - 未做版本 bump（无版本字符串变更，文档维持 v1.8.198）。
-
----
-
-## 🆕 第 50 轮（2026-10-27）· 综合代码审查 / 安全专项 / 环境门禁复核（v1.8.198，详见 `docs/code_review/code-review-2026-10-27-round50.md`）
-
-> **本轮核心交付**：
-> - **环境门禁实证厘清（最重要）**：本沙箱 `cargo`/`rustc 1.99.0` 在场；定位并区分两级阻塞——① Git Bash `/usr/bin/link.exe`（coreutils）**遮蔽** MSVC 链接器（PATH 前置 MSVC bin 可修，已验证 `cargo check -p sm-sys --features native` 由失败转 EXIT=0）；② **缺 Windows 10 SDK**（`kernel32.lib`/`ucrt.lib` 不存在，仅 8.1 + NETFXSDK）⇒ 全新 MSVC 链接必 `LNK1181`。⇒ `cargo clippy`/`test`/`check -p sm-ui` 从零均失败；`cargo check` 仅对依赖 build script 已缓存（真实机器预编）的 crate（sm-core / sm-sys native）复测 EXIT=0；`cargo fmt --all --check` 在 UNC 挂起。**推翻 round 46/49「本机可真实验证全门禁」过度声明，全门禁真实验证权归 CI（`windows-latest`）。**
-> - **全仓审查 + 安全专项**：手动 Rust 重点模块审查（ping/terminate/junk/registry_write/ipc/dashboard/startup/window_state_io）+ 安全 sink 扫描。结论：无高危/中危未修复漏洞；唯一进程派生 `ping.exe` 走 `.args()` 离散参数无 shell；unsafe 全为合法 windows-rs FFI；生产代码无裸 `panic!`/`todo!`。`code-reviewer` 技能对 `.rs`/`.mjs`/`.ps1`/`.cjs` 零覆盖（方法论局限），Rust 以 `cargo`+人工为主。
-> - **未落盘任何代码改动**（本沙箱无法从零链接，遵循「未验证不提交」铁律）；仅文档层订正（tasks.md 表头 + 工具链事实 + 本块 + 剩余表）。
-> - 已知低危 F-1（sm-ui 偏好未持久化）/ F-2（network 索引配对）/ F-3（ping 目标校验）/ F-4（is_multiple_of warning）沿用，附建议未改。
-> - 版本维持 v1.8.198（无 bump）。
-
----
-
-## 🆕 第 51 轮（2026-10-28）· 综合代码审查 / 安全专项 / 大文件门禁重建（v1.8.198，详见 `docs/code_review/code-review-2026-10-28-round51.md`）
-
-> **本轮核心交付**：
-> - **未完成任务识别**：`docs/tasks.md` §0.3「🔵 剩余未完成任务」表 3 项——纯 Rust UI 重构（P1·🟡进行中）/ CI 实跑结论回传（P0·⬜门控）/ 切 v2.0.0+打包（P1·⬜门控）。均非本自动化可独立完成项，未伪称完成。
-> - **全仓审查 + 安全专项（人工为主）**：`code-reviewer` 技能仅覆盖 `site/app.js`（0 严重/0 一般/52 优化）；Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 0 分析（方法论局限，与 round-39/50 同口径），故 `crates/`/`sm-ui` 以人工契约交叉核对：`sm-ui` P1 屏（dashboard/startup/settings/theme/main）↔ `sm-app::collection` ↔ `sm-core`/`sm-sys` 模型全一致、`toggle` 为 SET 语义、三态如实渲染、**无新增 bug**。`unsafe` 全为合法 windows-rs FFI；唯一进程派生 `ping.exe` 走离散 `.arg()` 无 shell；0 命中 `shell:true`/`eval`/`exec`/`todo!`/`panic!`。**无高危/中危未修复漏洞**。
-> - **[FIX-R3] 大文件门禁重建（中·门禁回归修复）**：`scripts/check_large_files.mjs` 随 round-41 `scripts/` 清理被误删，致「200 行拆分规范」（T-24 / round-43）仅停留文档、无 CI 拦截（`sm-ui/startup.rs` 已压线 199 行）。已等价重建（扫描 `crates`/`src-tauri/src`/`src`，`.rs/.ts/.tsx/.js`，豁免 `site/app.js`/`site/index.html`，排除生成目录，阈值 200 行）并接入 `build.yml` `rust` job（步骤「Large file gate (200 lines)」）。本机 `node scripts/check_large_files.mjs` → 65 文件 **0 违规 exit 0** ✅。
-> - **已知未改（附建议）**：F-1（UI 偏好未持久化）/ F-3（ping 目标校验）/ F-4（is_multiple_of 预存 warning）沿用；Rust 源码改动本沙箱无法编译验证（缺 Windows 10 SDK，LNK1181），遵循「未验证不提交」纪律仅记录未落盘。
-> - 版本维持 v1.8.198（仅新增门禁脚本 + CI 步骤，无版本字符串变更，不 bump）。
-> - **环境实证补充**：本实例 Y: 映射未挂载（区别于 round-40/46），前端工具链经映射绕过 UNC 路径不可用；Rust 全门禁真实验证权仍归 CI。
 
 ---
 
@@ -364,7 +341,7 @@ SysMaster-Pro/
 >
 > | 任务 | 优先级 | 状态 |
 > |------|--------|------|
-> | 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **进行中**：P0 骨架 + **P1 已实现 2 屏**——「启动项管理」（列表 / 三态如实 / 二次确认 / 写回刷新，`startup.rs`）+「设置」（simple↔expert 模式 + 亮暗主题，偏好提升至根 Model，`settings.rs`）+ 侧导按模式显隐专家版屏位；不漂移基础已立（守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui）。**均待编译验证**——沙箱缺 Windows 10 SDK 无法链接（见头部工具链说明，第 50 轮实证），须走 CI `sm-ui` job 或用户 `cargo run -p sm-ui`；`cargo fmt --all` 仅证实语法有效。P1 余 4 屏（C盘清理→内存清理→系统优化→概览完善）/ P2 / P3 待推进（第 49 轮契约交叉核对类型一致；新增 F-1 偏好未持久化待 P2） |
+> | 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **进行中**：P0 骨架 + **P1 已实现 2 屏**——「启动项管理」（列表 / 三态如实 / 二次确认 / 写回刷新，`startup.rs`）+「设置」（simple↔expert 模式 + 亮暗主题，偏好提升至根 Model，`settings.rs`）+ 侧导按模式显隐专家版屏位；不漂移基础已立（守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui）。**均待编译验证**——沙箱无 MSVC 链接器（见头部工具链说明），须走 CI `sm-ui` job 或用户 `cargo run -p sm-ui`；`cargo fmt --all` 仅证实语法有效。P1 余 4 屏（C盘清理→内存清理→系统优化→概览完善）/ P2 / P3 待推进（第 49 轮契约交叉核对类型一致；新增 F-1 偏好未持久化待 P2） |
 > | CI 实跑结论回传 | P0 | ⬜ **门控**：Node-free + CI 隔离 sm-ui 已完成并归档；仅剩「用户 push + 私有仓库 Actions 结论回传」 |
 > | 切 v2.0.0 + 打包 MSI/NSIS（未签名） | P1 | ⬜ **门控**：纯 Rust 重构属破坏性变更，达「全部屏接真实后端可用 + 外壳移植 + 未签名包可产出」里程碑后升 v2.0.0，仅待用户拍板 SemVer MAJOR |
 >
