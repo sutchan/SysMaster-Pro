@@ -162,6 +162,18 @@ jobs:
         run: node scripts/check_version_consistency.mjs
 
       # ------------------------------------------------------------------
+      # 大文件门禁（T-24 / 200 行拆分规范，v1.8.198 重建接入）
+      #
+      # 应用源码文件 >200 行即阻断，强制按职责拆分（先例：
+      # crates/sm-sys/src/cleanup.rs 209 行 → cleanup/junk.rs + trim.rs）。
+      # 该脚本曾随 scripts/ 清理被误删，导致 200 行规则仅停留在文档、无 CI 拦截；
+      # 本文件为等价重建，扫描 crates / src-tauri/src / src（site 静态落地页豁免）。
+      # windows-latest runner 自带 Node.js，mjs 零依赖可直接运行。
+      # ------------------------------------------------------------------
+      - name: Large file gate (200 lines)
+        run: node scripts/check_large_files.mjs
+
+      # ------------------------------------------------------------------
       # 前端门禁（Node 工程）已随根 npm 工程删除而移除：仓库前端已无 npm 工程
       # （src/React 已迁为 Rust + 纯 HTML 落地页 site/），CI 不再跑
       # tsc / eslint / vitest。node 仅用于上方版本一致性门禁脚本。
