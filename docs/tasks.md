@@ -1,10 +1,10 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
-**文档版本**: 1.8.198（审查基准；与产品版本对齐）
+**文档版本**: 1.8.199（审查基准；与产品版本对齐）
 **更新日期**: 2026-10-29
-**最新轮次**: 第 52 轮（2026-10-29）· 综合代码审查/安全专项/门禁复核（实例 d1fe77b2）+ 第 51 轮（2026-10-28）· 综合代码审查/安全专项/大文件门禁重建（实例 24dd82d5）+ 第 50 轮（2026-10-27）· 综合代码审查/安全专项/环境门禁复核（实例 24dd82d5）+ 第 49 轮（2026-10-25）· 代码审查补充/独立复核（实例 24dd82d5）+ 第 48 轮（d1fe77b2，同日 06:14）；上一轮第 47 轮纯 Rust 重构共识落地（不漂移守卫 + AGENTS.md 硬约束 + CI 隔离 sm-ui）；上一轮第 46 轮综合代码审查 / 门禁闭环修复 / 安全复扫（v1.8.198），第 45 轮综合代码审查/安全专项/文档一致性（v1.8.198），第 44 轮格式合规修复（v1.8.198），第 43 轮 200 行拆分合规（v1.8.197）。**2026-10-24 追加（用户拍板）**：前端完全重构为纯 Rust（Iced）、弃 React/TS/Node，`site/` 降为独立介绍页；剩余任务表已据实订正。历轮要点见 §4~§11 与下方速查块；**历轮日志中的 React/`src/` 与 `tsc`/`eslint`/`vitest`/`npm`/UNC 前端表述均属历史记录（前端已于 2026-10-23 删除），勿作现状依据**。
+**最新轮次**: 第 53 轮（2026-10-29）· 任务文档推进/lru 实修 + 第 52 轮（2026-10-29）· 综合代码审查/安全专项/门禁复核（实例 d1fe77b2）+ 第 51 轮（2026-10-28）· 综合代码审查/安全专项/大文件门禁重建（实例 24dd82d5）+ 第 50 轮（2026-10-27）· 综合代码审查/安全专项/环境门禁复核（实例 24dd82d5）+ 第 49 轮（2026-10-25）· 代码审查补充/独立复核（实例 24dd82d5）+ 第 48 轮（d1fe77b2，同日 06:14）；上一轮第 47 轮纯 Rust 重构共识落地（不漂移守卫 + AGENTS.md 硬约束 + CI 隔离 sm-ui）；上一轮第 46 轮综合代码审查 / 门禁闭环修复 / 安全复扫（v1.8.198），第 45 轮综合代码审查/安全专项/文档一致性（v1.8.198），第 44 轮格式合规修复（v1.8.198），第 43 轮 200 行拆分合规（v1.8.197）。**2026-10-29 追加**：第 54 轮（2026-10-29）· 纯 Rust UI 重构 P1 收口（新增 C盘清理/内存清理/系统优化 3 屏）+ v1.8.199 版本同步 + 文档驱动同步；**2026-10-24 追加（用户拍板）**：前端完全重构为纯 Rust（Iced）、弃 React/TS/Node，`site/` 降为独立介绍页；剩余任务表已据实订正。历轮要点见 §4~§11 与下方速查块；**历轮日志中的 React/`src/` 与 `tsc`/`eslint`/`vitest`/`npm`/UNC 前端表述均属历史记录（前端已于 2026-10-23 删除），勿作现状依据**。
 **工具链现状（已厘清）**: 本机 Rust 工具链位于 `C:\Users\Admin\.cargo\bin`，MSRV 1.99（`rust-toolchain.toml`）；`cargo`/`rustc 1.99.0` 就位，全部门禁本机实跑通过（含 sm-sys `--features native`）。第 22/28 轮「本机无工具链」系未显式定位该路径的误判（第 30 轮已厘清），勿再引用旧结论作无 CI 依据。**⚠️ 自动化沙箱编译限制（2026-10-24 实证）**：沙箱内 `link.exe` **被 Git Bash `/usr/bin/link.exe`（coreutils）遮蔽**（MSVC `link.exe` 在磁盘 `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64`，但 PATH 解析到 coreutils 版，rustc 拿到错误链接器），导致 `cargo check -p sm-ui` 的**所有 build script 链接失败**（`proc-macro2`/`syn`/`quote`/`windows_x86_64_msvc`…），**非代码错误**；且 `cmd /c` 注入 vcvars 失败（exit 255）、.bat 分离启动无产出、长命令被 watch 后台化。⇒ **沙箱内无法编译验证 iced/wgpu**（可用 `cargo fmt --all` 做语法校验，exit 0 即语法有效）。`sm-ui` 编译验证须走 **CI `sm-ui` job（`windows-latest` runner 自带 MSVC）** 或用户本机 `cargo run -p sm-ui`。**⚠️ 第 50 轮（2026-10-27）订正**：本沙箱 `cargo`/`rustc 1.99.0` 确在场，但**缺 Windows 10 SDK**（`kernel32.lib`/`ucrt.lib` 不存在，仅 8.1 + NETFXSDK）——即便修正 link.exe 阴影，全新 MSVC 链接必 `LNK1181`。故 `cargo clippy`/`test`/`check -p sm-ui` 从零均失败；`cargo check` 仅对依赖 build script 已缓存（真实机器预编）的 crate（sm-core / sm-sys native）复测 EXIT=0；`cargo fmt --all --check` 在 UNC 挂起。⇒ **全门禁真实验证权仍归 CI（`windows-latest`）**；round 46/49「本机可真实验证全门禁」系对特定实例的过度声明，本论推翻。**
-**项目状态**: ✅ **Flutter 时代任务（24/24）+ Rust 重构 M-01~M-24（后端 24/24 完成）**，编译验证闭合（HEAD 已合 `origin/main`，当前 v1.8.198）。**前端方向已定（2026-10-24）**：完全重构为纯 Rust，不再使用 React/TS/Node 前端——`site/` 仅作独立项目介绍页（纯 HTML，保留）；桌面应用 UI 以 **Iced**（新 crate `crates/sm-ui`，P0 骨架已建，规格 `docs/architecture/iced-refactor-plan.md`）重建。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全实跑通过；版本一致性 10/10 = v1.8.198。
+**项目状态**: ✅ **Flutter 时代任务（24/24）+ Rust 重构 M-01~M-24（后端 24/24 完成）**，编译验证闭合（HEAD 已合 `origin/main`，当前 v1.8.199（工作树 bump，待提交））。**前端方向已定（2026-10-24）**：完全重构为纯 Rust，不再使用 React/TS/Node 前端——`site/` 仅作独立项目介绍页（纯 HTML，保留）；桌面应用 UI 以 **Iced**（新 crate `crates/sm-ui`，P0 骨架已建，规格 `docs/architecture/iced-refactor-plan.md`）重建。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全实跑通过；版本一致性 10/10 = v1.8.199。
 
 ## 📑 文档结构导航
 
@@ -12,6 +12,7 @@
 
 - **顶部滚动日志**：文档状态 + 历轮审查「头号发现」摘要（R-04~R-11，见下方 `> 🔴/⚠️` 块）
 - **§0 Rust 重构任务拆分（M-01~M-24）**：决策 / 架构 / 原则 / 任务清单 / 里程碑 / 与既有任务关系
+- **📌 任务文档分工（2026-10-29 订正）**：`tasks.md` 为**任务唯一来源**——承载全部「剩余 / 未完成任务」+ 路线图任务（R-01~R-13，自 ROADMAP 迁入 §0.6）；已完成任务明细归档于子页 [`tasks-done.md`](./tasks-done.md)（M-01~M-24 等历史完成记录），不另设独立任务文档。
 - **§1 任务总览与完成状态**
 - **§2 Flutter 时代历史备注（T-14~T-24，已归档）**
 - **§3 关键功能验证清单（Flutter 时代，已归档）**
@@ -30,6 +31,25 @@
 | **「死开关」多形态** | 接口存在无消费点 / State↔控件仅传递无消费 / 循环里无系统 API / 操作本身不存在 | §4.2 / §6.4 / §8.4 |
 | **虚假成功提示系统性反模式** | 11 处 / 6 文件：文案/日志/SnackBar 互证却无对应行为 | §11.1 |
 | **主干编译错误连续累积** | 连续多轮在刚写完的代码里发现编译期错误且能躲过多轮审查 | §7.1 / §10.1 |
+
+---
+
+## 🆕 第 55 轮（2026-10-29）· 状态核对 / frontier 决策 / 整批提交
+
+> **本轮核心**：据用户「继续推进 / 文档驱动」指令，经 grill-me 对齐 frontier 后做**真实状态核对 + 决策落地 + 整批提交**。
+> - **真实状态核对（git）**：HEAD=`8192d5fc`（"ci: 重建大文件门禁"）；上一轮（iced 0.14 + 概览屏 + 3 清理屏 + v1.8.199 + 文档）全部**未提交**；工作树另含**并行流程文档改动**（`docs/INDEX.md`/`ROADMAP.md`/`build/ci-cd.md`/`docs-changelog.md`/`standards/directory-structure.md` 修改；`docs/development/` 2 文件删除）——非本会话新增。§0.3 剩余 3 项未变。
+> - **frontier 决策（用户「全按推荐」）**：Q1 整批提交并 push（沙箱不 push，commit 后由用户 push 触发 CI `sm-ui` job）；Q2 P2 四屏**等 CI 绿后再写**（降返工）；Q3 v2.0.0 严格**等 CI 全绿后**按政策 A bump + 核查 `build.yml` 未签名打包。
+> - **执行**：本批改动（含并行流程文档重组/删除，按 Q1 整批）已 `git commit`；`cargo fmt --all` 语法绿、`check_version_consistency.mjs` 10/10=v1.8.199。P1 6 屏落盘待 CI 验；CI 回传(P0)/v2.0.0(P1) 仍门控，如实未伪称完成。
+
+---
+
+## 🆕 第 54 轮（2026-10-29）· 纯 Rust UI 重构 P1 收口 / v1.8.199 版本同步 / 文档驱动同步
+
+> **本轮核心交付**（据用户「继续推进项目 / 文档驱动开发」指令）：
+> - **纯 Rust UI 重构推进（P1 收口）**：新增 3 屏——「C盘清理」(`disk_cleanup.rs` 调 `collection::clean_junk`)、「内存清理」(`memory.rs` 调 `collection::trim_memory`)、「系统优化」(`optimize.rs` 指标快照 + 清理/整理快捷动作)；均复用已验证 iced 0.14 三态模式，`PlatformCall` **中性态初始化**（避免 App 启动自动触发破坏性清理）。`main.rs` 已接入 3 屏（Screen 枚举 + 侧导 + 路由分发）。**P1 全部 6 屏已落盘**；`cargo fmt --all` 语法绿（exit 0）。真实编译待 CI `sm-ui` job 验证（沙箱无 MSVC 链接器）。
+> - **版本同步 v1.8.199**：上一轮 iced 0.14 升级按版本规则 bump；10 展示位 + CHANGELOG，`check_version_consistency.mjs` 校验 10/10 通过。
+> - **文档驱动同步**：本块 + §0.3 剩余表状态订正（P1 完成 / P2 待推进 / v2.0.0 政策 A 已拍板）+ 文档版本头对齐 v1.8.199。
+> - **门控未变（如实，不伪称完成）**：`CI 实跑结论回传`（P0）仍待用户 push + 私有仓库 Actions 回传；`切 v2.0.0`（P1）SemVer MAJOR 已拍板（A），执行待 CI 全绿后。两者均非代码缺陷，本沙箱无法闭合。
 
 ---
 
@@ -104,7 +124,17 @@
 > - **可真实验证门禁（本机实跑）**：`scripts/check_version_consistency.mjs` **10/10 = v1.8.198 exit 0**；`scripts/check_large_files.mjs` 扫描 65 文件 **0 违规 exit 0**。
 > - **自动修复评估**：本沙箱 `cargo` 不在 PATH 且缺 Windows 10 SDK 无法从零链接（LNK1181，第 50 轮实证），`crates/sm-ui` 又为未提交并行 WIP ⇒ 遵循「未验证不提交」铁律，**未落盘任何 Rust 改动**；`site/app.js` 52 优化级为零依赖落地页设计例外、非阻塞不 churn。已知低危 F-1（UI 偏好未持久化）/ F-3（ping 目标校验）/ F-4（is_multiple_of 预存 warning）沿用附建议未改。
 > - **文档/记忆库同步**：`docs/tasks.md` 头部日期/轮次更新 + 本 🆕 块；`.workbuddy/memory/MEMORY.md` 订正残留 React/TS 前端表述（2026-10-24 已改纯 Rust Iced `crates/sm-ui`）+ 版本号 v1.8.187→v1.8.198；自动化记忆追加本轮摘要。
-> - 版本维持 v1.8.198（无 bump，仅文档/记忆库层更新）。
+> - 版本维持 v1.8.198（无 bump，仅文档/记忆库层更新；**iced 0.14 升级按版本规则应 bump 至 v1.8.199（10 展示位+CHANGELOG），待用户确认后执行**，避免与并行流程/提交碰撞）。
+
+---
+
+## 🆕 第 53 轮（2026-10-29）· 任务文档推进 / Dependabot lru 漏洞实修（iced 0.14 升级）
+
+> **本轮核心交付**：
+> - **Dependabot `lru` 传递漏洞实修（非 Dismiss）**：`crates/sm-ui` 依赖 `iced` 0.13→0.14，`Cargo.lock` 重锁定至 `lru 0.16.4`（≥0.16.3，UAF 已清），经 `iced_wgpu 0.14.0 → cryoglyph 0.1.0` 引入；Dependabot `security_update_not_possible` 已解。代码侧 `main.rs` 迁移至 `iced::application()` 构建器（取代废弃 `Sandbox`）+ 全 widget 尺寸/间距/内边距 `u16→f32`（预存类型错已修）；`cargo fmt --all` 语法绿、`cargo tree -p sm-ui` 解析正常。真实编译待 CI/本机（沙箱无 MSVC 链接器）。
+> - **任务文档同步**：§0.3 剩余表订正（iced 0.14/lru 已清标注）+ 本 🆕 块；`lru` 修复归档至 [`tasks-done.md`](./tasks-done.md)。
+> - **剩余任务门控评估（如实，不伪称完成）**：「CI 实跑结论回传（P0）」「切 v2.0.0+打包（P1）」均依赖**用户 push + Actions 回传**与**用户拍板 SemVer MAJOR**，本沙箱/无用户动作下无法闭合；「纯 Rust UI 重构（P1·🟡进行中）」可继续写屏但沙箱无法编译验证，须 CI/本机 `cargo run -p sm-ui` 判定。
+> - 版本：v1.8.199 同步已执行（10 展示位+CHANGELOG，`check_version_consistency.mjs` 校验 10/10 通过）；另写「概览完善」屏（dashboard.rs 两列卡片网格 + CPU 频率/内存·磁盘容量/网络上行/健康度，全字段三态如实，待 CI `sm-ui` job 编译验证）。
 
 ---
 
@@ -376,9 +406,9 @@ SysMaster-Pro/
 >
 > | 任务 | 优先级 | 状态 |
 > |------|--------|------|
-> | 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **进行中**：**iced 0.13→0.14 升级完成（清除 lru 传递漏洞：lru 0.16.4 经 `iced_wgpu 0.14`/`cryoglyph` 引入，Dependabot `security_update_not_possible` 已解）**；`main.rs` 已迁移至 `iced::application()` 构建器（取代废弃的 `Sandbox` trait）+ 全 widget 尺寸/间距/内边距改 f32（`.size(Nu16)`/`.spacing(Nu16)`/`.padding(Nu16)` 等预存类型错已修）；`cargo fmt --all` 语法绿、`cargo tree -p sm-ui` 解析正常。**真实编译仍待 CI/本机（沙箱无 MSVC 链接器）**。P0 骨架 + **P1 已实现 2 屏**——「启动项管理」（列表 / 三态如实 / 二次确认 / 写回刷新，`startup.rs`）+「设置」（simple↔expert 模式 + 亮暗主题，偏好提升至根 Model，`settings.rs`）+ 侧导按模式显隐专家版屏位；不漂移基础已立（守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui）。P1 余 4 屏（C盘清理→内存清理→系统优化→概览完善）/ P2 / P3 待推进（F-1 偏好未持久化待 P2） |
+> | 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **进行中**：**iced 0.13→0.14 升级完成（清除 lru 传递漏洞：lru 0.16.4 经 `iced_wgpu 0.14`/`cryoglyph` 引入，Dependabot `security_update_not_possible` 已解）**；`main.rs` 已迁移至 `iced::application()` 构建器（取代废弃的 `Sandbox` trait）+ 全 widget 尺寸/间距/内边距改 f32（`.size(Nu16)`/`.spacing(Nu16)`/`.padding(Nu16)` 等预存类型错已修）；`cargo fmt --all` 语法绿、`cargo tree -p sm-ui` 解析正常。**真实编译仍待 CI/本机（沙箱无 MSVC 链接器）**。P0 骨架 + **P1 全部 6 屏已接**（待 CI `sm-ui` job 编译验证，沙箱无 MSVC 链接器）：「系统概览/概览完善」（`dashboard.rs`）、「启动项管理」（`startup.rs` 三态+二次确认+写回）、「设置」（`settings.rs` 模式+主题）、「C盘清理」（`disk_cleanup.rs` 调 `clean_junk`）、「内存清理」（`memory.rs` 调 `trim_memory`）、「系统优化」（`optimize.rs` 指标快照+清理/整理快捷动作）；不漂移基础已立（守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui）。**P2 4 屏待推进**（进程管理 / 网络连接 / 日志查看 / 定时维护，均专家版屏位）；F-1 偏好未持久化待 P2；版本已 bump 至 v1.8.199（10 展示位+CHANGELOG 一致性校验通过） |
 > | CI 实跑结论回传 | P0 | ⬜ **门控**：Node-free + CI 隔离 sm-ui 已完成并归档；仅剩「用户 push + 私有仓库 Actions 结论回传」 |
-> | 切 v2.0.0 + 打包 MSI/NSIS（未签名） | P1 | ⬜ **门控**：纯 Rust 重构属破坏性变更，达「全部屏接真实后端可用 + 外壳移植 + 未签名包可产出」里程碑后升 v2.0.0，仅待用户拍板 SemVer MAJOR |
+> | 切 v2.0.0 + 打包 MSI/NSIS（未签名） | P1 | ⬜ **门控**：纯 Rust 重构属破坏性变更，达「全部屏接真实后端可用 + 外壳移植 + 未签名包可产出」里程碑后升 v2.0.0；**SemVer MAJOR 已拍板（A：本次发版即 bump 2.0.0），执行待 CI 全绿后** |
 >
 > **阶段出口**：MS-1/MS-2/MS-4 已达或基本达到，MS-3 随纯 Rust UI 重构推进；最终以 **CI 实跑绿灯**为准；出口未确认前不切 v2.0.0、不发布。
 >
@@ -407,8 +437,28 @@ SysMaster-Pro/
 ### 0.5 与既有任务的关系
 
 - **T-01~T-24**：均为 Flutter 时代任务，已完成者不重开；未完成的收尾项（如 T-24 大文件门禁）并入 **M-22** 在 Rust/TS 目标上等价实现。
-- **ROADMAP R-01~R-12**：Rust 重构本身记为 **R-13（Rust/Tauri 重写）**，状态 🔵 进行中；R-11 跨平台在 Rust 架构下顺延至 v2.x 再评估（Tauri 天然跨平台，但本项目定位仍仅 Windows）。
+- **ROADMAP R-01~R-13**：任务追踪已迁入 **§0.6（路线图任务）**（2026-10-29 自 `ROADMAP.md` §2~§4 迁入）；R-13（Rust/Tauri 重写）即本 §0 的 M-01~M-24。
 - **审查驱动项（§4 及以后各轮）**：历史缺陷修复经验（伪进度、跨文件语义一致性、护栏自证纪律）已吸收进 §0.2 原则。
+
+### 0.6 路线图任务追踪（R-01~R-13，自 ROADMAP 迁入 · 2026-10-29）
+
+> **📌 2026-10-29 订正**：原 `ROADMAP.md` §2~§4 的 R 任务表已迁入本文件作为任务唯一来源；`ROADMAP.md` 现仅保留战略方向 / 非目标 / 状态定义，不再追踪任务。R-13（Rust/Tauri 重写）的任务拆分即本 §0 的 M-01~M-24。
+
+| 编号 | 方向 | 状态 | 关联 spec / Issue |
+|------|------|------|-------------------|
+| R-01 | 补齐计划任务独立 Screen | ✅ 已完成（Rust 实现 + 导航路由；原为 Flutter `scheduled_task_screen.dart`，R-13 后随 Dart 栈移除） | `scheduled-tasks` |
+| R-02 | 界面模式（简单/专家）交互细化与持久化校验 | 🟢 规划中（R-13 后在 Rust/Tauri 下重新评估） | `design-system`（已归档） |
+| R-03 | 安全报告 SEC-001~010 修复回归测试固化 | 🔵 进行中 | `security_best_practices_report.md` |
+| R-04 | 文档体系版本展示位统一治理（自动化校验脚本） | ✅ 已完成（`scripts/check_version_consistency.mjs` 已接入 CI） | `docs/docs-changelog.md` |
+| R-05 | **AI 优化建议引擎**（本地遥测，无云端） | ⏸ 暂缓（占位 spec，本轮不实现） | `ai-recommend`（占位，已归档） |
+| R-06 | **远程监控**（同局域网多机看板） | ⏸ 暂缓（占位 spec） | `remote-monitor`（占位，已归档） |
+| R-07 | 启动项管理增强：延迟启动、影响评估 | 🟢 规划中 | `startup-manager`（已归档） |
+| R-08 | 测试覆盖率提升至 80% 门禁（CI 强制） | 🔵 进行中（优先补齐 Rust 核心模块单测） | `docs/testing/` |
+| R-09 | 自动更新通道（增量更新 + 签名校验） | 🟢 规划中 | `docs/build/ci-cd.md` |
+| R-10 | **插件机制**（第三方模块以 OpenSpec 注册） | ⏸ 暂缓（占位 spec） | `plugin-system`（占位，已归档） |
+| R-11 | 跨平台支持（Linux/macOS 基础监控） | ⏸ 暂缓（R-13 后技术上更可行，但产品仍仅 Windows；R-13 完成后未升 2.0，再评估） | `project.md` 技术栈扩展 |
+| R-12 | 团队协作/集中策略下发（企业版） | 🟢 规划中 | — |
+| **R-13** | **Rust/Tauri 2 全面重写（已完成）**：系统语言 Rust（`crates/`）+ Tauri 2 宿主（`src-tauri/`）；前端经 R-13 后进一步定为**纯 Rust（Iced `crates/sm-ui`）**，`site/` 仅作独立介绍页；M-24 完成 | ✅ 已完成（2026-10-17 M-24；Flutter/Dart 栈整体移除，npm 工程删除） | 本 §0（M-01~M-24） |
 
 ---
 

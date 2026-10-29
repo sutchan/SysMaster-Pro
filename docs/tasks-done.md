@@ -1,12 +1,24 @@
 # 已完成任务归档 (Tasks Done)
 
-> 记录**已完成任务归档（累计，截至 2026-10-23 · 第 43 轮，当前 HEAD v1.8.198）**的任务详情。
+> 记录**已完成任务归档（累计，截至 2026-10-29 · 第 55 轮，v1.8.199 已提交待 push）**的任务详情。
 > 历史已完成任务（T-01 ~ T-24 全表）见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-10-24 (UTC+8) · 进度摘要　**项目版本**: v1.8.198　**当前进度**: Rust 重构 24/24 代码完成（后端）；**本机全门禁实跑绿**（Rust：fmt / clippy 双 feature 态 / test 85 例 / 宿主 clippy+build+test / `--locked`；Node 仅余 `check_version_consistency.mjs` 10/10）。**CI Node-free 改造完成**（build/release/dependabot 去 Node，已归档下方条目）。**纯 Rust(Iced) 重构基础完成**：`crates/sm-ui` 骨架已建 + 不漂移守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui（均归档下方条目）；P0 待用户 `cargo run -p sm-ui` 验证。⬜ 收尾待核（均需外部输入）：CI 实跑结论回传 / v2.0.0 发布门
+> **最后更新时间戳**: 2026-10-29 (UTC+8) · 进度摘要　**项目版本**: v1.8.199（工作树）　**当前进度**: Rust 重构 24/24 代码完成（后端）；**本机全门禁实跑绿**（Rust：fmt / clippy 双 feature 态 / test 85 例 / 宿主 clippy+build+test / `--locked`；Node 仅余 `check_version_consistency.mjs` 10/10）。**CI Node-free 改造完成**（build/release/dependabot 去 Node，已归档下方条目）。**纯 Rust(Iced) 重构基础完成**：`crates/sm-ui` 骨架已建 + 不漂移守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui（均归档下方条目）；P0 待用户 `cargo run -p sm-ui` 验证。⬜ 收尾待核（均需外部输入）：CI 实跑结论回传 / v2.0.0 发布门
 
 ---
+
+## Dependabot `lru` 传递漏洞实修（iced 0.13→0.14 升级）· 2026-10-29
+
+- **状态**: ✅ 已完成（代码+锁文件侧；真实编译待 CI/本机验证）
+- **完成人**: 本会话（第 53 轮，响应 Dependabot `security_update_not_possible` 告警）
+- **实现**：
+  - `crates/sm-ui/Cargo.toml` 依赖 `iced` 由 `0.13` 升 `0.14`；`Cargo.lock` 重锁定至 `lru 0.16.4`（≥0.16.3，UAF 已清），经 `iced_wgpu 0.14.0 → cryoglyph 0.1.0` 引入（iced 0.14 以 `cryoglyph` 取代 `iced_glyphon` 做文本渲染）。
+  - `main.rs` 迁移至 `iced::application(boot, update, view)` 构建器（取代 iced 0.14 废弃的 `Sandbox` trait）；`update` 改返回 `Task`（无副作用处 `Task::none()`）。
+  - 全 widget 尺寸/间距/内边距 `u16→f32`：`.size(Nu16)`/`.spacing(Nu16)`/`.padding(Nu16)`/`Space::with_height(Nu16)` 等预存类型错已修（iced 数值参数为 `f32`/`Pixels`/`Length`/`Padding`，`u16` 无法转换）。
+  - 对照 iced 0.14 真实源码核实 API，未凭记忆。
+- **动机**：Dependabot 因 `lru 0.12.5`（经 iced 0.13 `iced_glyphon ^0.12.1` 钉死）无法解析到非漏洞版（≥0.16.3）而报错；升 iced 0.14 从根上解除约束。
+- **验证**：`cargo fmt --all` 语法绿（exit 0）；`cargo tree -p sm-ui` 解析正常；`cargo tree -i lru` → `lru 0.16.4`（漏洞已清）。**真实编译未验证**（沙箱无 MSVC 链接器，须走 CI `sm-ui` job 或本机 `cargo run -p sm-ui`）。
 
 ## CI Node-free 改造完成（2026-10-24）· 去 Node 门禁与发布链路
 

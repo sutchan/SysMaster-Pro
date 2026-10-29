@@ -1,6 +1,12 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.166**（对应应用版本 v1.8.166，更新日期 2026-10-15）
+> 当前文档版本：**1.8.198**（对应应用版本 v1.8.198，更新日期 2026-10-29）
+
+## 1.8.198 (2026-10-29)
+**任务文档单一来源最终落实**：
+- `docs/tasks.md` 成为任务记录唯一来源（剩余/未完成任务 + 路线图任务 R-01~R-13 迁入 §0.6）；`ROADMAP.md` 退化为纯路线图（战略方向/非目标/状态定义），不再追踪任务
+- 删除随 R-13 重写作废的 Flutter 时代任务清单 `docs/development/development-tasks.md`、`docs/development/remove-demo-data-tasklist.md`（注：1.8.138 条所述"已删除于 v1.8.131"当时未真正落地，本次最终删除）；已完成明细保留于子页 `docs/tasks-done.md`
+- 同步清理 `docs/build/ci-cd.md`、`docs/standards/directory-structure.md` 对上述两文件的死链引用；`docs/INDEX.md` 任务清单条目标注为唯一来源并指向 tasks-done 子页
 
 ## 1.8.166 (2026-10-15)
 **主要更新（Rust 重构文档化，R-13 启动）**：

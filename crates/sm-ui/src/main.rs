@@ -1,12 +1,15 @@
 //! crates/sm-ui/src/main.rs — SysMaster-Pro 纯 Rust 桌面 UI（Iced）
 //!
 //! P0：可运行原生窗口 + 侧导/顶栏 + 亮暗主题 + 系统概览接真实 collect_metrics。
-//! P1：启动项管理（列表 + 二次确认 + 写回）、设置（模式 + 主题）。其余屏幕逐屏接入。
+//! P1：启动项管理、设置、C盘清理、内存清理、系统优化（概览完善已并入 Dashboard）。
 //!
 //! iced 0.14：以 `iced::application(boot, update, view)` 构建器取代旧 `Sandbox` trait；
 //! `update` 须返回 `Task`（无副作用时用 `Task::none()`）。所有尺寸/间距/内边距参数为 f32。
 
 mod dashboard;
+mod disk_cleanup;
+mod memory;
+mod optimize;
 mod settings;
 mod startup;
 mod theme;
@@ -15,6 +18,9 @@ use iced::widget::{button, column, container, row, scrollable, text, Space};
 use iced::{Element, Length, Task};
 
 use dashboard::{Message as DashMessage, State as DashState};
+use disk_cleanup::{Message as DiskMessage, State as DiskState};
+use memory::{Message as MemMessage, State as MemState};
+use optimize::{Message as OptMessage, State as OptState};
 use settings::{AppMode, Message as SettingsMessage};
 use startup::{Message as StartupMessage, State as StartupState};
 
@@ -31,6 +37,9 @@ enum Screen {
     Dashboard,
     Startup,
     Settings,
+    DiskCleanup,
+    Memory,
+    Optimize,
 }
 
 impl Screen {
@@ -39,6 +48,9 @@ impl Screen {
             Screen::Dashboard => "系统概览",
             Screen::Startup => "启动项管理",
             Screen::Settings => "设置",
+            Screen::DiskCleanup => "C盘清理",
+            Screen::Memory => "内存清理",
+            Screen::Optimize => "系统优化",
         }
     }
 }
@@ -50,6 +62,9 @@ struct App {
     screen: Screen,
     dashboard: DashState,
     startup: StartupState,
+    disk_cleanup: DiskState,
+    memory: MemState,
+    optimize: OptState,
 }
 
 impl App {
@@ -60,6 +75,9 @@ impl App {
             screen: Screen::Dashboard,
             dashboard: DashState::new(),
             startup: StartupState::new(),
+            disk_cleanup: DiskState::new(),
+            memory: MemState::new(),
+            optimize: OptState::new(),
         }
     }
 
@@ -73,6 +91,9 @@ impl App {
                 SettingsMessage::SetMode(mode) => self.mode = mode,
                 SettingsMessage::SetTheme(t) => self.theme = t,
             },
+            Message::DiskCleanup(m) => self.disk_cleanup.update(m),
+            Message::Memory(m) => self.memory.update(m),
+            Message::Optimize(m) => self.optimize.update(m),
         }
         Task::none()
     }
@@ -85,6 +106,9 @@ impl App {
                 nav_button("系统概览", Screen::Dashboard, self.screen),
                 nav_button("启动项管理", Screen::Startup, self.screen),
                 nav_button("设置", Screen::Settings, self.screen),
+                nav_button("C盘清理", Screen::DiskCleanup, self.screen),
+                nav_button("内存清理", Screen::Memory, self.screen),
+                nav_button("系统优化", Screen::Optimize, self.screen),
                 expert_section(self.mode),
             ]
             .spacing(8.0)
@@ -108,6 +132,9 @@ impl App {
             Screen::Settings => {
                 scrollable(settings::view(self.mode, self.theme).map(Message::Settings))
             }
+            Screen::DiskCleanup => scrollable(self.disk_cleanup.view().map(Message::DiskCleanup)),
+            Screen::Memory => scrollable(self.memory.view().map(Message::Memory)),
+            Screen::Optimize => scrollable(self.optimize.view().map(Message::Optimize)),
         };
 
         let content = container(column![topbar, body])
@@ -127,6 +154,9 @@ enum Message {
     Dashboard(DashMessage),
     Startup(StartupMessage),
     Settings(SettingsMessage),
+    DiskCleanup(DiskMessage),
+    Memory(MemMessage),
+    Optimize(OptMessage),
 }
 
 /// 侧边栏导航按钮：当前屏以 `>` 前缀标记（自定义令牌配色留待 P1 后续）。

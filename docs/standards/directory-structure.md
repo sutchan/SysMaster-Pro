@@ -51,7 +51,7 @@ SysMaster-Pro/
 |---|------|------|---------|
 | P0-1 | 根目录 5 个调试脚本 + 3 个空日志 + 1 个空标记文件 | `_mk_config.py`、`_patch_l10n2.mjs`、`_resolve_deps.py`、`_resolved_deps.json`、`_update_arb.mjs`、`fb.log`、`fberr.log`、`pubget.log`、`.dart_version_check.txt`；`git status --ignored` 显示全部被 ignore，且全仓库 `.md/.yml/.mjs` 中**零引用** | 删除；`.gitignore` 追加 `*.log` 与 `_*.py`/`_*.mjs`/`_*.json` 兜底 |
 | P0-2 | 工作区残留未提交状态 | `git status` 有 6 项 M（build.yml / CHANGELOG.md / README.md / about_screen.dart / app.js / pubspec.yaml）+ 5 项未跟踪（pages.yml、release.yml、docs/build/ci-cd.md、docs/tasks.md、scripts/extract_release_notes.mjs） | 一次性提交「chore: 目录清理与版本同步」，避免下次扫描继续漂移 |
-| P0-3 | `docs/development/development-tasks.md`（220 行任务清单）与 `docs/development/remove-demo-data-tasklist.md`（85 行）在工作树被**误删且未提交** | `git status` 曾显示 ` D`；被 CHANGELOG.md、docs/build/ci-cd.md 引用 | **已执行** `git checkout --` 恢复（22,223 B / 5,110 B），建议核对内容后提交 |
+| P0-3 | `docs/development/development-tasks.md`（220 行任务清单）与 `docs/development/remove-demo-data-tasklist.md`（85 行）在工作树被**误删且未提交** | `git status` 曾显示 ` D`；被 CHANGELOG.md、docs/build/ci-cd.md 引用（注：两文件已于 2026-10-29 最终删除，任务追踪统一至 tasks.md §0.6，本行原引用同步清理） | **已执行** `git checkout --` 恢复（22,223 B / 5,110 B）；2026-10-29 最终删除 |
 | P0-4 | 空目录 `build/`（Flutter 构建残留） | 工作树存在、git 不跟踪、无内容 | 删除或加入 `.gitignore` 显式忽略 |
 | P0-5 | 历史遗留 `assets/`、`data/` 已从仓库消失 | `git ls-tree HEAD` 无此两项；pubspec 无 `assets:` 段，lib/test 中零 `assets/` 引用 | 无需恢复（已确认无残留引用），仅作记录 |
 

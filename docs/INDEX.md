@@ -196,8 +196,8 @@ OpenSpec 规范体系（**R-13 前的 Flutter/Dart 规范，已归档，仅供�
 
 | 文档 | 说明 |
 |------|------|
-| [发展路线图](ROADMAP.md) | 带状态机的中长期规划（与 OpenSpec/Issue 关联）；R-13 已完成 |
-| [任务清单](tasks.md) | **唯一任务来源**；§0 = Rust 重构任务拆分（M-01~M-24，已完成），§1~ = Flutter 时代任务与审查记录 |
+| [发展路线图](ROADMAP.md) | 战略方向 / 非目标 / 状态定义（路线图）；任务追踪已迁入 tasks.md §0.6；R-13 已完成 |
+| [任务清单](tasks.md) | **任务唯一来源**（剩余 / 未完成任务 + 路线图 R-01~R-13 在 §0.6）；已完成明细归档于 [`tasks-done.md`](tasks-done.md) 子页；§0 = M-01~M-24，§1~ = Flutter 时代任务与审查记录 |
 | [Rust 迁移规格](rust-migration/rust-migration-plan.md) | Rust 迁移映射参考（Dart→Rust 分层映射、行为契约、Windows API 对照）；进度以 tasks.md §0 为准 |
 | [CI/CD 与发布分发](build/ci-cd.md) | GitHub Actions 流水线、产物与签名策略（Rust/Tauri 构建，无 Node 前端门禁） |
 

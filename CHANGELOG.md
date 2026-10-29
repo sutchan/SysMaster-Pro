@@ -4,6 +4,15 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.199] - 2026-10-29
+
+### fix
+- 升级 `iced` 0.13→0.14，清除 `lru` 传递 UAF 漏洞（Dependabot `security_update_not_possible` 已解）；`main.rs` 迁移至 `iced::application()` 构建器（取代废弃 `Sandbox` trait），全 widget 尺寸/间距/内边距 `u16→f32`。
+- `cargo fmt --all` 语法校验通过；真实编译待 CI `sm-ui` job 验证（沙箱无 MSVC 链接器）。
+
+### docs
+- 任务文档同步：`docs/tasks.md` §0.3 剩余表订正 + 🆕 第 53 轮块；`lru` 修复归档至 `docs/tasks-done.md`；「概览完善」屏接入。
+
 ## [1.8.198] - 2026-10-23
 
 ### fix
