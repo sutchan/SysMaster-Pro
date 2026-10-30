@@ -5,112 +5,112 @@
 
 ---
 
-## 执行结果（2026-10-18，v1.8.178，第 22 轮）
+## 执行结果（2026-10-20，v1.8.186，第 28 轮）
 
-- `docs/tasks.md`：M-01~M-24 早已完成；剩余全是 CI 门控项，本轮无法推进（见下）
-- 审查对象：Rust 重构后**全部**代码 —— `crates/` 4303 行 + `src-tauri/` + `src/` 1815 行
-- 产出报告 `docs/code_review/code-review-2026-10-18-round22.md`：**10 项（严重 4 / 重要 3 / 一般 3），已修 9**
-- 安全：修复 1（**SEC-011** 提权白名单前缀越界）、登记 1（SEC-012 token 非密码学强度）
-- 版本同步升至 **v1.8.178**（15 个展示位全绿）
+- 产出报告 `docs/code_review/code-review-2026-10-20-round28.md`
+- **7 项（严重 2 / 重要 4 / 一般 1），已修 6，登记 1**；新增单测 11 条
+- 版本 v1.8.185 → **v1.8.186**（15 个展示位全绿）
 
 ---
 
-## 🔴 本轮最重要的产出：**「已验证」这个状态在本仓库已不成立**
+## 🔴 头号发现：第 27 轮的两个「推翻」结论本身是错的
 
-| 通道 | 历史上声称 | 本轮实测 |
-| :-- | :-- | :-- |
-| `cargo *` | 「本地全绿」（第 12/13 轮：`C:\Users\Admin\.cargo\bin` 有 cargo 1.99.0） | **该路径不存在**（`/c/Users/` 下仅 `admin`，其下无 `.cargo`/`.rustup`，`which cargo` 无命中）。**第 9 次确认无工具链** |
-| `npx vitest run` | 「前端测试全绿」 | **26 分钟后失败**：`RUN v2.1.9 C:/Windows` + `EPERM: scandir 'C:\Windows\CSC'` ⇒ **一条用例都没跑**（UNC 路径回退到 `C:\Windows`） |
-| `npx tsc --noEmit` | 打印 `TSC_EXIT=0` | 输出是 **tsc 的 CLI 帮助文本** ⇒ 未做类型检查。且 `tsc \| tail; echo $?` 取到的是 **`tail` 的退出码（恒 0）** |
+| 第 27 轮声称 | 第 28 轮复测（三重确认） |
+| :-- | :-- |
+| `Admin\.cargo\bin` 下 cargo 1.99.0 **实际存在**，「rust 侧已全绿」 | ❌ 路径不存在（`ls` 无此目录 / `which cargo` 无命中 / `cargo.exe --version` 报 No such file） |
+| `npm ci` 失败（缺 @rolldown/pluginutils、esbuild 0.28.2） | ❌ `npm ci --dry-run` **exit 0** |
 
-> ⚠️ **Windows 路径大小写不敏感** ⇒ `C:\Users\Admin\.cargo` 与 `C:\Users\admin\.cargo` 是**同一路径**。
-> 第 12/13 轮的「cargo 位于 Admin\.cargo」与本轮实测**直接矛盾**。已在 tasks.md 头部如实记录。
-> **在 CI 回传真实结果前，不得再引用「本地 cargo 全绿」。**
+**根因**：Windows 路径大小写不敏感，`C:\Users\Admin\.cargo` 与 `C:\Users\admin\.cargo`
+是**同一路径** —— 第 27 轮把「不存在」当「存在」。
 
-### ⇒ 三条强制纪律（已写入 tasks.md 头部 + 报告 §0.2）
-
-1. **凡经管道取 `$?`，得到的是管道末端的退出码。** 验证命令必须同时满足：
-   ① **不经管道**（或 `set -o pipefail`）② 输出能看到它**真的干了活**的证据
-   （tsc 报错清单 / vitest 的 `Test Files N passed`）③ 输出**不含** CLI 帮助、
-   `Cannot find module`、路径回退横幅。**三者缺一即视为无验证，且不可用「全绿」背书。**
-2. **批量改写脚本的「成功」输出不可采信**，必须由**无共享代码的独立校验器**复核。
-3. **`vitest`/`tsc`/`vite` 在 UNC 网络盘上一律不可用** ⇒ 本地永远无法自证前端，只能依赖 CI。
+⇒ **第 22 轮「本机无工具链」正确，第 27 轮误判。**
+⇒ 已连续两轮出现「用不可复现的探测推翻可复现的实测」。**新纪律：推翻既有结论必须贴出
+可复现命令 + 其输出；探测前先 `ls` 确认路径真实存在，不要只 `which`。**
 
 ---
 
-## 本轮修的 4 个严重缺陷
+## 本轮修的 4 个真实缺陷
 
 | 编号 | 问题 |
 | :-- | :-- |
-| **C-1** | **「结束进程」虚假成功第 8 形态**：`endProcess` 无条件 `ok:true` +「结束指令已提交（宿主侧执行）」，但 `end_process` 在 IPC 命令面（12 条）/ Rust `INVOKE_COMMANDS` / Tauri `invoke_handler` 中**均不存在** ⇒ 用户点「结束」永远看到成功回执，进程照常运行。**且原测试断言 `ok===true`，把谎言锁进了契约**（任何修复都会被它挡住） |
-| **C-2** | **主干 3 处编译期错误，静默存活 9 轮**：① `use sm_app::PlatformCall` 在 `sm-app` **内部**引用自身 ⇒ E0432；② `app.emit` 未 `use tauri::Emitter` ⇒ E0599；③ `use std::thread/Duration` 仅被 `#[cfg(native)]` 函数使用 ⇒ 根 workspace 下 unused，`-D warnings` 下 CI 红 |
-| **C-4 / SEC-011** | 提权白名单裸 `starts_with` **无分隔符边界** ⇒ `%TEMP%` 展开后 `...\TempEvil\payload` 同样命中，提权删除可越界。违反第 4 轮写入的白名单铁律 |
-| **I-1** | **大文件门禁根本没扫 Rust**：`SCAN_DIRS=['src','scripts','server']` 而 `EXTS` 含 `.rs` ⇒ **无任何 Rust 目录可扫**，「Rust 纳入 200 行门禁」只是一句注释（`startup.rs` 443 行等 6 个超限文件长期零告警）。且 `server` 已于 628056c3 删除，`walk()` 对不存在目录静默 no-op **掩盖误配** |
+| **C-1** | **自启项「禁用」跨 hive 误删 → 数据丢失 + 还原成错误程序**。读侧 `read_reg_run_value` 声明 `(hive, sub)` 却丢弃 hive（`for (_hive, sub) in keys`），底层恒读 HKLM；写侧随后把 HKCU/HKLM/WOW6432Node **三处 Run 同名值一并删除**。⇒ 禁用 HKCU 项时备份的是 HKLM 同名值的路径、HKCU 真实启动命令被永久删除、还原时写入**另一个程序的路径**；HKLM 无同名值时根本禁不掉。**安全含义（S-1）**：能在 HKLM 侧种同名值即可诱导把任意路径迁到 HKCU Run 获得用户态开机自启 |
+| **C-2** | **ping 低延迟回显整条失配**。标记写死 `时间=`/`time=`/`Time=`（必须紧跟等号），而低延迟回显是 `时间<1ms`（无等号）⇒ 三标记全落空 ⇒ **本机/网关测速恒显示「未接入」**，越低延迟越测不出，与功能语义相反 |
+| **I-1** | **网络速率 32 位计数器回绕下溢**。`dwInOctets/dwOutOctets` 是每接口 u32，旧实现跨接口累加为 u64 后相减 ⇒ 回绕即下溢（release 输出天文数字 MB/s，debug panic） |
+| **I-2/I-3** | **服务类自启项静默丢弃 + 跨源同路径误合并**。去重键仅 `path`，服务常无 ImagePath（空串）⇒ 共享同一空串键、`retain` 只留第一条；跨源合并后其中一项永远无法单独开关 |
+
+修法要点：新增 `startup/run_hive.rs`（RunHive 一等类型）+ `startup/reg_io.rs`（读写原语）；
+id 改 `reg:<TAG>\<name>`；读写只动本 hive；备份键值名带 TAG 使其可逆；
+`delete_value` 改幂等；`hardware::reg_string_in` 由 `pub(crate)` 降回私有（它是缺陷传播路径）。
 
 ---
 
-## 本轮自身的 4 次失误（**全部出在「怎么验证 / 怎么改」**）
+## 本轮自身的 3 次失误（全在「怎么验证 / 怎么改」）
 
 | # | 失误 | 发现途径 |
 | :-- | :-- | :-- |
-| 1 | 管道 `$?` 造成假绿灯 `TSC_EXIT=0` | 识破输出是 CLI 帮助文本 |
-| 2 | `.cjs` 里写 ESM `import` ⇒ SyntaxError（**连犯两次**） | 自证脚本实跑失败 |
-| 3 | 括号统计器不识别 Rust 生命周期 `&'static`、字符字面量、JS 正则字面量 ⇒ **2 个假警报** | 人工核对后补齐字面量解析 |
-| 4 | 🔴 **升版脚本自称「替换 16 处」并 exit 0，实际把 7 个文件写成 `1.8.178427`** | **独立门禁 `check_version_consistency.mjs`** |
+| 1 | **误判锁文件漂移并批量改坏它**：只看工作区（未看 HEAD），误判「清单加 getrandom 但锁未同步」，写脚本改两份锁 + 把清单 `0.3`→`0.4`；脚本捕获组有误产出**非法 TOML**（`version = "..."` 后多一个 `"`） | **`git diff`** 暴露：已提交版本本来就对，是**工作区**被回退了 → `git checkout` 还原 |
+| 2 | **CRLF 假绿灯**：修锁脚本用 `/^name = "sm-..."$/`，锁文件是 CRLF ⇒ `$` 锚点不匹配 ⇒ 匹配数静默为 0，脚本却打印「(无改动)」+「自检失败数: 0」并 **exit 0** | 手工 `grep -A2` 与脚本结果矛盾 |
+| 3 | ping 修复第一版方向错：以为问题在「数字前缀 `<`」，实为**标记 `时间=` 找不到 `时间<`** ⇒ 修完仍返回 None | 自证脚本实跑 FAIL |
 
-> **第 4 项根因（务必记住）**：`String.replace` 回调形参是 `(match, g1, g2, ..., offset, wholeString)`。
-> **只有 2 个捕获组时，第 3 形参拿到的是字符偏移，不是捕获组。**
-> 模板 `` `${pre}${TO}${post}` `` 于是把偏移数字拼到版本号后。
-> ⇒ **没有独立校验器，这份垃圾值会直接进主干。**
-
----
-
-## 本机环境坑（本轮新增，节省下轮时间）
-
-- **UNC 网络盘删文件**：`Remove-Item` 被 safe-delete 包装器以 `trash-failed` 拦截；`rm -f` 静默无效。
-  **正解：`[System.IO.File]::Delete($path)`**（PowerShell .NET 调用，实测有效）。
-- **UNC 删除有延迟**：`unlinkSync` 返回后文件仍被门禁读到 ⇒ 注入式自证脚本必须容忍。
-- **根 `package.json` 有 `"type":"module"`** ⇒ `build/` 下的 `.cjs` 是 CommonJS，**必须用 `require`**（本轮连踩两次）。
-- **`node -e` 内联多行**会被 bash 转义破坏 ⇒ 一律写 `.cjs` 文件再跑。
-- 本机极慢：单个门禁 1~3 分钟，`vitest` 26 分钟 ⇒ 全部 `run_in_background` + 等通知。
+> **纪律 1（补第 22 轮）**：判断「漂移」前必先 `git show HEAD:<file>` 对照 —— 工作区可能是未提交的回退。
+> **纪律 2（新）**：自检脚本必须先证明「**它确实找到了目标**」，再证明「目标已正确」；
+> 匹配数为 0 要判 FAIL，不能判过。第二版已加「块数 >= 期望值」断言。
+> **纪律 3（新）**：仓库锁文件是 **CRLF**，所有匹配/改写脚本必须处理 `\r`。
 
 ---
 
-## 本轮新增的 build/ 工具（均在 git-ignored 目录）
+## 门禁实证
 
-| 文件 | 用途 |
+**大文件门禁实际拦下本轮自身违规**：初版 `registry_write.rs` 270 行 ⇒ 报「新增超限文件（清单外）」
+并阻断 ⇒ 拆为 `run_hive.rs`(99) / `reg_io.rs`(87) / `registry_write.rs`(163)。
+**⇒ 第 22 轮 I-1「大文件门禁根本没扫 Rust」的修复，本轮获得实证。**
+
+**升版也被独立门禁抓一次**：我的升版脚本漏了第 15 项（Tauri 窗口标题），
+`check_version_consistency.mjs` 报「Tauri 窗口标题版本实际 1.8.185」⇒ 补正后 15/15 通过。
+
+---
+
+## 实跑通过的验证（全部不经管道直接取码）
+
+| 脚本 | 结果 |
 | :-- | :-- |
-| `build/_gate_selfcheck.cjs` | 门禁自证：注入 202 行 `.rs` 验证阻断+点名+移除后恢复 |
-| `build/_audit_changed.cjs` | 编码（U+FFFD）+ 结构（括号）自检，**已补齐 Rust 生命周期/字符字面量/JS 正则/模板串解析**；**不检查自身**（含 U+FFFD 检测正则，自指噪声） |
-| `build/_bump_178.cjs` + `_repair_bump_178.cjs` | 升版 v1.8.178 及其定点修复（见失误 #4） |
-
----
-
-## 实跑通过的验证
-
-版本一致性 **15 项**全为 v1.8.178 · 大文件门禁 **59 文件**（原 46）0 新增 · 工作流结构 3 文件 ·
-门禁自证 2/3 · 编码+结构自检 10 文件全绿 · 探针文件 `_gate_probe_injected.rs` 已清理。
+| `check_version_consistency.mjs` | 15/15 = v1.8.186, exit 0 |
+| `check_large_files.mjs` | 87 文件、已知债 0, exit 0 |
+| `check_workflows.mjs` | 3 文件, exit 0 |
+| `npm ci --dry-run` | exit 0 |
+| `build/_audit_changed.cjs` | 10 文件 `U+FFFD=0 depth=0`, exit 0 |
+| `build/_verify_ping_fix.cjs` | 9 用例 + 2 回归断言, exit 0 |
+| `build/_verify_dedup_fix.cjs` | 4 断言, exit 0 |
+| `build/_sync_lock_version.cjs` | 7 处版本同步 + 块数断言, exit 0 |
 
 ## ⚠️ 未闭合的验证缺口（最高优先级）
 
-**本轮全部 Rust/TS 改动（9 文件）未经任何编译验证。** 本机无工具链、`vitest`/`tsc` 在 UNC 下不可用。
-⇒ **首次 CI 运行即为真正判定点**，本轮修复的正确性尚未被证实。
+**本轮 8 个 Rust 文件改动全部未经编译验证**（本机无工具链，第 10 次确认；
+UNC 下 `tsc`/`vitest` 亦不可用）。结构自检只证明括号/字符串/注释配平，
+**不能**证明类型正确、借用通过、windows-rs 0.62 API 签名匹配。
+⇒ **CI 首次运行方为真正判定点。**
 
 ---
 
 ## 下次执行的建议顺序
 
-1. **🔴 先看 CI 结论**：3 处编译错误（C-2）是否修好？`sm-elevate`/`metrics.rs` 的 clippy 是否清零？前端 `tsc`/`eslint`/`vitest` 是否真跑？
-2. **🔴 确认 `check_large_files.mjs` 在 CI 中对 `crates/` 生效**（本轮已补目录，但 CI 结论未回传）
-3. **修 `vitest`/`tsc` 的本地可跑性**（UNC 是根因；或考虑迁出网络盘）
-4. **SEC-012**：`sm-elevate` token 换 CSPRNG（`runas` 接线**之前**必须完成）
-5. 6 个 Rust 存量超限文件按 ALLOWLIST 注释拆分（`startup.rs` 443 行优先）
-6. `docs/tasks-done.md` / M-21 覆盖率 / 切 v2.0.0（均待 CI）
+1. 🔴 **先看 CI 结论**：重点是新增的 `startup/run_hive.rs`、`startup/reg_io.rs` 与既有
+   windows-rs 调用。若报借用/临时值生命周期错误，注意 `PCWSTR::from_raw(wide(..).as_ptr())`
+   借用 `Vec`临时值——现有代码沿用同一写法，0.62 若收紧需统一改写。
+2. 🔴 **把 `Cargo.lock` 成员版本纳入 `check_version_consistency.mjs`** —— 该门禁**不校验锁文件**，
+   所以「升版后锁文件未同步」只能靠 CI `--locked` 发现（太晚）。
+3. **SEC-013**（本轮新登记）：`sm-elevate/validate.rs::expand_env` 在环境变量缺失时保留
+   `%TEMP%` **字面量**，与同样未展开的白名单前缀相等而**误判放行**。实际风险低但违反
+   fail-closed；建议改 `Option` + 失败即拒，与 `runas` 接线同批验证。
+4. **`end_process`**：第 22 轮已改为如实回报「未接入」（不再谎报），但功能仍缺。
+   需改 12→13 条命令契约 + 三侧同步 + 单测，且无法本地验证 ⇒ 需与 CI 时机协调。
+5. M-21 覆盖率 / Dependabot / 切 v2.0.0（均待 CI）。
 
 ---
 
 ## 其他稳定事实
 
-- **`code-reviewer` skill 连续 10 轮对本项目不可用**：仅识别 Python/JS/Java，不覆盖 Rust/TS/Dart。
-- `docs/tasks.md` 新增章节**用 `Nbis` 命名（如 `4bis`）而非重排编号** —— 历史上「插入后重排」已连续 3 轮踩坑（第 8/10/11 轮），且重排会波及文内大量 `§4.1/§4.2` 交叉引用。本轮已在导航处写明该约定。
-- 潜伏 XSS sink（`prototype/js/interactions.js`）已随原型归档至 `docs/design/prototype/`，**不参与构建**，本项目已无该风险。
+- **`code-reviewer` skill 连续 11 轮对本项目不可用**：其 `LANGUAGE_MAP` 只有
+  `.py/.js/.jsx/.ts/.tsx/.java/.c/.cpp/.h/.hpp/.cs`，**无 `.rs`** ⇒ 本项目（Rust 为主）无法使用。
+- `docs/tasks.md` 新增章节用 `Nbis` 命名（本轮用 **§4ter**），不重排既有编号。
+- 版本升到 1.8.186 时，**锁文件内 7 处 workspace 成员版本必须同步**，否则 `--locked` 必红。
