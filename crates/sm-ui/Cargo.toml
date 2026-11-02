@@ -3,6 +3,7 @@ name = "sm-ui"
 version = "0.1.0"
 edition = "2021"
 description = "SysMaster-Pro 纯 Rust 桌面 UI（Iced）"
+license.workspace = true
 publish = false
 
 # P0 骨架：仅引入 iced 与既有后端。sm-sys 显式开 native，保证 Windows 上采集真实数据
