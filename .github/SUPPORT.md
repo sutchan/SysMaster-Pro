@@ -1,6 +1,6 @@
 # 获取支持 (Getting Support)
 
-> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../docs/tasks.md) M-24）前仍有效；v2.0 切换后按 Rust 工序收口。
+> **当前主线为纯 Rust 重构**：桌面 UI = `crates/sm-ui`（Iced 0.14），后端 = `crates/` 工作区（windows-rs）；历史 Flutter/Dart 与 React/TS 前端已移除。开发进度与剩余门控统一见 [docs/tasks.md](../docs/tasks.md)。
 
 感谢使用 **SysMaster-Pro**！以下渠道可帮助你解决问题。
 
@@ -10,7 +10,7 @@
 
 在提问之前，请先尝试以下步骤：
 
-- 确认你使用的是最新版本（从 [Releases](https://github.com/sutchan/SysMaster-Pro/releases) 获取）
+- 当前主线为开发版本 v1.8.199-dev、暂无稳定安装包；历史 Releases 为旧 Flutter 产物，与当前 Rust 主线不兼容，请勿直接安装；源码构建见 [README](../README.md)
 - 阅读 [README](../README.md) 了解基本用法
 - 查看 [docs/](docs/) 目录下的文档
 - 查看 [CHANGELOG](../CHANGELOG.md) 了解版本变更
@@ -23,7 +23,7 @@
 
 - 使用 **[GitHub Issues](https://github.com/sutchan/SysMaster-Pro/issues)** 提交
 - 提交前请搜索是否已有相同问题，避免重复
-- Bug 报告请包含：操作系统/Flutter 版本、复现步骤、期望与实际问题、日志或截图
+- Bug 报告请包含：操作系统版本、Rust（rustc / cargo）版本、复现步骤、期望与实际问题、日志或截图
 
 ### 安全漏洞
 
@@ -39,7 +39,7 @@
 
 ## 注意事项
 
-SysMaster-Pro 是一款系统级工具，使用涉及进程终止、文件清理、系统优化等操作，请务必：
+SysMaster-Pro 是系统级工具，文件清理、优化动作等涉及系统改动，请务必：
 
 - 仅从官方渠道下载
 - 谨慎执行高风险操作

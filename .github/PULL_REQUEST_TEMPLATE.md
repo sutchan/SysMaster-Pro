@@ -35,16 +35,14 @@ Closes #<issue-number>
 > 完整标准见 [`docs/code_review/`](docs/code_review/)：[标准](docs/code_review/standard.md) · [流程](docs/code_review/process.md) · [速查](docs/code_review/checklist.md)
 
 ### 质量红线（必须全勾）
-- [ ] （当前）`flutter analyze` + `flutter test` 通过，零 error（已启用 `analysis_options.yaml` strict 模式）／（v2.0）`clippy` + `fmt` + `cargo test` + `tsc` + `vitest`
+- [ ] `cargo clippy --workspace -- -D warnings`、`cargo fmt --check`、`cargo test --workspace` 通过，零告警 / 零失败
+- [ ] 前端不回流守卫通过：`cargo test -p sm-core no_frontend_drift`（不得重新引入已删除的 Web 前端文件）
 - [ ] 已添加或更新相关测试（新业务逻辑必带单测）
-- [ ] 无遗留调试代码（`print` / `debugger`）
-- [ ] 无硬编码颜色/尺寸：一律用 `colorScheme` / `ExtraTokens` / `SysMasterTokens`
-- [ ] 复用 `Sys*` 组件，未用裸 `ElevatedButton` / `Card` / `AlertDialog`
-- [ ] 系统操作符合安全规范（SEC-001~010：命令参数数组化、`runInShell:false`、PID/路径校验、错误脱敏、30s 超时）
+- [ ] 无遗留调试输出（`dbg!` / 临时 `println!`）
+- [ ] 系统操作符合安全规范：命令经参数数组（`args`）调用、不经 shell；PID / 路径先校验；错误信息脱敏；删除类操作具备二次确认与可恢复机制
 
 ### 规范与一致性
-- [ ] 状态管理器未内部 `new` 服务（依赖注入）
-- [ ] 用户可见文案走 l10n，无 widget 内硬编码中文
-- [ ] 文件头版本号（若存在）已同步
+- [ ] 版本展示位经 `node scripts/check_version_consistency.mjs` 通过
 - [ ] `CHANGELOG.md` 已更新
 - [ ] 单文件未超过 200 行（已按需拆分）
+- [ ] 对外文案不把规划功能写成既成事实，功能口径与 `docs/tasks.md` 一致

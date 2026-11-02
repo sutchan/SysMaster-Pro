@@ -7,16 +7,14 @@
 # https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
 # CI / 发布链路：可影响构建与发布产物
-* .github/workflows/            @sutchan
-* .github/actions/               @sutchan
-* .github/dependabot.yml         @sutchan
+.github/workflows/        @sutchan
+.github/actions/          @sutchan
 
 # 门禁脚本：决定 CI 是否放行
-* scripts/                       @sutchan
+scripts/                  @sutchan
 
-# 依赖与构建配置
-package.json                          @sutchan
-package-lock.json                     @sutchan
-windows/CMakeLists.txt                @sutchan
-windows/runner/CMakeLists.txt         @sutchan
-windows/elevated_helper/CMakeLists.txt @sutchan
+# Rust 工作区源码与构建配置（当前主线）
+# 历史 package.json / package-lock.json 与 windows/ 原生插件目录已删除，不再列规则
+crates/                   @sutchan
+Cargo.toml                @sutchan
+src-tauri/                @sutchan

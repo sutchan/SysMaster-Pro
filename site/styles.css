@@ -130,6 +130,8 @@ section[id]{scroll-margin-top:80px;}
 .hero-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px;position:relative;}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:hsl(var(--muted-foreground));background:hsl(var(--card));border:1px solid hsl(var(--border));padding:5px 12px;border-radius:999px;}
 .chip svg{width:14px;height:14px;color:hsl(var(--primary));}
+.chip.wip{color:hsl(var(--warning));border-color:hsl(var(--warning)/.35);background:hsl(var(--warning)/.08);}
+.chip.wip svg{color:hsl(var(--warning));}
 .hero h1{font-size:clamp(34px,6vw,56px);line-height:1.1;font-weight:800;letter-spacing:-.02em;position:relative;}
 .hero .sub{max-width:620px;margin:20px auto 0;font-size:17px;color:hsl(var(--muted-foreground));position:relative;}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:30px;position:relative;}
@@ -171,6 +173,12 @@ section[id]{scroll-margin-top:80px;}
 .feature-ic svg{width:22px;height:22px;}
 .card h3{font-size:17px;font-weight:600;letter-spacing:-.01em;}
 .card p{margin-top:8px;font-size:14px;color:hsl(var(--muted-foreground));}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+/* 功能卡状态角标：已支持 / 部分可用 / 规划中（与 README 已落地·规划口径一致） */
+.f-tag{flex:0 0 auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.02em;white-space:nowrap;}
+.f-tag.live{background:hsl(var(--success)/.12);color:hsl(var(--success));}
+.f-tag.partial{background:hsl(var(--info)/.12);color:hsl(var(--info));}
+.f-tag.planned{background:hsl(var(--warning)/.14);color:hsl(var(--warning));}
 @media(max-width:900px){.cols-3{grid-template-columns:repeat(2,1fr);}}
 @media(max-width:600px){.cols-3,.cols-2{grid-template-columns:1fr;}}
 

@@ -102,6 +102,19 @@
 
 ---
 
+## 🆕 仓库页面事实口径第二轮：落地页功能状态标注 + .github 贡献文档订正（2026-11-02 · 产品文档 / 仓库门面）
+
+> **本轮核心**：延续上一块（README / About / Topics）的事实治理，订正对外静态落地页 `site/` 与 `.github/` 访客文档的能力现状与技术栈口径；**纯文档/静态层改动，无 Rust 代码改动，不改变 §0.3 三项门控状态，不新增剩余任务**。
+> - **落地页 `site/` 功能卡事实标注**：9 张功能卡补三态角标并降级夸大文案——🟢已支持 2（性能监控概览、系统清理）、🔵部分可用 5（启动项管理、磁盘管理、网络监控、系统优化、双界面模式）、🟠规划中 2（日志管理、定时维护）。删除 P2 既成事实表述（趋势图表/阈值告警报告、重复文件、一键全面优化、按应用流量诊断、进程列表、定时自动清理等）；双界面卡删除「持久化」不实措辞（对应已知低危 F-1，偏好未持久化）。
+> - **落地页下载口径纠错（硬伤）**：导航 / Hero / 页脚三处原「下载最新版」直链 `/releases`，但历史 Release（v1.8.11 旧 Flutter 产物）与 Rust 主线不兼容、当前无安装包；三处统一改为源码仓库入口，Hero 新增 dev 提示行（v1.8.199-dev、`cargo run -p sm-ui` 构建），版本徽章旁新增橙色「开发中 WIP」chip。**版本字面量 `v1.8.199` / `APP_VERSION = '1.8.199'` 保持不动**（门禁断言依赖）。Highlights 两卡与 FAQ 同步降级：删除「一键全面优化 / 自动任务」表述，FAQ「结束进程」问答替换为安装包获取说明；meta / og 描述补纯 Rust 与 dev 口径。
+> - **`site/DEPLOY.md` 按真实部署重写**：核实不存在 `pages.yml` / `build-site.mjs` / `site_dist`，真实部署为根 `cloudbaserc.json` 静态托管（`outputDir=site`、零构建）；删除虚构的 GitHub Pages 自动部署、GA4 构建脚本/Secret、`pubspec.yaml` 对齐、「13 个检查项」等失实内容（实际门禁 10 项、权威源根 `Cargo.toml`），并移除悬空 GA 占位注释。
+> - **`.github/` 贡献文档订正**：①`CONTRIBUTING.md` 技术栈改为 Iced 0.14 主线 / windows-rs，许可证 MIT→GPL-2.0-only，开发命令主路径 `cargo run -p sm-ui`，删除 `npm install`/`npm run dev`/`tsc`/`vitest`/ESLint 与 `package.json` 版本同步，代码规范改 Rust 命名与 `clippy`/`fmt`/`test`；②`SUPPORT.md` / `SECURITY.md` 删除 Flutter 版本采集、软化 Releases 引导（历史产物不兼容）、维护者入口由 `Tanox` 账号改为 `@sutchan`、安全设计表述改为 windows-rs 离散 `args`；③`PULL_REQUEST_TEMPLATE.md` 质量红线由 Flutter/`tsc`/`vitest`/组件类规范改为 `clippy`/`fmt`/`cargo test` + 不漂移守卫；④`CODEOWNERS` 清除已删除路径（`package*.json`、`windows/`、不存在的 `dependabot.yml`）死规则，`FUNDING.yml`/`CODE_OF_CONDUCT.md` 去除外部项目名 `Tanox`。
+> - **未改动项（边界）**：`.github/workflows/build.yml` / `release.yml` 仅历史迁移注释、方向正确，本轮不改 CI 逻辑；未转公开、未发 Release、未切版本。`release.yml` 注释「现以 Tauri 宿主为发布产物」与主线 Iced 口径略有出入，留待打包门控（§0.3 ③）推进时一并评估，不在本轮新增为正式任务。
+> - **本机验证（唯一可验证通道）**：`node --check site/app.js` 通过；`check_version_consistency.mjs` **10/10 = v1.8.199 exit 0**；`check_large_files.mjs` 扫描 68 文件 **0 超限 exit 0**。改动文件 11 个（`site/` 5 + `.github/` 6），无临时文件入库。
+> - **门控状态不变（如实）**：§0.3 三项维持原状——①纯 Rust UI 重构（P1 🟡进行中 / P2 四屏待推进）②CI 实跑结论回传（P0 ⬜门控）③切 v2.0.0 + 打包（P1 ⬜门控）。
+
+---
+
 ## 🆕 第 59 轮（2026-11-01）· 综合代码审查 / 安全专项 / 门禁复核（自动化 code-reviewer · 实例 d1fe77b2）
 
 > **本轮核心**：据用户「@skill:code-reviewer 全面审查 + 自动修复 + 安全审查 + 更新规范文档与记忆库」指令，完成全仓静态审查、安全专项、可本机验证门禁复核，并同步文档/记忆库。

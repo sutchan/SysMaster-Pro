@@ -5,9 +5,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SysMaster-Pro · Windows 系统优化工具</title>
-<meta name="description" content="SysMaster-Pro 是一款仅适用于 Windows 10/11（64 位）的系统优化工具，监控 CPU、内存、磁盘、网络等系统资源，提供临时文件与缓存清理、启动项管理、内存与系统优化。免费开源、即开即用。" />
+<meta name="description" content="SysMaster-Pro 是纯 Rust（Iced）开发的 Windows 10/11（64 位）系统优化工具，监控 CPU、内存、磁盘、网络，提供内存释放、C 盘清理、启动项管理与系统优化快捷动作；当前为开发版本 v1.8.199-dev，GPL-2.0 开源重构中。" />
 <meta property="og:title" content="SysMaster-Pro · Windows 系统优化工具" />
-<meta property="og:description" content="实时监控、一键优化、智能清理——让您的 Windows 系统更高效、更稳定。" />
+<meta property="og:description" content="实时资源监控、内存释放与 C 盘清理——纯 Rust 重构中的 Windows 优化工具，GPL-2.0 开源。" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://github.com/sutchan/SysMaster-Pro" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -28,7 +28,6 @@
   "author": { "@type": "Organization", "name": "SysMaster-Pro" }
 }
 </script>
-<!-- @GA_SNIPPET@ -->
 </head>
 <body>
 
@@ -52,8 +51,8 @@
       <button class="icon-btn" id="themeToggle" aria-label="切换深浅色主题" title="切换主题">
         <i data-icon="sun"></i><i data-icon="moon" style="display:none"></i>
       </button>
-      <a class="btn btn-primary btn-sm" href="https://github.com/sutchan/SysMaster-Pro/releases" target="_blank" rel="noopener">
-        <i data-icon="download"></i> <span data-i18n="hero.cta.download">下载</span>
+      <a class="btn btn-primary btn-sm" href="https://github.com/sutchan/SysMaster-Pro" target="_blank" rel="noopener">
+        <i data-icon="github"></i> <span data-i18n="hero.cta.download">查看源码</span>
       </a>
       <button class="icon-btn nav-toggle" id="navToggle" aria-label="打开菜单">
         <i data-icon="menu"></i>
@@ -70,13 +69,15 @@
       <div class="hero-badges">
         <span class="chip"><i data-icon="monitor"></i> <span data-i18n="badge.win">Windows 10 / 11</span></span>
         <span class="chip"><i data-icon="tag"></i> <span id="versionBadge">v1.8.199</span></span>
+        <span class="chip wip"><i data-icon="rocket"></i> <span data-i18n="badge.wip">开发中 WIP</span></span>
         <span class="chip"><i data-icon="shield-check"></i> <span data-i18n="badge.mit">GPL-2.0 开源</span></span>
       </div>
       <h1><span data-i18n="hero.title.1">让 Windows 系统</span><br><span class="text-brand" data-i18n="hero.title.2">更高效、更稳定</span></h1>
       <p class="sub" data-i18n="hero.sub">SysMaster-Pro 是一款仅适用于 Windows 的系统优化工具，实时监控 CPU、内存、磁盘、网络等系统资源，并提供临时文件与缓存清理、启动项管理、内存与系统优化，支持简单版 / 专家版双界面，兼顾易用与深度。</p>
       <div class="hero-cta">
-        <a class="btn btn-primary btn-lg" href="https://github.com/sutchan/SysMaster-Pro/releases" target="_blank" rel="noopener"><i data-icon="download"></i> <span data-i18n="hero.cta.download">下载最新版</span></a>
+        <a class="btn btn-primary btn-lg" href="https://github.com/sutchan/SysMaster-Pro" target="_blank" rel="noopener"><i data-icon="github"></i> <span data-i18n="hero.cta.download">查看源码</span></a>
       </div>
+      <p class="hero-note" data-i18n="hero.devnote">当前为主线开发版本（v1.8.199-dev），暂未提供安装包；可按 README 从源码构建运行。</p>
 
       <!-- 产品预览 -->
       <div class="mock reveal" aria-hidden="true">
@@ -136,53 +137,53 @@
       <div class="section-head reveal">
         <span class="eyebrow" data-i18n="features.head.eyebrow">核心功能</span>
         <h2 data-i18n="features.head.title">一站式系统优化能力</h2>
-        <p data-i18n="features.head.desc">从实时监控到一键清理，覆盖系统维护的完整场景。</p>
+        <p data-i18n="features.head.desc">已支持、部分可用与规划中能力分别标注；功能清单以源码与 docs/tasks.md 为准。</p>
       </div>
       <div class="grid cols-3">
         <article class="card reveal">
           <div class="feature-ic"><i data-icon="activity"></i></div>
-          <h3 data-i18n="f.perf.title">性能监控</h3>
-          <p data-i18n="f.perf.desc">实时监控 CPU、内存、磁盘与网络，查看趋势图表，设置阈值告警并生成性能分析报告。</p>
+          <div class="card-head"><h3 data-i18n="f.perf.title">性能监控</h3><span class="f-tag live" data-i18n="tag.live">已支持</span></div>
+          <p data-i18n="f.perf.desc">实时概览 CPU、内存、磁盘与网络占用；趋势图表、阈值告警与分析报告为规划方向。</p>
         </article>
         <article class="card reveal">
           <div class="feature-ic"><i data-icon="zap"></i></div>
-          <h3 data-i18n="f.clean.title">系统清理</h3>
-          <p data-i18n="f.clean.desc">一键释放内存，清理临时文件、缓存、日志与垃圾文件；支持自定义规则与自动清理。</p>
+          <div class="card-head"><h3 data-i18n="f.clean.title">系统清理</h3><span class="f-tag live" data-i18n="tag.live">已支持</span></div>
+          <p data-i18n="f.clean.desc">一键释放内存，清理临时文件、缓存与垃圾文件（回收站软删除）；自定义规则与定时自动清理规划中。</p>
         </article>
         <article class="card reveal">
           <div class="feature-ic"><i data-icon="binary"></i></div>
-          <h3 data-i18n="f.proc.title">进程与启动项</h3>
-          <p data-i18n="f.proc.desc">查看并管理运行中的进程，优化开机自启程序，加快系统启动速度（结束进程需谨慎）。</p>
+          <div class="card-head"><h3 data-i18n="f.proc.title">启动项管理</h3><span class="f-tag partial" data-i18n="tag.partial">部分可用</span></div>
+          <p data-i18n="f.proc.desc">管理开机自启程序（启用 / 禁用三态 + 二次确认），加快启动；运行进程列表与结束功能规划中。</p>
         </article>
         <article class="card reveal">
           <div class="feature-ic"><i data-icon="hard-drive"></i></div>
-          <h3 data-i18n="f.disk.title">磁盘管理</h3>
-          <p data-i18n="f.disk.desc">可视化磁盘空间占用，快速定位大文件与重复文件，给出清理建议释放空间。</p>
+          <div class="card-head"><h3 data-i18n="f.disk.title">磁盘管理</h3><span class="f-tag partial" data-i18n="tag.partial">部分可用</span></div>
+          <p data-i18n="f.disk.desc">扫描并清理 C 盘临时垃圾、展示磁盘占用；重复文件查找规划中。</p>
         </article>
         <article class="card reveal">
           <div class="feature-ic"><i data-icon="network"></i></div>
-          <h3 data-i18n="f.net.title">网络监控</h3>
-          <p data-i18n="f.net.desc">实时监控网络连接与按应用的流量分布，查看上下行速度并内置网络诊断工具。</p>
+          <div class="card-head"><h3 data-i18n="f.net.title">网络监控</h3><span class="f-tag partial" data-i18n="tag.partial">部分可用</span></div>
+          <p data-i18n="f.net.desc">概览实时上下行网速；连接明细、按应用流量分布与网络诊断规划中。</p>
         </article>
         <article class="card reveal">
           <div class="feature-ic"><i data-icon="sliders-horizontal"></i></div>
-          <h3 data-i18n="f.opt.title">系统优化</h3>
-          <p data-i18n="f.opt.desc">提供系统服务、网络适配器与虚拟内存优化建议，支持一键全面优化。</p>
+          <div class="card-head"><h3 data-i18n="f.opt.title">系统优化</h3><span class="f-tag partial" data-i18n="tag.partial">部分可用</span></div>
+          <p data-i18n="f.opt.desc">提供内存释放、C 盘清理等一键快捷动作与状态快照；服务 / 虚拟内存深度调优规划中。</p>
         </article>
         <article class="card reveal">
           <div class="feature-ic"><i data-icon="scroll-text"></i></div>
-          <h3 data-i18n="f.log.title">日志管理</h3>
-          <p data-i18n="f.log.desc">查看、筛选、搜索与导出系统日志和操作记录，便于排查问题。</p>
+          <div class="card-head"><h3 data-i18n="f.log.title">日志管理</h3><span class="f-tag planned" data-i18n="tag.planned">规划中</span></div>
+          <p data-i18n="f.log.desc">规划中：查看、筛选与导出系统操作日志，便于排查问题。</p>
         </article>
         <article class="card reveal">
           <div class="feature-ic"><i data-icon="sparkles"></i></div>
-          <h3 data-i18n="f.dual.title">双界面模式</h3>
-          <p data-i18n="f.dual.desc">简单版精简高频功能，专家版开放全部能力；顶栏一键切换，即时生效并持久化。</p>
+          <div class="card-head"><h3 data-i18n="f.dual.title">双界面模式</h3><span class="f-tag partial" data-i18n="tag.partial">部分可用</span></div>
+          <p data-i18n="f.dual.desc">简单版 / 专家版可在顶栏切换；界面偏好持久化保存规划中。</p>
         </article>
         <article class="card reveal">
           <div class="feature-ic"><i data-icon="gauge"></i></div>
-          <h3 data-i18n="f.sched.title">定时维护</h3>
-          <p data-i18n="f.sched.desc">设置周期性自动扫描、清理、备份与健康检查，让系统始终保持最佳状态。</p>
+          <div class="card-head"><h3 data-i18n="f.sched.title">定时维护</h3><span class="f-tag planned" data-i18n="tag.planned">规划中</span></div>
+          <p data-i18n="f.sched.desc">规划中：周期性自动扫描、清理与健康检查，按计划保持系统状态。</p>
         </article>
       </div>
     </div>
@@ -199,11 +200,11 @@
       <div class="grid cols-2">
         <div class="card highlight reveal">
           <div class="feature-ic"><i data-icon="zap"></i></div>
-          <div><h3 data-i18n="h.one.title">一键优化</h3><p data-i18n="h.one.desc">单击按钮即可执行全面的系统优化，无需逐项操作。</p></div>
+          <div><h3 data-i18n="h.one.title">一键优化</h3><p data-i18n="h.one.desc">聚合内存释放、C 盘清理等高频优化动作，一键执行，无需逐项操作。</p></div>
         </div>
         <div class="card highlight reveal">
           <div class="feature-ic"><i data-icon="trash-2"></i></div>
-          <div><h3 data-i18n="h.smart.title">智能清理</h3><p data-i18n="h.smart.desc">自动识别可清理文件，安全释放磁盘空间，支持自动任务。</p></div>
+          <div><h3 data-i18n="h.smart.title">安全清理</h3><p data-i18n="h.smart.desc">自动识别可清理的临时与缓存文件，安全释放磁盘空间，软删除可从回收站恢复。</p></div>
         </div>
         <div class="card highlight reveal">
           <div class="feature-ic"><i data-icon="activity"></i></div>
@@ -247,8 +248,8 @@
           <div class="faq-body" data-i18n="faq.a1">是的。内存清理仅释放已分配但可回收的内存，不会影响正在运行的程序。</div>
         </details>
         <details class="reveal">
-          <summary><span class="q-ic"><i data-icon="binary"></i></span> <span data-i18n="faq.q2">结束进程会有什么后果？</span><span class="chev"><i data-icon="chevron-down"></i></span></summary>
-          <div class="faq-body" data-i18n="faq.a2">结束系统关键进程可能导致系统不稳定。请仅结束您确认安全的进程，操作前会进行二次确认。</div>
+          <summary><span class="q-ic"><i data-icon="download"></i></span> <span data-i18n="faq.q2">现在可以直接下载安装吗？</span><span class="chev"><i data-icon="chevron-down"></i></span></summary>
+          <div class="faq-body" data-i18n="faq.a2">暂未提供稳定安装包：当前为主线开发版本 v1.8.199-dev，历史 Releases 为旧 Flutter 产物、与当前 Rust 主线不兼容。请从源码构建运行（cargo run -p sm-ui），稳定版将在功能与 CI 达标后发布。</div>
         </details>
         <details class="reveal">
           <summary><span class="q-ic"><i data-icon="rocket"></i></span> <span data-i18n="faq.q3">如何禁用开机自启动？</span><span class="chev"><i data-icon="chevron-down"></i></span></summary>
@@ -278,8 +279,8 @@
         <p data-i18n="foot.tagline">Windows 系统性能优化工具，让系统更高效、更稳定。</p>
       </div>
       <div class="foot-col">
-        <h4 data-i18n="foot.col1">下载</h4>
-        <a href="https://github.com/sutchan/SysMaster-Pro/releases" target="_blank" rel="noopener" data-i18n="foot.download">下载最新版</a>
+        <h4 data-i18n="foot.col1">仓库</h4>
+        <a href="https://github.com/sutchan/SysMaster-Pro" target="_blank" rel="noopener" data-i18n="foot.download">浏览源码</a>
         <a href="#requirements" data-i18n="foot.req">系统要求</a>
       </div>
       <div class="foot-col">
