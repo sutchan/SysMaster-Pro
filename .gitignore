@@ -82,8 +82,6 @@ _merge_state.json
 /build
 /macos
 /output
-# 落地页构建产物（由 scripts/build-site.mjs 生成，注入部署环境变量后的页面）
-/site_dist
 *_report.md
 *.out
 *.err

@@ -115,6 +115,16 @@
 
 ---
 
+## 🆕 仓库页面事实口径第三轮：浏览器线上核验 + 死文件清理（2026-11-02 · 仓库门面）
+
+> **本轮核心**：据用户「操作浏览器打开 GitHub 仓库分析并优化完善仓库页面」指令，在线核验仓库主页与贡献文档渲染，并清理一处访客可见死文件；无 Rust 代码改动，§0.3 三项门控不变。
+> - **线上核验（浏览器实读，私有仓登录态）**：①右侧 About 描述、Website（sysmaster.ewuse.com）、11 个 Topics、Readme / GPL-2.0 / Code of conduct / Contributing / Security 五入口齐全；②README 六枚徽章（Windows 10/11 x64、Rust、Iced 0.14、v1.8.199-dev、GPL-2.0、WIP）事实正确，无失实 CI passing 徽章；✅/🚧 功能分块渲染正常；③`CONTRIBUTING.md` / `SECURITY.md` 线上口径核验通过（GPL-2.0-only、`cargo run -p sm-ui`、clippy 门禁、维护者 @sutchan；`Tanox` 0 命中；旧栈词仅存于「已移除」说明句）；④Languages 占比 Rust 81.2% / JavaScript 8% / HTML 6.2% / CSS 4.6%，无 TypeScript 残留；⑤Deployments 显示 Production 随 push 自动部署正常。
+> - **死文件清理（访客可见）**：`git rm .env.example`——该模板为 Node/Vite + GA4 时代残留（`PORT/HOST/NODE_ENV`、`GA_MEASUREMENT_ID`，引用已删除的 `scripts/build-site.mjs` 与 `site_dist`、GitHub Pages Secrets）；全仓 Grep 确认当前代码/文档零消费（Rust 仅读 `TEMP/WINDIR/USERPROFILE` 等系统变量，无自定义 env）；同步删除 `.gitignore` 中 `/site_dist` 死规则及其过期注释。`CHANGELOG.md` 历史段落为归档事实，保留不改。
+> - **有意不动（边界）**：①Releases 卡 `v1.8.11 Latest` 为旧 Flutter 不兼容产物，按门控红线不改 tag / 不发 Release，README 已澄清不兼容；②本地未跟踪临时文件（`pubspec.lock`、`tmp-linecount.mjs`、`SUMMARY_A.txt`、`review_results.json`）不进版本库、不显示在仓库页，本轮不删；③`.gitignore` 中仍具防回归价值的 `/dist/`、`node_modules/`、`/windows/`、`.dart_tool/` 等规则保留，仅删无对象规则；④未转公开、未切版本。
+> - **门控状态不变（如实）**：§0.3 三项维持原状——①纯 Rust UI 重构（P1 🟡进行中 / P2 四屏待推进）②CI 实跑结论回传（P0 ⬜门控）③切 v2.0.0 + 打包（P1 ⬜门控）。
+
+---
+
 ## 🆕 第 59 轮（2026-11-01）· 综合代码审查 / 安全专项 / 门禁复核（自动化 code-reviewer · 实例 d1fe77b2）
 
 > **本轮核心**：据用户「@skill:code-reviewer 全面审查 + 自动修复 + 安全审查 + 更新规范文档与记忆库」指令，完成全仓静态审查、安全专项、可本机验证门禁复核，并同步文档/记忆库。
