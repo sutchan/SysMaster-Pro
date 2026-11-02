@@ -260,7 +260,7 @@ sysmaster_pro_setup.exe /S /D=C:\Program Files\SysMaster-Pro
 
 ## 13. 许可信息
 
-SysMaster-Pro 使用 MIT 许可协议，详细信息请参考项目根目录下的 LICENSE 文件。
+SysMaster-Pro 使用 **GPL-2.0-only**（GNU General Public License v2.0）许可协议，详细信息请参考项目根目录下的 LICENSE 文件。
 
 ---
 **文档结束**

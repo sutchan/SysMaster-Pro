@@ -62,7 +62,7 @@
       'hero.sub': 'SysMaster-Pro 是一款仅适用于 Windows 的系统优化工具，实时监控 CPU、内存、磁盘、网络等系统资源，并提供临时文件与缓存清理、启动项管理、内存与系统优化，支持简单版 / 专家版双界面，兼顾易用与深度。',
       'hero.cta.download': '下载最新版',
       'badge.win': 'Windows 10 / 11',
-      'badge.mit': 'MIT 开源',
+      'badge.mit': 'GPL-2.0 开源',
       'features.head.eyebrow': '核心功能',
       'features.head.title': '一站式系统优化能力',
       'features.head.desc': '从实时监控到一键清理，覆盖系统维护的完整场景。',
@@ -123,7 +123,7 @@
       'foot.req': '系统要求',
       'foot.faq': '常见问题',
       'foot.issue': '问题反馈',
-      'foot.copyright': '© 2026 SysMaster-Pro · 基于 MIT 许可证开源',
+      'foot.copyright': '© 2026 SysMaster-Pro · 基于 GPL-2.0 许可证开源',
       'foot.star': 'Star on GitHub',
       'lang.toggle': 'EN'
     },
@@ -137,7 +137,7 @@
       'hero.sub': 'SysMaster-Pro is a Windows-only system optimizer that monitors CPU, memory, disk, and network, and provides temp/cache cleanup, startup management, and memory/system optimization, with Simple / Expert dual interfaces for both ease and depth.',
       'hero.cta.download': 'Download Latest',
       'badge.win': 'Windows 10 / 11',
-      'badge.mit': 'MIT License',
+      'badge.mit': 'GPL-2.0 License',
       'features.head.eyebrow': 'Core Features',
       'features.head.title': 'All-in-one optimization',
       'features.head.desc': 'From real-time monitoring to one-click cleanup — the full system care scenario.',
@@ -198,7 +198,7 @@
       'foot.req': 'Requirements',
       'foot.faq': 'FAQ',
       'foot.issue': 'Feedback',
-      'foot.copyright': '© 2026 SysMaster-Pro · MIT Licensed',
+      'foot.copyright': '© 2026 SysMaster-Pro · GPL-2.0 Licensed',
       'foot.star': 'Star on GitHub',
       'lang.toggle': '中'
     }

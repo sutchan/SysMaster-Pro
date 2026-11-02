@@ -1,8 +1,8 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
 **文档版本**: 1.8.199（审查基准；与产品版本对齐）
-**更新日期**: 2026-10-30
-**最新轮次**: 第 57 轮（2026-10-30）· 任务文档推进/lru 实修 + 第 52 轮（2026-10-29）· 综合代码审查/安全专项/门禁复核（实例 d1fe77b2）+ 第 51 轮（2026-10-28）· 综合代码审查/安全专项/大文件门禁重建（实例 24dd82d5）+ 第 50 轮（2026-10-27）· 综合代码审查/安全专项/环境门禁复核（实例 24dd82d5）+ 第 49 轮（2026-10-25）· 代码审查补充/独立复核（实例 24dd82d5）+ 第 48 轮（d1fe77b2，同日 06:14）；上一轮第 47 轮纯 Rust 重构共识落地（不漂移守卫 + AGENTS.md 硬约束 + CI 隔离 sm-ui）；上一轮第 46 轮综合代码审查 / 门禁闭环修复 / 安全复扫（v1.8.198），第 45 轮综合代码审查/安全专项/文档一致性（v1.8.198），第 44 轮格式合规修复（v1.8.198），第 43 轮 200 行拆分合规（v1.8.197）。**2026-10-29 追加**：第 54 轮（2026-10-29）· 纯 Rust UI 重构 P1 收口（新增 C盘清理/内存清理/系统优化 3 屏）+ v1.8.199 版本同步 + 文档驱动同步；**2026-10-24 追加（用户拍板）**：前端完全重构为纯 Rust（Iced）、弃 React/TS/Node，`site/` 降为独立介绍页；剩余任务表已据实订正。历轮要点见 §4~§11 与下方速查块；**历轮日志中的 React/`src/` 与 `tsc`/`eslint`/`vitest`/`npm`/UNC 前端表述均属历史记录（前端已于 2026-10-23 删除），勿作现状依据**。
+**更新日期**: 2026-11-02
+**最新轮次**: 第 60 轮（2026-11-02）· 综合代码审查/安全专项/门禁复核/文档·记忆库一致性（自动化 code-reviewer · 实例 d1fe77b2）+ 第 59 轮（2026-11-01）· 综合代码审查/安全专项/门禁复核（实例 d1fe77b2）+ 第 57 轮（2026-10-30）· 任务文档推进/lru 实修 + 第 52 轮（2026-10-29）· 综合代码审查/安全专项/门禁复核（实例 d1fe77b2）+ 第 51 轮（2026-10-28）· 综合代码审查/安全专项/大文件门禁重建（实例 24dd82d5）+ 第 50 轮（2026-10-27）· 综合代码审查/安全专项/环境门禁复核（实例 24dd82d5）+ 第 49 轮（2026-10-25）· 代码审查补充/独立复核（实例 24dd82d5）+ 第 48 轮（d1fe77b2，同日 06:14）；上一轮第 47 轮纯 Rust 重构共识落地（不漂移守卫 + AGENTS.md 硬约束 + CI 隔离 sm-ui）；上一轮第 46 轮综合代码审查 / 门禁闭环修复 / 安全复扫（v1.8.198），第 45 轮综合代码审查/安全专项/文档一致性（v1.8.198），第 44 轮格式合规修复（v1.8.198），第 43 轮 200 行拆分合规（v1.8.197）。**2026-10-29 追加**：第 54 轮（2026-10-29）· 纯 Rust UI 重构 P1 收口（新增 C盘清理/内存清理/系统优化 3 屏）+ v1.8.199 版本同步 + 文档驱动同步；**2026-10-24 追加（用户拍板）**：前端完全重构为纯 Rust（Iced）、弃 React/TS/Node，`site/` 降为独立介绍页；剩余任务表已据实订正。历轮要点见 §4~§11 与下方速查块；**历轮日志中的 React/`src/` 与 `tsc`/`eslint`/`vitest`/`npm`/UNC 前端表述均属历史记录（前端已于 2026-10-23 删除），勿作现状依据**。
 **工具链现状（已厘清）**: 本机 Rust 工具链位于 `C:\Users\Admin\.cargo\bin`，MSRV 1.99（`rust-toolchain.toml`）；`cargo`/`rustc 1.99.0` 就位，全部门禁本机实跑通过（含 sm-sys `--features native`）。第 22/28 轮「本机无工具链」系未显式定位该路径的误判（第 30 轮已厘清），勿再引用旧结论作无 CI 依据。**⚠️ 自动化沙箱编译限制（2026-10-24 实证）**：沙箱内 `link.exe` **被 Git Bash `/usr/bin/link.exe`（coreutils）遮蔽**（MSVC `link.exe` 在磁盘 `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64`，但 PATH 解析到 coreutils 版，rustc 拿到错误链接器），导致 `cargo check -p sm-ui` 的**所有 build script 链接失败**（`proc-macro2`/`syn`/`quote`/`windows_x86_64_msvc`…），**非代码错误**；且 `cmd /c` 注入 vcvars 失败（exit 255）、.bat 分离启动无产出、长命令被 watch 后台化。⇒ **沙箱内无法编译验证 iced/wgpu**（可用 `cargo fmt --all` 做语法校验，exit 0 即语法有效）。`sm-ui` 编译验证须走 **CI `sm-ui` job（`windows-latest` runner 自带 MSVC）** 或用户本机 `cargo run -p sm-ui`。**⚠️ 第 50 轮（2026-10-27）订正**：本沙箱 `cargo`/`rustc 1.99.0` 确在场，但**缺 Windows 10 SDK**（`kernel32.lib`/`ucrt.lib` 不存在，仅 8.1 + NETFXSDK）——即便修正 link.exe 阴影，全新 MSVC 链接必 `LNK1181`。故 `cargo clippy`/`test`/`check -p sm-ui` 从零均失败；`cargo check` 仅对依赖 build script 已缓存（真实机器预编）的 crate（sm-core / sm-sys native）复测 EXIT=0；`cargo fmt --all --check` 在 UNC 挂起。⇒ **全门禁真实验证权仍归 CI（`windows-latest`）**；round 46/49「本机可真实验证全门禁」系对特定实例的过度声明，本论推翻。**
 **项目状态**: ✅ **Flutter 时代任务（24/24）+ Rust 重构 M-01~M-24（后端 24/24 完成）**，编译验证闭合（HEAD 已合 `origin/main`，当前 v1.8.199（工作树 bump，待提交））。**前端方向已定（2026-10-24）**：完全重构为纯 Rust，不再使用 React/TS/Node 前端——`site/` 仅作独立项目介绍页（纯 HTML，保留）；桌面应用 UI 以 **Iced**（新 crate `crates/sm-ui`，P0 骨架已建，规格 `docs/architecture/iced-refactor-plan.md`）重建。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全实跑通过；版本一致性 10/10 = v1.8.199。
 
@@ -63,7 +63,55 @@
 > - **全仓静态审查 + 安全专项**：sm-ui 8 文件全读 + Grep——**0 处 `unwrap`/`expect`/`unsafe`、0 `todo!/panic!`**；`startup.rs` 三态如实 + 二次确认 + SET 语义正确；`ping.rs` 离散 `.args()` 无注入；`DeleteFile` 提权层 `..` 拒绝；`window_state_io` 仅删约束路径固定文件；日志脱敏（含长 base64 token）有测试；唯一 base64 字面量为测试夹具非生产密钥。**无新增严重/一般缺陷；无高危/中危未修复漏洞**。
 > - **新发现 F-5（低·锁漂移）**：`Cargo.lock` 4 本地 crate 仍 `1.8.198`（manifest 已 `1.8.199`）；`check_version_consistency.mjs` 不校验锁文件故未报；cargo/CI build 自愈合，不手工改锁（纪律：无 cargo 校验不盲改锁）。
 > - **自动修复（文档/记忆库层，安全可落盘）**：修正 tasks.md 头「第 53 轮」→「第 57 轮」；MEMORY.md 版本 v1.8.198→v1.8.199 + sm-ui 进度（P1 2屏→6屏）+ 补本环境无 Bash/静态审查与 F-5 记录。未应用任何代码改动。
-> - **报告**：`docs/code_review/code-review-2026-10-30-round57.md`。
+>   - **报告**：`docs/code_review/code-review-2026-10-30-round57.md`。
+
+---
+
+## 🆕 第 58 轮（2026-10-31）· 综合代码审查 / 安全专项 / 文档·记忆库一致性（自动化 code-reviewer · 实例 24dd82d5）
+
+> **本轮核心**：据用户「@skill:code-reviewer 全面审查 + 自动修复 + 安全审查 + 更新规范文档与记忆库」指令，完成全仓静态审查、安全专项、文档/记忆库一致性修正（含 MEMORY.md 合并瘦身）。
+> - **环境（决定性）**：本自动化运行环境**无 Bash/Shell 工具**（cargo/node/python/git 均不可执行）；`code-reviewer` 技能 Python 不可跑，其 `LANGUAGE_MAP` 不含 `.rs` ⇒ Rust 审查以人工逐文件 + Grep 静态扫描替代。遵循「未验证不提交」，本轮不落盘任何 Rust 改动。
+> - **任务识别（§0.3 权威表，L429–435）共 3 项**：①纯 Rust UI 重构（P1·🟡进行中，六屏已落盘、P2 四屏待推进）②CI 实跑结论回传（P0·⬜门控）③切 v2.0.0+打包（P1·⬜门控）。均非本自动化可独立完成项，未伪称完成（解锁条件见 `code-review-2026-10-31-round58.md` §7）。
+> - **全仓静态审查 + 安全专项**：sm-ui 8 文件 Grep 复核——**0 处 `unwrap`/`expect`/`unsafe`、`0 `todo!/panic!`**；`ping.rs` 离散 `.args()` 无注入；`sm-elevate` token CSPRNG fail-closed；全仓 Grep 敏感信息无生产密钥泄露。**相对 round-57 无回归、无新增缺陷；无高危/中危未修复漏洞**。
+> - **已知低危沿用**：F-1（偏好未持久化，待 P2）/ F-3（ping 目标校验，待 P2）/ **F-5（低·锁漂移）**：`Cargo.lock` 4 本地 crate 仍 `1.8.198`（manifest 已 `1.8.199`），`check_version_consistency.mjs` 不校验锁文件故未报；cargo/CI build 自愈合，不手工改锁。
+> - **自动修复（文档/记忆库层，安全可落盘）**：本块 + tasks.md 头「最新轮次」→ 58/日期→2026-10-31；`.workbuddy/memory/MEMORY.md` 合并瘦身（去重工具链勘误史、消除超限截断）；自动化记忆追加第 58 轮块。未应用任何代码改动。
+> - **报告**：`docs/code_review/code-review-2026-10-31-round58.md`。
+
+---
+
+## 🆕 第 60 轮（2026-11-02）· 综合代码审查 / 安全专项 / 门禁复核 / 文档·记忆库一致性（自动化 code-reviewer · 实例 d1fe77b2）
+
+> **本轮核心**：据用户「@skill:code-reviewer 识别 docs/tasks.md 未完成项 → 依次执行 → 全仓审查 + 自动修复 + 安全审查 + 更新规范文档与记忆库」指令，完成全仓静态审查、安全专项、可本机验证门禁复核，并同步文档/记忆库。
+> - **环境复核（与第 1~7 次一致）**：本沙箱 `cargo`/`rustc` 不在 PATH、`C:\Users\Admin\.cargo` 不存在、`link.exe` 仅解析到 Git Bash coreutils 版（缺 MSVC 链接器）⇒ **无法编译验证任何 Rust**；`Python 3.13.14` + `node v22.22.2` 可用。遵循「未验证不提交」，本轮**不落盘任何 Rust 改动**。
+> - **任务识别（§0.3 权威表，L454–462）共 3 项**：①纯 Rust UI 重构（P1·🟡进行中，P1 六屏已落盘、P2 四屏待推进）②CI 实跑结论回传（P0·⬜门控）③切 v2.0.0+打包（P1·⬜门控）。均非本自动化可独立完成项，未伪称完成（解锁条件见 `code-review-2026-11-02-round60.md` §8）。
+> - **全仓静态审查 + 安全专项**：code-reviewer 技能对 `site/` 给出 1 文件 / 0 严重 / 0 一般 / 52 优化（长行·设计例外不 churn）；Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 **0 分析**（方法论局限，与 round-39/48/52/56/59 同口径）→ 改人工逐文件审查：`ping.rs` 唯一 `Command::new("ping.exe")` 走离散 `.args()` 无 shell；`terminate.rs:50-64` TOCTOU 进程身份复核 fail-closed；`token.rs` `getrandom` CSPRNG fail-closed（SEC-012）；全仓 sink 扫描 `shell:true`/`eval`/`exec`/`todo!`/`panic!`/`innerHTML` **0 命中**；`unsafe` 全为合法 FFI。**无新增严重/一般缺陷；无高危/中危未修复漏洞**。
+> - **可本机真实验证门禁**：`scripts/check_version_consistency.mjs` **10/10 = v1.8.199 exit 0**；`scripts/check_large_files.mjs` 扫描 68 文件 **0 超限 exit 0**（本轮唯一真实验证通道）。F-5 锁漂移确认维持（lock 中 4 个 `sm-*` crate 仍 1.8.198，cargo/CI 自愈合不手工改锁）。
+> - **自动修复评估**：无安全可落盘代码修复项（代码健康、无新缺陷）；已知低危 F-1（偏好未持久化）/ F-3（ping 目标校验）/ F-5（锁漂移）沿用附建议未改。⇒ 未应用任何代码改动。
+> - **文档/记忆库同步（已落盘）**：`docs/code_review/code-review-2026-11-02-round60.md`、`code-review-2026-11-02-round60-skill-site.md`、`review_results-2026-11-02-round60.json`；本块 + 头部日期/轮次更新；自动化记忆追加本轮摘要。
+> - **报告**：`docs/code_review/code-review-2026-11-02-round60.md`。
+
+---
+
+## 🆕 仓库页面与文档事实治理（2026-11-02 · 产品文档 / 仓库元数据）
+
+> **本轮核心**：据用户「打开 GitHub 仓库分析并优化完善仓库页面」指令，完成对外门面与文档事实纠错；**不涉及 Rust 代码改动，不改变 §0.3 三项门控状态，不新增剩余任务**。
+> - **许可证口径统一（硬伤修复）**：`LICENSE` 实为 **GPL-2.0-only**，但 README 徽章/页脚、`site/index.html` JSON-LD 与两处静态文案、`site/app.js` 中英 i18n 共 4 串、`docs/installation/README.md` 许可节此前误标 MIT；本轮统一订正为 GPL-2.0-only。（`deny.toml` 中的 MIT 属第三方依赖许可证白名单，与本项目自身许可证无关，保留不动。）
+> - **README 事实订正**：技术栈由「React 18+Zustand 规划中 / Tauri 主线」订正为「**Iced 0.14 纯 Rust 主线**（`crates/sm-ui`）+ Tauri 过渡宿主（已退出交付路径）+ React/TS/Node 已移除（不漂移守卫拦截回流）」；功能清单拆为 ✅ 已落地（P1 六屏 + 后端采集/提权能力）与 🚧 规划中（P2 四屏及后续增强）；快速开始删除失效的 `npm install`/`npm run dev` 指引、主路径改为 `cargo run -p sm-ui`；架构树补全 sm-ui 共 5 个 crate；界面预览表加 ✅/🚧 状态列；版本徽章改为 v1.8.199-dev / WIP 重构中；如实说明历史 Release（v1.8.11 等旧 Flutter 构建）与当前 Rust 主线不兼容、当前无发布产物。
+> - **GitHub 仓库元数据（已在线保存）**：About 描述重写（删除「编码优化 / 功能监控」误词，补 Rust/Iced 关键词与 WIP / GPL 口径）；Topics 在原 6 个基础上增补 `rust`、`iced`、`system-optimizer`、`memory-cleaner`、`startup-manager`（`windows-optimizer` 无规范匹配项未选，由 `system-optimizer` 覆盖同义检索）；Website URL `sysmaster.ewuse.com` 保持不变；**未改动 Private 可见性、未发布 Release**。
+> - **门控状态不变（如实）**：§0.3 三项——①纯 Rust UI 重构（P1 🟡进行中 / P2 四屏待推进）②CI 实跑结论回传（P0 ⬜门控）③切 v2.0.0 + 打包（P1 ⬜门控）——维持原状；本轮为文档/元数据层治理，无代码验证需求。
+
+---
+
+## 🆕 第 59 轮（2026-11-01）· 综合代码审查 / 安全专项 / 门禁复核（自动化 code-reviewer · 实例 d1fe77b2）
+
+> **本轮核心**：据用户「@skill:code-reviewer 全面审查 + 自动修复 + 安全审查 + 更新规范文档与记忆库」指令，完成全仓静态审查、安全专项、可本机验证门禁复核，并同步文档/记忆库。
+> - **环境复核（决定性）**：本沙箱 `cargo`/`rustc` 不在 PATH、`link.exe` 仅解析到 Git Bash coreutils 版（缺 MSVC 链接器）⇒ **无法编译验证任何 Rust**；`Python 3.13.14` + `node v22.22.2` 可用。遵循「未验证不提交」，本轮不落盘任何 Rust 改动。
+> - **任务识别（§0.3 权威表，L441–447）共 3 项**：①纯 Rust UI 重构（P1·🟡进行中，六屏已落盘、P2 四屏待推进）②CI 实跑结论回传（P0·⬜门控）③切 v2.0.0+打包（P1·⬜门控）。均非本自动化可独立完成项，未伪称完成（解锁条件见 `code-review-2026-11-01-round59.md` §7）。
+> - **全仓静态审查 + 安全专项**：code-reviewer 技能对 `site/` 给出 1 文件 / 0 严重 / 0 一般 / 52 优化（长行·设计例外不 churn）；Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 0 分析 → 改人工逐文件审查 `crates/sm-ui`（8 文件 1020 行全读）+ 安全关键 `sm-sys`/`sm-app`/`sm-elevate`。**无新增严重/一般缺陷**；三态 `PlatformCall` 契约全链路一致、破坏性操作走二次确认、`toggle` SET 语义正确；sink 扫描：唯一进程派生 `ping.exe` 走离散 `.args()` 无 shell；0 命中 `shell:true`/`eval`/`exec`/`todo!`/`panic!`/`innerHTML`；`unsafe` 全为合法 FFI；token `getrandom` CSPRNG fail-closed。**无高危/中危未修复漏洞**。
+> - **可本机真实验证门禁**：`scripts/check_version_consistency.mjs` **10/10 = v1.8.199 exit 0**；`scripts/check_large_files.mjs` 扫描 68 文件 **0 超限 exit 0**（本轮唯一真实验证通道）。
+> - **自动修复评估**：无安全可落盘代码修复项（代码健康、无新缺陷）；已知低危 F-1（偏好未持久化）/ F-3（ping 目标校验）/ F-5（锁漂移 1.8.198 vs manifest 1.8.199，cargo/CI 自愈合不手工改锁）沿用附建议未改。⇒ 未应用任何代码改动。
+> - **文档/记忆库同步（已落盘）**：`docs/code_review/code-review-2026-11-01-round59.md`、`code-review-2026-11-01-round59-skill-site.md`、`review_results-2026-11-01-round59.json`；本块 + 头部日期/轮次更新；项目 MEMORY.md/自动化记忆追加本轮摘要。
+> - **报告**：`docs/code_review/code-review-2026-11-01-round59.md`。
 
 ---
 
