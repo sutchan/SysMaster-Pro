@@ -165,13 +165,13 @@
         <span class="nav-section-title-text">概览</span>
       </div>
       <div class="space-y-0.5 mb-3">
-        <div class="nav-item active focus-ring" data-screen="dashboard" data-mode="simple" tabindex="0" title="系统概览">
+        <div class="nav-item active focus-ring" data-screen="dashboard" data-testid="nav:dashboard" data-mode="simple" tabindex="0" title="系统概览">
           <i data-lucide="layout-dashboard"></i><span class="nav-label">系统概览</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="process" data-mode="expert" tabindex="0" title="进程管理">
+        <div class="nav-item focus-ring" data-screen="process" data-testid="nav:process" data-mode="expert" tabindex="0" title="进程管理">
           <i data-lucide="binary"></i><span class="nav-label">进程管理</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="network" data-mode="expert" tabindex="0" title="网络监控">
+        <div class="nav-item focus-ring" data-screen="network" data-testid="nav:network" data-mode="expert" tabindex="0" title="网络监控">
           <i data-lucide="network"></i><span class="nav-label">网络监控</span>
         </div>
       </div>
@@ -180,14 +180,14 @@
         <span class="nav-section-title-text">优化工具</span>
       </div>
       <div class="space-y-0.5 mb-3">
-        <div class="nav-item focus-ring" data-screen="system-clean" data-mode="simple" tabindex="0" title="C盘瘦身与清理">
+        <div class="nav-item focus-ring" data-screen="system-clean" data-testid="nav:system-clean" data-mode="simple" tabindex="0" title="C盘瘦身与清理">
           <i data-lucide="trash-2"></i><span class="nav-label">C盘瘦身与清理</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="startup" data-mode="simple" tabindex="0" title="启动项管理">
+        <div class="nav-item focus-ring" data-screen="startup" data-testid="nav:startup" data-mode="simple" tabindex="0" title="启动项管理">
           <i data-lucide="rocket"></i><span class="nav-label">启动项管理</span>
           <span id="startupBadge" class="ml-auto badge badge-destructive hidden md:inline-flex" aria-label="启动项待优化数量">8</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="optimize" data-mode="simple" tabindex="0" title="系统深度优化">
+        <div class="nav-item focus-ring" data-screen="optimize" data-testid="nav:optimize" data-mode="simple" tabindex="0" title="系统深度优化">
           <i data-lucide="zap"></i><span class="nav-label">系统深度优化</span>
         </div>
       </div>
@@ -196,16 +196,16 @@
         <span class="nav-section-title-text">管理 & 设置</span>
       </div>
       <div class="space-y-0.5">
-        <div class="nav-item focus-ring" data-screen="logs" data-mode="expert" tabindex="0" title="审计日志">
+        <div class="nav-item focus-ring" data-screen="logs" data-testid="nav:logs" data-mode="expert" tabindex="0" title="审计日志">
           <i data-lucide="scroll-text"></i><span class="nav-label">审计日志</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="scheduled-tasks" data-mode="expert" tabindex="0" title="定时维护任务">
+        <div class="nav-item focus-ring" data-screen="scheduled-tasks" data-testid="nav:scheduled-tasks" data-mode="expert" tabindex="0" title="定时维护任务">
           <i data-lucide="calendar-clock"></i><span class="nav-label">定时维护任务</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="settings" data-mode="simple" tabindex="0" title="系统设置">
+        <div class="nav-item focus-ring" data-screen="settings" data-testid="nav:settings" data-mode="simple" tabindex="0" title="系统设置">
           <i data-lucide="settings"></i><span class="nav-label">系统设置</span>
         </div>
-        <div class="nav-item focus-ring" data-screen="system-info" data-mode="simple" tabindex="0" title="关于与架构">
+        <div class="nav-item focus-ring" data-screen="system-info" data-testid="nav:system-info" data-mode="simple" tabindex="0" title="关于与架构">
           <i data-lucide="cpu"></i><span class="nav-label">关于与架构</span>
         </div>
       </div>
@@ -250,9 +250,9 @@
             <div class="hidden md:flex items-center gap-2 text-xs text-muted-foreground mr-2">
               <span class="live-dot"></span> 最后更新于 <span class="font-mono">02:14:08</span>
             </div>
-            <button class="btn btn-outline focus-ring" onclick="toggleSkeletonDemo()"><i data-lucide="loader" style="width:14px;height:14px;"></i>模拟加载</button>
-            <button class="btn btn-outline focus-ring" onclick="toast('已刷新系统状态')"><i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>刷新</button>
-            <button class="btn btn-primary focus-ring" onclick="showScreen('optimize'); toast('一键优化已启动')"><i data-lucide="zap" style="width:14px;height:14px;"></i>一键优化</button>
+            <button class="btn btn-outline focus-ring" data-testid="btn:dashboard:skeleton" onclick="toggleSkeletonDemo()"><i data-lucide="loader" style="width:14px;height:14px;"></i>模拟加载</button>
+            <button class="btn btn-outline focus-ring" data-testid="btn:dashboard:refresh" onclick="toast('已刷新系统状态')"><i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>刷新</button>
+            <button class="btn btn-primary focus-ring" data-testid="btn:dashboard:optimize" onclick="showScreen('optimize'); toast('一键优化已启动')"><i data-lucide="zap" style="width:14px;height:14px;"></i>一键优化</button>
           </div>
         </div>
 
@@ -280,8 +280,8 @@
             </div>
           </div>
           <div class="health-cta">
-            <button class="btn btn-primary btn-sm focus-ring" onclick="showScreen('optimize'); setTimeout(()=>optimizeApplyAll(),300)"><i data-lucide="zap" style="width:14px;height:14px;"></i>立即优化</button>
-            <button class="btn btn-ghost btn-sm focus-ring" onclick="toast('已生成系统健康报告（演示）')"><i data-lucide="file-text" style="width:13px;height:13px;"></i>导出报告</button>
+            <button class="btn btn-primary btn-sm focus-ring" data-testid="btn:dashboard:optimize-now" onclick="showScreen('optimize'); setTimeout(()=>optimizeApplyAll(),300)"><i data-lucide="zap" style="width:14px;height:14px;"></i>立即优化</button>
+            <button class="btn btn-ghost btn-sm focus-ring" data-testid="btn:dashboard:export-report" onclick="toast('已生成系统健康报告（演示）')"><i data-lucide="file-text" style="width:13px;height:13px;"></i>导出报告</button>
           </div>
         </div>
 

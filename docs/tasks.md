@@ -1,10 +1,10 @@
 # SysMaster-Pro 任务看板与执行计划 (Tasks)
 
 **文档版本**: 1.8.199（审查基准；与产品版本对齐）
-**更新日期**: 2026-11-02
-**最新轮次**: 第 60 轮（2026-11-02）· 综合代码审查/安全专项/门禁复核/文档·记忆库一致性（自动化 code-reviewer · 实例 d1fe77b2）+ 第 59 轮（2026-11-01）· 综合代码审查/安全专项/门禁复核（实例 d1fe77b2）+ 第 57 轮（2026-10-30）· 任务文档推进/lru 实修 + 第 52 轮（2026-10-29）· 综合代码审查/安全专项/门禁复核（实例 d1fe77b2）+ 第 51 轮（2026-10-28）· 综合代码审查/安全专项/大文件门禁重建（实例 24dd82d5）+ 第 50 轮（2026-10-27）· 综合代码审查/安全专项/环境门禁复核（实例 24dd82d5）+ 第 49 轮（2026-10-25）· 代码审查补充/独立复核（实例 24dd82d5）+ 第 48 轮（d1fe77b2，同日 06:14）；上一轮第 47 轮纯 Rust 重构共识落地（不漂移守卫 + AGENTS.md 硬约束 + CI 隔离 sm-ui）；上一轮第 46 轮综合代码审查 / 门禁闭环修复 / 安全复扫（v1.8.198），第 45 轮综合代码审查/安全专项/文档一致性（v1.8.198），第 44 轮格式合规修复（v1.8.198），第 43 轮 200 行拆分合规（v1.8.197）。**2026-10-29 追加**：第 54 轮（2026-10-29）· 纯 Rust UI 重构 P1 收口（新增 C盘清理/内存清理/系统优化 3 屏）+ v1.8.199 版本同步 + 文档驱动同步；**2026-10-24 追加（用户拍板）**：前端完全重构为纯 Rust（Iced）、弃 React/TS/Node，`site/` 降为独立介绍页；剩余任务表已据实订正。历轮要点见 §4~§11 与下方速查块；**历轮日志中的 React/`src/` 与 `tsc`/`eslint`/`vitest`/`npm`/UNC 前端表述均属历史记录（前端已于 2026-10-23 删除），勿作现状依据**。
+**更新日期**: 2026-11-03
+**最新轮次**: 第 61 轮（2026-11-03）· 语义化ID（原型导航+仪表盘）+ 任务看板推进 + 第 60 轮（2026-11-02）· 综合代码审查/安全专项/门禁复核/文档·记忆库一致性（自动化 code-reviewer · 实例 d1fe77b2）+ 第 59 轮（2026-11-01）· 综合代码审查/安全专项/门禁复核（实例 d1fe77b2）+ 第 57 轮（2026-10-30）· 任务文档推进/lru 实修 + 第 52 轮（2026-10-29）· 综合代码审查/安全专项/门禁复核（实例 d1fe77b2）+ 第 51 轮（2026-10-28）· 综合代码审查/安全专项/大文件门禁重建（实例 24dd82d5）+ 第 50 轮（2026-10-27）· 综合代码审查/安全专项/环境门禁复核（实例 24dd82d5）+ 第 49 轮（2026-10-25）· 代码审查补充/独立复核（实例 24dd82d5）+ 第 48 轮（d1fe77b2，同日 06:14）；上一轮第 47 轮纯 Rust 重构共识落地（不漂移守卫 + AGENTS.md 硬约束 + CI 隔离 sm-ui）；上一轮第 46 轮综合代码审查 / 门禁闭环修复 / 安全复扫（v1.8.198），第 45 轮综合代码审查/安全专项/文档一致性（v1.8.198），第 44 轮格式合规修复（v1.8.198），第 43 轮 200 行拆分合规（v1.8.197）。**2026-10-29 追加**：第 54 轮（2026-10-29）· 纯 Rust UI 重构 P1 收口（新增 C盘清理/内存清理/系统优化 3 屏）+ v1.8.199 版本同步 + 文档驱动同步；**2026-10-24 追加（用户拍板）**：前端完全重构为纯 Rust（Iced）、弃 React/TS/Node，`site/` 降为独立介绍页；剩余任务表已据实订正。历轮要点见 §4~§11 与下方速查块；**历轮日志中的 React/`src/` 与 `tsc`/`eslint`/`vitest`/`npm`/UNC 前端表述均属历史记录（前端已于 2026-10-23 删除），勿作现状依据**。
 **工具链现状（已厘清）**: 本机 Rust 工具链位于 `C:\Users\Admin\.cargo\bin`，MSRV 1.99（`rust-toolchain.toml`）；`cargo`/`rustc 1.99.0` 就位，全部门禁本机实跑通过（含 sm-sys `--features native`）。第 22/28 轮「本机无工具链」系未显式定位该路径的误判（第 30 轮已厘清），勿再引用旧结论作无 CI 依据。**⚠️ 自动化沙箱编译限制（2026-10-24 实证）**：沙箱内 `link.exe` **被 Git Bash `/usr/bin/link.exe`（coreutils）遮蔽**（MSVC `link.exe` 在磁盘 `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64`，但 PATH 解析到 coreutils 版，rustc 拿到错误链接器），导致 `cargo check -p sm-ui` 的**所有 build script 链接失败**（`proc-macro2`/`syn`/`quote`/`windows_x86_64_msvc`…），**非代码错误**；且 `cmd /c` 注入 vcvars 失败（exit 255）、.bat 分离启动无产出、长命令被 watch 后台化。⇒ **沙箱内无法编译验证 iced/wgpu**（可用 `cargo fmt --all` 做语法校验，exit 0 即语法有效）。`sm-ui` 编译验证须走 **CI `sm-ui` job（`windows-latest` runner 自带 MSVC）** 或用户本机 `cargo run -p sm-ui`。**⚠️ 第 50 轮（2026-10-27）订正**：本沙箱 `cargo`/`rustc 1.99.0` 确在场，但**缺 Windows 10 SDK**（`kernel32.lib`/`ucrt.lib` 不存在，仅 8.1 + NETFXSDK）——即便修正 link.exe 阴影，全新 MSVC 链接必 `LNK1181`。故 `cargo clippy`/`test`/`check -p sm-ui` 从零均失败；`cargo check` 仅对依赖 build script 已缓存（真实机器预编）的 crate（sm-core / sm-sys native）复测 EXIT=0；`cargo fmt --all --check` 在 UNC 挂起。⇒ **全门禁真实验证权仍归 CI（`windows-latest`）**；round 46/49「本机可真实验证全门禁」系对特定实例的过度声明，本论推翻。**
-**项目状态**: ✅ **Flutter 时代任务（24/24）+ Rust 重构 M-01~M-24（后端 24/24 完成）**，编译验证闭合（HEAD 已合 `origin/main`，当前 v1.8.199（工作树 bump，待提交））。**前端方向已定（2026-10-24）**：完全重构为纯 Rust，不再使用 React/TS/Node 前端——`site/` 仅作独立项目介绍页（纯 HTML，保留）；桌面应用 UI 以 **Iced**（新 crate `crates/sm-ui`，P0 骨架已建，规格 `docs/architecture/iced-refactor-plan.md`）重建。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全实跑通过；版本一致性 10/10 = v1.8.199。
+**项目状态**: ✅ **Flutter 时代任务（24/24）+ Rust 重构 M-01~M-24（后端 24/24 完成）**，编译验证闭合（HEAD 已合 `origin/main`，当前 v1.8.199（已提交并推送 origin/main；本轮仅文档/原型改动，无 crate 改动））。**前端方向已定（2026-10-24）**：完全重构为纯 Rust，不再使用 React/TS/Node 前端——`site/` 仅作独立项目介绍页（纯 HTML，保留）；桌面应用 UI 以 **Iced**（新 crate `crates/sm-ui`，P0 骨架已建，规格 `docs/architecture/iced-refactor-plan.md`）重建。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全实跑通过；版本一致性 10/10 = v1.8.199。
 
 ## 📑 文档结构导航
 
@@ -89,6 +89,16 @@
 > - **自动修复评估**：无安全可落盘代码修复项（代码健康、无新缺陷）；已知低危 F-1（偏好未持久化）/ F-3（ping 目标校验）/ F-5（锁漂移）沿用附建议未改。⇒ 未应用任何代码改动。
 > - **文档/记忆库同步（已落盘）**：`docs/code_review/code-review-2026-11-02-round60.md`、`code-review-2026-11-02-round60-skill-site.md`、`review_results-2026-11-02-round60.json`；本块 + 头部日期/轮次更新；自动化记忆追加本轮摘要。
 > - **报告**：`docs/code_review/code-review-2026-11-02-round60.md`。
+
+---
+
+## 🆕 第 61 轮（2026-11-03）· 语义化 ID（原型导航+仪表盘）+ 任务看板推进
+
+> **本轮核心**：据用户「继续推进 docs/tasks.md 里的任务并更新该文档」指令，推进任务看板并补齐原型语义化 ID。
+> - **任务进度核对（git + §0.3 权威表）**：存活剩余任务仍为 3 项——①纯 Rust UI 重构（P1·🟡进行中）②CI 实跑结论回传（P0·⬜门控）③切 v2.0.0+打包（P1·⬜门控）。其中 ②/③ 为外部/决策门控，本会话无法闭合（②需用户 push + Actions 结论回传；③需 CI 全绿 + 用户拍板 SemVer MAJOR），故**无任务可移入 tasks-done.md**（M-01~M-24 早已归档至 `tasks-done.md`）。
+> - **语义化 ID 补齐（原型侧，安全可落盘）**：原型原有 15 个 `data-testid="screen:*"` 屏幕级锚点 + 标题栏 `id=`（collapseBtn/themeToggle 等）+ 导航 `data-screen`，但**屏内交互元素零元素级 ID**。本轮补：①导航项 10 处 `data-testid="nav:*"`（与 `screen:*` 约定对齐）；②仪表盘主操作按钮 5 处 `btn:dashboard:refresh`/`optimize`/`optimize-now`/`export-report`/`skeleton`。Rust 侧 `iced` widget `.id()` 因沙箱无法编译验证（无 MSVC 链接器）留待 CI `sm-ui` job 绿后补，避免引入未验证编译错误。命名沿用 `kind:screen:element` 约定，与 AGENTS.md 规范一致。
+> - **§0.3 表刷新（时间戳 2026-11-03）**：①状态补「语义化 ID 原型侧已加、Rust 侧待 CI」；②/③维持 ⬜门控并补解锁路径。**门控状态不变（如实）**；未触及 Rust 代码，版本一致性 10/10 无回归。
+> - **本机验证（唯一可验证通道）**：`node --check` 不适用 HTML；`check_version_consistency.mjs` **10/10 = v1.8.199 exit 0**；`check_large_files.mjs` 扫描 68 文件 **0 超限 exit 0**。改动文件 2 个（`docs/design/prototype/prototype.html` + 本文件），无 Rust 改动故不 bump crate 版本。
 
 ---
 
@@ -497,13 +507,13 @@ SysMaster-Pro/
 > **✅ 已完成任务归档（第 21 轮整理·明细已移至 tasks-done.md）**：M-01~M-24 **全部完成**，逐条详情已归档至 [`tasks-done.md`](./tasks-done.md)——M-01~M-05 基础设施、M-06~M-20 原生采集与前端屏、M-14 维护执行器、M-20 界面模式、M-22 CI 门禁、M-23 安全审计、M-24 切换发布。§0.3 上表保留作**完成度总览**（不再承载明细）。**订正（2026-10-24）**：其中 M-15~M-20 的 React/TS「前端屏」已随前端完全重构（纯 Rust Iced）废弃重做，详见「纯 Rust UI 重构」项；后端采集/编排能力持续有效、不受影响。
 >
 
-> 🔵 剩余未完成任务（**2026-10-29 更新** · 纯 Rust 重构进行中；2026-10-29 时间戳）：
+> 🔵 剩余未完成任务（**2026-11-03 更新** · 纯 Rust 重构进行中；2026-11-03 时间戳）：
 >
 > | 任务 | 优先级 | 状态 |
 > |------|--------|------|
-> | 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **进行中**：**iced 0.13→0.14 升级完成（清除 lru 传递漏洞：lru 0.16.4 经 `iced_wgpu 0.14`/`cryoglyph` 引入，Dependabot `security_update_not_possible` 已解）**；`main.rs` 已迁移至 `iced::application()` 构建器（取代废弃的 `Sandbox` trait）+ 全 widget 尺寸/间距/内边距改 f32（`.size(Nu16)`/`.spacing(Nu16)`/`.padding(Nu16)` 等预存类型错已修）；`cargo fmt --all` 语法绿、`cargo tree -p sm-ui` 解析正常。**真实编译仍待 CI/本机（沙箱无 MSVC 链接器）**。P0 骨架 + **P1 全部 6 屏已接**（待 CI `sm-ui` job 编译验证，沙箱无 MSVC 链接器）：「系统概览/概览完善」（`dashboard.rs`）、「启动项管理」（`startup.rs` 三态+二次确认+写回）、「设置」（`settings.rs` 模式+主题）、「C盘清理」（`disk_cleanup.rs` 调 `clean_junk`）、「内存清理」（`memory.rs` 调 `trim_memory`）、「系统优化」（`optimize.rs` 指标快照+清理/整理快捷动作）；不漂移基础已立（守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui）。**P2 4 屏待推进**（进程管理 / 网络连接 / 日志查看 / 定时维护，均专家版屏位）；F-1 偏好未持久化待 P2；版本已 bump 至 v1.8.199（10 展示位+CHANGELOG 一致性校验通过） |
-> | CI 实跑结论回传 | P0 | ⬜ **门控**：Node-free + CI 隔离 sm-ui 已完成并归档；仅剩「用户 push + 私有仓库 Actions 结论回传」 |
-> | 切 v2.0.0 + 打包 MSI/NSIS（未签名） | P1 | ⬜ **门控**：纯 Rust 重构属破坏性变更，达「全部屏接真实后端可用 + 外壳移植 + 未签名包可产出」里程碑后升 v2.0.0；**SemVer MAJOR 已拍板（A：本次发版即 bump 2.0.0），执行待 CI 全绿后** |
+> | 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **进行中**：**iced 0.13→0.14 升级完成（清除 lru 传递漏洞：lru 0.16.4 经 `iced_wgpu 0.14`/`cryoglyph` 引入，Dependabot `security_update_not_possible` 已解）**；`main.rs` 已迁移至 `iced::application()` 构建器（取代废弃的 `Sandbox` trait）+ 全 widget 尺寸/间距/内边距改 f32（`.size(Nu16)`/`.spacing(Nu16)`/`.padding(Nu16)` 等预存类型错已修）；`cargo fmt --all` 语法绿、`cargo tree -p sm-ui` 解析正常。**真实编译仍待 CI/本机（沙箱无 MSVC 链接器）**。P0 骨架 + **P1 全部 6 屏已接**（待 CI `sm-ui` job 编译验证，沙箱无 MSVC 链接器）：「系统概览/概览完善」（`dashboard.rs`）、「启动项管理」（`startup.rs` 三态+二次确认+写回）、「设置」（`settings.rs` 模式+主题）、「C盘清理」（`disk_cleanup.rs` 调 `clean_junk`）、「内存清理」（`memory.rs` 调 `trim_memory`）、「系统优化」（`optimize.rs` 指标快照+清理/整理快捷动作）；不漂移基础已立（守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui）。**P2 4 屏待推进**（进程管理 / 网络连接 / 日志查看 / 定时维护，均专家版屏位）；F-1 偏好未持久化待 P2；版本已 bump 至 v1.8.199（10 展示位+CHANGELOG 一致性校验通过）；**2026-11-03 语义化 ID 原型侧补齐**（导航 10 处 `nav:*` + 仪表盘 5 处 `btn:dashboard:*`，Rust 侧 `.id()` 待 CI 编译验证后补）；其余屏元素级 ID 纳入 P2 推进 |
+> | CI 实跑结论回传 | P0 | ⬜ **门控**：Node-free + CI 隔离 sm-ui 已完成并归档；仅剩「用户 push + 私有仓库 Actions 结论回传」（用户此前已 push 锁修复 `54d632de` 触发 CI，结论需用户贴回） |
+> | 切 v2.0.0 + 打包 MSI/NSIS（未签名） | P1 | ⬜ **门控**：纯 Rust 重构属破坏性变更，达「全部屏接真实后端可用 + 外壳移植 + 未签名包可产出」里程碑后升 v2.0.0；**SemVer MAJOR 已拍板（A：本次发版即 bump 2.0.0），执行待 CI 全绿后（仍门控，未达里程碑）** |
 >
 > **阶段出口**：MS-1/MS-2/MS-4 已达或基本达到，MS-3 随纯 Rust UI 重构推进；最终以 **CI 实跑绿灯**为准；出口未确认前不切 v2.0.0、不发布。
 >
