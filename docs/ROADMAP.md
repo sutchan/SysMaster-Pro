@@ -5,9 +5,9 @@
 **作者**: Sut
 **对应应用版本**: 1.8.200
 
-> 本文件是项目**战略方向 / 非目标 / 状态定义**的单一来源（路线图）。**任务追踪已迁出**：所有任务（剩余 / 未完成 / 路线图 R-01~R-13）现统一在 [`docs/tasks.md`](tasks.md) 追踪（R 任务见 §0.6），本文件不再承载任务表。历史 OpenSpec 规范（`openspec/specs/`，R-13 前的 Flutter/Dart 需求锚点）已归档，仅供回溯。状态定义见 §1。
+> 本文件是项目**战略方向 / 非目标 / 状态定义**的单一来源（路线图）。**任务追踪已迁出**：所有任务（剩余 / 未完成 / 路线图 R-01~R-13）现统一在 [`docs/tasks.md`](tasks.md) 追踪（R 任务见 §1），本文件不再承载任务表。历史 OpenSpec 规范（`openspec/specs/`，R-13 前的 Flutter/Dart 需求锚点）已归档，仅供回溯。状态定义见 §1。
 >
-> **🟢 R-13 Rust/Tauri 2 重写已完成（M-24）**：项目已从 Flutter/Dart 全面迁移至 **Rust（`crates/`）+ Tauri 2 宿主（`src-tauri/`）**；前端经 R-13 后进一步定为**纯 Rust（Iced `crates/sm-ui`）**，`site/` 仅作独立项目介绍页（纯 HTML，保留），**无 Node/React 构建步骤**。原 Flutter 专项（R-02/R-04/R-07/R-08/R-09）已随 Dart 栈移除；npm 工程（package.json / `src` React 前端 / node_modules）已删除，CI 仅保留 `scripts/check_version_consistency.mjs`（版本门禁，build.yml 明文保留）。任务拆分与里程碑见 [tasks.md §0](tasks.md)。
+> **🟢 R-13 Rust/Tauri 2 重写已完成（M-24）**：项目已从 Flutter/Dart 全面迁移至 **Rust（`crates/`）+ Tauri 2 宿主（`src-tauri/`）**；前端经 R-13 后进一步定为**纯 Rust（Iced `crates/sm-ui`）**，`site/` 仅作独立项目介绍页（纯 HTML，保留），**无 Node/React 构建步骤**。原 Flutter 专项（R-02/R-04/R-07/R-08/R-09）已随 Dart 栈移除；npm 工程（package.json / `src` React 前端 / node_modules）已删除，CI 仅保留 `scripts/check_version_consistency.mjs`（版本门禁，build.yml 明文保留）。任务拆分与里程碑见 [tasks-done.md](tasks-done.md)。
 
 ## 1. 状态定义
 
@@ -21,15 +21,15 @@
 
 ## 2. 短期规划（下一个 MINOR，目标 v1.9.x）
 
-> **📌 任务追踪已迁出**：R-01~R-04 的状态与归属详见 [`docs/tasks.md` §0.6（路线图任务）](tasks.md)（R-01/R-04 已完成、R-02 规划中、R-03 进行中）。本文件仅保留战略方向，不再承载任务追踪。
+> **📌 任务追踪已迁出**：R-01~R-04 的状态与归属详见 [`docs/tasks.md` §1（路线图任务）](tasks.md)（R-01/R-04 已完成、R-02 规划中、R-03 进行中）。本文件仅保留战略方向，不再承载任务追踪。
 
 ## 3. 中期规划（未来 2–3 个 MINOR，目标 v1.10.x–v2.x）
 
-> **📌 任务追踪已迁出**：R-05~R-09 详见 [`docs/tasks.md` §0.6](tasks.md)（R-07/R-09 规划中、R-08 进行中、R-05/R-06 暂缓）。本文件仅保留战略方向。
+> **📌 任务追踪已迁出**：R-05~R-09 详见 [`docs/tasks.md` §1](tasks.md)（R-07/R-09 规划中、R-08 进行中、R-05/R-06 暂缓）。本文件仅保留战略方向。
 
 ## 4. 长期规划（v2.x+，愿景级）
 
-> **📌 任务追踪已迁出**：R-10~R-13 详见 [`docs/tasks.md` §0.6](tasks.md)（R-12 规划中、R-10/R-11 暂缓、R-13 已完成）。R-13 即本仓库 Rust/Tauri 2 重写（M-01~M-24），其任务拆分为 `tasks.md` §0；前端经 R-13 后进一步定为**纯 Rust（Iced `crates/sm-ui`）**，`site/` 仅作独立介绍页。本文件仅保留战略方向。
+> **📌 任务追踪已迁出**：R-10~R-13 详见 [`docs/tasks.md` §1](tasks.md)（R-12 规划中、R-10/R-11 暂缓、R-13 已完成）。R-13 即本仓库 Rust/Tauri 2 重写（M-01~M-24），其任务拆分为 `tasks.md` §0；前端经 R-13 后进一步定为**纯 Rust（Iced `crates/sm-ui`）**，`site/` 仅作独立介绍页。本文件仅保留战略方向。
 
 ## 5. 非目标（明确不做）
 
@@ -45,7 +45,7 @@
 
 ## 7. 历史开发任务（Flutter/Dart 时代，R-13 前，已随重构移除，仅供回溯）
 
-> ⚠️ **本节为 R-13 前的 Flutter/Dart 开发记录**，Dart 栈已随 R-13 移除；其中 `.dart` / `.arb` / `flutter analyze` 等引用均为历史，现行架构见 §4 R-13 与 [tasks.md §0](tasks.md)。保留供回溯。
+> ⚠️ **本节为 R-13 前的 Flutter/Dart 开发记录**，Dart 栈已随 R-13 移除；其中 `.dart` / `.arb` / `flutter analyze` 等引用均为历史，现行架构见 §4 R-13 与 [tasks-done.md](tasks-done.md)。保留供回溯。
 
 经 2026-09-01 完善度核查，项目（彼时 Flutter 主线）已完成度很高（16 屏全接入、真实系统数据、完整 UAC 提权代理、无 TODO 残留）。本轮不实现占位 spec（R-05/R-06/R-10 已标 ⏸ 暂缓），聚焦**质量加固与细节收敛**：
 

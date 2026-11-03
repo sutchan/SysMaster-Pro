@@ -5,7 +5,7 @@
 **作者**: Sut
 **对应应用版本**: 1.8.200
 
-> **🟢 Rust 重构（2026-10-18 启动）已完成并切换（M-24，当前 v1.8.200）**：项目已从 Flutter/Dart 全面迁移至 **Rust（`crates/`）+ Tauri 2 宿主（`src-tauri/`）**；前端现为纯静态 `site/`（HTML/JS，经 `tauri-build` 内嵌进 exe，**无 Node/React 构建步骤**）。重构任务拆分（M-01~M-24）、目标架构与迁移原则见 **[tasks.md §0](tasks.md)**；路线图 R-13 见 [ROADMAP.md](ROADMAP.md)。Dart/Flutter 栈与 npm 工程（package.json / `src` React 前端 / node_modules）已整体移除。
+> **🟢 Rust 重构（2026-10-18 启动）已完成并切换（M-24，当前 v1.8.200）**：项目已从 Flutter/Dart 全面迁移至 **Rust（`crates/`）+ Tauri 2 宿主（`src-tauri/`）**；前端现为纯静态 `site/`（HTML/JS，经 `tauri-build` 内嵌进 exe，**无 Node/React 构建步骤**）。重构任务拆分（M-01~M-24）与历史审查见 **[tasks-done.md](tasks-done.md)**；活跃未完成任务清单见 **[tasks.md](tasks.md)**；路线图 R-13 见 [ROADMAP.md](ROADMAP.md)。Dart/Flutter 栈与 npm 工程（package.json / `src` React 前端 / node_modules）已整体移除。
 
 > 2026-10-01 目录结构重构：docs/ 子目录索引文档统一改名为 `README.md`（原 `spec.md`，避免与 `openspec/specs/*/spec.md` 同名歧义），规范类文档集中到 `docs/standards/`，docs 根目录只保留 `INDEX.md` / `ROADMAP.md` / `docs-changelog.md` 三个索引级文件。
 
@@ -197,7 +197,7 @@ OpenSpec 规范体系（**R-13 前的 Flutter/Dart 规范，已归档，仅供�
 | 文档 | 说明 |
 |------|------|
 | [发展路线图](ROADMAP.md) | 战略方向 / 非目标 / 状态定义（路线图）；任务追踪已迁入 tasks.md §0.6；R-13 已完成 |
-| [任务清单](tasks.md) | **任务唯一来源**（剩余 / 未完成任务 + 路线图 R-01~R-13 在 §0.6）；已完成明细归档于 [`tasks-done.md`](tasks-done.md) 子页；§0 = M-01~M-24，§1~ = Flutter 时代任务与审查记录 |
+| [任务清单](tasks.md) | **未完成任务清单（活跃视图）**：仅 3 项工程未完成任务 + 10 项开放路线图（R-02/R-03/R-05/R-06/R-07/R-08/R-09/R-10/R-11/R-12）；已完成明细与第 1~61 轮审查史归档于 [`tasks-done.md`](tasks-done.md) 子页 |
 | [Rust 迁移规格](rust-migration/rust-migration-plan.md) | Rust 迁移映射参考（Dart→Rust 分层映射、行为契约、Windows API 对照）；进度以 tasks.md §0 为准 |
 | [CI/CD 与发布分发](build/ci-cd.md) | GitHub Actions 流水线、产物与签名策略（Rust/Tauri 构建，无 Node 前端门禁） |
 

@@ -10,6 +10,7 @@
 - 任务看板重构：「活跃视图」与「归档视图」分离。`docs/tasks.md` 重定位为**仅未完成任务清单**（3 项工程未完成任务 + 10 项开放路线图 R-02/R-03/R-05/R-06/R-07/R-08/R-09/R-10/R-11/R-12）。
 - 已完成任务明细与第 1~61 轮审查史完整迁入子页 `docs/tasks-done.md`（保留其 1.8.199 归档作者版本不变）。
 - 交叉引用订正：`docs/INDEX.md`/`docs/ROADMAP.md` 任务追踪定位由 `tasks.md §0.6` 改为 `tasks.md §1`，M-01~M-24 历史拆分指向 `tasks-done.md`；修正两文件版本漂移（1.8.197→1.8.200）。
+- 原型 `prototype.html` 补齐元素级语义化 ID：导航项 10 处 `nav:*` + 仪表盘主操作 5 处 `btn:dashboard:*`（`refresh`/`optimize`/`optimize-now`/`export-report`/`skeleton`），与既有 `screen:*` 屏幕级约定对齐，便于调试/测试定位；Rust 侧 `iced` widget `.id()` 待 CI `sm-ui` job 编译验证后补。
 
 ## [1.8.199] - 2026-10-29
 
