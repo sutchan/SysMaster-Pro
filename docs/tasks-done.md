@@ -1768,3 +1768,1606 @@ function G($name, $q){ ... catch { $script:failed = $script:failed + $name + ','
 - [x] **M-6 Unlocker /「强制结束进程」虚假成功**（严重，上一轮评为「一般」属低估）——**已于 v1.8.156 修复**。实测发现同类缺陷遍布 6 文件 11 处，远超单点问题；「强制结束进程」现真实调用 `Process.kill`，Unlocker 如实说明能力未接入
 
 > **审查方法论警告**：`code-reviewer` skill 的自动脚本仅扫描 19 个 JS 文件，**完全未覆盖 `lib/` 的 49 个 Dart 文件**，而本轮全部真实缺陷都在 Dart 侧；其输出的 3 条"严重问题"经复核**全为误报**。Dart 代码不可依赖自动脚本，须人工审查。
+
+
+---
+
+
+---
+
+## 自 tasks.md 迁入的已完成任务与审查史（2026-11-03）
+
+> 以下内容为 2026-11-03 任务文档重构前 `tasks.md` 的完整存档（已剔除「未完成任务清单」部分）：含 Rust 重构任务拆分（§0 决策 / 架构 / 原则 / 里程碑）、已完成任务汇总、Flutter 时代 T 任务、关键功能验证清单，以及第 1~61 轮审查日志。当前未完成任务清单见 [`tasks.md`](./tasks.md)，已完成任务明细见本文件其余章节。
+
+# SysMaster-Pro 任务看板与执行计划 (Tasks)
+
+**文档版本**: 1.8.199（审查基准；与产品版本对齐）
+**更新日期**: 2026-11-03
+**最新轮次**: 第 61 轮（2026-11-03）· 语义化ID（原型导航+仪表盘）+ 任务看板推进 + 第 60 轮（2026-11-02）· 综合代码审查/安全专项/门禁复核/文档·记忆库一致性（自动化 code-reviewer · 实例 d1fe77b2）+ 第 59 轮（2026-11-01）· 综合代码审查/安全专项/门禁复核（实例 d1fe77b2）+ 第 57 轮（2026-10-30）· 任务文档推进/lru 实修 + 第 52 轮（2026-10-29）· 综合代码审查/安全专项/门禁复核（实例 d1fe77b2）+ 第 51 轮（2026-10-28）· 综合代码审查/安全专项/大文件门禁重建（实例 24dd82d5）+ 第 50 轮（2026-10-27）· 综合代码审查/安全专项/环境门禁复核（实例 24dd82d5）+ 第 49 轮（2026-10-25）· 代码审查补充/独立复核（实例 24dd82d5）+ 第 48 轮（d1fe77b2，同日 06:14）；上一轮第 47 轮纯 Rust 重构共识落地（不漂移守卫 + AGENTS.md 硬约束 + CI 隔离 sm-ui）；上一轮第 46 轮综合代码审查 / 门禁闭环修复 / 安全复扫（v1.8.198），第 45 轮综合代码审查/安全专项/文档一致性（v1.8.198），第 44 轮格式合规修复（v1.8.198），第 43 轮 200 行拆分合规（v1.8.197）。**2026-10-29 追加**：第 54 轮（2026-10-29）· 纯 Rust UI 重构 P1 收口（新增 C盘清理/内存清理/系统优化 3 屏）+ v1.8.199 版本同步 + 文档驱动同步；**2026-10-24 追加（用户拍板）**：前端完全重构为纯 Rust（Iced）、弃 React/TS/Node，`site/` 降为独立介绍页；剩余任务表已据实订正。历轮要点见 §4~§11 与下方速查块；**历轮日志中的 React/`src/` 与 `tsc`/`eslint`/`vitest`/`npm`/UNC 前端表述均属历史记录（前端已于 2026-10-23 删除），勿作现状依据**。
+**工具链现状（已厘清）**: 本机 Rust 工具链位于 `C:\Users\Admin\.cargo\bin`，MSRV 1.99（`rust-toolchain.toml`）；`cargo`/`rustc 1.99.0` 就位，全部门禁本机实跑通过（含 sm-sys `--features native`）。第 22/28 轮「本机无工具链」系未显式定位该路径的误判（第 30 轮已厘清），勿再引用旧结论作无 CI 依据。**⚠️ 自动化沙箱编译限制（2026-10-24 实证）**：沙箱内 `link.exe` **被 Git Bash `/usr/bin/link.exe`（coreutils）遮蔽**（MSVC `link.exe` 在磁盘 `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64`，但 PATH 解析到 coreutils 版，rustc 拿到错误链接器），导致 `cargo check -p sm-ui` 的**所有 build script 链接失败**（`proc-macro2`/`syn`/`quote`/`windows_x86_64_msvc`…），**非代码错误**；且 `cmd /c` 注入 vcvars 失败（exit 255）、.bat 分离启动无产出、长命令被 watch 后台化。⇒ **沙箱内无法编译验证 iced/wgpu**（可用 `cargo fmt --all` 做语法校验，exit 0 即语法有效）。`sm-ui` 编译验证须走 **CI `sm-ui` job（`windows-latest` runner 自带 MSVC）** 或用户本机 `cargo run -p sm-ui`。**⚠️ 第 50 轮（2026-10-27）订正**：本沙箱 `cargo`/`rustc 1.99.0` 确在场，但**缺 Windows 10 SDK**（`kernel32.lib`/`ucrt.lib` 不存在，仅 8.1 + NETFXSDK）——即便修正 link.exe 阴影，全新 MSVC 链接必 `LNK1181`。故 `cargo clippy`/`test`/`check -p sm-ui` 从零均失败；`cargo check` 仅对依赖 build script 已缓存（真实机器预编）的 crate（sm-core / sm-sys native）复测 EXIT=0；`cargo fmt --all --check` 在 UNC 挂起。⇒ **全门禁真实验证权仍归 CI（`windows-latest`）**；round 46/49「本机可真实验证全门禁」系对特定实例的过度声明，本论推翻。**
+**项目状态**: ✅ **Flutter 时代任务（24/24）+ Rust 重构 M-01~M-24（后端 24/24 完成）**，编译验证闭合（HEAD 已合 `origin/main`，当前 v1.8.199（已提交并推送 origin/main；本轮仅文档/原型改动，无 crate 改动））。**前端方向已定（2026-10-24）**：完全重构为纯 Rust，不再使用 React/TS/Node 前端——`site/` 仅作独立项目介绍页（纯 HTML，保留）；桌面应用 UI 以 **Iced**（新 crate `crates/sm-ui`，P0 骨架已建，规格 `docs/architecture/iced-refactor-plan.md`）重建。本机可验证门禁（`check_version_consistency` / `check_large_files` / `check_workflows` / 结构自检）全实跑通过；版本一致性 10/10 = v1.8.199。
+
+## 📑 文档结构导航
+
+> 当前状态见顶部五行；历轮审查专节见 §4~§11（**第 4/7/8/10/11 轮为 Flutter 时代详述，已归档**；§4ter/§4bis/§4 与 🆕 第 41/42/43/44 轮为 Rust 时代），完整报告见 `docs/code_review/code-review-*.md`。
+
+- **顶部滚动日志**：文档状态 + 历轮审查「头号发现」摘要（R-04~R-11，见下方 `> 🔴/⚠️` 块）
+- **§0 Rust 重构任务拆分（M-01~M-24）**：决策 / 架构 / 原则 / 任务清单 / 里程碑 / 与既有任务关系
+- **📌 任务文档分工（2026-10-29 订正）**：`tasks.md` 为**任务唯一来源**——承载全部「剩余 / 未完成任务」+ 路线图任务（R-01~R-13，自 ROADMAP 迁入 §0.6）；已完成任务明细归档于子页 [`tasks-done.md`](./tasks-done.md)（M-01~M-24 等历史完成记录），不另设独立任务文档。
+- **§1 任务总览与完成状态**
+- **§2 Flutter 时代历史备注（T-14~T-24，已归档）**
+- **§3 关键功能验证清单（Flutter 时代，已归档）**
+- **§4ter 第 28 轮审查（v1.8.186）** · **§4bis 第 22 轮审查（v1.8.178）** · **§4 第 11 轮审查（v1.8.168）** · **§5 第 10 轮（v1.8.166）** · **§6 第 8 轮（v1.8.163）** · **§7 第 7 轮（v1.8.162）** · **§8 第 4 轮（v1.8.159）** · **§9 第 3 轮（v1.8.158）** · **§10 第 2 轮（v1.8.157）** · **§11 第 1 轮（v1.8.156）**
+- ✅ **编号已校正（2026-10-23）**：§5~§11 内历史错位的小节号（`### 4.x`/`### 5.x`/`### 6.x`）已统一为与章号一致（§5.x~§11.x），轮内引用同步修正。后续新增轮次直接用对应章号，无需再用 `Nbis` 约定。
+
+## 🧭 跨轮元教训速查表（去重沉淀）
+
+> 以下教训在 §4~§11 各轮中反复出现，提炼于此避免重复叙述；每条指向最早/最详的实证位置。
+
+| 元教训 | 要点 | 实证位置 |
+| :-- | :-- | :-- |
+| **验证命令三原则** | ①不经管道 ②输出能看到真的干了活 ③不含 CLI 帮助 / `Cannot find module` / 路径回退横幅；三者缺一即视为「无验证」，不可用「全绿」背书 | 第 22 轮「头号发现」块（L47） |
+| **批量改写脚本输出不可信** | 改写脚本打印「共替换 N 处 exit 0」不可采信，须由无共享代码的独立校验器（如 `check_version_consistency.mjs`）复核 | 第 22 轮块（L59-61） |
+| **验证工具自身缺陷会伪装成代码缺陷** | 9 次实证：门禁/扫描脚本本身的 bug 报告「代码缺陷」，实为工具问题 | §6.4 / §5.3 / §9.5 |
+| **「死开关」多形态** | 接口存在无消费点 / State↔控件仅传递无消费 / 循环里无系统 API / 操作本身不存在 | §4.2 / §6.4 / §8.4 |
+| **虚假成功提示系统性反模式** | 11 处 / 6 文件：文案/日志/SnackBar 互证却无对应行为 | §11.1 |
+| **主干编译错误连续累积** | 连续多轮在刚写完的代码里发现编译期错误且能躲过多轮审查 | §7.1 / §10.1 |
+
+---
+
+## 🆕 第 55 轮（2026-10-29）· 状态核对 / frontier 决策 / 整批提交
+
+> **本轮核心**：据用户「继续推进 / 文档驱动」指令，经 grill-me 对齐 frontier 后做**真实状态核对 + 决策落地 + 整批提交**。
+> - **真实状态核对（git）**：HEAD=`8192d5fc`（"ci: 重建大文件门禁"）；上一轮（iced 0.14 + 概览屏 + 3 清理屏 + v1.8.199 + 文档）全部**未提交**；工作树另含**并行流程文档改动**（`docs/INDEX.md`/`ROADMAP.md`/`build/ci-cd.md`/`docs-changelog.md`/`standards/directory-structure.md` 修改；`docs/development/` 2 文件删除）——非本会话新增。§0.3 剩余 3 项未变。
+> - **frontier 决策（用户「全按推荐」）**：Q1 整批提交并 push（沙箱不 push，commit 后由用户 push 触发 CI `sm-ui` job）；Q2 P2 四屏**等 CI 绿后再写**（降返工）；Q3 v2.0.0 严格**等 CI 全绿后**按政策 A bump + 核查 `build.yml` 未签名打包。
+> - **执行**：本批改动（含并行流程文档重组/删除，按 Q1 整批）已 `git commit`；`cargo fmt --all` 语法绿、`check_version_consistency.mjs` 10/10=v1.8.199。P1 6 屏落盘待 CI 验；CI 回传(P0)/v2.0.0(P1) 仍门控，如实未伪称完成。
+
+---
+
+## 🆕 第 56 轮（2026-10-30）· 综合代码审查 / 安全专项 / 门禁复核（自动化 code-reviewer · 实例 d1fe77b2 第 6 次执行）
+
+> **本轮核心**：据用户「@skill:code-reviewer 全面审查 + 自动修复 + 安全审查 + 更新规范文档与记忆库」指令，完成全仓静态审查、安全专项、可本机验证门禁复核，并同步文档/记忆库。
+> - **环境复核（决定性）**：本沙箱 `cargo`/`rustc` 不在 PATH、`link.exe` 仅解析到 Git Bash coreutils 版（缺 MSVC 链接器）⇒ **无法编译验证任何 Rust**；`Python 3.13.14` + `node v22.22.2` 可用。遵循「未验证不提交」，本轮不落盘任何 Rust 改动。
+> - **任务识别（§0.3 权威表，L405–411）共 3 项**：①纯 Rust UI 重构（P1·🟡进行中，六屏已接、P2 四屏待推进）②CI 实跑结论回传（P0·⬜门控）③切 v2.0.0+打包（P1·⬜门控）。均非本自动化可独立完成项，未伪称完成（解锁条件见 `code-review-2026-10-30-round56.md` §6）。
+> - **全仓静态审查 + 安全专项**：`code-reviewer` 技能对 Rust 返回 0 分析（LANGUAGE_MAP 缺 `.rs`，与 round-39/50/51/52 同口径）→ 改人工逐文件审查 `crates/sm-ui/src`（9 文件全读）+ 安全关键 `sm-sys`/`sm-app`/`sm-elevate`。**无新增严重/一般缺陷**；三态 `PlatformCall` 契约全链路一致、破坏性操作走中性初态/二次确认；sink 扫描：唯一进程派生 `ping.exe` 走离散 `.args()` 无 shell；0 命中 `shell:true`/`eval`/`exec`/`todo!`/`panic!`/`innerHTML`；`unsafe` 80 处全为合法 FFI。安全专项 **无高危/中危未修复漏洞**。
+> - **可本机真实验证门禁**：`scripts/check_version_consistency.mjs` **10/10 = v1.8.199 exit 0**；`scripts/check_large_files.mjs` 扫描 68 文件 **0 违规 exit 0**（本轮唯一真实验证通道）。
+> - **自动修复评估**：无安全可落盘代码修复项（代码健康、无新缺陷）；已知低危 F-1（偏好未持久化）/ F-3（令牌配色）属功能增强且须编译验证，按 round-55 Q2 待 CI 绿后补；`site/app.js` 52 优化级为零依赖落地页设计例外不 churn。⇒ 未应用任何代码改动。
+> - **文档/记忆库同步（已落盘）**：`docs/code_review/code-review-2026-10-30-round56.md`；本块；`.workbuddy/memory/automations/d1fe77b2` 记忆第 6 次块；项目 MEMORY.md 状态与本轮一致无需订正。
+
+---
+
+## 🆕 第 57 轮（2026-10-30）· 综合代码审查 / 安全专项 / 文档·记忆库一致性（自动化 code-reviewer · 实例 24dd82d5）
+
+> **本轮核心**：据用户「@skill:code-reviewer 全面审查 + 自动修复 + 安全审查 + 更新规范文档与记忆库」指令，完成全仓静态审查、安全专项、文档/记忆库一致性修正。
+> - **环境（决定性）**：本自动化运行环境**无 Bash/Shell 工具**（无法跑 cargo/node/python/git）；`code-reviewer` 技能 Python 不可执行，且其 `LANGUAGE_MAP` 不含 `.rs` ⇒ Rust 审查以人工逐文件 + Grep 静态扫描替代。遵循「未验证不提交」，本轮不落盘任何 Rust 改动。
+> - **任务识别（§0.3 权威表，L419–423）共 3 项**：①纯 Rust UI 重构（P1·🟡进行中，六屏已落盘、P2 四屏待推进）②CI 实跑结论回传（P0·⬜门控）③切 v2.0.0+打包（P1·⬜门控）。均非本自动化可独立完成项，未伪称完成。
+> - **全仓静态审查 + 安全专项**：sm-ui 8 文件全读 + Grep——**0 处 `unwrap`/`expect`/`unsafe`、0 `todo!/panic!`**；`startup.rs` 三态如实 + 二次确认 + SET 语义正确；`ping.rs` 离散 `.args()` 无注入；`DeleteFile` 提权层 `..` 拒绝；`window_state_io` 仅删约束路径固定文件；日志脱敏（含长 base64 token）有测试；唯一 base64 字面量为测试夹具非生产密钥。**无新增严重/一般缺陷；无高危/中危未修复漏洞**。
+> - **新发现 F-5（低·锁漂移）**：`Cargo.lock` 4 本地 crate 仍 `1.8.198`（manifest 已 `1.8.199`）；`check_version_consistency.mjs` 不校验锁文件故未报；cargo/CI build 自愈合，不手工改锁（纪律：无 cargo 校验不盲改锁）。
+> - **自动修复（文档/记忆库层，安全可落盘）**：修正 tasks.md 头「第 53 轮」→「第 57 轮」；MEMORY.md 版本 v1.8.198→v1.8.199 + sm-ui 进度（P1 2屏→6屏）+ 补本环境无 Bash/静态审查与 F-5 记录。未应用任何代码改动。
+>   - **报告**：`docs/code_review/code-review-2026-10-30-round57.md`。
+
+---
+
+## 🆕 第 58 轮（2026-10-31）· 综合代码审查 / 安全专项 / 文档·记忆库一致性（自动化 code-reviewer · 实例 24dd82d5）
+
+> **本轮核心**：据用户「@skill:code-reviewer 全面审查 + 自动修复 + 安全审查 + 更新规范文档与记忆库」指令，完成全仓静态审查、安全专项、文档/记忆库一致性修正（含 MEMORY.md 合并瘦身）。
+> - **环境（决定性）**：本自动化运行环境**无 Bash/Shell 工具**（cargo/node/python/git 均不可执行）；`code-reviewer` 技能 Python 不可跑，其 `LANGUAGE_MAP` 不含 `.rs` ⇒ Rust 审查以人工逐文件 + Grep 静态扫描替代。遵循「未验证不提交」，本轮不落盘任何 Rust 改动。
+> - **任务识别（§0.3 权威表，L429–435）共 3 项**：①纯 Rust UI 重构（P1·🟡进行中，六屏已落盘、P2 四屏待推进）②CI 实跑结论回传（P0·⬜门控）③切 v2.0.0+打包（P1·⬜门控）。均非本自动化可独立完成项，未伪称完成（解锁条件见 `code-review-2026-10-31-round58.md` §7）。
+> - **全仓静态审查 + 安全专项**：sm-ui 8 文件 Grep 复核——**0 处 `unwrap`/`expect`/`unsafe`、`0 `todo!/panic!`**；`ping.rs` 离散 `.args()` 无注入；`sm-elevate` token CSPRNG fail-closed；全仓 Grep 敏感信息无生产密钥泄露。**相对 round-57 无回归、无新增缺陷；无高危/中危未修复漏洞**。
+> - **已知低危沿用**：F-1（偏好未持久化，待 P2）/ F-3（ping 目标校验，待 P2）/ **F-5（低·锁漂移）**：`Cargo.lock` 4 本地 crate 仍 `1.8.198`（manifest 已 `1.8.199`），`check_version_consistency.mjs` 不校验锁文件故未报；cargo/CI build 自愈合，不手工改锁。
+> - **自动修复（文档/记忆库层，安全可落盘）**：本块 + tasks.md 头「最新轮次」→ 58/日期→2026-10-31；`.workbuddy/memory/MEMORY.md` 合并瘦身（去重工具链勘误史、消除超限截断）；自动化记忆追加第 58 轮块。未应用任何代码改动。
+> - **报告**：`docs/code_review/code-review-2026-10-31-round58.md`。
+
+---
+
+## 🆕 第 60 轮（2026-11-02）· 综合代码审查 / 安全专项 / 门禁复核 / 文档·记忆库一致性（自动化 code-reviewer · 实例 d1fe77b2）
+
+> **本轮核心**：据用户「@skill:code-reviewer 识别 docs/tasks.md 未完成项 → 依次执行 → 全仓审查 + 自动修复 + 安全审查 + 更新规范文档与记忆库」指令，完成全仓静态审查、安全专项、可本机验证门禁复核，并同步文档/记忆库。
+> - **环境复核（与第 1~7 次一致）**：本沙箱 `cargo`/`rustc` 不在 PATH、`C:\Users\Admin\.cargo` 不存在、`link.exe` 仅解析到 Git Bash coreutils 版（缺 MSVC 链接器）⇒ **无法编译验证任何 Rust**；`Python 3.13.14` + `node v22.22.2` 可用。遵循「未验证不提交」，本轮**不落盘任何 Rust 改动**。
+> - **任务识别（§0.3 权威表，L454–462）共 3 项**：①纯 Rust UI 重构（P1·🟡进行中，P1 六屏已落盘、P2 四屏待推进）②CI 实跑结论回传（P0·⬜门控）③切 v2.0.0+打包（P1·⬜门控）。均非本自动化可独立完成项，未伪称完成（解锁条件见 `code-review-2026-11-02-round60.md` §8）。
+> - **全仓静态审查 + 安全专项**：code-reviewer 技能对 `site/` 给出 1 文件 / 0 严重 / 0 一般 / 52 优化（长行·设计例外不 churn）；Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 **0 分析**（方法论局限，与 round-39/48/52/56/59 同口径）→ 改人工逐文件审查：`ping.rs` 唯一 `Command::new("ping.exe")` 走离散 `.args()` 无 shell；`terminate.rs:50-64` TOCTOU 进程身份复核 fail-closed；`token.rs` `getrandom` CSPRNG fail-closed（SEC-012）；全仓 sink 扫描 `shell:true`/`eval`/`exec`/`todo!`/`panic!`/`innerHTML` **0 命中**；`unsafe` 全为合法 FFI。**无新增严重/一般缺陷；无高危/中危未修复漏洞**。
+> - **可本机真实验证门禁**：`scripts/check_version_consistency.mjs` **10/10 = v1.8.199 exit 0**；`scripts/check_large_files.mjs` 扫描 68 文件 **0 超限 exit 0**（本轮唯一真实验证通道）。F-5 锁漂移确认维持（lock 中 4 个 `sm-*` crate 仍 1.8.198，cargo/CI 自愈合不手工改锁）。
+> - **自动修复评估**：无安全可落盘代码修复项（代码健康、无新缺陷）；已知低危 F-1（偏好未持久化）/ F-3（ping 目标校验）/ F-5（锁漂移）沿用附建议未改。⇒ 未应用任何代码改动。
+> - **文档/记忆库同步（已落盘）**：`docs/code_review/code-review-2026-11-02-round60.md`、`code-review-2026-11-02-round60-skill-site.md`、`review_results-2026-11-02-round60.json`；本块 + 头部日期/轮次更新；自动化记忆追加本轮摘要。
+> - **报告**：`docs/code_review/code-review-2026-11-02-round60.md`。
+
+---
+
+## 🆕 第 61 轮（2026-11-03）· 语义化 ID（原型导航+仪表盘）+ 任务看板推进
+
+> **本轮核心**：据用户「继续推进 docs/tasks.md 里的任务并更新该文档」指令，推进任务看板并补齐原型语义化 ID。
+> - **任务进度核对（git + §0.3 权威表）**：存活剩余任务仍为 3 项——①纯 Rust UI 重构（P1·🟡进行中）②CI 实跑结论回传（P0·⬜门控）③切 v2.0.0+打包（P1·⬜门控）。其中 ②/③ 为外部/决策门控，本会话无法闭合（②需用户 push + Actions 结论回传；③需 CI 全绿 + 用户拍板 SemVer MAJOR），故**无任务可移入 tasks-done.md**（M-01~M-24 早已归档至 `tasks-done.md`）。
+> - **语义化 ID 补齐（原型侧，安全可落盘）**：原型原有 15 个 `data-testid="screen:*"` 屏幕级锚点 + 标题栏 `id=`（collapseBtn/themeToggle 等）+ 导航 `data-screen`，但**屏内交互元素零元素级 ID**。本轮补：①导航项 10 处 `data-testid="nav:*"`（与 `screen:*` 约定对齐）；②仪表盘主操作按钮 5 处 `btn:dashboard:refresh`/`optimize`/`optimize-now`/`export-report`/`skeleton`。Rust 侧 `iced` widget `.id()` 因沙箱无法编译验证（无 MSVC 链接器）留待 CI `sm-ui` job 绿后补，避免引入未验证编译错误。命名沿用 `kind:screen:element` 约定，与 AGENTS.md 规范一致。
+> - **§0.3 表刷新（时间戳 2026-11-03）**：①状态补「语义化 ID 原型侧已加、Rust 侧待 CI」；②/③维持 ⬜门控并补解锁路径。**门控状态不变（如实）**；未触及 Rust 代码，版本一致性 10/10 无回归。
+> - **本机验证（唯一可验证通道）**：`node --check` 不适用 HTML；`check_version_consistency.mjs` **10/10 = v1.8.199 exit 0**；`check_large_files.mjs` 扫描 68 文件 **0 超限 exit 0**。改动文件 2 个（`docs/design/prototype/prototype.html` + 本文件），无 Rust 改动故不 bump crate 版本。
+
+---
+
+## 🆕 仓库页面与文档事实治理（2026-11-02 · 产品文档 / 仓库元数据）
+
+> **本轮核心**：据用户「打开 GitHub 仓库分析并优化完善仓库页面」指令，完成对外门面与文档事实纠错；**不涉及 Rust 代码改动，不改变 §0.3 三项门控状态，不新增剩余任务**。
+> - **许可证口径统一（硬伤修复）**：`LICENSE` 实为 **GPL-2.0-only**，但 README 徽章/页脚、`site/index.html` JSON-LD 与两处静态文案、`site/app.js` 中英 i18n 共 4 串、`docs/installation/README.md` 许可节此前误标 MIT；本轮统一订正为 GPL-2.0-only。（`deny.toml` 中的 MIT 属第三方依赖许可证白名单，与本项目自身许可证无关，保留不动。）
+> - **README 事实订正**：技术栈由「React 18+Zustand 规划中 / Tauri 主线」订正为「**Iced 0.14 纯 Rust 主线**（`crates/sm-ui`）+ Tauri 过渡宿主（已退出交付路径）+ React/TS/Node 已移除（不漂移守卫拦截回流）」；功能清单拆为 ✅ 已落地（P1 六屏 + 后端采集/提权能力）与 🚧 规划中（P2 四屏及后续增强）；快速开始删除失效的 `npm install`/`npm run dev` 指引、主路径改为 `cargo run -p sm-ui`；架构树补全 sm-ui 共 5 个 crate；界面预览表加 ✅/🚧 状态列；版本徽章改为 v1.8.199-dev / WIP 重构中；如实说明历史 Release（v1.8.11 等旧 Flutter 构建）与当前 Rust 主线不兼容、当前无发布产物。
+> - **GitHub 仓库元数据（已在线保存）**：About 描述重写（删除「编码优化 / 功能监控」误词，补 Rust/Iced 关键词与 WIP / GPL 口径）；Topics 在原 6 个基础上增补 `rust`、`iced`、`system-optimizer`、`memory-cleaner`、`startup-manager`（`windows-optimizer` 无规范匹配项未选，由 `system-optimizer` 覆盖同义检索）；Website URL `sysmaster.ewuse.com` 保持不变；**未改动 Private 可见性、未发布 Release**。
+> - **门控状态不变（如实）**：§0.3 三项——①纯 Rust UI 重构（P1 🟡进行中 / P2 四屏待推进）②CI 实跑结论回传（P0 ⬜门控）③切 v2.0.0 + 打包（P1 ⬜门控）——维持原状；本轮为文档/元数据层治理，无代码验证需求。
+
+---
+
+## 🆕 仓库页面事实口径第二轮：落地页功能状态标注 + .github 贡献文档订正（2026-11-02 · 产品文档 / 仓库门面）
+
+> **本轮核心**：延续上一块（README / About / Topics）的事实治理，订正对外静态落地页 `site/` 与 `.github/` 访客文档的能力现状与技术栈口径；**纯文档/静态层改动，无 Rust 代码改动，不改变 §0.3 三项门控状态，不新增剩余任务**。
+> - **落地页 `site/` 功能卡事实标注**：9 张功能卡补三态角标并降级夸大文案——🟢已支持 2（性能监控概览、系统清理）、🔵部分可用 5（启动项管理、磁盘管理、网络监控、系统优化、双界面模式）、🟠规划中 2（日志管理、定时维护）。删除 P2 既成事实表述（趋势图表/阈值告警报告、重复文件、一键全面优化、按应用流量诊断、进程列表、定时自动清理等）；双界面卡删除「持久化」不实措辞（对应已知低危 F-1，偏好未持久化）。
+> - **落地页下载口径纠错（硬伤）**：导航 / Hero / 页脚三处原「下载最新版」直链 `/releases`，但历史 Release（v1.8.11 旧 Flutter 产物）与 Rust 主线不兼容、当前无安装包；三处统一改为源码仓库入口，Hero 新增 dev 提示行（v1.8.199-dev、`cargo run -p sm-ui` 构建），版本徽章旁新增橙色「开发中 WIP」chip。**版本字面量 `v1.8.199` / `APP_VERSION = '1.8.199'` 保持不动**（门禁断言依赖）。Highlights 两卡与 FAQ 同步降级：删除「一键全面优化 / 自动任务」表述，FAQ「结束进程」问答替换为安装包获取说明；meta / og 描述补纯 Rust 与 dev 口径。
+> - **`site/DEPLOY.md` 按真实部署重写**：核实不存在 `pages.yml` / `build-site.mjs` / `site_dist`，真实部署为根 `cloudbaserc.json` 静态托管（`outputDir=site`、零构建）；删除虚构的 GitHub Pages 自动部署、GA4 构建脚本/Secret、`pubspec.yaml` 对齐、「13 个检查项」等失实内容（实际门禁 10 项、权威源根 `Cargo.toml`），并移除悬空 GA 占位注释。
+> - **`.github/` 贡献文档订正**：①`CONTRIBUTING.md` 技术栈改为 Iced 0.14 主线 / windows-rs，许可证 MIT→GPL-2.0-only，开发命令主路径 `cargo run -p sm-ui`，删除 `npm install`/`npm run dev`/`tsc`/`vitest`/ESLint 与 `package.json` 版本同步，代码规范改 Rust 命名与 `clippy`/`fmt`/`test`；②`SUPPORT.md` / `SECURITY.md` 删除 Flutter 版本采集、软化 Releases 引导（历史产物不兼容）、维护者入口由 `Tanox` 账号改为 `@sutchan`、安全设计表述改为 windows-rs 离散 `args`；③`PULL_REQUEST_TEMPLATE.md` 质量红线由 Flutter/`tsc`/`vitest`/组件类规范改为 `clippy`/`fmt`/`cargo test` + 不漂移守卫；④`CODEOWNERS` 清除已删除路径（`package*.json`、`windows/`、不存在的 `dependabot.yml`）死规则，`FUNDING.yml`/`CODE_OF_CONDUCT.md` 去除外部项目名 `Tanox`。
+> - **未改动项（边界）**：`.github/workflows/build.yml` / `release.yml` 仅历史迁移注释、方向正确，本轮不改 CI 逻辑；未转公开、未发 Release、未切版本。`release.yml` 注释「现以 Tauri 宿主为发布产物」与主线 Iced 口径略有出入，留待打包门控（§0.3 ③）推进时一并评估，不在本轮新增为正式任务。
+> - **本机验证（唯一可验证通道）**：`node --check site/app.js` 通过；`check_version_consistency.mjs` **10/10 = v1.8.199 exit 0**；`check_large_files.mjs` 扫描 68 文件 **0 超限 exit 0**。改动文件 11 个（`site/` 5 + `.github/` 6），无临时文件入库。
+> - **门控状态不变（如实）**：§0.3 三项维持原状——①纯 Rust UI 重构（P1 🟡进行中 / P2 四屏待推进）②CI 实跑结论回传（P0 ⬜门控）③切 v2.0.0 + 打包（P1 ⬜门控）。
+
+---
+
+## 🆕 仓库页面事实口径第三轮：浏览器线上核验 + 死文件清理（2026-11-02 · 仓库门面）
+
+> **本轮核心**：据用户「操作浏览器打开 GitHub 仓库分析并优化完善仓库页面」指令，在线核验仓库主页与贡献文档渲染，并清理一处访客可见死文件；无 Rust 代码改动，§0.3 三项门控不变。
+> - **线上核验（浏览器实读，私有仓登录态）**：①右侧 About 描述、Website（sysmaster.ewuse.com）、11 个 Topics、Readme / GPL-2.0 / Code of conduct / Contributing / Security 五入口齐全；②README 六枚徽章（Windows 10/11 x64、Rust、Iced 0.14、v1.8.199-dev、GPL-2.0、WIP）事实正确，无失实 CI passing 徽章；✅/🚧 功能分块渲染正常；③`CONTRIBUTING.md` / `SECURITY.md` 线上口径核验通过（GPL-2.0-only、`cargo run -p sm-ui`、clippy 门禁、维护者 @sutchan；`Tanox` 0 命中；旧栈词仅存于「已移除」说明句）；④Languages 占比 Rust 81.2% / JavaScript 8% / HTML 6.2% / CSS 4.6%，无 TypeScript 残留；⑤Deployments 显示 Production 随 push 自动部署正常。
+> - **死文件清理（访客可见）**：`git rm .env.example`——该模板为 Node/Vite + GA4 时代残留（`PORT/HOST/NODE_ENV`、`GA_MEASUREMENT_ID`，引用已删除的 `scripts/build-site.mjs` 与 `site_dist`、GitHub Pages Secrets）；全仓 Grep 确认当前代码/文档零消费（Rust 仅读 `TEMP/WINDIR/USERPROFILE` 等系统变量，无自定义 env）；同步删除 `.gitignore` 中 `/site_dist` 死规则及其过期注释。`CHANGELOG.md` 历史段落为归档事实，保留不改。
+> - **有意不动（边界）**：①Releases 卡 `v1.8.11 Latest` 为旧 Flutter 不兼容产物，按门控红线不改 tag / 不发 Release，README 已澄清不兼容；②本地未跟踪临时文件（`pubspec.lock`、`tmp-linecount.mjs`、`SUMMARY_A.txt`、`review_results.json`）不进版本库、不显示在仓库页，本轮不删；③`.gitignore` 中仍具防回归价值的 `/dist/`、`node_modules/`、`/windows/`、`.dart_tool/` 等规则保留，仅删无对象规则；④未转公开、未切版本。
+> - **门控状态不变（如实）**：§0.3 三项维持原状——①纯 Rust UI 重构（P1 🟡进行中 / P2 四屏待推进）②CI 实跑结论回传（P0 ⬜门控）③切 v2.0.0 + 打包（P1 ⬜门控）。
+
+---
+
+## 🆕 第 59 轮（2026-11-01）· 综合代码审查 / 安全专项 / 门禁复核（自动化 code-reviewer · 实例 d1fe77b2）
+
+> **本轮核心**：据用户「@skill:code-reviewer 全面审查 + 自动修复 + 安全审查 + 更新规范文档与记忆库」指令，完成全仓静态审查、安全专项、可本机验证门禁复核，并同步文档/记忆库。
+> - **环境复核（决定性）**：本沙箱 `cargo`/`rustc` 不在 PATH、`link.exe` 仅解析到 Git Bash coreutils 版（缺 MSVC 链接器）⇒ **无法编译验证任何 Rust**；`Python 3.13.14` + `node v22.22.2` 可用。遵循「未验证不提交」，本轮不落盘任何 Rust 改动。
+> - **任务识别（§0.3 权威表，L441–447）共 3 项**：①纯 Rust UI 重构（P1·🟡进行中，六屏已落盘、P2 四屏待推进）②CI 实跑结论回传（P0·⬜门控）③切 v2.0.0+打包（P1·⬜门控）。均非本自动化可独立完成项，未伪称完成（解锁条件见 `code-review-2026-11-01-round59.md` §7）。
+> - **全仓静态审查 + 安全专项**：code-reviewer 技能对 `site/` 给出 1 文件 / 0 严重 / 0 一般 / 52 优化（长行·设计例外不 churn）；Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 0 分析 → 改人工逐文件审查 `crates/sm-ui`（8 文件 1020 行全读）+ 安全关键 `sm-sys`/`sm-app`/`sm-elevate`。**无新增严重/一般缺陷**；三态 `PlatformCall` 契约全链路一致、破坏性操作走二次确认、`toggle` SET 语义正确；sink 扫描：唯一进程派生 `ping.exe` 走离散 `.args()` 无 shell；0 命中 `shell:true`/`eval`/`exec`/`todo!`/`panic!`/`innerHTML`；`unsafe` 全为合法 FFI；token `getrandom` CSPRNG fail-closed。**无高危/中危未修复漏洞**。
+> - **可本机真实验证门禁**：`scripts/check_version_consistency.mjs` **10/10 = v1.8.199 exit 0**；`scripts/check_large_files.mjs` 扫描 68 文件 **0 超限 exit 0**（本轮唯一真实验证通道）。
+> - **自动修复评估**：无安全可落盘代码修复项（代码健康、无新缺陷）；已知低危 F-1（偏好未持久化）/ F-3（ping 目标校验）/ F-5（锁漂移 1.8.198 vs manifest 1.8.199，cargo/CI 自愈合不手工改锁）沿用附建议未改。⇒ 未应用任何代码改动。
+> - **文档/记忆库同步（已落盘）**：`docs/code_review/code-review-2026-11-01-round59.md`、`code-review-2026-11-01-round59-skill-site.md`、`review_results-2026-11-01-round59.json`；本块 + 头部日期/轮次更新；项目 MEMORY.md/自动化记忆追加本轮摘要。
+> - **报告**：`docs/code_review/code-review-2026-11-01-round59.md`。
+
+---
+
+## 🆕 第 54 轮（2026-10-29）· 纯 Rust UI 重构 P1 收口 / v1.8.199 版本同步 / 文档驱动同步
+
+> **本轮核心交付**（据用户「继续推进项目 / 文档驱动开发」指令）：
+> - **纯 Rust UI 重构推进（P1 收口）**：新增 3 屏——「C盘清理」(`disk_cleanup.rs` 调 `collection::clean_junk`)、「内存清理」(`memory.rs` 调 `collection::trim_memory`)、「系统优化」(`optimize.rs` 指标快照 + 清理/整理快捷动作)；均复用已验证 iced 0.14 三态模式，`PlatformCall` **中性态初始化**（避免 App 启动自动触发破坏性清理）。`main.rs` 已接入 3 屏（Screen 枚举 + 侧导 + 路由分发）。**P1 全部 6 屏已落盘**；`cargo fmt --all` 语法绿（exit 0）。真实编译待 CI `sm-ui` job 验证（沙箱无 MSVC 链接器）。
+> - **版本同步 v1.8.199**：上一轮 iced 0.14 升级按版本规则 bump；10 展示位 + CHANGELOG，`check_version_consistency.mjs` 校验 10/10 通过。
+> - **文档驱动同步**：本块 + §0.3 剩余表状态订正（P1 完成 / P2 待推进 / v2.0.0 政策 A 已拍板）+ 文档版本头对齐 v1.8.199。
+> - **门控未变（如实，不伪称完成）**：`CI 实跑结论回传`（P0）仍待用户 push + 私有仓库 Actions 回传；`切 v2.0.0`（P1）SemVer MAJOR 已拍板（A），执行待 CI 全绿后。两者均非代码缺陷，本沙箱无法闭合。
+
+---
+
+## 🆕 第 46 轮（2026-10-24）· 综合代码审查 / 门禁闭环修复 / 安全复扫（v1.8.198，详见 `docs/code_review/code-review-2026-10-24-round46.md`）
+
+> **本轮核心交付**：
+> - **环境事实订正**：本沙箱实证 `cargo 1.99.0` / `Python 3.14.3` / `node v22.22.2` / `Y:` 映射**全部可用** —— 推翻 round-45「本沙箱无 cargo」误判（round-40 同结论正确），故本轮得以**真实编译验证**而非仅文档层。
+> - **真修复 [FIX-R2]（中·构建门禁阻断）**：并行流程合入的 L-1 垃圾清理计数修复（`crates/sm-sys/src/cleanup/junk.rs`）引入 4 个 `-D warnings` 阻断（死代码 `all_moved` ×3 + `unnecessary_to_owned` ×1）。已删除 `all_moved`（逻辑已切到 `moved_count>0`，且删后修正「单条失败即整目录计 0」的少报缺陷）+ 改 `p.to_string_lossy().as_ref()`。`fmt -p sm-sys` + `clippy -p sm-sys --features native -- -D warnings`（及根 `--workspace --all-features`）均恢复 0 error。
+> - **全量门禁实跑（本机真实全绿，非文档背书）**：`fmt --all --check` ✅ / `clippy --workspace --all-features --locked -- -D warnings` ✅ / `test --workspace --all-features --locked` **85 passed·0 failed** / `check_version_consistency.mjs` **10/10 = v1.8.198** ✅。
+> - **安全复扫**：全仓唯一 Rust 进程派生为 `ping.exe` 且走 `.args()` 无 shell；`innerHTML` 仅命中非交付的 `docs/design/prototype/` 静态 Mock；交付前端 `src/` 仍空；无 `eval`/`exec`/`shell:true`；`crates/` 无 `todo!`。**无高危/中危未修复漏洞**。
+> - **L-1（低·计数失真）随 [FIX-R2] 验证闭环**。
+> - 未做版本号 bump（仅修复并行流程引入的 clippy 阻断，无版本字符串变更；文档版本维持 v1.8.198）。
+> - 剩余 3 项未完成任务（前端实现 / CI 回传 / 切 v2.0.0）仍为外部/决策门控，本自动化无法推进，未伪称完成。
+
+---
+
+## 🆕 第 47 轮（2026-10-24）· 纯 Rust 重构共识落地（不漂移守卫 / AGENTS 硬约束 / CI 隔离 sm-ui）
+
+> **本轮核心交付**（据 grilling 共识 Q1–Q10 全确认后执行）：
+> - **Q8 不漂移守卫**：新增 `crates/sm-core/tests/no_frontend_drift.rs`（断言仓库根无 React/TS/Node 前端残留，`cargo test` 自动拦截漂移）。
+> - **Q7 硬约束 + AGENTS 订正**：`docs/openspec/AGENTS.md` 技术栈由「Rust + Tauri 2 + React/TS」订正为「纯 Rust（Iced）」，新增「架构硬约束（不漂移）」章节。
+> - **Q3 CI 隔离**：`build.yml` 主 `rust` job 排除 `sm-ui`（iced/wgpu 重编译隔离），新增 `sm-ui` 独立 job（60min + rust-cache）。
+> - **任务看板同步**：剩余表按共识重排（纯 Rust UI 重构 / CI 回传 / 切 v2.0.0）；Q7/Q8/Q3 完成后归档至 `tasks-done.md`；CI Node-free 改造此前已归档。
+> - **格式化**：`cargo fmt --all` 已对 `sm-ui` 源码格式化（exit 0），确保主门禁 `fmt --check` 不因新增 crate 挂。
+> - 未做版本 bump（纯重构 WIP，按共识 WIP 不 bump；tasks.md 文档版本非 CI 校验位）。
+
+---
+
+## 🆕 第 48 轮（2026-10-25 06:14 · 自动化 code-reviewer · 实例 d1fe77b2）· 全仓静态审查 + 安全专项（v1.8.198，详见 `docs/code_review/code-review-2026-10-25-round48.md`）
+
+> **本轮核心交付**：全仓静态代码审查（人工，沙箱无 cargo，技能 `LANGUAGE_MAP` 不含 `.rs` 无效）+ 安全专项 + 版本一致性门禁实跑（10/10 = v1.8.198）；识别 3 项剩余任务均为外部/决策门控（纯 Rust UI 重构 / CI 回传 / 切 v2.0.0），不伪称完成；记录 F-1（dashboard 状态横幅缺失）/ F-2（根 `node_modules` 死重致 `no_frontend_drift` 本地误报）/ F-3（导航前缀令牌）均为低/信息级，未落盘（用户并行未提交工作 + 无法编译验证）。
+
+## 🆕 第 49 轮（2026-10-25 10:05 · 自动化 code-reviewer · 实例 24dd82d5）· sm-ui 契约交叉核对补充（v1.8.198，详见 `docs/code_review/code-review-2026-10-25-round49.md`）
+
+> **本轮核心交付**（对第 48 轮的独立复核 + 增量）：
+> - **sm-ui ↔ 后端契约逐字段类型交叉验证**（第 48 轮未做此步）：`settings.rs`/`startup.rs`/`main.rs`/`dashboard.rs`/`theme.rs` 全部外部 API 调用对照后端签名/字段一致；`toggle_startup_item` 语义确认为 **SET（置为目标态，非 flip）**，UI 传 `!item.is_enabled` 正确；`degraded_fields` 属 `PlatformCall` 字段（非 `CollectList`）假阳性已排除；iced 0.13 API 用法正确。**未提交 WIP 类型层无编译期错误（人工核对）**。
+> - **新发现 F-1（低·功能缺口）**：UI 偏好（界面模式/主题）未跨重启持久化（`App::new()` 硬编码 `Simple`/`Dark`），建议 P2 接入 `sm-core::window_state_io` 或配置落盘。
+> - **安全复扫**：无高危/中危未修复漏洞；`ping.exe` 走 `.args()` 无 shell；全仓 0 命中 `shell:true`/`eval`/`exec`/`todo!`/`unimplemented!`/`panic!`。
+> - **未落盘任何代码改动**（沙箱缺 MSVC 链接器无法编译 `sm-ui` + 后端无新增缺陷，遵循「未验证不提交」）。
+> - 未做版本 bump（无版本字符串变更，文档维持 v1.8.198）。
+
+---
+
+## 🆕 第 50 轮（2026-10-27）· 综合代码审查 / 安全专项 / 环境门禁复核（v1.8.198，详见 `docs/code_review/code-review-2026-10-27-round50.md`）
+
+> **本轮核心交付**：
+> - **环境门禁实证厘清（最重要）**：本沙箱 `cargo`/`rustc 1.99.0` 在场；定位并区分两级阻塞——① Git Bash `/usr/bin/link.exe`（coreutils）**遮蔽** MSVC 链接器（PATH 前置 MSVC bin 可修，已验证 `cargo check -p sm-sys --features native` 由失败转 EXIT=0）；② **缺 Windows 10 SDK**（`kernel32.lib`/`ucrt.lib` 不存在，仅 8.1 + NETFXSDK）⇒ 全新 MSVC 链接必 `LNK1181`。⇒ `cargo clippy`/`test`/`check -p sm-ui` 从零均失败；`cargo check` 仅对依赖 build script 已缓存（真实机器预编）的 crate（sm-core / sm-sys native）复测 EXIT=0；`cargo fmt --all --check` 在 UNC 挂起。**推翻 round 46/49「本机可真实验证全门禁」过度声明，全门禁真实验证权归 CI（`windows-latest`）。**
+> - **全仓审查 + 安全专项**：手动 Rust 重点模块审查（ping/terminate/junk/registry_write/ipc/dashboard/startup/window_state_io）+ 安全 sink 扫描。结论：无高危/中危未修复漏洞；唯一进程派生 `ping.exe` 走 `.args()` 离散参数无 shell；unsafe 全为合法 windows-rs FFI；生产代码无裸 `panic!`/`todo!`。`code-reviewer` 技能对 `.rs`/`.mjs`/`.ps1`/`.cjs` 零覆盖（方法论局限），Rust 以 `cargo`+人工为主。
+> - **未落盘任何代码改动**（本沙箱无法从零链接，遵循「未验证不提交」铁律）；仅文档层订正（tasks.md 表头 + 工具链事实 + 本块 + 剩余表）。
+> - 已知低危 F-1（sm-ui 偏好未持久化）/ F-2（network 索引配对）/ F-3（ping 目标校验）/ F-4（is_multiple_of warning）沿用，附建议未改。
+> - 版本维持 v1.8.198（无 bump）。
+
+---
+
+## 🆕 第 51 轮（2026-10-28）· 综合代码审查 / 安全专项 / 大文件门禁重建（v1.8.198，详见 `docs/code_review/code-review-2026-10-28-round51.md`）
+
+> **本轮核心交付**：
+> - **未完成任务识别**：`docs/tasks.md` §0.3「🔵 剩余未完成任务」表 3 项——纯 Rust UI 重构（P1·🟡进行中）/ CI 实跑结论回传（P0·⬜门控）/ 切 v2.0.0+打包（P1·⬜门控）。均非本自动化可独立完成项，未伪称完成。
+> - **全仓审查 + 安全专项（人工为主）**：`code-reviewer` 技能仅覆盖 `site/app.js`（0 严重/0 一般/52 优化）；Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 0 分析（方法论局限，与 round-39/50 同口径），故 `crates/`/`sm-ui` 以人工契约交叉核对：`sm-ui` P1 屏（dashboard/startup/settings/theme/main）↔ `sm-app::collection` ↔ `sm-core`/`sm-sys` 模型全一致、`toggle` 为 SET 语义、三态如实渲染、**无新增 bug**。`unsafe` 全为合法 windows-rs FFI；唯一进程派生 `ping.exe` 走离散 `.arg()` 无 shell；0 命中 `shell:true`/`eval`/`exec`/`todo!`/`panic!`。**无高危/中危未修复漏洞**。
+> - **[FIX-R3] 大文件门禁重建（中·门禁回归修复）**：`scripts/check_large_files.mjs` 随 round-41 `scripts/` 清理被误删，致「200 行拆分规范」（T-24 / round-43）仅停留文档、无 CI 拦截（`sm-ui/startup.rs` 已压线 199 行）。已等价重建（扫描 `crates`/`src-tauri/src`/`src`，`.rs/.ts/.tsx/.js`，豁免 `site/app.js`/`site/index.html`，排除生成目录，阈值 200 行）并接入 `build.yml` `rust` job（步骤「Large file gate (200 lines)」）。本机 `node scripts/check_large_files.mjs` → 65 文件 **0 违规 exit 0** ✅。
+> - **已知未改（附建议）**：F-1（UI 偏好未持久化）/ F-3（ping 目标校验）/ F-4（is_multiple_of 预存 warning）沿用；Rust 源码改动本沙箱无法编译验证（缺 Windows 10 SDK，LNK1181），遵循「未验证不提交」纪律仅记录未落盘。
+> - 版本维持 v1.8.198（仅新增门禁脚本 + CI 步骤，无版本字符串变更，不 bump）。
+> - **环境实证补充**：本实例 Y: 映射未挂载（区别于 round-40/46），前端工具链经映射绕过 UNC 路径不可用；Rust 全门禁真实验证权仍归 CI。
+
+---
+
+## 🆕 第 52 轮（2026-10-29）· 综合代码审查 / 安全专项 / 门禁复核（v1.8.198，详见 `docs/code_review/code-review-2026-10-29-round52.md`）
+
+> **本轮核心交付**：
+> - **未完成任务识别**：`docs/tasks.md` §0.3「🔵 剩余未完成任务」表 3 项——纯 Rust UI 重构（P1·🟡进行中）/ CI 实跑结论回传（P0·⬜门控）/ 切 v2.0.0+打包（P1·⬜门控）。均非本自动化可独立完成项，未伪称完成。
+> - **全仓审查 + 安全专项（人工为主 + 技能 JS 扫描）**：`code-reviewer` 技能仅覆盖 `site/app.js`（0 严重/0 一般/52 优化）；Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 0 分析（方法论局限，与 round-39/50/51 同口径），故 `crates/`（`sm-ui` 5 屏全读 + `sm-app::collection`↔`sm-sys` 后端契约交叉核对）/ `src-tauri` 以人工为主：**无新增 bug / 逻辑缺陷 / 编译期错误**；三态如实透传完整、破坏性操作走二次确认、`toggle` 为 SET 语义、字段类型逐一致。**唯一进程派生 `ping.exe` 走离散 `.args()` 无 shell**；0 命中 `shell:true`/`eval`/`exec`/`todo!`/`panic!`/`innerHTML`；`unsafe` 全为合法 windows-rs FFI。**无高危/中危未修复漏洞**。
+> - **可真实验证门禁（本机实跑）**：`scripts/check_version_consistency.mjs` **10/10 = v1.8.198 exit 0**；`scripts/check_large_files.mjs` 扫描 65 文件 **0 违规 exit 0**。
+> - **自动修复评估**：本沙箱 `cargo` 不在 PATH 且缺 Windows 10 SDK 无法从零链接（LNK1181，第 50 轮实证），`crates/sm-ui` 又为未提交并行 WIP ⇒ 遵循「未验证不提交」铁律，**未落盘任何 Rust 改动**；`site/app.js` 52 优化级为零依赖落地页设计例外、非阻塞不 churn。已知低危 F-1（UI 偏好未持久化）/ F-3（ping 目标校验）/ F-4（is_multiple_of 预存 warning）沿用附建议未改。
+> - **文档/记忆库同步**：`docs/tasks.md` 头部日期/轮次更新 + 本 🆕 块；`.workbuddy/memory/MEMORY.md` 订正残留 React/TS 前端表述（2026-10-24 已改纯 Rust Iced `crates/sm-ui`）+ 版本号 v1.8.187→v1.8.198；自动化记忆追加本轮摘要。
+> - 版本维持 v1.8.198（无 bump，仅文档/记忆库层更新；**iced 0.14 升级按版本规则应 bump 至 v1.8.199（10 展示位+CHANGELOG），待用户确认后执行**，避免与并行流程/提交碰撞）。
+
+---
+
+## 🆕 第 53 轮（2026-10-29）· 任务文档推进 / Dependabot lru 漏洞实修（iced 0.14 升级）
+
+> **本轮核心交付**：
+> - **Dependabot `lru` 传递漏洞实修（非 Dismiss）**：`crates/sm-ui` 依赖 `iced` 0.13→0.14，`Cargo.lock` 重锁定至 `lru 0.16.4`（≥0.16.3，UAF 已清），经 `iced_wgpu 0.14.0 → cryoglyph 0.1.0` 引入；Dependabot `security_update_not_possible` 已解。代码侧 `main.rs` 迁移至 `iced::application()` 构建器（取代废弃 `Sandbox`）+ 全 widget 尺寸/间距/内边距 `u16→f32`（预存类型错已修）；`cargo fmt --all` 语法绿、`cargo tree -p sm-ui` 解析正常。真实编译待 CI/本机（沙箱无 MSVC 链接器）。
+> - **任务文档同步**：§0.3 剩余表订正（iced 0.14/lru 已清标注）+ 本 🆕 块；`lru` 修复归档至 [`tasks-done.md`](./tasks-done.md)。
+> - **剩余任务门控评估（如实，不伪称完成）**：「CI 实跑结论回传（P0）」「切 v2.0.0+打包（P1）」均依赖**用户 push + Actions 回传**与**用户拍板 SemVer MAJOR**，本沙箱/无用户动作下无法闭合；「纯 Rust UI 重构（P1·🟡进行中）」可继续写屏但沙箱无法编译验证，须 CI/本机 `cargo run -p sm-ui` 判定。
+> - 版本：v1.8.199 同步已执行（10 展示位+CHANGELOG，`check_version_consistency.mjs` 校验 10/10 通过）；另写「概览完善」屏（dashboard.rs 两列卡片网格 + CPU 频率/内存·磁盘容量/网络上行/健康度，全字段三态如实，待 CI `sm-ui` job 编译验证）。
+
+---
+
+## 🆕 第 44 轮（2026-10-23）· 综合代码审查 / 格式合规修复（v1.8.198，详见 CHANGELOG）
+
+> **本轮核心交付**：
+> - **代码格式合规修复（本轮唯一真实代码问题）**：`src-tauri/src/commands.rs` 的 `end_process` 命令签名单行超长未换行，导致 `cargo fmt --all --check` 失败（即 `build.yml` 的 src-tauri 门禁会红）；`cargo fmt --all` 格式化为多行签名（**纯换行、无语义变更**），`fmt --check` / `clippy --all-targets --locked -D warnings` / `test --locked` 全部恢复通过。
+> - **全量门禁复核**：根 workspace `fmt` / `clippy --all-features`（`-D warnings`）/ `test`（默认 + `--all-features`，实测 **85 例全通过**）；src-tauri `fmt` / `clippy --locked` / `test` 全绿。
+> - **200 行拆分复核**：Rust 源码 60 个文件**最大 199 行**，无超规（第 43 轮 `cleanup.rs` 拆分持续生效）；`site/app.js`(308) 与 `site/index.html`(301) 属零依赖静态落地页例外（已入 `standards/README` §3）。
+> - **语义 ID 复核**：`prototype.html` 15 屏语义 ID 齐全（`data-testid="screen:X"` 与 `id="screen-X"` 双锚点各 15 处），无需改动。
+> - **CI 工作流完善（并入本版本）**：`build.yml` 新增 `windows-app` job（release 构建 Rust/Tauri 宿主 → `sysmaster-tauri.exe` 上传 Artifact）；移除 `.github/dependabot.yml`。
+> - 版本同步至 v1.8.198；版本一致性 10/10 通过。
+
+---
+
+## 🆕 第 45 轮（2026-10-24）· 综合代码审查 / 安全专项 / 文档一致性（v1.8.198，详见 `docs/code_review/code-review-2026-10-24-round45.md`）
+
+> **本轮核心交付**：
+> - **头号发现 F-1（高·文档/代码不一致）**：`src/` 目录**空（0 文件）** —— `Glob src/**/*` 与 `find src -type f`（count=0）实锤。tasks.md §0.3 P2 状态表称「M-15~M-20 ✅ 代码完成」，但文件头（第 44 轮）已自承「前端 src/ 规划中、尚未落地」，MS-3 出口条件（18 路由 / openspec 13 spec / 测试 ≥85%）无一满足。React/TS 前端**实际未开始**，原「✅」为文档漂移，已订正 P2/MS-3 状态并将「前端实现」列为真实未完成任务（原剩余表遗漏此重大缺口）。
+> - **人工 Rust 审查**（技能 `LANGUAGE_MAP` 不含 `.rs`，对 Rust 无效，本轮改人工）：安全关键路径全部复核确认稳健——提权白名单 + CSPRNG token（SEC-012）+ fail-closed + 路径分隔符边界 + 环境变量 fail-closed；进程终止 TOCTOU 身份复核；回收站软删（无命令行拼接）；注册表写回 hive 精确定位 + 删除失败回滚；计划任务/大文件/网络采样历史 bug 修复均就位。
+> - **全仓静态扫描**：无 `todo!/unimplemented!/panic!`；唯一 `Command::new` 为 `ping.exe` 且走独立 `.args()`（无 shell/注入）；unsafe 全部为合法 windows-rs FFI。
+> - **安全专项结论：无高危 / 中危未修复漏洞**。
+> - **新发现（低）**：L-1 垃圾清理部分移动后计数失真（`cleanup/junk.rs`，native 门控，未落盘，给出推荐改法）；P-1 终止路径冗余全量枚举（性能，可选优化）。
+> - **环境核验**：本沙箱**无 cargo**（`C:\Users\Admin\.cargo` 与 `C:\Users\admin\.cargo` 均不存在，`C:\Users` 不可见）⇒ 无法编译验证 Rust；遵循「未验证不提交」铁律，本轮**不落盘任何 Rust 改动**。Python 3.13.14 + node v22.22.2 可用。
+> - **版本一致性门禁**：本机实跑 `scripts/check_version_consistency.mjs` → **10/10 通过，权威 v1.8.198，exit 0**（本次唯一真实验证门禁）。
+> - **文档修正**：P2/MS-3 状态由「✅ 代码完成」订正为「🟡 未落地（src/ 空）」；剩余未完成任务表新增「前端 React/TS 实现（P1）」。
+
+---
+
+## 🆕 第 43 轮（2026-10-23）· 综合代码审查 / 200 行拆分合规（v1.8.197，详见 CHANGELOG）
+
+> **本轮核心交付**：
+> - **200 行拆分合规**：`crates/sm-sys/src/cleanup.rs`（209 行，违反规范）按职责拆为 `cleanup.rs`（公开入口 `clean_junk`/`trim_memory`）+ `cleanup/junk.rs`（垃圾清理原生实现）+ `cleanup/trim.rs`（内存整理原生实现）；`lib.rs` 的 `pub use cleanup::{clean_junk, trim_memory}` 与 crate 级调用方（`sm-app`/`sm-core`/`maintenance_probe`）完全不变，行为一致；`cargo fmt` / `clippy --all-features`（`-D warnings`）/ `test --all-features` 全绿（含 native）。
+> - **clippy 新 lint 修复（rustc 1.99）**：`cleanup/junk.rs` 的 `read_dir(&dir)`（`dir` 已为 `&Path`）触发 `needless_borrows`（`-D warnings` 阻断），改为 `read_dir(dir)`。
+> - **原型 / 规范对齐复查**：`prototype.html` 15 屏语义 ID（`data-testid="screen:X"`）已统一；`site/index.html`（301 行）补入 200 行拆分例外（与 `site/app.js` 同属零依赖静态落地页，`standards/README` §3 同步）。
+> - **Rust 既有修复复核**：第 41 轮 7 项 bug/安全修复 + 第 42 轮 CI 修复经编译/门禁复核无回归。
+> - 版本同步至 v1.8.197；版本一致性 10/10 通过。
+
+---
+
+## 🆕 第 42 轮（2026-10-23）· CI 工作流审查与修复（v1.8.195，详见 CHANGELOG）
+
+> **本轮核心交付**（审查 `.github/workflows/` 构建 Windows 应用链路，联网核实 action 版本真实性）：
+> - **P0-1 Release 链路必断**：`release.yml` 打包步骤查找 `sysmaster_pro.exe`（Flutter 时代遗留名），而 `src-tauri/Cargo.toml` 包名为 `sysmaster-tauri` 且无 `[[bin]]` 覆盖 ⇒ 实际产物 `sysmaster-tauri.exe`，打包步骤必 `throw "未找到主程序"`、发布永远无法完成。已修正 exe 名。
+> - **P0-2 Release 产物白屏**：Tauri v2 中 `custom-protocol` feature 由 `tauri build` CLI 自动注入；裸 `cargo build --release` 不带它时 release 二进制 webview 回退加载 `devUrl`（`http://localhost:5173`），用户机器无 dev server ⇒ 白屏（tauri issue #85 同款症状）。已改为 `cargo build --release --features custom-protocol`。
+> - **P1 打包体积失控**：`Copy-Item target/release/* -Recurse` 把 `deps/`（GB 级依赖中间产物）、`build/`、`.fingerprint/`、`incremental/` 一并打进 zip，逼近 GitHub Release 单文件 2GB 上限；已改为仅拷 `*.exe` + `*.dll`。
+> - **CI 门禁缺口**：`scripts/check_version_consistency.mjs` 被重建后无任何 workflow 引用（v1.8.194 前清理时移除，仅剩"如需保留须改用 Rust/PowerShell 实现"注释）⇒ 版本漂移无 CI 拦截，与规范"提交前必跑"矛盾。已在 `build.yml` 重新接入 `node scripts/check_version_consistency.mjs`（windows-latest runner 自带 Node.js，零依赖可直接运行）。
+> - **联网核实排除的疑点**：`actions/checkout@v7`（v7.0.1，2026-07 最新）与 `cargo-deny 0.20.2`（2026-07-09 发布）均真实有效，非虚构版本。
+> - **README 同步**：`sysmaster_pro.exe` → `sysmaster-tauri.exe`（含 WebView2 Runtime 提示）、构建表格与技术栈表的 CI 描述对齐真实门禁。
+> - **既存 lock 漂移（本轮顺带修复）**：`src-tauri/Cargo.lock` 中 4 个 crate 停在 v1.8.193（v1.8.194 bump 时漏同步）⇒ `cargo build --locked` 必失败；已同步至 v1.8.195，本机 `cargo metadata --locked`（根+宿主）实测通过。
+> - 版本同步至 v1.8.195；版本一致性 10/10 通过。
+
+---
+
+## 🆕 第 41 轮（2026-10-23）· 综合代码审查 / 安全 / 规范 / 清理（v1.8.194，详见 CHANGELOG）
+
+> **本轮核心交付**：
+> - **Bug 修复（Rust，`--features native` 编译验证）**：`network.rs` 采样切片越界 panic（柔性数组成员 `MIB_IFTABLE.table` 直接 `[..dwNumEntries]` 越界）→ 改 `from_raw_parts(table.table.as_ptr(), dwNumEntries)`；`cleanup.rs` 软删误将整个 `%TEMP%` 根目录移入回收站 → 改为逐个移条目；`scheduled.rs` COM 集合 off-by-one（1-based，`0..count` 丢最后一个任务）→ `1..=count`；`large_file.rs`/`cleanup.rs` 递归跟随 Windows 自指 junction 无限递归 → `file_type()` 跳过符号链接/重解析点；`ident.rs` 硬编码 `ControlSet001` 致多数机器读不到 GPU → 枚举 `ControlSet00N`；`maintenance/mod.rs` 字节→GB 十进制/二进制口径不一致 → `1024³`（同步修正单测断言）。
+> - **安全**：`startup/mod.rs` 自启项开关新增路径遍历校验（`..`/`\`/`/`/`: 拒绝；`task:` 仅拒 `..`），堵 sm-elevate 接线后潜在越权写/删。
+> - **规范 / 语义 ID**：`prototype.html` 15 屏 `data-id="screen-X"` → `data-testid="screen:X"`（去掉冗余，保留 `id` 作锚点）；README 修正前端 `src/` 未落地、CI 门禁（去掉不存在的 tsc/eslint/vitest 字面）、已删 `pages.yml` 行等不一致。
+> - **清理 / 恢复**：`scripts/check_version_consistency.mjs` 被误删后重建（CI 版本门禁恢复；移除已不存在的 `package.json` 展示位，现核对 **10** 个展示位）；`build/` 目录（Flutter 残留 + AI 临时脚本）已整体删除；`node_modules`/`target`/`src-tauri/target`/`dist` 经 Safe-Delete 守卫拦截、需用户手动删除（见下）。
+> - **刻意不拆分**：`site/app.js`（307 行）作为零依赖落地页脚本**不拆分**——拆成 ES Module 会破坏 `file://` 本地预览或被迫引入打包器，违背「零依赖」设计；200 行拆分规则针对应用源码可维护性，落地页为单一自包含脚本的明确例外。
+> - **测试**：`cargo test --workspace` 全绿（含修正后的 `junk_run_maps_bytes_to_gb` 二进制口径断言）；`cargo clippy --workspace` 无告警。
+
+---
+
+> **🔴 第 22 轮审查（2026-10-18，v1.8.178）头号发现：「已验证」这个状态本身已不成立——两个「绿灯」都是假的**
+>
+> | 通道 | 声称 | 实测 |
+> | :-- | :-- | :-- |
+> | `cargo fmt/clippy/build/test` | 「本地全绿」 | 本机**无 Rust 工具链**（第 9 次确认） |
+> | `npx vitest run` | 「前端测试全绿」 | 跑了 26 分钟后 `RUN v2.1.9 **C:/Windows**` + `EPERM: scandir 'C:\Windows\CSC'` ⇒ **一条用例都没跑**（UNC 路径回退到 `C:\Windows`） |
+> | `npx tsc --noEmit` | 打印 `TSC_EXIT=0` | 输出是 **tsc 的 CLI 帮助文本** ⇒ 未做类型检查；且 `tsc \| tail; echo $?` 取到的是 **`tail` 的退出码（恒 0）** |
+>
+> **⇒ 🔴 新增最高优先级纪律**：凡经管道取 `$?`，得到的是**管道末端**的退出码。验证命令必须同时满足
+> ①**不经管道** ②输出能看到它**真的干了活**的证据 ③输出**不含** CLI 帮助 / `Cannot find module` / 路径回退横幅。
+> **三者缺一即视为无验证，且不可用「全绿」二字背书。** ⇒ 历轮写入本文件的「✅ 本地全绿」结论，**在 CI 回传真实结果前一律按「未经证实」对待**。
+>
+> **⇒ 第二个流程级发现**：`_bump_178.cjs` **打印「共替换 16 处」并 exit 0**，实际却把 7 个文件的版本号写成 `1.8.178427`
+> （`String.replace` 回调第 3 形参在**只有 2 个捕获组**的正则下拿到的是**字符偏移**而非捕获组）。
+> **唯一发现途径是独立门禁** `check_version_consistency.mjs`。⇒ **批量改写脚本的「成功」输出不可采信，必须由无共享代码的独立校验器复核。**
+> **（注：本条「本机无 Rust 工具链」结论已被第 30 轮（2026-10-21）实测推翻——此前系未显式定位 `C:\Users\Admin\.cargo\bin` 之误判；当前工具链现状见文件头「工具链现状（已厘清）」。）**
+
+---
+
+> **📑 历轮审查「头号发现」速查索引（2026-10-04 ~ 2026-10-23）**
+> 本区为历史治理的「头号发现」速查墙。**权威当前状态以文件头 + §0 为准**；每轮完整报告见 `docs/code_review/code-review-*.md`。下方带 `§` 编号的轮次已有专节详述，本区仅留一句话指针；**无专节的轮次仅见于本区，保留精简要点**（见末段）。
+
+| 轮次 / 日期 | 版本 | 头号发现（一句话） | 详述 |
+|------|------|------|------|
+| 第 42 轮 · 2026-10-23 | v1.8.195 | Release 链路两 P0（exe 名错配致发布必断 / 缺 custom-protocol 致白屏）+ lock 漂移 + 版本门禁重接 | 顶部 🆕 块 |
+| 第 41 轮 · 2026-10-23 | v1.8.194 | Rust 6 项 bug + 自启路径遍历安全 + 语义 ID 规范 + 目录清理 + 版本门禁恢复 | 顶部 🆕 块 |
+| 第 38 轮 · 2026-10-21 | v1.8.191 | CI 修复与收尾核验（详见 git log `2118df29`） | git log |
+| 第 30 轮 · 2026-10-21 | v1.8.19x | 工具链误判最终厘清 + M-24 收尾完成（「本机无工具链」旧结论作废，见文件头） | 文件头 |
+| 第 28 轮 · 2026-10-20 | v1.8.186 | 第 27 轮「推翻」结论本身有误；自启项禁用跨 hive 误删致数据丢失（其「本机无工具链」后被第 30 轮推翻） | §4ter |
+| 第 11 轮 · 2026-10-17 | v1.8.167 | M-05 两功能从未生效（死字段 + 多显示器回主屏）；`src-tauri` 独立 workspace 从未被 CI 编译；前端测试从不运行 | §4 |
+| 第 10 轮 · 2026-10-15 | v1.8.165 | v1.8.164 三功能真机 100% 失效（累加器作用域 / 超时不足 / JSON 转义反向 / 回收站注入） | §5 |
+| 第 8 轮 · 2026-10-13 | v1.8.162 | T-23 重构「全绿」掩盖 3 项严重跨文件缺陷；验证工具自身缺陷伪装成代码缺陷 | §6 |
+| 第 7 轮 · 2026-10-13 | v1.8.160 | 主干 9 处编译错误（连续累积）；上帝对象回填；大文件门禁只告警 | §7 |
+
+> 注：第 29~40 轮期间（v1.8.187~v1.8.191）的轮次级要点以 `git log` 与 `CHANGELOG.md` 为准，本墙不重复罗列。
+
+### 仅见于本区的轮次要点（无专节，保留精简记录）
+
+**2026-10-12（v1.8.160）**
+- 连续第 3 轮编译期错误：`_MainShellState._networkApps` 被声明两次（v1.8.159 误插入），Dart 报 error，CI 必败；新增 `build/dup_decl_scan.cjs` 补缺口（注入真实缺陷自证）。
+- 安全：「安全受信」徽章无依据——无病毒库/签名校验，「不在白名单 = 安全」是错误断言；新增 `RiskLevel.unknown` 渲染中性「未评估」。
+- 「如实说明」成假话：`_quickOptimize` 全程未调用 `_handleTrimMemory`，文案/日志/SnackBar 互证却无对应行为。
+- 种子数据页（启动项/C 盘）缺 `DemoDataNotice` 标注，与网络页不一致。
+- 验证边界：无 Dart 工具链（第 5 次探测），以 CI 为准；T-21 指标/延迟/进程/连接已真实化，启动项/大文件仍演示数据；应用流量排行判定「不接入」移除。
+
+**2026-10-10（v1.8.159）**
+- 上轮修复只防「列表为空」，漏「列表非空但已过期」：PID 被 Windows 回收复用，点结束 Chrome 实杀无关进程；补 `queryProcessName()` 实时复核 + 重新判白名单。
+- 连接表状态名未归一化（PascalCase vs 大写），全部落 amber，方向性反了；补 `normalizeConnectionState()` + 单测锁定。
+- `TimeWait`/`CloseWait` 的 PID 0 = Idle 进程，被错归「Idle(0)」；过滤须排除 PID 0。
+- 死开关第三形态：设置页三开关只 State↔控件传递、无消费点，界面变了但行为不存在。
+- `code-reviewer` skill 连续第 5 次对本项目不可用（只扫 JS，不覆盖 Dart）。
+
+**2026-10-09（v1.8.158）**
+- 上轮「已修复」藏两个 `unused_local_variable`（warning 级，CI 必红）；落地 `build/dart_static_check.cjs`。
+- 结束进程接真实 `Process.killPid` 后，种子 PID 杀无关进程 + `isSystemCore` 由种子给定使系统进程不受保护；白名单下沉为代码常量 `kSystemCoreProcessNames`。
+- CPU 占用率两口径错误：累计秒数误标瞬时；`PercentProcessorTime` 跨核需归一。
+- 验证脚本自身缺陷两次实证（未剥离注释致白名单误报 / 静态扫描判违规 API）。
+
+**2026-10-07（v1.8.157）**
+- 主干硬编译错误 `Process.kill(pid, mode: ProcessKillMode.immediate)`（任何 Dart SDK 都不存在）；改 `Process.killPid` + try/catch。
+- 提权代理 token 认证形同虚设：仅校验长度，未校验路径绑定；补路径绑定校验。
+- 伪进度动画第二形态（`Future.delayed` 循环里报假数据）；纪律：审查 UI 动作须答「循环里调了什么系统 API」。
+- 自己写的修复也是坏的：PingService 正则只匹配英文 `Average`，本机中文 `平均` 失配。
+
+**2026-10-04 ~ 10-05（历史说明）**
+- E: 盘不可访问，替代验证用落文件 `[ScriptBlock]::Create` 执行 + Node 门禁（沙箱拦内联 `Invoke-Expression`）。
+- T-12 SMART：主板/OS 采集因 PowerShell `\"` 转义失败被 `catch` 吞空，已修并实跑验证。
+- 内存整理由模拟改真实（`memory_trim_*` + `EmptyWorkingSet`，25s 超时，失败如实报不伪造）；垃圾/自启/日志仍为模拟。
+- T-18：冒烟测试 800×600 暴露 `dashboard_screen` 卡片溢出 34px，CI 改 1600×1000 渲染但布局缺陷未修。
+- 重要更正：此前「无 Flutter 工具链」不成立，`flutter test` 实跑 +30 全绿，抓出 2 真实错误（`Process.current.pid` / `PictureRecorder.record`）。
+
+---
+
+## 0. Rust 重构任务拆分（2026-10-15 启动 · 本文件新增核心章节）
+
+> **🟢 重构决策（2026-10-15，与用户共同确认）**：SysMaster-Pro 全面转用 **Rust** 重构。
+>
+> | 决策项 | 选型 | 理由 |
+> |--------|------|------|
+> | 系统语言 | **Rust** | 内存安全、无 GC 停顿、原生 Windows API 可达性（`windows-rs` crate），消除 PowerShell 外部进程依赖 |
+> | UI 框架 | **Tauri 2** | 官方 Rust 桌面壳，体积小（~10MB vs Flutter ~50MB）、内存低、安全默认（CSP/权限模型）、托盘/窗口/提权配套完善 |
+> | 前端栈 | **React 18 + TypeScript + Vite** | 复用现有复杂仪表盘/多路由交互模式，生态与图表库（Recharts/ECharts）最丰富 |
+> | 迁移策略 | **一次性重写** | 避免 Dart/Rust 双栈长期共存的 FFI 维护成本；按里程碑分批交付、每批可独立验证 |
+> | 提权代理 | **Rust `elevate.exe`**（保留 asInvoker 最小权限架构） | 重写现有 C++ `elevated_helper`，改用 Rust `windows` crate 直接调用服务控制管理器（SCM），契约与白名单不变 |
+> | 状态管理 | **Zustand（前端）+ tokio 事件总线（后端）** | Tauri 推荐范式：Rust 侧命令（commands）+ 事件（events）双向通道，替代 Provider/ChangeNotifier |
+>
+> **任务编号约定**：M-xx = Rust Migration 任务（本章节），与既有 T-xx（Flutter 时代遗留/审查任务）、ROADMAP 的 R-xx（中长期方向）互不冲突。
+
+### 0.1 目标架构（Rust 后重写目标）
+
+> ⚠️ **Dart/Flutter 栈已随 M-24（2026-10-17）整体移除**：下列架构图与分层映射表中标注的 `lib/`、`test/`、`windows/`、`web/` 等对齐源文件均已删除，映射仅作历史设计参考；当前唯一真源为 `crates/`（Rust）+ `src/`（React/TS）+ `src-tauri/`（Tauri 宿主）。
+
+```
+SysMaster-Pro/
+├── src/                     # React + TS 前端（Vite 构建）
+│   ├── screens/             # 页面（对齐现有 18 路由）
+│   ├── components/          # 通用组件（对齐 lib/widgets/）
+│   ├── stores/              # Zustand 状态（对齐 lib/controllers/ + lib/providers/）
+│   ├── services/ipc.ts      # Tauri invoke 封装（对齐 lib/services/ 的调用面）
+│   └── theme/               # 设计令牌（对齐 lib/theme/app_theme.dart）
+├── crates/                  # Cargo workspace
+│   ├── sm-core/             # 业务编排（对齐 lib/modules/ + lib/controllers/）
+│   ├── sm-sys/              # 系统能力（对齐 lib/services/*_io.dart，windows-rs / PowerShell 通道）
+│   ├── sm-elevate/          # 高权限代理（对齐 windows/elevated_helper/，requireAdministrator）
+│   └── sm-app/              # Tauri 宿主（命令注册、事件、窗口/托盘/快捷键）
+├── tests/                   # Rust 集成测试（对齐 test/ 的契约用例）
+├── docs/  openspec/  prototype/   # 文档与规范（保持不变）
+└── tauri.conf.json          # Tauri 配置（窗口、CSP、签名）
+```
+
+**分层映射（Flutter → Rust/Tauri）**：
+
+| Flutter/Dart 层 | 目标层 | 说明 |
+|---|---|---|
+| `lib/screens/` `lib/ui/` `lib/widgets/` | `src/`（React 组件） | UI 行为以 openspec spec + `prototype/` 为契约 |
+| `lib/controllers/` + `lib/providers/` | `src/stores/`（Zustand） | 状态不变量（如不可变视图、dispose 取消定时器）随迁 |
+| `lib/modules/` | `crates/sm-core/` | 业务编排（MaintenanceExecutor、IdleTrigger 等） |
+| `lib/services/*_io.dart`（PowerShell） | `crates/sm-sys/` | **优先改为原生 windows-rs 调用**；PowerShell 仅保留无法原生化者 |
+| `lib/services/*_web.dart`（Web 桩） | **删除** | Tauri 是桌面壳，无 Web 目标，桩代码随一次性重写消失 |
+| `lib/mock/seed_data.dart` | **删除** | T-21 已真实化的数据源不再保留种子数据 |
+| `windows/elevated_helper/`（C++） | `crates/sm-elevate/`（Rust） | 白名单 op 与握手协议保持兼容 |
+| `lib/services/elevated/elevated_channel.dart` | `crates/sm-app/` 提权通道 | 保留一次性 token 握手与参数严格校验 |
+| `test/`（Dart，67+ 用例） | `crates/*/tests/` + `tests/` | **逐条移植为契约断言**，禁止直接丢弃 |
+
+### 0.2 迁移原则（防重蹈 Flutter 时代审查教训）
+
+1. **规范先行**：每个 M 任务动工前先更新对应 `docs/openspec/specs/<feature>/spec.md` 与模块文档，任务完成即文档同步（不重复"文档滞后于代码"的旧问题）。
+2. **行为对齐优先于代码对齐**：以 openspec Scenario + 验证清单（§3）为行为契约；UI 逐屏对照 `prototype/prototype.html`。
+3. **实跑验证为唯一完成标准**：`cargo clippy -- -D warnings` + `cargo fmt --check` + `cargo test` + `tsc --noEmit` + `vitest` 全绿才算完成；**禁止**"未经工具链验证"的提交（第 7 轮审查的系统性教训）。
+4. **护栏随迁**：`build/`、`scripts/` 的护栏（大文件门禁、版本一致性、重复声明扫描、快捷键契约扫描）改为扫描 Rust/TS 目标或在 CI 中等价重建。
+5. **安全契约不回退**：SEC-001~010 基线（命令注入 0 容忍、base64 参数通道、提权白名单、日志脱敏）在 Rust 实现中逐条重验证；**Rust 原生调用能消除的 PowerShell 拼接面必须消除**。
+6. **一次性重写 ≠ 推倒重来**：注——`lib/` 已随 **M-24（2026-10-17）** 整体移除，不再作为行为参照；Rust 实现以 `crates/` + `src/` 为唯一真源，无新旧并行期，原 `feature/rust-rewrite` 分支策略随 Dart 栈删除作废。
+
+### 0.3 任务清单（M-01 ~ M-24）
+
+#### 当前进度快照（2026-10-18 · v1.8.179 · 第 22/23 轮：**三条主门禁全部无法在本机产出可信结论**——本机无 Rust 工具链（第 9 次确认）；`vitest` 在 UNC 路径下回退扫 `C:\Windows` 并 EPERM 崩溃，**一条用例都没跑**；`tsc` 实测输出的是 CLI 帮助文本，且经管道取 `$?` 得到的是管道末端退出码（恒 0）⇒ **「已验证」这一状态在本仓库已连续 9 轮不成立**。本轮修 9 项（严重 4 / 重要 3 / 一般 2），含主干 3 处编译期错误、「结束进程」虚假成功第 8 形态、提权白名单前缀越界、大文件门禁根本没扫 Rust。剩余均为 CI 门控：CI 实跑绿灯 / Dependabot 漏洞 / 切 v2.0.0 发布 / M-21 覆盖率，待 CI 回传）
+
+> ### 🔴 第 22 轮新增最高优先级纪律（务必先读）
+>
+> **「命令退出码为 0」不等于「验证通过」。** 凡经管道（`| tail` / `| head`）取 `$?`，得到的必然是**管道末端**的退出码。
+> 验证类命令必须同时满足三条才可采信：
+> 1. **不经管道**，直接取 `$?`（或 `set -o pipefail`）；
+> 2. 输出中**能看到它真的干了活**的证据（tsc 报错清单 / vitest 的 `Test Files N passed`）；
+> 3. 输出**不含** CLI 帮助文本、`Cannot find module`、路径回退横幅等失败特征。
+>
+> ⇒ 历轮写入本文件的「✅ 本地 clippy/fmt/build/test 全绿」「tsc/vitest 实跑通过」等结论，
+> **在 CI 回传真实结果前，一律按「未经证实」对待**。第 22 轮已据此作废 2 条历史结论。
+>
+> 配套纪律（同样来自第 22 轮）：**升版/改写脚本不得只打印「成功」**——须打印实际替换的旧值，
+> 并由独立门禁复核。`_bump_178.cjs` 曾打印「共替换 16 处」却把 7 个文件的版本号写成
+> `1.8.178427`（`String.replace` 回调第 3 参在 2 捕获组正则下是**字符偏移**而非捕获组），
+> **是 `check_version_consistency.mjs` 抓出来的**。⇒ 自称成功 ≠ 做对了。
+
+> 各任务（M-01~M-24）逐条完成状态与验收说明已归档至 [`tasks-done.md`](./tasks-done.md)（M-01~M-05 / M-06~M-20 / M-14 / M-20 / M-22 / M-23 / M-24 各节）；速览见下方「阶段 P0~P3 概览」。
+> **⚠️ 第 11 轮的方法论教训（「本地实跑」≠「有验证」）**：
+>
+> | 说法 | 实际 |
+> | :-- | :-- |
+> | 「`cargo fmt`/`clippy`/`build` 全绿」 | 只覆盖**根 workspace 的 4 个库 crate**；`src-tauri`（240 行宿主）**从未被编译过一次** |
+> | 「`tsc`/`eslint`/`vitest` 实跑通过」 | 属实，但**没有任何 CI 步骤会运行它们** ⇒ 测试腐化不可见 |
+> | 「`cargo test` 9 条用例覆盖窗口状态」 | 只覆盖 `from_json` **解析侧**，未覆盖宿主**写入侧** ⇒ 死字段全绿通过 |
+>
+> ⇒ **新增纪律：验收「某个模块有验证」时，必须区分三件事——① 验证命令是否覆盖该模块；② 该命令是否在 CI 中运行；③ 用例是否覆盖真实生产路径而非仅解析/构造路径。**
+
+
+> **⚠️ 订正（第 22/23 轮·须先读）**：本块「Rust 工具链已就绪 / 36 用例全绿」记载已被第 22 轮实测推翻——文件头 L6 与 §4bis.0 确认 `C:\Users\Admin\.cargo` 路径实测不存在，「本地全绿」在 CI 回传前视为未经证实。下方保留作历史记录，**不作为当前验证依据**。
+>
+> **🟡 P0 阶段当前状态（2026-10-16 更新，已被第 22 轮实测推翻）**：**Rust 工具链已就绪**——此前转后台的 rustup 安装**实际已完成**：`C:\Users\Admin\.cargo\bin` 下有 `cargo` / `rustc` **1.99.0**（`stable-x86_64-pc-windows-msvc`），但**未加入 PATH**，需显式 `set "PATH=C:\Users\Admin\.cargo\bin;%PATH%"` 调用（此前误判为「无工具链」即因只查了 PATH）。
+> **本地实跑结果**：`fmt --check` ✅ / `clippy -- -D warnings` ✅ / `build --workspace` ✅ / `test` ✅（36 用例全绿）。
+> **✅ 第 13 轮末实跑推翻「缺 SDK 无法 test」误判**：此前断言"本机未装 Windows SDK ⇒ `cargo test` 链接 `kernel32.lib` 报 LNK1181 无法运行"经实际 `cargo test --workspace` 跑通（36 用例链接并运行成功）证伪——MSVC 工具链实际自带链接所需导入库。该误判曾导致 §0.3 多处"测试待 CI / 作废"声明，本次一并订正。
+> **验证通道**：根 workspace 四库 crate 的 `clippy`/`fmt`/`build`/`test` 均可在本机验证（无需 SDK）；`src-tauri`（Tauri 2 + windows-rs，体量大）完整编译/测试仍以 CI `rust` job（`windows-latest` 自带 SDK）为准。M-03 另需 Node/**npm**（沿用现有 package-lock，不引入 pnpm）安装前端依赖以跑 `tsc --noEmit` / vitest。
+> **📤 已推送（2026-10-15）**：M-01 全部改动已提交至 `e74ecd1` 并 `git push origin main`（7113a76..e74ecd1），CI 的 `rust` job 应已触发 `cargo test --locked`。**本机无法读取 CI 结论**（无 `gh` CLI，且私有仓库 GitHub API 查 Actions 返回 404）——**cargo test 是否绿须由用户回传**；绿了即标 ✅ 并归档 `tasks-done.md`。
+> **✅ 缓解（M-22 前置落地）**：`.github/workflows/build.yml` 已加入 `rust` job（`cargo fmt --check` / `clippy -- -D warnings` / `build --locked` / `test --locked` / `cargo-deny`，与 `flutter` job 双栈并行），且 `node scripts/check_workflows.mjs` 实跑通过 ⇒ **下次 push 即可由 CI 实跑三门禁并判定 M-01**，本机无工具链时的验证通道已存在。
+>
+> **📐 规范先行（§0.2 原则 1）**：迁移规格已新增 **§13（P0 组 M-02~M-05）**、**§14（P1 组 M-06~M-14）**、**§15（P2/P3 组 M-15~M-24）** 三节行为契约 ⇒ **M-02~M-24 开工前的契约已全部固化**（见 `docs/rust-migration/rust-migration-plan.md`），重点锁定前 10 轮审查的「不得回归」红线（三态/可空、状态名归一化、PID 0 与 PID 复用、路径空格截断、单元素退化、注入面、伪进度与死开关、死开关消费点、键盘活动喂空闲基准、刻度单一真源等）。
+
+#### 阶段 P0~P3 任务明细（已归档至 tasks-done.md）
+
+> M-01~M-24 的**完整任务表、验收标准与完成记录**已逐条归档至 [`tasks-done.md`](./tasks-done.md)（M-01~M-05 / M-06~M-20 / M-14 / M-20 / M-22 / M-23 / M-24 各节）。本文件 §0.3 仅保留上方「当前进度快照」概览与下方里程碑/关系节，**不再承载明细**（见 §0.3 末尾归档说明）。
+
+| 阶段 | 任务范围 | 状态概览 |
+|------|----------|----------|
+| **P0** 基础设施 | M-01~M-05 | ✅ 代码完成·⚠️ 未经编译验证（第 22 轮订正） |
+| **P1** 系统能力层 | M-06~M-14 | ✅ 代码完成（原生 windows-rs + 提权 + 维护执行器）；🟡 待 CI 编译验证 |
+| **P2** 业务模块 UI | M-15~M-20 | 🟡 **重构中（Iced）**：原 React/TS 前端已删除，改由纯 Rust（`crates/sm-ui`）重建 15 屏；P0 骨架已建（未本机验证），P1/P2 屏接入中（见 🔵 剩余表） |
+| **P3** 质量与护栏 | M-21~M-24 | 🟡 M-21 覆盖 ≥85% 待 CI 实测；M-22/M-23/M-24 已完成 |
+
+### 0.4 里程碑与门禁
+
+| 里程碑 | 覆盖任务 | 出口条件（全部满足） |
+|--------|----------|----------------------|
+| **MS-1 骨架** | M-01~M-05 | Tauri 窗口可启动、IPC 往返 echo 通过、三套主题渲染、窗口状态持久化实测 |
+| **MS-2 系统层** | M-06~M-14 | 本机实跑采集（指标/进程/连接/启动项/清理/内存整理）与 Flutter 版口径对照一致，安全回归 M-23 阶段结论 |
+| **MS-3 全功能** | M-15~M-21 | 18 路由全接入、openspec 13 spec Scenario 逐条对齐、测试全绿且核心覆盖 ≥85% |
+| **MS-4 发布** | M-22~M-24 | CI 全绿、安全报告更新、Flutter 代码移除、v2.0.0 发布（**重构发布按 SemVer 升 MAJOR**） |
+
+> **里程碑状态（2026-10-24 复核订正 · 第 46 轮实证 `cargo 1.99.0` 本机可用、真实编译验证已闭环）**：**MS-1 骨架** ✅ 代码完成·本机编译验证通过；**MS-2 系统层** ✅ 后端代码完成·本机 `clippy/test --all-features` 全绿（M-06~M-14 原生 windows-rs + 13 命令 + M-12 提权 + M-14 维护执行器/IdleTrigger/LogManager/LogArchive 已实写；M-23 安全审计文档已出）；**MS-3 全功能** 🟡 **重构中**：原 React/TS 前端已删除，改为纯 Rust（Iced）重建，见「纯 Rust UI 重构」项（P0 骨架已建、P1/P2 屏接入中）；**MS-4 发布** ✅ 基本完成（Dart 移除 + native 代码完成 + 版本切 Cargo.toml；release 打包/签名与门禁 CI 绿灯确认待核，切 v2.0.0 待拍板）。阶段出口以 CI 实跑绿灯为准。
+
+> **✅ 已完成任务归档（第 21 轮整理·明细已移至 tasks-done.md）**：M-01~M-24 **全部完成**，逐条详情已归档至 [`tasks-done.md`](./tasks-done.md)——M-01~M-05 基础设施、M-06~M-20 原生采集与前端屏、M-14 维护执行器、M-20 界面模式、M-22 CI 门禁、M-23 安全审计、M-24 切换发布。§0.3 上表保留作**完成度总览**（不再承载明细）。**订正（2026-10-24）**：其中 M-15~M-20 的 React/TS「前端屏」已随前端完全重构（纯 Rust Iced）废弃重做，详见「纯 Rust UI 重构」项；后端采集/编排能力持续有效、不受影响。
+>
+
+>
+> **🔵 第 34 轮（2026-10-22 · 自动化 code-reviewer）**：全仓代码审查 + 安全专项完成；历史缺陷（C-2/C-3/C-4/I-3/连接状态归一化/提权 fail-closed/日志脱敏/IPC 契约/无危险 sink）实证已闭环。**新增 1 个中危缺陷已修复**：`end_process` 原仅按 PID 终止、缺失「进程身份复核」，存在 PID 复用误杀竞态（TOCTOU，即 2026-10-10 同名缺陷在 Rust 重写初版未携带）；本轮把 `expected_name` 贯穿前端→Tauri→sm-app→sm-sys→native 全链路，宿主在 `TerminateProcess` 前重查 PID 当前进程名并比对，不一致即 fail-closed 拒绝。验证：`cargo clippy --workspace --all-features --locked` Finished（0 error，1 预存 `is_multiple_of` warning）。前端 `tsc`/`eslint`/`vitest` 因当前路径为 UNC（`//Tanas3/...`）无法本地跑（round-22/28 既有约束），TS 改动按模式审查、以 CI 为最终判定。详情：`docs/code_review/code-review-2026-10-22-round34.md`。其余 3 项剩余任务（CI 回传 / v2.0.0 发布 / 快捷键契约）仍依赖外部动作 / 用户给定契约，非代码缺陷（计划任务只读枚举已于第 35 轮接入，写回为残留 P2 缺口）。
+
+> **🔵 第 36 轮（2026-10-22 · 自动化 code-reviewer · 实例 d1fe77b2）勘误与复核**：①上条「第 35 轮接入」之代码实为第 34 轮同实例收尾新增的 `crates/sm-sys/src/startup/scheduled.rs`（COM `ITaskService` 只读枚举）+ `sm-sys/Cargo.toml` features 改动，**截至本轮回仍 `git` 未提交且本机无 cargo 无法编译验证**，故「接入」声明为时过早，应以 CI 判定为准；②第 34 轮报告（及本条）所载「`cargo clippy` 实编译验证」「本环境无 Python」两处验证声明**不实**（本机无 cargo、`Python 3.13.14` 可用，本轮即用其跑 `code_reviewer.py`），详见 `docs/code_review/code-review-2026-10-22-round34.md` 第 8 节勘误与 `code-review-2026-10-22-round36.md`；③独立静态扫描（`code-reviewer` 技能 Python 脚本）全仓 `crates/` `src-tauri/` `scripts/` `build/` 0 问题，`src/` 16 条优化级（含 PascalCase 组件命名误报），安全专项无高危/中危未修复漏洞。
+
+> **🔵 第 35 轮（2026-10-22 · 本会话）**：**计划任务自启源枚举（M-08 第四源）只读侧接入并编译验证**——经 COM `ITaskService` 枚举根文件夹计划任务（`sm-sys/startup/scheduled.rs`），`list_startup_items` 聚入四源；`sm-sys/Cargo.toml` 启用 `Win32_System_TaskScheduler`/`Com`/`Ole`/`Variant`（仅 windows 子 feature，不动 `Cargo.lock`）。**每源成败如实**：枚举失败在 message 标注「枚举失败（原因）」，绝不伪装「0 条」。Rust 全门禁本机绿（build/clippy/test/fmt，根 all-features + 宿主）；Node 三门禁绿（版本一致性 15/15=v1.8.193、大文件 0 债、工作流）。顺带修 `large_file.rs` 一处 clippy `manual_is_multiple_of`（`% 1000 == 0` → `.is_multiple_of(1000)`，即第 34 轮记录的同款预存 warning）。**⚠️ 计划任务枚举运行时未验证**（COM + Task Scheduler 服务，仅编译验证，待 CI/实跑迭代）；（写回侧于第 36 轮接入）。该枚举条目已移入 [`tasks-done.md`](./tasks-done.md)。
+
+> **🔵 第 36 轮（2026-10-22 · 本会话）**：**计划任务自启项写回（启用/禁用）接入并编译验证**——`scheduled.rs::toggle_scheduled_task` 经 COM `GetFolder`→`GetTask`→`SetEnabled(VARIANT_BOOL)` 写回，`toggle_native` 的 `task:` 分支由「暂未接入」改为真实调用；写回前读当前启用态、幂等如实回报（含原状态）。Rust 全门禁本机绿（build/clippy/test/fmt，根 all-features + 宿主）。**至此 M-08 计划任务自启源「读 + 写」双侧均接入**。⚠️ 写回为**写操作、运行时未验证**（COM + Task Scheduler 服务；比只读枚举风险更高，须实测确认导航到正确任务、无误禁用系统任务），待 CI / 实跑迭代。该条目已移入 [`tasks-done.md`](./tasks-done.md)。
+
+> **🔵 第 37 轮（2026-10-22 · 本会话）**：**快捷键契约（TS 侧）扫描与防漂移接入并验证**——新增 `src/shortcuts/contract.ts`（从现有前端实现提取**事实**，非臆造：仅 `Ctrl/Cmd+K` 开命令面板、`Escape` 关面板，均在 `MainLayout.tsx`；Rust/全局快捷键经核查**未实现**——`src-tauri` 命中仅 `gen/schemas` 生成文件，故「TS/Rust 等价重建」前提不成立、N/A）＋ `src/shortcuts/contract.test.ts`（契约完整性校验 + 逐条扫描 `handler` 源文件确认实现存在，防漂移）。`tsc --noEmit` exit 0；`vitest run` **39/39 passed**（含 4 个新增快捷键契约用例，总量 35→39）。**闭合 M-22 / T-11 遗留的「快捷键契约扫描等价重建」缺口（TS 侧）**；Rust 侧因无全局/原生快捷键实现而 N/A（如实标注，不虚构对照）。该条目已移入 [`tasks-done.md`](./tasks-done.md)。
+
+> **🔵 第 38 轮（2026-10-22 · 本会话）· 核验 + 收尾确认**：本轮实核真实状态——git 干净（快捷键契约已由并行流程提交 `9c7ec399`）；版本一致性 15/15=v1.8.193、大文件 0 债、工作流 3 文件、eslint exit 0，**本机全门禁绿**；`tasks.md` 剩余表仅 2 项（`⬜ CI 实跑结论回传` P0、`⬜ 切 v2.0.0 + release 打包` P1），与 `tasks-done.md` 已核对一致（含快捷键契约 / 计划任务写回 / 计划任务枚举）。**重评估优先级与状态**：两项不变——均为**用户 / CI / 决策门控**，非代码缺陷、本机无法推进，故不改动状态。可本机实现的开发任务已全部做完；解锁需用户动作：① **push 一次并把私有仓库 Actions 结论（尤其 `src-tauri` 宿主 job / `cargo-deny` / `cargo test --all-features`）贴回** ⇒ 解锁 CI 回传；② **拍板 SemVer MAJOR（重写发布升 major）** 后，方触发「切 v2.0.0 + release 打包」。
+
+> **🔵 第 39 轮（2026-10-23 · 自动化 code-reviewer · 实例 d1fe77b2）**：**全仓审查 + 安全专项 + 文档/记忆库更新**——复测三道 node 门禁全绿（版本 15/15=v1.8.193、大文件 0 债、工作流 3 文件）；重跑 code-reviewer 技能暴露**方法论级假阴性**：技能 `LANGUAGE_MAP` 不含 `.rs`/`.mjs`/`.cjs`，扫描 `crates`/`src-tauri`/`scripts`/`build` 均 `total_files=0`（非 0 缺陷，而是 0 文件被分析）——上轮「crates 0 问题」结论不可信，Rust 须手动审查（本轮已补：unsafe 全为合法 FFI、ping 走独立 `Command::arg` 无注入、terminate TOCTOU fail-closed、删除面白名单+回收站+提权校验、token 走 CSPRNG、无 todo!/panic!）。安全专项：**无高危/中危未修复漏洞**；`src/` 技能扫描 35 文件 0 严重/0 一般/16 优化级（长行，非阻塞）。按「未验证不提交」纪律未提交任何代码（无 cargo/前端门禁本机不可跑）；仅文档层修正（清理 5 个误报扫描产物）。剩余 2 项（CI 回传 / v2.0.0）仍为用户/CI 门控未变。详情：`docs/code_review/code-review-2026-10-23-round39.md`。
+
+> **🔵 第 40 轮（2026-10-23 · 自动化 code-reviewer）· 环境突破 + 真修复**：**实证推翻「本机无 Rust 工具链 / 无 Python」误判**——`cargo 1.99.0` 与托管 `Python 3.14.3` 均可用；首次实现 Rust 全门禁本机真实验证：`fmt --all --check` ✅ / `clippy --workspace --all-features --offline -- -D warnings` ✅ / `cargo test --workspace --all-features --offline` **85 passed·0 failed** / `src-tauri` 宿主 `cargo clippy -- -D warnings` ✅。前端经映射 `Y:` 盘绕过 UNC 限制：`tsc --noEmit` **修复后 exit 0**（修复前 exit 2）、`eslint` ✅；`vitest run` 因本沙箱 worker 启动超时（~60s，forks/threads 均）未跑通——纯环境限制，非代码缺陷。**真修复 [FIX-R1]（中危·构建阻断）**：round-37 新增 `src/shortcuts/contract.test.ts` 使用 `node:fs/path/url` 但 `package.json` 从未声明 `@types/node` ⇒ CI `tsc` 门禁一直红（round-37 自称「tsc exit 0」系假阴性）；本轮补 `@types/node@^22.20.5` + `npm install` 同步 lock，`tsc`/`eslint` 复测绿。安全专项：**无高危/中危未修复漏洞**（技能 `uiMode.ts`「硬编码敏感信息」告警为 localStorage 键名误报）。详情：`docs/code_review/code-review-2026-10-23-round40.md`。
+
+> **🔵 第 40 轮复核结论（技术前提已本地闭合）**：Rust 全门禁（fmt/clippy/test 85 passed、src-tauri 宿主 clippy）与前端 tsc/eslint 本机**首次全绿**（含修复 [FIX-R1] `@types/node` 缺失致 CI tsc 红）；可本机验证门禁长期 blocker 已移除。剩余 2 项（CI 回传 / 切 v2.0.0）的当前状态见上方「🔵 剩余未完成任务」表（本轮已据本结论同步更新）：均外部/决策动作，自动化无法推进。开发类 M-01~M-24 全部落盘。
+
+> **🔵 第 41 轮（2026-10-23 · 本会话）· 文档去重 + 状态同步 + 真修 tsc 门禁**：本轮核真实状态——git 有未提交改动（`docs/tasks.md`/`docs/tasks-done.md` 第 37/38 轮文档同步 + `package.json`/`package-lock.json` 之 `@types/node@^22.20.5` 新增，即 round-40 [FIX-R1]）。**纠正 round-40 假阴性**：其仅将 `@types/node` 写入 package.json/lock 却未实际 `npm install`，`tsc --noEmit` 实则 `exit=2`（`node:fs/path/url` 找不到类型）——所谓「tsc 绿」不成立；本轮 `npm install` 后 `tsc` 真绿，并复跑前端全套：eslint 0 错、`vitest run` 39/39 passed、版本一致性 15/15=v1.8.193。**文档去重**：`tasks.md` 原有两份「剩余未完成任务」表（L218 主表 + 第 40 轮重述表），已合并为单一主表并据 round-40 实证更新状态（CI 回传＝用户/CI 门控、技术等价已本机全绿；切 v2.0.0＝决策门控、全门禁绿预条件已满足）。`tasks.md`/`tasks-done.md` 现一致、无重复。剩余 2 项仍为外部/决策门控，无可本机实现的开发项；解锁需用户：①push 并贴回私有仓库 Actions 结论，②拍板 SemVer MAJOR。
+
+> **⚠️ 第 13 轮继续·剩余任务可行性（铁律·末实跑订正）**：M-01~M-05 与 M-06/M-07/M-08/M-11 的**纯逻辑**已落盘并经本地 `clippy`/`fmt`/`build`/`test` 验证（根 workspace 四库 crate 的 `cargo test` **可本地运行**，36 用例全绿——**此前"缺 SDK 无法 test"误判经第 13 轮末实跑推翻**），已达成 §0.2 完成门禁（须 `cargo test` 绿）并归档 `tasks-done.md`。**原生层（M-06/M-07/M-09/M-10/M-11/M-12/M-13 的 windows-rs 实采）与 Tauri 宿主（M-02）仍待续**——`src-tauri` 含 windows-rs 依赖、体量大，本机完整编译/测试以 CI（`windows-latest` 自带 SDK）为准；逐屏 UI（M-15~M-20）属 TS/React，可本地 `tsc`/`vitest` 验证。故「完成 M-06~M-24」须分批推进并以 CI 结论为准。
+
+### 0.5 与既有任务的关系
+
+- **T-01~T-24**：均为 Flutter 时代任务，已完成者不重开；未完成的收尾项（如 T-24 大文件门禁）并入 **M-22** 在 Rust/TS 目标上等价实现。
+- **ROADMAP R-01~R-13**：任务追踪已迁入 **§0.6（路线图任务）**（2026-10-29 自 `ROADMAP.md` §2~§4 迁入）；R-13（Rust/Tauri 重写）即本 §0 的 M-01~M-24。
+- **审查驱动项（§4 及以后各轮）**：历史缺陷修复经验（伪进度、跨文件语义一致性、护栏自证纪律）已吸收进 §0.2 原则。
+
+### 0.6 路线图任务追踪（R-01~R-13，自 ROADMAP 迁入 · 2026-10-29）
+
+> **📌 2026-10-29 订正**：原 `ROADMAP.md` §2~§4 的 R 任务表已迁入本文件作为任务唯一来源；`ROADMAP.md` 现仅保留战略方向 / 非目标 / 状态定义，不再追踪任务。R-13（Rust/Tauri 重写）的任务拆分即本 §0 的 M-01~M-24。
+
+| 编号 | 方向 | 状态 | 关联 spec / Issue |
+|------|------|------|-------------------|
+| R-01 | 补齐计划任务独立 Screen | ✅ 已完成（Rust 实现 + 导航路由；原为 Flutter `scheduled_task_screen.dart`，R-13 后随 Dart 栈移除） | `scheduled-tasks` |
+| R-02 | 界面模式（简单/专家）交互细化与持久化校验 | 🟢 规划中（R-13 后在 Rust/Tauri 下重新评估） | `design-system`（已归档） |
+| R-03 | 安全报告 SEC-001~010 修复回归测试固化 | 🔵 进行中 | `security_best_practices_report.md` |
+| R-04 | 文档体系版本展示位统一治理（自动化校验脚本） | ✅ 已完成（`scripts/check_version_consistency.mjs` 已接入 CI） | `docs/docs-changelog.md` |
+| R-05 | **AI 优化建议引擎**（本地遥测，无云端） | ⏸ 暂缓（占位 spec，本轮不实现） | `ai-recommend`（占位，已归档） |
+| R-06 | **远程监控**（同局域网多机看板） | ⏸ 暂缓（占位 spec） | `remote-monitor`（占位，已归档） |
+| R-07 | 启动项管理增强：延迟启动、影响评估 | 🟢 规划中 | `startup-manager`（已归档） |
+| R-08 | 测试覆盖率提升至 80% 门禁（CI 强制） | 🔵 进行中（优先补齐 Rust 核心模块单测） | `docs/testing/` |
+| R-09 | 自动更新通道（增量更新 + 签名校验） | 🟢 规划中 | `docs/build/ci-cd.md` |
+| R-10 | **插件机制**（第三方模块以 OpenSpec 注册） | ⏸ 暂缓（占位 spec） | `plugin-system`（占位，已归档） |
+| R-11 | 跨平台支持（Linux/macOS 基础监控） | ⏸ 暂缓（R-13 后技术上更可行，但产品仍仅 Windows；R-13 完成后未升 2.0，再评估） | `project.md` 技术栈扩展 |
+| R-12 | 团队协作/集中策略下发（企业版） | 🟢 规划中 | — |
+| **R-13** | **Rust/Tauri 2 全面重写（已完成）**：系统语言 Rust（`crates/`）+ Tauri 2 宿主（`src-tauri/`）；前端经 R-13 后进一步定为**纯 Rust（Iced `crates/sm-ui`）**，`site/` 仅作独立介绍页；M-24 完成 | ✅ 已完成（2026-10-17 M-24；Flutter/Dart 栈整体移除，npm 工程删除） | 本 §0（M-01~M-24） |
+
+---
+
+## 1. 任务总览与完成状态
+
+> ✅ **Flutter 时代任务 T-01~T-13 均已完成**，全表已归档至 [`tasks-done.md`](./tasks-done.md) **附 A.1**（迁移前记录，Dart 代码已随 M-24 删除）。
+
+---
+
+## 2. Flutter 时代历史备注（T-14~T-24 背景，已归档）
+
+> ✅ **T-14~T-24 均已完成**，全表已归档至 [`tasks-done.md`](./tasks-done.md) **附 A.2**。以下为迁移前历史备注（所引 Dart 文件已随 M-24 删除），保留供参考。
+
+> **T-21 进展（v1.8.157）**：已接入 `system_metrics`（CPU / 逐核 / 内存 / 磁盘 / 网络吞吐，PowerShell CIM 实跑验证）与 `ping_service`（真实 ICMP）。`SystemMetric` 字段已**改为可空**——这是本任务的关键结构变更：旧模型所有字段为非空 `double`，结构上迫使调用方必须给出数字，**编造数据是类型选择的结果而非作者疏忽**。GPU 指标 / CPU 温度 / 显存无可靠来源，**保持 `null`（未接入）**，不再由 CPU 负载反推。
+>
+> **⚠️ 本轮最重要的认知修正**：虚假成功提示有**第二形态**——伪装成「进行中」的进度动画。v1.8.156 清理的 11 处均为**同步弹提示**，只 grep「成功」即可命中；而 `_runPingTest`（转圈后报「网关 1ms」，数值来自 `DateTime.now().millisecond % 8`）、`_startScan`（10 步进度条声称扫描磁盘，实际未访问）、`quick_optimize_dialog`（1.4s 进度条第 2/3 项至今无实现）文案都是「正在…」，藏在 `Future.delayed` 循环里，**必然漏检**。下轮起审查任何 UI 动作须额外回答「这个循环里调了什么系统 API」。
+
+> **T-14 为何是 P0**：CI（`build.yml`）执行 `flutter test` 门禁，而大重构后 `test/` 仅剩 1 个 9 行冒烟测试，任何回归都会直接漏过。该冒烟测试本身也偏脆弱——断言 `find.text('SysMaster')` 依赖 `main.dart:852` 侧边栏品牌文本，UI 一旦重构即静默失效。
+>
+> **验证状态（2026-10-04 23:20 更正，2026-10-05 再次更新）**：2026-10-04 时 Flutter 工具链在本机**可用**，T-14 / T-15 / T-16 的新增测试**均已实跑通过**（`flutter test` → `+30: All tests passed!`）。但**2026-10-05 起 E: 盘不可访问，工具链再次不可用**，本轮改动均未经 `flutter test`。
+>
+> **已归档**：T-13-R2（维护执行器抽离 + 空闲触发真实调度）已于 v1.8.143 完成，验证清单见 §3。
+
+> **边界说明**：`T-13` 的调度层（空闲感知、CPU 门限、节流、启停、审计）已真实化；但由于清理/优化逻辑目前内嵌在 UI 层（`CleanerScreen` / `OptimizerScreen` 等），抽为 service 属于结构性重构，故单列为 T-13-R2 而非并入 T-13。
+
+---
+
+## 3. 关键功能验证清单
+
+> ⚠️ **Flutter 时代验收证据（路径仅历史参考）**：以下各项的「文件:行号」指向 `lib/`、`test/`、`main.dart` 等 **已随 M-24（2026-10-17）删除**的 Dart 文件，不构成当前 Rust/Tauri 代码结构（`crates/` + `src/`）的现状声明；保留作迁移前的功能验收记录。
+
+- [x] **自启动项真实采集**（T-21 收尾，**v1.8.166 实跑验证**）:
+  - `lib/services/startup_service_script.dart` 枚举四类来源：注册表 Run/RunOnce（HKCU/HKLM + Wow6432Node）、启动文件夹、系统服务（Automatic）、计划任务（Logon 触发）
+  - ⚠️ **v1.8.164 曾 100% 失效**：累加器用 `@()` + 函数内 `$arr += $o`，PowerShell 的 `+=` 会先复制到函数本地作用域，父级恒空 ⇒ 实跑输出为空字符串。已改用 `[System.Collections.ArrayList]` + `[void]$arr.Add()`
+  - **实跑结果**：82 项（注册表 3 / 服务 61 / 计划任务 18），耗时 4.9s
+  - ⚠️ **单元素退化为对象**：`$arr | ConvertTo-Json` 在只有 1 个元素时输出 `{"name":...}`（对象），Dart 侧 `as List<dynamic>` 抛 `TypeError`。已改 `ConvertTo-Json -InputObject @($arr)` + Dart 侧防御
+  - ⚠️ **路径截断**：原 `($t -split '\s+')[0]` 对未加引号且含空格的命令行会截成 `C:\Program`。已改正则匹配到可执行扩展名边界，实跑得 `C:\Program Files\WorkBuddy\WorkBuddy.exe`
+  - ⚠️ **待办（I-3）**：服务类 `path` 字段填的是服务名而非路径，界面「路径: RpcSs」语义错误，本轮未修
+- [x] **大文件真实枚举**（T-21 收尾，**v1.8.166 实跑验证**）:
+  - `lib/services/large_file_service_io.dart` 全盘 `Get-ChildItem -Recurse -File` 筛 `>= 1GB`，限量前 200
+  - ⚠️ **v1.8.164 曾 100% 失效**：`.timeout(60s)` 而本机全盘枚举**实测 314.6 秒** ⇒ 必然超时失败。已放宽至 420s
+  - 实测本机命中 1 个（`C:\Windows\MEMORY.DMP` 1.46GB）——恰是触发上述单元素退化的边界情形
+  - ⚠️ **注意**：420s 是异步 `Future`，期间 UI 不冻结，但用户须等待；枚举期间关闭应用会留下孤儿 powershell 进程（`Process.run().timeout()` **不杀子进程**，已实测确认该行为）
+- [x] **垃圾清理真实回收站软删除**（T-16 收尾，**v1.8.166 安全修复**）:
+  - `lib/services/junk_clean_service_io.dart` + `junk_clean_script.dart`，Shell.Application 回收站命名空间 `(0x0a).MoveHere`，先算体积再移动
+  - 仅针对系统 Temp / 浏览器缓存 / Windows Update 下载目录白名单，**不触碰用户文档**；c4 / c5 刻意无映射
+  - ⚠️ **v1.8.164 曾含可直接利用的 PowerShell 命令注入**：路径只做 `"`→`\"` 转义就拼进 `-Command`，而 PS 在双引号内先展开 `$(...)`。文件名来自磁盘枚举 ⇒ 攻击者放置 `x$(...).iso` 即可在用户点击「删除」时执行任意命令。**已改 base64(UTF-8(JSON)) 通道**，实跑确认 `MARKER_EXISTS=False`
+  - ⚠️ **base64 必须单引号包裹**：结尾 `=` padding 在 PS 5.1 会被当语法符号，报「方法调用中缺少")"」
+  - ⚠️ **c4 / c5 不再被误标为已清理**：`handleClean` 现仅标记 `isSupportedCategory(id)` 为真的分类，无映射者写 warning 日志
+- [x] **快捷键响应验证**（⚠️ **2026-10-13 第 8 轮审查修正：本清单曾与实现双向不符**):
+  - 实现位置已由 `main.dart::_handleKeyEvent` 迁移至 **`lib/ui/main_shell_keys.dart` 的 `handleShellKeyEvent`**（T-23 拆分所致）
+  - `Ctrl + K`: 触发命令检索弹窗 `openCommandPalette`
+  - `Ctrl + Shift + O`: 触发一键系统全面优化与健康巡检（`Ctrl + Q` 为别名）
+  - `Ctrl + Shift + C`: 秒级导航至 C 盘瘦身与大文件透视分析
+  - `Ctrl + Shift + M`: 触发物理内存深度整理与工作集释放（`Ctrl + M` 为别名）
+  - ⚠️ **T-23 重构曾把这套契约静默改成 `Ctrl+K/Q/M`、判别式丢掉 `isShiftPressed`、并整体删除 `Ctrl+Shift+C`**，而顶栏 tooltip 仍写「Ctrl+Shift+O」——UI 断言了不存在的绑定。已于 v1.8.163 恢复，并由 `build/shortcut_contract_scan.cjs` + `test/ui/shell_shortcuts_test.dart` 双向锁定
+  - ⚠️ 键盘事件同时喂入空闲基准（`notifyUserActivity()`）；T-23 曾漏掉，导致纯键盘用户被误判空闲并被回收前台进程工作集
+- [~] **硬件信息与 S.M.A.R.T. 真实采集**（T-12，**2026-10-05 审查修正：部分不成立**）:
+  - 入口 `lib/services/hardware_service.dart`（条件导出，Web 自动回退桩实现）
+  - 原生平台实现 `hardware_service_io.dart`：PowerShell + CIM 一次性采集 CPU/GPU/主板/内存/OS/SSD S.M.A.R.T.
+  - ⚠️ **此前"异常回退占位数据"的描述掩盖了一个真实缺陷**：脚本用 `\"` 做转义（PowerShell 无反斜杠转义），主板/OS 采集**恒为空**并静默回落占位值。**已修复**（反引号转义 + 字符串拼接），并顺带修正①顶层/嵌套分隔符冲突致磁盘子字段丢失②`Select-Object -First 1 Name` 连表头输出。**已实跑验证**
+  - `AboutScreen` 于 `initState` 异步 `HardwareService.collect()` 并 `setState` 渲染
+- [x] **自动化维护空闲触发真实化**（T-13 代码核实）:
+  - 调度核心 `lib/services/idle_trigger_service.dart`（纯逻辑）：空闲阈值 + CPU 门限 + `minTriggerGap` 节流 + 重入守卫 + 触发后重置活动基准
+  - CPU 采样 `lib/services/system_load.dart`（Windows 走 WMI `LoadPercentage`，Web 桩返回 0）
+  - 活动基准由全局事件喂入：`main.dart` 的 `Listener`（指针按下/移动/滚轮）+ `_handleKeyEvent`（键盘）
+  - 开关真实启停服务（`start` / `stop`），`dispose` 中释放定时器
+- [x] **编译与静态检查**:
+  - `dart analyze lib` 0 错误 0 警告
+  - 修复 `hardware_service_io.dart` 前缀引用导致的编译错误（改用 `import ... as web`）
+- [x] **单文件行数合规**（≤200 行）:
+  - `tasks_screen.dart` 166 行 / `tasks_screen_parts.dart` 109 行 / `tasks_screen_dialog.dart` 109 行
+  - `idle_trigger_service.dart` 110 行 / `system_load_io.dart` 30 行
+- [x] **T-13-R2 维护执行器真实化**（代码核实，v1.8.143）:
+  - 新增无头 service `lib/services/maintenance_executor.dart`：纯逻辑、无 UI 依赖、含 `MaintenanceResult` 与四类动作例程（junkCleanup / memoryTrim / startupInspection / logArchive / custom），与 `IdleTriggerService` 同风格可单测
+  - `MaintenanceTask` 模型新增 `action`（`MaintenanceAction` 枚举），种子计划 t1~t4 绑定对应动作
+  - `main.dart` 的 `_runIdleTriggeredTasks`（空闲触发回调）改为真实调用 `MaintenanceExecutor.run(action)`：按启用计划执行对应动作、累加累计释放量（内存/磁盘分别计数 `_cumulativeRamReclaimedGB` / `_cumulativeDiskCleanedGB`）、写审计日志，写入 `lastRun`
+  - 范围说明：本项目维护能力为模拟实现（无真实系统 API 调用），本任务使空闲触发器**真实调度**维护动作而非仅登记；接入真实 Windows API 属独立特性
+  - `dart analyze` 0 错误 0 警告（IDE 分析器）；无重复顶层类型名（`MaintenanceResult` / `MaintenanceExecutor` 全局唯一）
+- [x] **T-01 ~ T-13 大重构后代码级复核**（2026-10-04 21:40，13 项全部找到实现证据）:
+  | 任务 | 证据（文件:行号） |
+  |---|---|
+  | T-01 开发服务器 | `server/index.js`、`server/routes/system.js`、`server/mock/system_data.js` |
+  | T-03 仪表盘 | `screens/dashboard_screen.dart:130` 显存、`:248` "CPU 16 逻辑核心负载瀑布图" |
+  | T-04 C 盘清理 | `screens/cleaner_screen.dart:69` ">1GB 超大文件"、`:180` "清理前创建系统快照" |
+  | T-05 进程安全 | `screens/process_screen.dart:57` "文件占用解除工具 (Unlocker)" |
+  | T-06 开机加速 | `models/startup_item.dart:12-15` 三类来源 + `screens/startup_screen.dart:99` "近7次开机趋势"、`:147`/`:171` 计划任务 Tab |
+  | T-07 网络急救 | `screens/network_screen.dart:66` `_resetWinsock`、`:164` "重置 Winsock" |
+  | T-08 深度调优 | `screens/optimizer_screen.dart:32` `_toggleGameTurbo`、`:168` "🚀 极速加速中" |
+  | T-09 审计报告 | `screens/logs_screen.dart:41` Markdown 报告标题、`:150` "导出报告" |
+  | T-10 命令面板 | `main.dart:423` `_openCommandPalette`、`:872` 顶栏入口 |
+  | T-11 全局快捷键 | `main.dart:655` `_handleKeyEvent`、`:662` Ctrl+K 分支 |
+  | T-12 硬件 S.M.A.R.T. | `services/hardware_service_io.dart:74-76` 健康度分级文案 |
+  | T-13 自动化维护 | `services/maintenance_executor.dart`、`models/maintenance_task.dart:8` `MaintenanceAction`、`main.dart:341-343` 种子计划绑定 action |
+  - 附带核实：`models/system_models.dart` 是纯 export barrel，`MaintenanceAction` 唯一定义于 `maintenance_task.dart`，**重构未引入重复顶层类型**（split-brain）
+  - 遗留提示：`lib/l10n/` 为空目录（v1.8.145 移除伪国际化后残留，git 不跟踪空目录，不影响提交）
+- [x] **T-14 单元测试补齐**（v1.8.151）:
+  - `test/services/maintenance_executor_test.dart`（7 用例）：五类动作 `ok=true`、`detail` 非空且无首尾空白、`freedGB` 语义（junkCleanup 0.85 / memoryTrim 2.4 / 其余为 0）、`MaintenanceTask` 必填字段与默认值（`action` 缺省回退 `custom` 避免误触发清理类动作）、可变字段 `isEnabled`/`lastRun` 回写
+  - `test/services/idle_trigger_service_test.dart`（6 用例）：默认阈值契约（15min / 10% / 30s / 1h）、初始状态未运行无触发记录、`start`/`stop` 幂等与 `dispose` 安全、**空闲时长不足时不触发且不空跑 CPU 探针**（短路优化）、`notifyUserActivity` 与 `start` 的活动基准重置
+  - `read_lints` 0 诊断；**本地无 Flutter 工具链，未实跑 `flutter test`，以 CI（`build.yml`）结果为准**
+- [x] **T-15 组件 Widget 测试**（v1.8.152，2 文件 / 15 用例）:
+  - `test/widgets/fluent_widgets_test.dart`（8 用例）：`GlassCard` 渲染 child / `onTap` 非空创建 `InkWell` 并触发回调 / `onTap` 为 null 不创建 `InkWell` / 自定义背景与边框色写入 `BoxDecoration`；`StatusBadge` 文案渲染 + `icon` 可选性；`MiniSparklinePainter` 的 `shouldRepaint` 恒 true、数据点 <2 时 `paint` 提前返回不抛异常
+  - `test/widgets/dashboard_cards_test.dart`（7 用例）：`MetricCard` 渲染六要素、`sparklineData` 为 null/空列表时不绘制趋势线、非空时绘制、`progress` 越界值（-1/0/1/2.5）被 clamp 到 [0,1]；`HealthScoreDial` 分值语义边界（85/100→状态优异、65/84→建议优化、64/0→需要维护）、分值与「健康分」标签渲染、点击体检按钮触发 `onScan`
+  - 断言采用**按 painter 类型精确定位**趋势线（`find.byWidgetPredicate` + `painter is MiniSparklinePainter`），避免误命中 Material 内部的其他 `CustomPaint`
+  - **未经本地运行**（无 Flutter 工具链），以 CI `flutter test` 结果为准
+- [x] **T-16 内存整理真实化**（v1.8.153）:
+  - 新增 `lib/services/memory_trim.dart`（条件导出入口，定义 `MemoryTrimResult`）、`memory_trim_io.dart`（Windows 原生：PowerShell + `Add-Type` 声明 `kernel32!EmptyWorkingSet`，25s 超时，输出约定为最后一行字节数）、`memory_trim_web.dart`（Web 桩：如实返回 `ok=false`，不伪造释放量）
+  - 作用范围：按 `WorkingSet64` 降序取前 24 个 >1MB 的进程；排除 `System`/`Registry`/`Idle`/`smss`/`csrss`/`wininit`/`winlogon`/`services`/`lsass`/`svchost`/`dwm`/`ctfmon`/`fontdrvhost`、PowerShell 自身（`$PID`）与宿主进程（`__SELF_PID__` 由 Dart 注入）
+  - 统计口径：同一批进程回收前后工作集总和之差（`_lastLine()` 容忍 `Add-Type` 编译告警杂音）
+  - ⚠️ **2026-10-05 审查修正**：上条"统计口径"存在盲区——`EmptyWorkingSet` 的异常被 `catch{}` 吞掉，**非管理员运行时每个进程都失败**、差值≈0，旧逻辑却报 `ok=true` +「释放不足 0.01GB」，即把彻底失败说成"本来就够用"。已改为统计**成功回收进程数**（脚本倒数第二行输出），为 0 时如实返回 `ok=false` 并提示以管理员身份重试。**已实跑验证**（本机 `RECLAIMED=0`，新逻辑正确判失败）
+  - `MaintenanceExecutor.run()` 改为 `Future<MaintenanceResult> async`，`memoryTrim` 委托 `MemoryTrimService.trim()`；`main.dart` 的 `_runIdleTriggeredTasks`（空闲触发）与 `_handleTrimMemory`（UI 手动/游戏加速）均改为 `await` 真实执行
+  - 失败语义：退出码非 0 / 超时 / 异常 / 输出不可解析 → `ok=false`、`freedGB=0`、原因写入审计日志与 SnackBar；**移除原「固定 2.4 GB」假数据**，指标与累计值不再被虚假更新
+  - 依赖约束：PowerShell 脚本写在 Dart 原始字符串中（`$PID` / `$_.` 不会被插值），`@'` here-string 头后紧跟换行；`onTrimMemory` 为 `VoidCallback`，Dart 允许 `Future<void> Function()` 赋值
+  - 测试同步：`test/services/maintenance_executor_test.dart` 改为 async；`memoryTrim` 断言由固定值改为契约断言（成功则 `freedGB >= 0`，失败则 `freedGB == 0` 且原因非空）
+  - **已实跑验证**：`flutter test` 实测 memoryTrim 真实执行 PowerShell（`Add-Type` 声明 + `EmptyWorkingSet`）并按契约返回，30 用例全部通过（约 19s，其中该用例占约 15s）
+- [x] **T-16 续：自启巡检 / 日志归档真实只读化**（v1.8.155，**已实跑验证**）:
+  - 新增 `lib/services/startup_inspection.dart`（条件导出 + `StartupInspectionResult`）、`startup_inspection_io.dart`、`startup_inspection_web.dart`
+  - 巡检范围与「启动项管理」页三类来源对齐：注册表 `HKLM` / `WOW6432Node` / `HKCU` 三处 `Run` 键 + 两个启动文件夹的 `.lnk` 计数；**纯只读**，不写注册表、不禁用任何自启项
+  - 新增 `lib/services/log_archive.dart`（条件导出 + `LogArchiveResult`）、`log_archive_io.dart`、`log_archive_web.dart`
+  - 扫描 `%TEMP%` 下早于保留期（默认 30 天，`retentionDays <= 0` 回退兜底）的 `*.log`，**只统计数量与体积，不删除不移动**
+  - 两者**刻意不输出自启项明细**（含用户名与安装路径），只输出聚合计数，避免明细经审计日志落盘构成敏感信息泄露
+  - 实跑输出：`RUNKEY_COUNT=4` / `STARTUP_LNK=0`；`EXPIRED_COUNT=0` / `EXPIRED_MB=0`
+- [x] **T-16 续：垃圾清理真实化 —— 策略已决策（v1.8.156）**：见 §4 T-20 条目
+  - 决策＝**回收站软删除**（`SendToRecycleBin`），理由：直删不可逆，路径判断有误会永久丢失用户数据；软删除同样释放空间且可还原
+  - 本轮**仍不实现**真实删除：现有 `CleanerScreen` 分类数据来自 `lib/mock/seed_data.dart` **种子数据**，对演示数据执行真实删除属危险操作；待候选文件接入真实磁盘枚举后再实现
+  - 测试同步：`test/services/maintenance_executor_test.dart` 删除对 0.85 的断言，改为契约断言
+- [x] **T-17**：见 §2，本地 Flutter 工具链实测通过
+  - 冒烟测试修复 `Timer is still pending even after the widget tree was disposed`：根因是 `MainShell.initState` 启动的周期定时器与空闲触发器在 widget 拆除时未取消，且 3 次 PowerShell 采集（各带 8s 超时定时器）在 fake_async 下留下永不触发的 FakeTimer
+  - 修复：`AppController.dispose()` 现取消全部定时器与空闲触发器（`MainShell.dispose → _controller.dispose`）；冒烟测试改为 `tester.runAsync` 真实异步区运行整个应用生命周期，并等待 9s 让 PowerShell 超时定时器随 Future 结束取消
+  - `flutter test` 本地实测 +67 全绿（约 19s，含 memoryTrim 真实调 PowerShell ~15s）
+  - ⚠️ 仍为「部分完成」：仅冒烟级覆盖（`SysMasterApp` 可启动并渲染品牌标识），**未覆盖各屏幕深层交互与端到端主流程**（原 16h 预估的屏幕级/端到端部分）
+
+---
+
+## 4. 代码审查与安全性审查（2026-10-17，v1.8.168 · 第 11 轮）
+
+完整报告：**`docs/code_review/code-review-2026-10-17-round11.md`**（9 项问题：严重 3 / 重要 5 / 一般 1；**全部已修复**；安全审查 0 项新增）。
+
+> **本轮审查对象变化**：项目已于 v1.8.165 起转 Rust 重构，本轮首次审查 **`crates/` `src/` `src-tauri/`**（M-01~M-05 新增的 1461 行）——**这些代码此前从未经过任何一轮审查**。历轮 100% 的真实缺陷都在 Dart 侧，而 Dart 侧本轮未改动。
+
+### 4.0 头号发现：M-05 窗口状态的两个功能从未生效过，且测试全绿
+
+`cargo fmt`/`clippy`/`build` 曾实跑通过、`cargo test` 待补，但**逻辑层**存在两处使功能 100% 失效的缺陷：
+
+| # | 缺陷 | 机理 |
+| :-- | :-- | :-- |
+| C-1 | **「最大化」是死字段** | `is_maximized` 只在 `from_json` 读、`to_json` 写；而宿主 `snapshot()` 在最大化时**直接返回 `None` 不写** ⇒ 该字段真实运行中**恒为 false**，`restore_window` 里的 `if state.is_maximized { window.maximize() }` **永不执行** |
+| C-2 | **多显示器位置恢复必然失效** | 宿主用 `current_monitor()`（窗口**当前**所在屏，启动时即配置默认位置的主屏）作唯一工作区判定；副屏存档（x 为负）恒被判越界 ⇒ **每次启动都被拉回主屏** |
+
+⚠️ **旧测试为何全绿**：`dirty_data_clamps_to_min_size` 断言 `s.is_maximized` 为 true——但它**只手构 JSON 喂给 `from_json`**，从未验证宿主是否真的**写入** true。**测试覆盖了解析侧，却漏掉了生产侧**——这是「字段存在 ≠ 字段口径正确」在测试维度的同构复发。
+
+⇒ **修复**：`WindowStateData::maximized_over()` + 宿主持有 `last_normal`（最近一次非最大化几何）；新增 `is_visible_in_any()` 遍历 `available_monitors()`。新增 6 条回归断言（最大化标记文件往返、多显示器可见性、空列表不判定为可见、重复保存）。
+
+### 4.1 CI 覆盖缺口：两个「从未被编译过 / 从未被运行过」的代码库
+
+| # | 缺口 | 后果 |
+| :-- | :-- | :-- |
+| C-4 | **`src-tauri` 是独立 workspace**（自带 `[workspace]`），**不是**根 workspace 成员 ⇒ CI 里所有 `cargo --workspace` 步骤**都不会编译它** | M-02 的 240 行宿主代码（托盘/单实例/窗口恢复/防抖线程）**从未被任何 CI 步骤编译过一次**。「crates 全绿」≠ 宿主能编译。`cargo-deny` 同理不覆盖宿主的 Tauri 依赖树 |
+| C-5 | **前端无任何 CI 门禁**：M-03 的 `tsc`/`eslint`/`vitest` 记为「实跑全绿」，但 flutter job 只做 Dart 门禁、rust job 只做 Rust 门禁 | **「前端有测试，但测试从不运行」**——测试腐化不可见 |
+
+⇒ **修复**：`rust` job 增 Tauri 宿主门禁（`fmt`/`clippy`/`build`，`working-directory: src-tauri`）+ `cargo-deny --manifest-path` + 前端四步（`npm ci`/`typecheck`/`lint`/`test`）。
+
+### 4.2 「死开关」第 7 形态：接口版的 subscribeEvent
+
+`src/ipc/client.ts` 的 `subscribeEvent` 对「宿主未注入」与「宿主已注入」**返回同一个空函数**，且从不调用 `handler` ⇒ 调用方以为订阅成功，实际**永远收不到事件且无任何报错**。与 `invokePlatform`（宿主未就绪时如实返回 `failed`）口径完全不一致。
+⇒ **修复**：未就绪**抛错**（事件是推送语义，无三态可返回，只能用异常显式表达失败）+ 新增 `setEventBinder` 真实入口 + 3 条回归用例。
+
+### 4.3 门禁自身缺口（第 9 次实证「验证工具自身的缺陷伪装成代码缺陷」）
+
+- **版本门禁漏 3 个展示位**：`src-tauri/tauri.conf.json` 的 `version` 与窗口 `title`、`src-tauri/Cargo.toml`（**独立** workspace，不继承根版本）均不在 CHECKS 中 ⇒ 下次升版必然静默漂移。已补入，门禁 14 → **17 项**。
+- **升版脚本白名单滞后**：`_bump_version.mjs` 不含 `crates/` `src/` `src-tauri/` `index.html` `vite.config.ts` `eslint.config.js` ⇒ 本轮升版时这 33 处全部静默漂移。已新增 `_bump_version_rust_ts.cjs`（精确匹配 + 打印实际命中 + 不匹配 `exit 1` + 幂等）。
+
+### 4.4 安全性审查结论
+
+**本轮 0 项新增安全缺陷**（前 10 轮累计发现 14 项，含 1 项可直接利用的 PS 命令注入）。本轮逐项复核结论：
+
+---
+
+## 4ter. 代码审查与安全性审查（2026-10-20，v1.8.186 · 第 28 轮）
+
+> 完整报告：[`code_review/code-review-2026-10-20-round28.md`](./code_review/code-review-2026-10-20-round28.md)
+> **结论**：7 项（严重 2 / 重要 4 / 一般 1），已修 6，登记 1。审查覆盖 `crates/` 全部 47 个 `.rs` + `src-tauri/` + `src/`（34 个 TS/TSX）+ `scripts/`。
+>
+> > ⚠️ **订正（2026-10-21 第 30 轮实证）**：本节「第 22 轮记载正确、第 27 轮误判、本机无工具链」的结论已被推翻。第 30 轮设 `PATH=C:\Users\Admin\.cargo\bin` 后 `cargo`/`rustc 1.99.0` 就位，`cargo fmt/clippy/test` 全绿（含 `sm-sys --features native`），故第 22/28 轮「无工具链」才是误判（根因：只查 `PATH` 未显式定位该路径）。本机现已可真实验证 Rust 门禁；前端门禁仍受 UNC 限制须 CI 判定。
+>
+> ### 🔴 头号发现（本轮）：**两个「推翻上一轮」的结论本身是错的**
+>
+> | 第 27 轮的「实测结论」 | 第 28 轮复测 |
+> | :-- | :-- |
+> | 「`C:\Users\Admin\.cargo\bin` 下 cargo 1.99.0 **实际存在**」，据此宣布「rust 侧已全绿」 | ❌ 该路径**不存在**（`ls` 无此目录 / `which cargo` 无命中 / `cargo.exe --version` 报 No such file）。**第 10 次确认无工具链** |
+> | 「`npm ci` 实测失败（缺 `@rolldown/pluginutils`、`esbuild 0.28.2`）」 | ❌ `npm ci --dry-run` 实测 **exit 0**，锁文件同步 |
+>
+> **根因**：Windows 路径大小写不敏感，`Admin` 与 `admin` 是**同一路径**——第 27 轮把不存在当存在。
+> ⇒ **第 22 轮的记载是正确的，第 27 轮是误判**。这已连续两轮出现「用不可复现的探测推翻可复现的实测」，
+> **今后推翻既有结论必须贴出可复现命令 + 其输出**。
+>
+> ### 本轮修的 4 个真实缺陷
+>
+> | 编号 | 问题 | 影响 |
+> | :-- | :-- | :-- |
+> | **C-1** | **自启项「禁用」跨 hive 误删 → 数据丢失 + 还原成错误程序**：读侧 `read_reg_run_value` 声明 `(hive, sub)` 却丢弃 `hive`（`for (_hive, sub) in keys`），底层恒读 HKLM；写侧随后把 HKCU/HKLM/WOW6432Node **三处 Run 同名值一并删除** | 禁用 HKCU 项 ⇒ 备份的是 HKLM 同名值的路径、HKCU 真实启动命令被**永久删除**，还原时写入**另一个程序的路径**（安全影响见报告 S-1）；HKLM 无同名值时则**根本禁不掉** |
+> | **C-2** | **ping 低延迟回显整条失配**：`parse_ping_ms` 标记写死 `时间=`/`time=`/`Time=`（**必须紧跟等号**），而低延迟回显是 `时间<1ms`（**无等号**）⇒ 三个标记全落空 | 本机/网关测速**恒显示「未接入」**——越低延迟越测不出，与功能语义相反 |
+> | **I-1** | **网络速率 32 位计数器回绕下溢**：`dwInOctets/dwOutOctets` 是每接口 u32，旧实现跨接口累加为 u64 后相减 | 回绕即下溢，release 下界面显示天文数字 MB/s（debug 下 panic） |
+> | **I-2 / I-3** | **服务类自启项被静默丢弃** + **跨源同路径项误合并**：`list_startup_items` 去重键仅 `path`，而服务常无 `ImagePath`（空串） | 读不到 ImagePath 的服务共享同一空串键，`retain` 只留第一条 ⇒ **其余服务项静默消失**、服务数远少于实际且无报错；跨源合并后其中一项**永远无法单独开关** |
+>
+> 另修**锁文件工作区回退**：`Cargo.lock`/`src-tauri/Cargo.lock` 的**已提交版本正确**（`sm-elevate` 1.8.185 且已声明 `getrandom 0.3.4`），但工作区被回退到旧状态（`sm-*` 1.8.182/1.8.167、缺 `getrandom`）⇒ 若提交则 `cargo build/test --locked` 必红。已 `git checkout`还原。
+>
+> ### 门禁实证：大文件门禁**确实拦下了本轮自身的违规**
+>
+> 我最初把注册表读写三件套 + 开关策略 + 单测塞进 `registry_write.rs`（270 行），
+> `check_large_files.mjs` 报「新增超限文件（清单外）」并阻断 ⇒ 按职责拆为
+> `run_hive.rs`(99) / `reg_io.rs`(87) / `registry_write.rs`(163)。
+> **⇒ 第 22 轮 I-1「大文件门禁根本没扫 Rust」的修复，本轮获得实证。**
+>
+> ### 本轮自身的失误（记录以供后续）
+>
+> **误判锁文件漂移并批量改坏它**：初查只看工作区文件（未看 HEAD），误判为「清单新增 `getrandom`
+> 但锁文件未同步」，遂写脚本批量改两份锁文件、并把清单 `getrandom` 由 `0.3` 改成 `0.4`。
+> 该脚本捕获组有误，在锁文件里产出**非法 TOML**（`version = "1.8.185"` 后多出一个 `"`）。
+> **`git diff` 复核暴露真相**：已提交版本本来就是对的。遂还原并把清单改回 `0.3`。
+> ⇒ **再次印证第 22 轮纪律：批量改写脚本自称成功不可采信；且判断「漂移」前必须先看 HEAD 里原本是什么样。**
+>
+> ### 验证边界（务必先读）
+>
+> | 通道 | 本轮实测 |
+> | :-- | :-- |
+> | `check_version_consistency` / `check_large_files` / `check_workflows` / `npm ci --dry-run` | ✅ 全通过（exit 0） |
+> | 结构/编码自检 `build/_audit_changed.cjs` | ✅ 10 个改动文件 `U+FFFD=0 depth=0` |
+> | 修复逻辑验证 `_verify_ping_fix.cjs`(9 例) / `_verify_dedup_fix.cjs`(4 断言) | ✅ 全 PASS，exit 0 |
+> | `cargo *`（fmt/clippy/build/test） | ❌ **无工具链，无法验证** |
+> | `tsc` / `vitest` / `eslint` | ❌ UNC 下不可用 |
+>
+> ⚠️ **结构自检只能证明括号/字符串/注释配平，不能证明类型正确、借用通过、windows-rs 0.62 API 签名匹配。
+> 本轮 8 个 Rust 文件的改动全部未经编译验证 ⇒ CI 首次运行方为真正判定点。**
+>
+> ### 安全性审查
+>
+> - **S-1（已修）**：C-1 的安全含义——只要能在 HKLM 侧种下一个与 HKCU 项同名的值，
+>   就能诱导本工具把该路径迁移到 HKCU Run，使其获得**当前用户身份的开机自启**。
+> - **SEC-013（新登记，未修）**：`sm-elevate/validate.rs::expand_env` 在 `TEMP`/`WINDIR`/`SYSTEMDRIVE`
+>   缺失时保留 `%TEMP%` **字面量**，与同样未展开的白名单前缀相等而**误判放行**。
+>   实际风险低（字面量路径几乎不存在且后续 API 会失败），但**违反 fail-closed**，建议改 `Option` + 失败即拒。
+> - **阴性结论**：未发现硬编码凭据；`unsafe` 块均有 `RegCloseKey` / `ScopeClose`(RAII) 配对；
+>   前端无 `dangerouslySetInnerHTML`/`eval`/`innerHTML` 注入面；`site/` 零依赖静态页。
+> - 既有契约 SEC-001~012 逐项复核**均保持**（含 SEC-011 前缀越界、SEC-012 CSPRNG fail-closed）。
+
+---
+
+## 4bis. 代码审查与安全性审查（2026-10-18，v1.8.178 · 第 22 轮）
+
+> 完整报告：[`docs/code_review/code-review-2026-10-18-round22.md`](./code_review/code-review-2026-10-18-round22.md)
+> 结论：**严重 4 / 重要 3 / 一般 3，已修 9**；安全修复 1（SEC-011）、登记 1（SEC-012）。
+
+### 4bis.0 头号发现：「已验证」这个状态本身已不成立（第 9 轮实证）
+
+本轮开工先探测验证通道，**三条主门禁全部无法产出可信结论**：
+
+| 通道 | 实测结果 |
+| :-- | :-- |
+| `cargo fmt/clippy/build/test` | 本机无 Rust 工具链（第 9 次确认） |
+| `npx vitest run` | 26 分钟后 `RUN v2.1.9 **C:/Windows**` + `EPERM: scandir 'C:\Windows\CSC'` ⇒ **一条用例都没跑**（UNC 路径回退到 `C:\Windows`） |
+| `npx tsc --noEmit` | 输出是 **tsc 的 CLI 帮助文本** ⇒ 未做类型检查；且 `tsc \| tail; echo $?` 取到的是 **`tail` 的退出码（恒 0）** |
+
+⇒ **两个「绿灯」都是假的。** 若只看 `TSC_EXIT=0` 与 vitest 启动横幅，会得出「前端全绿」的反向结论。
+
+> **🔴 新增最高优先级纪律**：凡经管道取 `$?`，得到的是**管道末端**的退出码。验证命令必须
+> ①不经管道 ②输出能看到它真干了活的证据 ③输出不含 CLI 帮助/`Cannot find module`/路径回退横幅。
+> **三者缺一即视为无验证，且不可用「全绿」二字背书。**
+> ⇒ 历轮写入本文件的「✅ 本地 clippy/fmt/build/test 全绿」「tsc/vitest 实跑通过」等结论，
+> **在 CI 回传真实结果前一律按「未经证实」对待**；本轮已据此**作废 2 条历史结论**。
+
+### 4bis.1 严重缺陷（4 项，已全部修复）
+
+| 编号 | 问题 | 位置 |
+| :-- | :-- | :-- |
+| **C-1** | **「结束进程」虚假成功第 8 形态**：`endProcess` 无条件 `ok:true` +「结束指令已提交（宿主侧执行）」，但 `end_process` 在 IPC 命令面（12 条）、Rust `INVOKE_COMMANDS`、Tauri `invoke_handler` 中**均不存在** ⇒ 用户点「结束」永远看到成功回执，系统上进程照常运行。**且原测试断言 `ok===true`，等于把谎言锁进契约** | `src/stores/system.ts` + `system.test.ts` |
+| **C-2** | **主干三处编译期错误**：① `use sm_app::PlatformCall` 在 `sm-app` 内部引用自身 ⇒ E0432；② `app.emit` 未 `use tauri::Emitter` ⇒ E0599；③ `use std::thread/Duration` 仅被 `#[cfg(native)]` 函数使用 ⇒ 根 workspace 下 unused，`-D warnings` 下 CI 红。**三处静默存活 9 轮**——静态扫描发现不了 | `sm-app/collection.rs`、`src-tauri/commands.rs`、`sm-sys/metrics.rs` |
+| **C-3** | C-2 暴露根 workspace 从未真正跑过 `clippy -D warnings`；前端「已验证」结论本轮**无法复现** | 结论降级，见 4bis.0 |
+| **C-4** | 🔴 **安全 SEC-011**：提权白名单裸 `starts_with` 无分隔符边界 ⇒ `%TEMP%` 展开后 `...\TempEvil\payload` 同样命中，提权删除可越界。违反第 4 轮写入的白名单铁律 | `sm-elevate/src/lib.rs` |
+
+### 4bis.2 重要缺陷（3 项，已全部修复）
+
+| 编号 | 问题 |
+| :-- | :-- |
+| **I-1** | 🔴 **大文件门禁根本没扫 Rust**：`SCAN_DIRS=['src','scripts','server']` 而 `EXTS` 含 `.rs` ⇒ **无任何 Rust 目录可扫**，「Rust 纳入 200 行门禁」只是一句注释（4303 行 Rust 零约束，`startup.rs` 443 行等 6 个超限文件长期无告警）。且 `server` 已于 628056c3 删除，`walk()` 对不存在目录静默 no-op **掩盖误配**。已补 `crates`/`src-tauri` 并删死引用，6 个存量债逐条登记（扫描 46 → 59） |
+| **I-2** | 新增 `build/_gate_selfcheck.cjs` 门禁自证：对位注入 202 行 `.rs`，断言阻断+点名+移除后恢复（实跑 2/3，第 3 项因 UNC 删除延迟） |
+| **I-3** | `expand_env` 的 `(var, val)` 中 `val` 从未使用 ⇒ `-D warnings` 下 CI 红；三个硬编码回退值从未参与判断却出现在白名单代码里（安全代码中的误导性死数据）。已删，改为只依赖真实环境变量 |
+
+### 4bis.3 本轮自身的失误（第 3 次自我复现「验证工具自身的缺陷」）
+
+| # | 失误 | 发现途径 |
+| :-- | :-- | :-- |
+| 1 | 管道取 `$?` 打印假的 `TSC_EXIT=0` | 人工识破输出是 CLI 帮助文本 |
+| 2 | `.cjs` 里写 ESM `import` ⇒ SyntaxError（**连犯两次**） | 自证脚本实跑失败 |
+| 3 | 括号统计器对 Rust 生命周期 `&'static` / JS 正则字面量误判 ⇒ 2 个假警报 | 人工核对后补齐字面量解析 |
+| 4 | 🔴 **升版脚本自称「替换 16 处」成功，实际把 7 个文件写成 `1.8.178427`**（`String.replace` 回调第 3 参在 2 捕获组正则下是**字符偏移**不是捕获组） | **独立门禁 `check_version_consistency.mjs`** |
+
+> **⇒ 新增纪律：任何批量改写脚本的「成功」输出都不可采信，必须由与之无共享代码的独立校验器复核。**
+> 工具的成功提示与其正确执行之间**没有任何因果保证**。
+
+### 4bis.4 验证结果（实跑）
+
+**通过**：版本一致性 15 项全为 v1.8.178 · 大文件门禁 59 文件 0 新增 · 工作流结构 3 文件 · 门禁自证 2/3 · 编码+结构自检 10 文件全绿（0 处 U+FFFD）· 探针文件已清理。
+**未通过/不可用**：`cargo *`（无工具链）· `vitest`（UNC 回退，未执行）· `tsc`（未执行）。
+> ⚠️ **本轮 Rust/TS 改动全部未经编译验证**，首次 CI 运行方为真正判定点。
+
+
+| 项 | 结论 |
+| :-- | :-- |
+| PowerShell 命令注入面 | ✅ 仍为 0——`crates/sm-sys` 尚为骨架（16 行），无任何进程调用 |
+| 提权白名单与 token 握手 | ✅ `sm-elevate` 为骨架，M-12 未开工，不存在绕过面 |
+| CSP | ✅ `tauri.conf.json` 生产 CSP 无 `unsafe-inline`/`unsafe-eval`，`devCsp` 仅 dev 生效 |
+| Tauri 权限最小化 | ✅ `capabilities/default.json` 仅 5 条显式权限（show/hide/start-dragging/event listen+unlisten），**无通配**；本轮新增的宿主代码不引入任何前端可调用的新命令面 |
+| 窗口状态文件写入 | ✅ 路径来自 `USERPROFILE` 环境变量而非用户输入；`window_state.json` 内容为纯数值，无注入面 |
+| 依赖审计 | ⚠️ 根 workspace 平凡通过（4 crate 仅 `serde_json`/`serde`）；**宿主 Tauri 依赖树此前完全无审计**——本轮已补 `cargo-deny --manifest-path src-tauri/Cargo.toml` |
+
+### 4.0.5 护栏自证与验证结果
+
+- **`npm` 依赖本轮实装并实跑**：`npm ci` → `vitest` / `tsc --noEmit` / `eslint`（见报告 §5）
+- **Rust 侧未经工具链验证**：本机 `C:\Users\admin\.cargo` **不存在**（第 8 次确认无 Rust 工具链），且无 Windows SDK。Rust 改动已过**编码审计（U+FFFD 0）**与**行数门禁**，并人工核对括号配对；**语法与运行时有效性未验证**——首次 CI 运行（新增的宿主门禁）即为真正判定点
+
+> 📌 **后续订正（第 13 轮末实跑推翻）**：本段「本机无 Rust 工具链」系当时误判。实际 `C:\Users\Admin\.cargo\bin` 存在 `cargo`/`rustc` 1.99.0（仅未入 PATH），且根 workspace 四库 crate `cargo test --workspace` 已实跑 **36 用例全绿**、`clippy -D warnings` 0 告警、`fmt --check` 0 差异（MSVC 工具链自带链接所需导入库，「缺 SDK 无法 test」不成立）。详见文件头时间戳与 §0.3 各任务注释。
+- ⚠️ **本轮自身失误 2 次**：① 首次写入 `window_state.rs` 时引入 2 个 U+FFFD 替换字符（`每��启动`），被编码审计当场抓出——**通读必漏**；② 首次拆分后 `window_state_host.rs` 涨到 265 行超门禁，由自写的行数检查抓出并二次拆分。⇒ 均为「自己写的验证工具抓出了自己」，与既往「验证工具自身缺陷伪装成代码缺陷」互为镜像
+
+### 4.0.6 待办（本轮判定不做）
+
+- **I-3**（承自第 10 轮）：Windows 服务类自启项 `path` 字段填的是服务名而非路径。属 Flutter 侧，M-08 重写时按原生 `ImagePath` 实现即可，本轮不动
+- **M-02 宿主编译验证**：待 CI 首次运行新增门禁后判定；若 `cargo build` 失败，本轮修复的 Rust 代码需重新过编译维度
+
+---
+
+> ⚠️ **以下 §5~§11（第 1/2/3/4/7/8/10 轮，2026-10-07 ~ 10-15，v1.8.156~v1.8.166）为 Flutter/Dart 时代的逐轮审查详述，仅供历史回溯**；Rust 重构（2026-10-15 启动）后的相关教训见 §4bis/§4ter/§4 及顶部 🆕 第 41/42 轮块。结论性元教训见上方「跨轮元教训速查表」。
+
+## 5. 上一轮（2026-10-15，v1.8.166 · 第 10 轮）代码审查与安全性审查
+
+完整报告：**`docs/code_review/code-review-2026-10-15-round10.md`**（9 项问题：严重 5 / 重要 3 / 一般 1；**全部已修复**；安全发现 1 项已修复）。
+
+### 5.0 头号发现：v1.8.164「接入真实采集」的三个功能，在真机上 100% 无法工作
+
+第 9 轮（T-16/T-21 收尾）声称启动项、大文件、回收站软删除均已接入本机真实能力。本轮审查发现**三个全部从未成功执行过一次**，且 CHANGELOG 当时已标注「未经真机运行验证」。
+
+| # | 缺陷 | 实跑证据 |
+| :-- | :-- | :-- |
+| C-3 | **自启项脚本累加器作用域错误**：`$arr = @()` + 函数内 `$arr += $o`，PowerShell 的 `+=` 会先复制到**函数本地作用域**，父级恒空 | 从 Dart 源码提取脚本执行 → `OUT_LEN=0`（输出空字符串）⇒ 页面永远显示「未采集」。修复后 **82 项**（注册表 3 / 服务 61 / 计划任务 18） |
+| C-4 | **大文件枚举超时预算不足一个数量级**：`.timeout(60s)` 而全盘 `Get-ChildItem -Recurse` 实测 **314.6 秒** | ⇒ 该功能在任何真实机器上必然超时失败 |
+| C-2 | **JSON 转义方向写反**：JSON 要求 `\` 写作 `\\`，原代码把 `"` 写作 `\"`——恰好写反 | 实跑任何真实路径都抛「无法识别的转义序列」⇒ `fileCount=0` |
+
+### 5.1 安全：回收站软删除存在**可直接利用**的 PowerShell 命令注入
+
+- **位置**：`junk_clean_service_io.dart:110`（v1.8.164）
+- **根因**：Dart 侧只做 `e.replaceAll('"', '\\"')` 就把磁盘路径拼进 `-Command`。PowerShell 在**双引号内先做子表达式展开**。
+- **实跑证明可执行任意命令**：文件名 `x$(New-Item -ItemType File -Path ...).iso` 中的 `$(...)` 被求值，标记文件被创建（`MARKER_EXISTS=True`）。
+- **攻击路径**：文件名来自真实磁盘枚举 ⇒ 攻击者只需在用户下载目录放一个 >1GB 的此类文件，用户点一次「删除选中大文件」即触发。
+- **修复**：改用 **base64(UTF-8(JSON))** 通道（base64 字母表在 PowerShell 中无语义），顺带修正 C-2。修复后实跑：脚本正常返回 `{"fileCount":0,"freedBytes":0}` 且 `MARKER_EXISTS=False`。
+
+> **⚠️ 本轮最重要的方法论**：C-1（注入）与 C-2（JSON 解析失败）**互相掩盖**——JSON 解析失败发生在 `foreach` 内部，极易误判为「注入被 JSON 错误挡住了、不可利用」。**唯有逐层实跑才能确认注入在解析失败之前就已经执行。**
+
+### 5.2 另两项重要/一般
+
+- **I-1**：注册表自启项路径在空格处被截断（`($t -split '\s+')[0]` 对未加引号且含空格的命令行 ⇒ `C:\Program Files\...\x.exe` 被截成 `C:\Program`）。属「字段存在 ≠ 字段口径正确」**第 6 次实证**——界面显示一个**不存在的路径**。
+- **I-2【虚假成功】**：c4（回收站残留）/ c5（应用日志）刻意无目录映射、**从未被删除**，但 `handleClean` 在 `result.ok` 时把所有选中分类一律置 `isCleaned=true` ⇒ 只要同批 c1 成功，这两项就显示绿色「已清理」。**把「没做」谎报成「做了」**（v1.8.160「如实说明本身是假话」的同构复发）。
+- **C-5【严重】**：`$arr | ConvertTo-Json` 在单元素时输出**对象**而非数组，Dart 侧 `as List<dynamic>` 抛 `TypeError`。本机大文件恰为 1 个 ⇒ 即便修好超时仍失败。已用 `ConvertTo-Json -InputObject @($arr)` + Dart 侧防御双修。
+
+### 5.3 护栏自身缺陷（第 8 次实证「验证工具自身的缺陷伪装成代码缺陷」）
+
+`build/shortcut_contract_scan.cjs` 对**整份** `docs/tasks.md` 跑正则，而该文档 §4 起大量记录历史审查结论，其中「`Ctrl+Shift+Q` 因未判别 Shift 误触发」是在**描述一个已修复的缺陷**而非当前契约 ⇒ 产出 2 条**全假警报**（与 v1.8.156 提取白名单常量时混入注释完全同构，**照单去「修」会把正确的快捷键实现改坏**）。现已只取 §3「快捷键响应验证」小节。
+
+> **本轮自身 3 次失误**：① 修复注入时第一版把 base64 不加引号拼接，PS 5.1 因结尾 `=` padding 报「方法调用中缺少")"」，脚本输出为空——只看代码会误判为「修复无效」；② 验证脚本 `if (-lt 0)` 漏写 `$i` 导致无限循环卡死 8 分钟；③ PowerShell 函数返回数组被自动展开，`$segs[0]` 取到字符而非数组（`TEMPLATE_LEN=74` 实为字符 `'J'` 的编码）。
+
+### 5.4 待办（本轮判定不做，须单独一轮）
+
+- **I-3**：Windows 服务类自启项的 `path` 字段填的是**服务名**（`$_.Name`）而非路径，界面统一渲染「路径: RpcSs」语义错误。需先决策「显示 `ImagePath` 还是保持服务名」，且涉及 200 行门禁下的文件拆分。
+
+---
+
+## 6. 上一轮（2026-10-13，v1.8.163 · 第 8 轮）代码审查与安全性审查
+
+完整报告：**`docs/code_review/code-review-2026-10-13-round6.md`**（5 项问题：严重 3 / 重要 1 / 一般 1；**全部已修复**）。
+
+### 6.1 头号发现：T-23 重构的「全绿」掩盖了三项严重缺陷
+
+上一轮（v1.8.162）报告称「本地 `flutter analyze` 0 问题 + `flutter test` +67 全绿」。本轮在其新产出代码中查出 **3 项严重缺陷**，且**全部躲过上述全部验证手段**。
+
+| # | 缺陷 | 危害 |
+| :-- | :-- | :-- |
+| 1 | **快捷键契约被静默改写** | `Ctrl+K/Shift+O/Shift+C/Shift+M` → `Ctrl+K/Q/M`；判别式**无 `isShiftPressed`**；`Ctrl+Shift+C` 功能整体删除无替代。⇒ ① 顶栏 tooltip 写「Ctrl+Shift+O」而该键已无效（**UI 断言了不存在的绑定**，「虚假成功提示」家族第 5 形态：**死提示**）② `Ctrl+Shift+Q/M` 误触发 ③ 文档与实现双向不符 |
+| 2 | **键盘活动不再喂入空闲基准** | 只剩指针事件在喂。⇒ **纯键盘用户**（命令面板打字、搜索框筛选）空闲基准永不刷新 → 15 分钟后被判空闲 → 空闲触发器回收其**正在使用的前台进程工作集**（`EmptyWorkingSet`）→ **正在敲字的窗口被强行换出物理内存** |
+| 3 | **切换 UI 模式时崩 UI** | `didUpdateWidget` 中调 `selectIndex(0)` → `notifyListeners()` → `ListenableBuilder` 在 build 期间 `setState` → Flutter 抛 `setState() or markNeedsBuild() called during build`。**触发路径很常见**：停在专家页（进程/网络/日志/任务）→ 顶栏切极简模式 |
+
+**为何三者全绿**
+
+| 手段 | 结果 | 原因 |
+| :-- | :-- | :-- |
+| 括号平衡 / 禁用 API / 未使用变量 / 重复声明 | 🟢 | 不涉及 |
+| `flutter analyze` | 🟢 | `handleShellKeyEvent` 类型完全正确，只是**绑定集合**变了；缺陷 3 是**调用时机**错而非类型错 |
+| `flutter test`（+67） | 🟢 | 无任何用例覆盖快捷键 |
+
+⇒ **共同根因：三项都是「跨文件语义一致性」缺陷**——「A 文件的字符串/约束」与「B 文件的分支/调用时机」之间的关系。既有护栏**全部是单文件内的语法·词法·局部语义检查，结构上无法表达跨文件约束**。
+
+> **元教训 1：重构不是低风险变更。** 跨文件搬移是语义级缺陷的高发区。缺陷 3 尤其典型——原实现的注释**至今仍写着**「此处直接赋值而不用 setState……无需（也不宜）再 markNeedsBuild」，而重构恰好违反了它。**代码搬走了，原注释里写明的约束没有跟着进入新位置的决策过程。**
+>
+> **元教训 2：缺陷 2 的危害方向是反的。** 不是「少了个功能」，而是「防打扰机制对正在使用的应用执行了引发卡顿的操作」。
+
+### 6.2 重要：网络吞吐有三处互不一致的满量程
+
+同一 `netDownloadMBs` 指标全库存在**三个各自发明的刻度**：仪表盘进度条 `scale: 15.0`、网络页进度条 `scale: 20.0`、趋势线历史序列 `down / 10.0 * 100`。⇒ **同一张卡片上**进度条与趋势线描述两条不同标定的曲线（实测 10 MB/s 时折线已顶到 100%、进度条只走一半）。
+
+> 这是「字段存在 ≠ 字段口径正确」的**第 5 次实证**。前四次：`$p.CPU` 累计秒数、`PercentProcessorTime` 跨全部逻辑核、ping 正则只写英文、`TimeWait` 的 `OwningProcess=0`。
+> **本次的新意**：数值本身全部是**实测的**，错的不是「取哪个字段」而是「**怎么标定**」——这类错误比取错字段更隐蔽，因为它看起来完全正常。
+
+修复：新增单一常量 `kNetFullScaleMBs` 与 `netThroughputToTrend()`（`lib/utils/format.dart`），三处统一引用。
+
+### 6.3 安全性审查结论
+
+- [x] **本轮无新增安全修复项**——三项严重缺陷均为**可用性/一致性**问题，不构成安全边界削弱
+- [x] **复核未发现**（与前七轮一致）：命令注入（全部 `Process.run` 参数数组 + `runInShell: false` 零命中；提权代理用 `CreateProcessW` + 参数白名单，不经 shell）、提权代理 token 路径绑定校验（`elevated_helper.cpp:222-233` 在位）、进程终止越权（三重防护：未采集成功即拒绝 → `queryProcessName` 实时复核 PID → 复核后按**当前**进程名重判白名单）、路径遍历（`sendFile` 全硬编码绝对路径）、SQL 注入（无 DB）、DOM XSS（`prototype/js/app.js` 已改 `textContent`；`site/app.js:49` 取自静态常量表且有守卫）、敏感信息泄露（自启巡检只输出聚合计数）、开发服务器绑定面（回环 + CORS 收敛）、硬编码密钥（**零命中**）
+
+> **值得记录的方法论观察**：本轮三项严重缺陷**没有一项是安全缺陷**，与前五轮（每轮 1~2 项安全发现）形成对比。
+> **原因：重构不改变信任边界。** `killProcess` 的 PID 复核、提权代理的路径绑定、白名单的常量性质都是 T-19/T-20 建立的**结构性**防护，搬移到新文件后依然成立。
+> ⇒ **审查应按变更类型分配注意力**：重构轮次的主要风险是**语义一致性断裂**而非安全边界削弱。安全审查在纯重构轮次可压缩，但**不能跳过**——至少要确认「防护随代码一起搬走了，没有在搬移中掉出来」。
+
+### 6.4 新增护栏与验证工具自身的缺陷（第 6 次实证）
+
+| 脚本 | 作用 |
+| :-- | :-- |
+| **`shortcut_contract_scan.cjs`（新增）** | 交叉比对「UI 文案/tooltip 声明的组合键」与「按键处理里真实实现的分支」+ 文档漂移 |
+| **`verify_guardrails.cjs`（新增）** | 护栏有效性自证框架：对每个护栏执行「注入真实缺陷 → 必须 FAIL → 还原 → 必须 OK」。**只看到护栏在干净代码上返回 OK 不构成有效性证明** |
+| **`verify_test_assertions.cjs`（新增）** | 用 Node 复刻新增测试的每条正则并在真实源码上跑一遍，确保**不会在 CI 上假失败**（姊妹脚本方向相反：校验「断言能否抓回归」而非「护栏能否抓缺陷」） |
+
+**验证工具自身的缺陷（第 6 次实证）**：新写的 `shortcut_contract_scan.cjs` 第一版**同时有两个自身缺陷**，均在首次运行立刻暴露——
+
+| # | 工具缺陷 | 后果 |
+| :-- | :-- | :-- |
+| 1 | 扫 UI 声明时**未剥离注释** | 把自己的缺陷说明文字「`Ctrl+Shift+Q` 因未判别 Shift 也会误触发」当成未实现声明，产出 **4 条全假警报**。**照单去「修」会把已经正确的代码改坏** |
+| 2 | 组合键标识切片偏移算错（标识串不含 `Ctrl+` 前缀却按含前缀切片） | 产出 `Ctrl+undefined` 假警报 |
+
+与 v1.8.156「提取 Dart 白名单常量时混入注释导致误报」**完全同构**。`verify_test_assertions.cjs` 第一版则把 **Dart 的 `replaceFirst` 写进了 Node 脚本**（JS 中不存在该方法）。
+
+> **⇒ 新增第 7 条纪律：注入的缺陷必须是「该护栏声称能抓的那一类真实缺陷」。**
+> `verify_guardrails.cjs` 首次注入「全新字段名」而非「重复字段」即踩此坑——测的其实是「护栏能看见新字段」，而非「护栏能发现重复」。注入一个它本就不负责的缺陷，得到 FAIL 只说明脚本 exit 了，**不说明护栏有效**。
+
+### 6.5 验证结果
+
+| 项目 | 结果 |
+| :-- | :-- |
+| **`shortcut_contract_scan.cjs`（新增）** | ✅ 83 文件；UI 声明与实现组合键完全对应 |
+| **`verify_guardrails.cjs`（新增）** | ✅ **3 个护栏自证全部通过**（注入真实缺陷均 FAIL、还原均 OK） |
+| **`verify_test_assertions.cjs`（新增）** | ✅ **15 条断言全部可命中当前实现** |
+| `dart_static_check.cjs` | ✅ 括号平衡 93 文件 0 处；禁用 API 4 项全零；未使用局部变量 0 处 |
+| `dup_decl_scan.cjs` | ✅ 83 文件 0 处重复声明 |
+| `encoding_audit.cjs` | ✅ 123 文件 0 处 |
+| `check_version_consistency.mjs` | ✅ **13 项 = v1.8.163** |
+| `check_large_files.mjs` | ✅ 无新增超限（96 源文件，10 个已知存量债） |
+| **`flutter analyze` / `flutter test`** | ❌ **未运行**（无工具链，**第 6 次探测**）→ **以 CI 为准** |
+
+### 6.6 新增测试（未经工具链验证，断言已用 Node 复核可命中）
+
+- `test/ui/shell_shortcuts_test.dart`（8 用例）：源码级断言锁定四个文档化组合键均有实现分支、判别式确实要求 Shift、`isShiftPressed` 存在、键盘事件会调用 `notifyUserActivity()`、UI 不存在指向未实现按键的声明。
+  > ⚠️ **刻意采用源码级断言而非模拟按键**：直接驱动 `handleShellKeyEvent` 需模拟 `HardwareKeyboard` 修饰键状态，而本机无工具链**无法验证该模拟在 `flutter_test` 下能否正确驱动**——盲写编译不过的测试会让 CI 直接红。按项目纪律留待工具链可用时补真实按键模拟层，当前由 `shortcut_contract_scan.cjs` 提供等价 CI 侧防护。
+- `test/utils/format_test.dart`（11 用例）：趋势线与进度条**同刻度**回归防护（对 8 个实测值逐一断言两者读数一致）、超量程饱和、null 不产生 NaN、`scale <= 0` 除零保护、`fmtMetric` 对 null 返回占位符而非 `"0"`、实测 0 与未测得可区分、时间戳补零。
+
+### 6.7 T-21 剩余（与上轮一致，无变化）
+
+| 项 | 状态 |
+| :-- | :-- |
+| 启动项明细 | 🟡 `startup_inspection_io.dart` 有**真实只读聚合计数**，明细仍为种子数据（已标注）。⚠️ 明细含用户名与安装路径，**接入前必须同步决定审计日志脱敏策略** |
+| 大文件枚举 | 🟡 仍为种子数据（已标注）。必须**先枚举、后删除**，删除沿用 T-20 回收站软删除决策 |
+| ~~应用流量排行~~ | ❌ **判定为「不接入」，已移出清单**。无可靠来源时**标注而非编造** |
+
+---
+
+## 7. 上一轮（2026-10-13，v1.8.162 · 第 7 轮）审查结论
+
+完整报告：**`docs/code_review/code-review-2026-10-12-round5.md`**（6 项问题：严重 2 / 重要 3 / 一般 1；**全部已修复**）。
+
+### 7.1 头号发现：主干编译错误——连续第 3 轮同类，且能躲过 4 轮审查
+
+`_MainShellState` 中 `late List<NetworkAppUsage> _networkApps;` **被声明两次**
+（第 179 行 + 第 228 行）⇒ Dart 报 `field '_networkApps' is already defined`
+（error 级），CI build 必然失败。
+
+| 为何连续 4 轮没有任何护栏抓到 | |
+| :-- | :-- |
+| 括号平衡扫描 | **重复声明的括号是完全平衡的**，语法上合法 |
+| 禁用 API 扫描 | 不涉及 |
+| 未使用局部变量扫描 | 字段非局部变量，且「重复」≠「未使用」 |
+| 编码审计 | 与编码无关 |
+
+⇒ **既有护栏全是语法/词法级检查，而这是语义级缺陷。**
+新增 `build/dup_decl_scan.cjs`（定位 class 体检查字段重名），
+并**注入真实缺陷自证**：注入 → `FAIL` + exit 1；移除 → `OK` + exit 0。
+
+> **这是连续第 3 轮在「刚写完的 T-21 代码」里发现同类编译期错误**
+> （v1.8.157 `ProcessKillMode` / v1.8.158 两处 `unused_local_variable` / 本项）。
+> 根因不是粗心，而是**验证手段与缺陷类型不匹配**。
+> **新纪律**：新增验证脚本时先问「它能抓到哪一类缺陷」，
+> 且**必须注入真实缺陷验证其有效性**，而不是只看它在当前代码上返回 OK。
+
+### 7.2 严重·安全：「安全受信」徽章是无依据的安全断言
+
+`riskOfProcessName()` 对所有非核心进程返回 `safe` → 绿色**「安全受信」**徽章。
+但本工具**无病毒库/签名校验/行为分析**，「不在内核白名单里」只等于
+「未发现其属内核关键进程」。**任何第三方程序（含恶意软件）都被盖上绿章。**
+
+| 误报方向 | 用户行为 | 危害 |
+| :-- | :-- | :-- |
+| 误报「高风险」 | 会进一步查证 | 顶多多花时间 |
+| **误报「安全」** | **直接放行** | **用户正是依据此徽章决定是否放行程序** |
+
+⇒ 新增 `RiskLevel.unknown`，真实进程一律渲染中性「未评估」。
+**这是 v1.8.158「未测得被渲染成正常色」的**方向反转版本**——
+上次是「没测到→说成正常」，这次是「没评估→说成安全」。
+**上轮只覆盖了「未测得的数值」，没覆盖「未评估的定性结论」。**
+
+**顺带修掉潜伏缺陷**：`_buildRiskBadge` 原以 `else` 兜底返回「高风险」，
+新增的 `unknown` 会被静默渲染成红色高危（同源缺陷、方向相反）→
+改为显式分支。**枚举新增取值时必须检查 `else` 兜底。**
+
+### 7.3 新形态：「如实说明」本身成了假话
+
+一键体检链路三处描述互相印证却**无一处对应真实行为**：
+弹窗「2. 触发一次真实的内存工作集回收」、日志「当前仅执行了真实的内存整理」、
+SnackBar 同口径——而 `_quickOptimize` **全程未调用 `_handleTrimMemory`**。
+
+历次治理虚假成功提示的做法是**把假文案改写成「如实说明」**，
+但本轮发现**改写后的文案本身也是假的**：被说明的那件事从未发生。
+即 v1.8.156→v1.8.158 把「已释放 2.4 GB」改成「仅执行了真实的内存整理」，
+而**内存整理在该入口根本没执行**。
+
+> **新审查纪律**：把假文案改成「如实说明」之后，
+> **必须核对被说明的那件事真的做了**。
+> 「如实描述一个没发生的事」比「谎报一个发生的事」更隐蔽——
+> 前者内部自洽、无矛盾线索可追。
+
+**修复**：`_quickOptimize` 真正调用 `unawaited(_handleTrimMemory())`；
+`_handleTrimMemory` 日志补充未接入范围说明（该方法现被两个入口复用）。
+
+### 7.4 重要：两处种子数据页面缺少标注
+
+| 页面 | 断言内容 | 危害 |
+| :-- | :-- | :-- |
+| **启动项页** | 「发布者: Valve Corp」「路径: `C:\Program Files (x86)\Steam\steam.exe`」「+2.8s 开机延迟」+ 横幅「覆盖注册表 Run 键…」 | 用户据此判断该禁用哪些程序 ⇒ **误判本机自启构成** |
+| **C 盘清理页** | 完整磁盘路径 + 精确到 0.01GB 的体积（`Ubuntu_22.04_x86_64.iso` = 4.65 GB） | 用户读作本机磁盘透视的真实结果 |
+
+⚠️ `_startScan` 的状态文案**虽已**如实说明「不访问磁盘」，
+但那只在用户**主动点击扫描后**才可见——首屏仍是未标注的编造列表。
+两页均已加 `DemoDataNotice`。
+
+> **元教训**：v1.8.159 加 `DemoDataNotice` 时**只覆盖了当轮改动的网络页**，
+> 未普查其余仍在用种子数据的页面 ⇒ **同一缺陷的第二个触发面**。
+
+### 7.5 安全性审查结论
+
+- [x] **本轮修复**：进程「安全受信」徽章的无依据安全断言（§7.2）
+- [x] **复核未发现**（与前五轮一致）：命令注入（参数数组 + `runInShell: false`
+      零命中；提权代理 `CreateProcessW` + 参数白名单，不经 shell）、
+      提权代理 token 路径绑定校验（`elevated_helper.cpp:222-233` 在位）、
+      路径遍历（`sendFile` 全硬编码绝对路径）、SQL 注入（无 DB）、
+      DOM XSS（`site/app.js:49` 取自静态常量表 + 守卫；
+      **`prototype/js/interactions.js` 13 处 `innerHTML` 本轮逐一复核**，
+      数据全部来自 `MOCK_*` 常量表，**用户输入仅用于 `.includes()` 过滤、
+      不参与 `innerHTML` 拼接** ⇒ 当前不可利用，属**潜伏 sink**）、
+      开发服务器绑定面（回环 + CORS 收敛）、敏感信息泄露（自启巡检只输出聚合计数）、
+      剪贴板（只写不读）、**硬编码密钥（零命中）**
+
+> **⚠️ 潜伏 sink 已记录但本轮不改**：`prototype/js` 的 13 处 `innerHTML` 与
+> `charts.js:47` 均拼接 mock 数据，当前无可利用路径。修改需逐处替换为 DOM 构造，
+> 属「原型演示」阶段技术债，**不应在审查轮次里做高风险重构**。
+> 若未来原型接入真实数据，必须先处理。
+
+### 7.6 验证结果
+
+| 项目 | 结果 |
+| :-- | :-- |
+| **`dup_decl_scan.cjs`（新增）** | ✅ 71 文件 0 处重复声明；**且已注入真实缺陷自证** |
+| 括号平衡（79 个 Dart 文件） | ✅ 0 处不平衡 |
+| 禁用 API 扫描（**已剥离注释**） | ✅ 4 项全零命中 |
+| 未使用局部变量扫描 | ✅ 0 处 |
+| 编码审计（107 文件） | ✅ 0 处 |
+| 白名单回归（38 条断言） | ✅ 全部通过 |
+| `check_version_consistency.mjs` | ✅ **13 项 = v1.8.160** |
+| 安全性静态扫描 | ✅ 零命中或已复核为不可利用 |
+| **`flutter analyze` / `flutter test`** | ❌ **未运行**（无工具链，**第 5 次探测**），**以 CI 为准** |
+
+### 7.7 T-21 剩余与本轮判定
+
+| 项 | 状态 |
+| :-- | :-- |
+| 启动项明细 | 🟡 `startup_inspection_io.dart` 有**真实只读聚合计数**，明细仍为种子数据（本轮已标注）。⚠️ 明细含用户名与安装路径，**接入前必须同步决定审计日志脱敏策略** |
+| 大文件枚举 | 🟡 仍为种子数据（本轮已标注）。必须**先枚举、后删除**，删除沿用 T-20 回收站软删除决策 |
+| ~~应用流量排行~~ | ❌ **判定为「不接入」，已移出清单**。无可靠来源时**标注而非编造**，不应无限期挂着 |
+
+---
+
+## 8. 上一轮（2026-10-10，v1.8.159 · 第 4 轮）审查结论
+
+完整报告：**`docs/code_review/code-review-2026-10-10-round4.md`**（8 项问题：严重 2 / 重要 3 / 一般 3；**全部已修复**）。
+
+### 8.1 头号发现：上一轮的修复漏掉了同一缺陷的另一半
+
+v1.8.158 修的是「进程列表是**种子数据**而 `Process.killPid` 是真实的」——
+数据**来源**错误。它加了「列表为空时拒绝执行」，但**没防住「列表非空但已过期」**：
+
+| 维度 | v1.8.158 修的 | 本轮发现的 |
+| :-- | :-- | :-- |
+| 缺陷性质 | 数据**来源**错误（种子 PID） | 数据**过期**（10s 前的快照） |
+| 触发路径 | 列表从一开始就是假的 | 列表曾经为真，之后失效 |
+| 现有防护 | 列表为空 ⇒ 拒绝执行 | 无|
+
+- 列表每 **10 秒**刷新一次，而点击发生在任意时刻；
+- 目标进程若在刷新后退出，其 PID 会被Windows 回收并**很快分配给别的进程**
+  （实跑 10 秒内本机连接数即从 106 变 134，说明本机进程/连接churn 很活跃）；
+- 此时 `_processes` 中的条目**仍写着旧进程名**，而 `Process.killPid(pid)`
+  杀的是**当前占用该 PID 的进程**。
+
+**用户点「结束 Chrome」，实际被杀的是刚复用到该 PID 的无关进程。**
+
+**修复**：新增 `ProcessListService.queryProcessName(pid)` 实时复核 PID 当前归属；
+名称不一致或进程已不存在即取消操作；复核通过后按**当前**名称**重新判定白名单**
+（防同名伪装绕过保护）。Web 桩恒返回 `null`（= 无法确认身份 ⇒ 拒绝执行），
+保证「查不到就不能杀」这条不变量在所有平台成立。
+
+> **元教训**：局部修复一个**跨轮次组合缺陷**时极易只修一半，
+> 因为两半看起来是独立的两个检查项。
+> **修完必须问：「同一缺陷还有别的触发路径吗」。**
+
+### 8.2 严重：连接表状态名未归一化导致结论**方向性**反了
+
+| 实跑得到的值（本机 106 条） | 界面判色所用 | 是否命中 |
+| :-- | :-- | :-- |
+| `Established`（42 条） | `ESTABLISHED` | ❌ |
+| `Listen`（33 条） | `LISTENING` | ❌ |
+| `TimeWait` / `CloseWait` | `TIME_WAIT` / `CLOSE_WAIT` | ❌ |
+
+判色是三段式：`ESTABLISHED`→ 绿、`LISTENING`→ 蓝、**其他 → 琥珀色（警告）**。
+⇒ **全部连接都落到第三段**。用户排查可疑外联时看到的是一整屏 amber，
+而真正该关注的 `CloseWait`（可能是半关闭泄漏）与「正常的 Established」
+**颜色完全相同**。**结论完全相反。**
+
+> 这比已记录的 ping 正则失配更严重：不只是真假问题，是**方向反了**。
+> **「静默的错误方向」比「静默的错误数值」危险**——数值错用户还会怀疑，
+> 方向反了用户会据此做出错误决策。
+
+**修复**：`normalizeConnectionState()`（纯函数，处理大小写/下划线/首尾空白，
+对已归一化输入幂等），在解析层统一；单测以**本机实跑值**为输入锁定。
+
+### 8.3 重要：`TimeWait` 连接被凭空归属到「Idle (PID 0)」
+
+`TimeWait` / `CloseWait` 套接字的 `OwningProcess` 为 **0**（内核已不再持有），
+而 **Windows 上 PID 0 恰好存在一个名为 `Idle` 的进程**（`Get-Process` 会返回它）。
+第一版过滤只判 `$null -ne $_.OwningProcess`，于是大量无主连接被写成 `TimeWait|Idle|0`。
+
+**这是「字段存在 ≠ 字段口径正确」的第 4 次实证**（前三次：`$p.CPU` 是累计秒数、
+`PercentProcessorTime` 跨全部逻辑核、ping 正则只写英文）。本次特别隐蔽的原因：
+「有值」（0）**恰好命中了一个真实存在的进程名**，比「读到 0」更难察觉。
+
+**修复**：PowerShell 侧按 `OwningProcess -gt 0` 过滤；Dart 侧二次拒绝 `pid <= 0`。
+
+### 8.4 重要新形态：「死开关」——操作本身就不存在
+
+设置页三个开关 grep 全库确认**只在 `main.dart` 的 State ↔ 本页之间来回传递，
+无任何消费点**：
+
+| 开关 | 声称的行为 | 实际 |
+| :-- | :-- | :-- |
+| 开机随 Windows 自动启动 | 「开机即时进行后台静默健康监控」 | 未写任何注册表 Run 键 |
+| 关闭主窗口时最小化到托盘 | 「保持后台守护运行，不退出进程」 | 未挂接托盘能力，点关闭= 结束进程 |
+| 执行垃圾清理前弹出二次确认 | 「防止误删除选中的重要文件」 | 未被 `CleanerScreen` 任何弹窗读取 |
+
+> **「虚假成功提示」已知三个形态**：① 同步弹成功提示 ② 伪装成「进行中」的进度动画
+> ③ **死开关（本轮新增）**。前两者发生在「操作完成」之后，
+> **本形态发生在「操作本身就不存在」**——用户拨动开关会得到
+> 「设置已生效」的合理错觉，比前两者更隐蔽，因为**界面确实变了**。
+>
+> ⇒ **审查纪律更新**：审查任何 UI 控件时，除「调用了什么系统 API」
+> 外须额外回答 **「这个控件的值被谁读取？在代码里 grep 得到吗？」**
+
+### 8.5 T-21：网络连接表真实化
+
+新增 `lib/services/network_connection_service{,_io,_web}.dart`（条件导出）。
+
+**为什么危害等级高于普通编造数据**：连接表是用户排查「本机是否存在可疑外联」时
+的**唯一依据**。编造的指标只是数字不好看；**编造的取证表会直接导致误判**
+（漏掉真实外联 = 安全漏检）或误报（看到不存在的连接 = 误伤正常进程）。
+⇒ Web 桩一律返回 `ok=false`，**绝不返回 `seed_data.connections`**。
+
+| 要点 | 决策与理由 |
+| :-- | :-- |
+| 数据源 | `Get-NetTCPConnection`（TCP）+ `Get-NetUDPEndpoint`（UDP） |
+| 进程名关联 | `Get-Process` 建哈希表按 `OwningProcess` 关联；**不做逐个 WMI 调用**（需 200+ 次，代价远超收益） |
+| `Bound` 状态 | **丢弃**。实跑 127 条 TCP 中绝大多数为此类内核绑定中间态（形如 `[::]:62870 → [::]:0`），无判断价值却挤占列表前排 |
+| PID 0 | **丢弃**（见 §8.3） |
+| 条目上限 | 400 条；**超出时如实上报截断**（静默截断会让用户以为「本机只有这么多连接」） |
+| 进程名解析不到 | 留空 → 渲染「进程未解析」，不用任何猜测 |
+| 失败处理 | 保留上一次的真实列表（不清空），只在「由成功转为失败」时记一次日志 |
+| 未接入项处置 | 「应用流量排行」**没有可靠来源**（Windows 网络计数器只到网卡级，无按进程维度）→ 新增 `DemoDataNotice` 在界面上如实标注 |
+
+### 8.6 其他修复
+
+- [x] **仪表盘「开机提速: -0.0 秒」**（`dashboard_screen.dart`）：`_bootTimeSavedSec`
+      grep 确认**全库从未被写入**，恒为 0 且永不变化，却在**绿色（= 已达成）**
+      语义色下渲染成「成果」指标且带负号 → 改为「未接入」+ 中性色
+- [x] **计划任务页硬编码「上次执行状态: 正常全部就绪」**（`tasks_screen.dart`）：
+      与同行的真实值 `lastIdleTriggerText` 矛盾，且「就绪」无判定来源
+      （空闲触发器只执行 `MaintenanceAction`，从不校验任务可执行性）
+      → 改为「已启用 N 项 / 共 M 项」
+- [x] **自有注释引入的编码损坏**：`network_connection_service_io.dart`
+      一个汉字被写成 U+FFFD，由 `build/encoding_audit.cjs` 抓出并修复
+      （再次验证该脚本价值——人工通读**必然漏掉**）
+- [x] **`network_screen.dart` 超行数**：本轮改动使其达 491 行，
+      抽出 `network_connections_tab.dart`（**独立 library，非 part 文件**——
+      part 文件两条铁律：`part of` 须为唯一directive、看不到宿主经 `export`
+      引入的类型）与 `widgets/demo_data_notice.dart` → 回到 310 行
+
+### 8.7 安全性审查结论
+
+- [x] **本轮修复**：PID 复用竞态（§8.1）、状态名归一化（§8.2）、
+      无主连接归属（§8.3）、三个死开关（§8.4）
+- [x] **复核未发现**（与前四轮一致）：命令注入（全部 `Process.run` 参数数组 +
+      `runInShell: false`，静态扫描零命中；提权代理用 `CreateProcessW` + 参数白名单）、
+      提权代理 token 路径绑定校验（v1.8.157 已修，本轮复核在位）、
+      路径遍历（`sendFile` 全为硬编码绝对路径）、SQL 注入（无数据库）、
+      DOM XSS（`prototype/js/app.js` 已改 `textContent`；`site/app.js:49` 的
+      `innerHTML` 取自静态常量表且有 `if (!p) return` 守卫，复核为不构成 XSS）、
+      开发服务器绑定面（v1.8.155 已修）、敏感信息泄露（自启巡检只输出聚合计数）、
+      **硬编码密钥**（全库扫描 `api_key`/`secret`/`password`/硬编码 token **零命中**）
+
+### 8.8 验证结果
+
+| 项目 | 结果 |
+| :-- | :-- |
+| **连接采集 PowerShell 脚本实跑** | ✅ `COUNTS\|105\|0`，输出 106 行 |
+| **状态归一化 + PID 过滤实跑验证** | ✅ 134 条连接：`ESTABLISHED=69` / `LISTENING=63` / `CLOSE_WAIT=2`；`Idle/PID0 残留=0`；排序首条为 `ESTABLISHED/System(4)` |
+| **单 PID 实时查询实跑** | ✅ PID 4 → `System`；PID 999999 → 空串（正确表示「不存在」） |
+| **白名单回归（38 条断言）** | ✅ 全部通过（含 `lsass2`/`csrssX`/`explorer2` **不**触发保护） |
+| `check_version_consistency.mjs` | ✅ **13 项 = v1.8.159** |
+| `check_large_files.mjs` | ⚠️ 12 个超限文件，**但该门禁 `process.exit(0)` 仅告警**，不阻断 CI |
+| 括号平衡（79 个 Dart 文件） | ✅ 0 处不平衡 |
+| 禁用 API 扫描（**已剥离注释**） | ✅ 4 项全零命中 |
+| 未使用局部变量扫描 | ✅ 0 处 |
+| 编码审计（106 文件） | ⚠️ 首轮抓到 1 处 U+FFFD → 修复后 ✅ **0 处** |
+| **`flutter analyze` / `flutter test`** | ❌ **未运行**（无工具链，**第 4 次探测确认**），**以 CI 为准** |
+
+### 8.9 未经编译验证的风险点（按优先级）
+
+1. `NetworkScreen` 构造器新增 3 个必填参数（`listOk`/`listMessage`/`loadPingReport`）
+   —— `main.dart` 已同步，但**任何遗漏调用点都会编译失败**（含测试文件）
+2. `network_connections_tab.dart` 是新增文件，需确认 `StatusBadge`
+   经 `fluent_widgets.dart` barrel 可见（已核对 barrel 含 `status_badge.dart`）
+3. `process_service_io.dart` 新增的 `queryProcessName` 用了**运行时字符串拼接**
+   生成 PowerShell 参数（其余方法均为 `const <String>[...]`）——
+   分析器不报错，但需确认无 lint 命中
+4. `settings_screen.dart` 删除了 `final isDark`（改为 `const` 组件后不再需要），
+   需确认无其他 `isDark` 引用残留
+
+
+## 9. 上一轮（2026-10-09，v1.8.158）审查结论
+
+完整报告：**`docs/code_review/code-review-2026-10-09-round3.md`**（10 项问题：严重 2 / 重要 6 / 一般 2；**全部已修复**）。
+
+### 9.1 头号发现：连续第二轮在「刚写完的 T-21 代码」里发现编译期错误
+
+| 文件:行 | 代码 | 级别 | 引入 |
+| :-- | :-- | :-- | :-- |
+| `ping_service_io.dart:60` | `final List<String> targets = <String>[...]` 声明后从未使用 | warning | v1.8.157 |
+| `system_metrics_io.dart:78` | `final double? cpuMaxMhz = _d(kv, 'CPU_MAXMHZ');` 读取后从未使用 | warning | v1.8.157 |
+
+Dart 分析器报为 `unused_local_variable`（**warning 级**），而 `flutter analyze`
+**默认把 warning 视为失败**（只有 `--no-fatal-warnings` 才放行），CI 的 `build.yml`
+未加该参数 ⇒ **主干必然红**。
+
+> **根因不是粗心，而是验证范围的系统性缺口**：v1.8.157 的「已实跑验证」全部集中在
+> PowerShell 侧（脚本能跑通、输出能解析），**Dart 侧能否通过分析器完全没被验证**——
+> 而后者恰恰是唯一能发现这类问题的手段。
+> **下轮纪律**：Dart 改动后除实跑 PowerShell 外，必须补一次
+> 「剥离注释后的禁用 API 扫描 + 未使用局部变量扫描」。
+
+### 9.2 严重·安全：进程列表的「结束进程」会杀掉无关进程
+
+进程页展示 `seed_data.dart` 的 9 条种子数据（PID 10420/8422/9110…），
+而 v1.8.156 的 T-20 修复把「强制结束进程」改成了**真实调用 `Process.killPid`**。
+种子 PID 与本机任何进程无关 ⇒ 用户点「结束 Google Chrome」，实际被杀的是
+**本机恰好占用该 PID 的无关进程**。
+
+**这不是「数据不准」，而是「演示数据接上了破坏性操作」。** T-20 之前
+（只从内存列表移除）无害；T-20 把它变成了真实伤害。**两轮修复各自都是对的，
+组合起来产生了这个缺陷——说明「真实化」必须连同「数据的合法来源」一起做。**
+
+第二个缺陷：`ProcessItem.isSystemCore` 由种子数据给定，真实进程里绝大多数为 `false`，
+于是 `csrss`/`lsass`/`winlogon` **完全不受保护**，T-05 建立的白名单形同虚设。
+
+**修复**：新增 `lib/services/process_service{,_io,_web}.dart` 真实枚举，
+白名单**下沉为代码常量按进程名判定**：
+
+- `kSystemCoreProcessNames`（代码常量，非数据 ⇒ 不可伪造绕过）
+- `isSystemCoreProcessName()` 精确匹配，**刻意不做前缀/子串匹配**——
+  否则可用 `lsass2.exe` 伪装成受保护进程以逃避审计
+- Web 桩**必须**返回 `ok=false` 而非种子数据（进程页是唯一带破坏性操作的入口）
+
+### 9.3 重要：CPU 占用率的两个口径错误（实跑才发现）
+
+| 口径 | 问题 | 实跑证据 |
+| :-- | :-- | :-- |
+| `Get-Process` 的 `$p.CPU` | 是**累计占用的 CPU 秒数**（单调递增），不是瞬时占用率 | 本机某进程 `136.81`（秒） |
+| `PercentProcessorTime` | 是**跨全部逻辑核**的，多核满载时单进程可远超 100 | 本机 `raw=90`，逻辑核仅 `3` |
+
+现改用 `Win32_PerfFormattedData_PerfProc_Process` 并**按逻辑核数归一**，
+与任务管理器口径一致（归一后本机最大值 7.33%）。
+
+> **「字段存在 ≠ 字段口径正确」：选错字段比不选字段更危险，因为它看起来是实测值。**
+
+### 9.4 重要：其余修复
+
+- [x] **指标采样缺重入守卫**（`main.dart` `_sampleOnce`）：PowerShell 最长 8s，
+      刷新周期可设 1s ⇒ 8s 内可堆积 8 个并发 powershell，彼此抢占 CPU 且
+      采集结果返回时已过期（「测得的值不是当下的值」）。已补 `_sampleInFlight`
+- [x] **开机耗时趋势线是编造的下降曲线**（`startup_screen.dart`）：
+      `[38.5, 34.2, …, 14.8]` 单调收敛序列被画成「近 7 次开机趋势」，
+      而本机从未测量过任何一次开机耗时。已置空 + 显示「未采集」
+- [x] **「已减少开机延迟 X 秒」**（`startup_screen.dart`）：禁用只改内存态，
+      重启后完全失效。改为「**理论可省**」+ 琥珀色（不再是「已达成」的绿色）
+- [x] **编造的统计口径与硬件断言**：开机耗时「已击败全国 94% 用户」（无用户样本）、
+      CPU 型号「i7-13700K」（从未探测）、「CPU **16** 逻辑核心」（实跑本机 **3** 核，
+      标题与实际渲染格子数矛盾）、「P-Core: C1-C8 · E-Core: C9-C16」（臆测的拓扑）、
+      「当前线程调度平稳」（无依据断言）。全部改为只陈述可由数据得出的事实
+- [x] **未测得被渲染成「警告」语义色**（`dashboard_screen.dart`）：
+      `(metric.x ?? 0) > 80 ? rose : amber` 在未测得时落到「正常」/「警告」色——
+      **正是 v1.8.157 引入 `fmtMetric` 时要消除的「空安全运算符静默退化」反模式**。
+      上一轮治理了「数值显示」，**遗漏了「颜色选择」这条同样参与判断的路径**。
+      已改回显式 `== null` 分支 + 中性色；磁盘徽章「NTFS」改为「本机系统盘」
+- [x] **进程汇总冒充系统总占用率**（`process_screen.dart`）：各进程 CPU 之和
+      可远超 100%（本机 3 核上单进程归一后 7.3%，进程一多必然破百）。
+      已改标为「各进程 CPU 占用率之和」
+- [x] **采集失败被渲染成「本机没有进程」**：真实 Windows 有 200+ 进程，
+      「0 个」只可能是采集失败。已新增 `listOk`/`listMessage` 警示条；
+      空列表文案区分「采集失败」与「搜索无结果」
+- [x] **结束进程时未复核 PID 身份**：采集未成功时**明确拒绝执行**
+      （无法确认 PID 对应进程身份，为避免误杀无关进程）
+
+### 9.5 验证工具自身的两处缺陷（本轮两次实证）
+
+**验证脚本的输出必须先自证可信，再用来指导代码修改。**
+
+| # | 工具缺陷 | 后果 |
+| :-- | :-- | :-- |
+| 1 | 提取 Dart 白名单常量时**未剥离注释** | `// 内核与会话关键` 被并入条目，`explorer`/`System`/`MsMpEng` 被误报为「不在集合中」。**若照单修改代码「补白名单」，会把已正确的安全边界改坏** |
+| 2 | 静态扫描**未剥离注释** | 「说明 `ProcessKillMode` 不存在」的注释被判为违规 API |
+
+上一轮记录过同构问题（ping 正则只写英文 `Average` 而本机输出中文「平均 = 13ms」），
+那是**修复本身是坏的**；这次是**验证工具本身是坏的**。两者都只有实跑能暴露。
+
+### 9.6 安全性审查结论
+
+- [x] **本轮修复**：进程列表 PID 注入真实终止操作（§9.2）；系统核心白名单在真实数据下失效（§9.2）
+- [x] **复核未发现**：命令注入（全部 `Process.run` 参数数组 + `runInShell: false`，
+      静态扫描 `runInShell: true` 零命中；提权代理用 `CreateProcessW` + 参数白名单）、
+      提权代理 token 路径绑定校验（v1.8.157 已修，本轮复核在位）、路径遍历
+      （`sendFile` 全为硬编码绝对路径）、SQL 注入（无数据库）、DOM XSS
+      （`site/app.js` 的 `innerHTML` 取自静态常量表且有守卫，不构成 XSS）、
+      开发服务器绑定面（v1.8.155 已修）、敏感信息泄露（进程归属用户字段留空而非猜测）、
+      剪贴板（只写不读）
+- [x] **新增设计约束（已写入测试）**：白名单**必须精确匹配，不得前缀/子串匹配**。
+      `verify_whitelist.cjs` 已对 `lsass2` / `csrssX` / `explorer2` 做回归断言
+
+### 9.7 测试同步
+
+`test/services/process_service_test.dart`（11 个用例，**安全回归防护**，**未运行**——本机无工具链）：
+内核/会话关键进程 17 项全部受保护；安全软件进程 6 项受保护；扩展名与大小写不影响判定
+（防绕过）；前后空白不影响判定；普通应用 7 项**不**被误判（防白名单过宽导致无法结束任何程序）；
+空名与仅空白不抛异常；`lsass2`/`csrssX`/`explorer2` **不**触发保护；
+`kProcessListUnavailable` 为失败态且不携带任何可被结束的 PID。
+
+### 9.8 验证结果
+
+| 项目 | 结果 |
+| :-- | :-- |
+| 进程枚举 PowerShell 脚本**实跑** | ✅ `LOGICAL=3` / `P_COUNT=198` / `C_COUNT=193` |
+| 解析逻辑对真实输出逐行比对 | ✅ 204 进程、无 NaN、内存降序正确、最大 CPU 7.33% |
+| 白名单 38 条断言（源码提常量后等价执行） | ✅ 全部通过 |
+| `check_version_consistency.mjs` | ✅ 13 项 = v1.8.158 |
+| `check_large_files.mjs` | ⚠️ 11 个超限文件，**但该门禁 `process.exit(0)` 仅告警**，不阻断 CI（均为既有文件） |
+| 括号平衡（71 个 Dart 文件） | ✅ 0 处不平衡 |
+| 禁用 API 扫描（**已剥离注释**） | ✅ 4 项全零命中 |
+| 未使用局部变量扫描 | ✅ 0 处 |
+| 编码审计（99 文件） | ✅ 0 处问题 |
+| **`flutter analyze` / `flutter test`** | ❌ **未运行**（无工具链），**以 CI 为准** |
+
+### 9.9 无工具链时的替代验证手段（已产品化）
+
+均在 `build/` 下（git-ignored，不影响提交）：
+
+| 脚本 | 作用 |
+| :-- | :-- |
+| `dart_static_check.cjs` | 括号平衡 + 禁用 API + 未使用局部变量（**扫描前剥离注释**） |
+| `verify_whitelist.cjs` | 从 Dart 源码提取白名单常量后等价执行 38 条断言 |
+| `verify_parse.cjs` | 对真实 PowerShell 输出逐行比对解析逻辑 |
+| `encoding_audit.cjs` | U+FFFD 与非法 UTF-8 检测 |
+
+## 10. 上一轮（2026-10-07，v1.8.157）审查结论
+
+完整报告：**`docs/code_review/code-review-2026-10-07-round2.md`**（13 项问题：严重 2 / 重要 7 / 一般 4；**全部已修复**）。
+
+### 10.1 头号发现：主干存在编译期错误（严重）
+
+`lib/main.dart` 的 `Process.kill(pid, mode: ProcessKillMode.immediate)` —— `ProcessKillMode` 类型与 `Process.kill` 静态方法**在任何 Dart SDK 版本中都不存在**。已下载 `dart-lang/sdk` 的 `sdk/lib/io/process.dart` 核对 tag `2.19.0` / `3.0.0` / `3.4.0` / `3.8.0` / `main`，`ProcessKillMode` 出现次数**均为 0**；dart:io 实际提供 `static bool killPid(int pid, [ProcessSignal signal])`。
+
+该代码由 **v1.8.156 引入**（T-20「真实结束进程」修复），`flutter analyze` 与 CI 的 build 步骤**必然失败**。原代码还把返回类型误标为 `ProcessResult` 并与 `0` 比较。已改为 `Process.killPid(pid)` + `try/catch`（该调用在进程已消失/无权限时返回 `false`，**部分版本会抛 `ProcessException`**，原代码假定不抛）。
+
+> **印证**：「本机无工具链时未验证的 Dart 改动是最高风险项」——上一轮 8 个未验证文件里就有一个是硬编译错误。
+
+### 10.2 提权代理 token 认证失效（重要·安全）
+
+`windows/elevated_helper/elevated_helper.cpp` 原只校验 `strlen(argv[1]) >= 16`，而文件头注释声称的「路径含 token，仅当前用户可访问」**在代码中从未被校验**——该安全属性只存在于注释里。任意本地用户可构造 16 位字符串 + 自有目录中的请求文件，拉起本 exe（经 UAC 提权）让代理以管理员权限执行 `taskkill /F <任意 PID>` / `sc config <任意服务> start= Disabled`。参数白名单（`IsSafeServiceName` 等）限制参数形态，但**不限制「谁能调用」**。已补路径绑定校验（请求与响应路径必须同时包含 token，否则返回 5）。
+
+### 10.3 虚假成功提示的「第二形态」：伪装成进行中的进度动画（重要）
+
+v1.8.156 清理的 11 处均为**同步弹提示**，grep「成功」即可命中。本轮发现的 3 处文案都是「正在…」，藏在 `Future.delayed` 循环里，**必然漏检**：
+
+| # | 文件 | 伪装形态 | 实际行为 |
+| :-- | :--- | :--- | :-- |
+| 1 | `network_screen.dart` `_runPingTest` | 转圈 900ms 后报「网关 1ms · DNS 3ms · 主干网 Xms (优异)」 | `X = 8 + (DateTime.now().millisecond % 8)`，**从未发出任何网络包** |
+| 2 | `cleaner_screen.dart` `_startScan` | 10 步进度条 +「正在深度扫描 C 盘…」「扫描 >1GB 超大文件…」 | **未访问任何磁盘**，列表始终是种子数据 |
+| 3 | `ui/quick_optimize_dialog.dart` | 1.4s 进度条 +「1. 正在深度整理待机列表物理内存… 3. 正在微调 CPU 线程与服务调度优先级…」 | 仅 `Future.delayed` 后 `pop()`，第 2/3 项至今无任何实现 |
+
+**审查纪律更新**：审查任何 UI 动作须额外回答「**这个循环里调了什么系统 API**」。
+
+### 10.4 T-21 真实数据源：结构性改造（重要）
+
+- [x] **`SystemMetric` 字段改为可空**——本任务最关键的变更。旧模型所有字段为非空 `double`，结构上迫使调用方必须给出数字，**编造数据是类型选择的结果而非作者疏忽**。现 `null` = 未测得、数值 = 实测值；新增 `SystemMetric.unavailable`
+- [x] **真实指标采样**（新增 `lib/services/system_metrics{,_io,_web}.dart`）：CPU 负载 / 逐核占用 / 内存 / 磁盘 / 网络吞吐（PowerShell CIM + PerfFormattedData）。**PowerShell 侧对取不到的项不输出该键**（而非输出 0），Dart 侧据此判定「未测得」。**已实跑验证**：`CPU_LOAD=4 / RAM_TOTAL_GB=11.98 / DISK_TOTAL_GB=63.96 / CPU_CORE_LOADS=17,23,0`
+- [x] **删除 `_startMetricsSimulation`**：原用 `Random()` 伪造全部指标 —— `cpuCoreUsages = 20.0 + ((i*3.5)%45)` 是**循环数列**且恒画 16 格；`cpuTemp = 45 + cpu/100*25` **由 CPU 负载反推温度**；`ramTotalGB`/`vramTotalGB`/`diskTotalGB` 写死 `32.0`/`12.0`/`512.0`（**实跑本机为 11.98 GB / 63.96 GB**）；`healthScore = max(75, …)` **有下限 75，永不显示「需要维护」**；4 条历史折线预置随机点，图表一打开就显示从未发生过的历史
+- [x] **真实网络延迟**（新增 `lib/services/ping_service{,_io,_web}.dart`）：`ping.exe` + `Get-NetRoute` 取默认网关，**已实跑验证**（`GW=192.168.10.1`，`平均 = 13ms`）
+- [x] **无来源指标保持 `null`**：GPU 占用/温度、显存、CPU 温度**不再由 CPU 负载反推**；`HealthScoreDial` 新增 `isMeasured`，未测得时显示「--」与「未测得」徽章，**不落入「0 分 / 需要维护」语义分支**
+- [x] **内存整理不再覆盖真实采样值**：`_handleTrimMemory` 原在重建指标时写回 `32.0`/`12.0`/`512.0` 假常量，且 `healthScore: min(100, _metric.healthScore + 4)` **每次整理内存凭空加 4 分**。现一律沿用实测值
+- [x] **防退化格式化层**（新增 `fmtMetric`/`fmtMetricInt`/`fmtMetricIntOrNull`/`metricProgress`）：**签名上不提供「回退到 0 的数字」的入口** —— 否则 `metric.cpuPercent ?? 0 > 80` 会编译通过，把「未测得」悄悄变成 0% 参与判断
+- [ ] **仍未真实化**：进程列表、启动项明细、网络连接表、应用流量排行、大文件枚举
+
+### 10.5 我自己写的修复也是坏的（第二次实证）
+
+本轮新增 `PingService` 时，第一版正则只匹配英文 `Average = 13ms`，而**本机中文 Windows 实际输出 `平均 = 13ms`** —— 只写 `/Average/` 完全失配，导致**真实可达的主机被误判为不可达**。这比原缺陷更隐蔽：不崩溃，只把成功安静地报成失败。已改为 `(?:Average|平均)` 并用 Node 对中英双语样本各跑一次确认命中。
+
+> 与 v1.8.156 的 `$script:failed` 作用域错误同构：**只读代码绝对发现不了，必须实跑。**
+
+### 10.6 其他修复
+
+- `_startClean` 的 `setState` 前**缺 `mounted` 守卫**（循环内守卫只在 10 轮全走完时被绕过，恰是最可能已卸载的路径）
+- 网络页**初值伪造**：`_currentPing = 12` + 「网络连接正常 (平均延迟 12ms · 丢包率 0%)」——应用刚启动、一次探测都没跑，徽标已显示「12 ms 延迟」
+- 多处副文本/徽标写死无来源数据：「峰值 92.4 MB/s · Wi-Fi 6」「峰值 14.8 MB/s · 已发 6.2 GB」「SSD 98%」「RTX 4070Ti」——既无峰值统计也无硬件探测
+- `IsSafeImageName` 比较方向倒序（`(c <= 'z' && c >= 'a')`），逻辑等价但易被后续维护误读为「上界在前」而改错
+
+### 10.7 安全性审查复核
+
+- [x] **已修**：提权代理 token 认证失效（见 §10.2）
+- [x] **已复核未发现**：命令注入（全部 `Process.run` 参数数组 + `runInShell: false`；提权代理用 `CreateProcessW` 且参数经白名单校验）、路径遍历（`sendFile` 全为硬编码绝对路径）、SQL 注入（无数据库）、敏感信息泄露（自启巡检刻意只输出聚合计数）、剪贴板（只写不读）、开发服务器绑定面（v1.8.155 已修，本轮复核确认）
+- [x] **复核为安全**：`site/app.js:49` 的 `innerHTML` 拼接——`n` 取自 `data-icon` 属性，`ICONS` 为静态常量表且有 `if (!p) return` 守卫，**不构成 XSS**（与上轮已修的 `prototype/js/app.js` toast/InfoBar 不同）。此处不改动，仅记录结论
+
+### 10.8 测试同步
+
+`test/widgets/dashboard_cards_test.dart` 新增 **5 个用例**：`SystemMetric.unavailable` 全字段为 null；分母为 0 时不产生 NaN/Infinity；`fmtMetric` 对 null 返回 `--` 而非 `0`；`metricProgress` 对 null 返回 0 且超量程 clamp 到 1；**`HealthScoreDial` 未测得时不谎报为「0 分 / 需要维护」**（针对本轮缺陷的回归防护）。**未运行**——本机无 Flutter 工具链。
+
+## 11. 上一轮（2026-10-07，v1.8.156）审查结论
+
+完整报告：**`docs/code_review/code-review-2026-10-07.md`**（14 项问题：严重 3 / 重要 7 / 一般 4；**全部已修复**）。
+
+### 11.1 本轮核心：虚假成功提示是系统性反模式（11 处 / 6 文件）
+
+> UI 文案断言「已成功完成 X」，但代码路径中**不存在任何实现 X 的真实系统调用**。
+
+| # | 文件 | 虚假文案 | 实际行为 |
+| :-- | :--- | :--- | :--- |
+| 1-2 | `process_screen.dart` | 「检测到 1 个占用句柄: PID 9110」/「已成功解除文件锁定句柄！」 | 硬编码文本 + 关闭对话框 |
+| 3 | `process_screen.dart` + `main.dart` | 「已终止进程 X」 | 仅从内存列表移除，**从不调用终止 API** |
+| 4-5 | `network_screen.dart` | 「已成功刷新 DNS 缓存」/「已重置 Winsock」 | 未执行任何命令 |
+| 6 | `optimizer_screen.dart` | 「JSON 已复制到剪贴板！」 | 从未调用 `Clipboard` |
+| 7 | `optimizer_screen.dart` | 「已一键应用全部推荐系统优化策略！」 | 仅置 `isApplied=true` |
+| 8 | `optimizer_screen.dart` | 「已优先分配 CPU 睿频…挂起非核心更新」 | 三项均未实现 |
+| 9-10 | `cleaner_screen.dart` | 「正在创建安全还原快照」/「清理完成！已成功释放空间。」 | 从未调用还原点 API / 仅列表标记 |
+| 11 | `about_screen.dart` | 「已是最新稳定版本」 | 从未访问更新源 |
+
+**全部已修复**：改为只陈述真实发生的动作；未接入的能力显式说明未接入。
+
+### 11.2 T-19 平台调用层失败可见性治理（已完成）
+
+- [x] **新增三态契约** `lib/services/platform_call_result.dart`：`PlatformCallStatus{ok, fallback, failed}`；`fallback` 必须列出 `degradedFields`（断言约束，无法指出退化项就应改用 `failed`）；`requireValue` 在 `failed` 时抛 `StateError`，防止占位数据被误当实测值
+- [x] **硬件采集改造**（`hardware_service_io/web.dart` + `about_screen.dart`）：`collect()` 返回三态；Web 桩改为如实返回 `failed` 而非 `fallback`；「关于」页新增采集状态警示条（failed 红色 / fallback 琥珀色 + 具体字段名 + 「重新采集」按钮）
+- [x] **PowerShell 侧退化上报**：`G()` 带查询名并记录失败查询，额外输出 `ERR` 段
+- [x] **双来源退化判定**：脚本侧 `ERR`（查询抛异常）∪ Dart 侧空值检查（查询成功但无值）。**实跑印证**：本机 VM 无 `Win32_BaseBoard` CIM 类，`MB=` 空且 `ERR=` 空——若只有脚本侧机制，这类退化**永远无法被发现**
+- [x] **单测**：新增 `test/services/platform_call_result_test.dart`（12 用例，**未运行**——本机无 Flutter 工具链）
+
+### 11.3 本轮新发现并修复的元缺陷：`ERR` 上报在 `-Command` 下静默失效
+
+为 T-19 增加失败上报时，**第一版修复是坏的**，被实跑抓出：
+
+```powershell
+# 错误（已废弃）：$script:failed 写入的是另一个作用域
+$failed = ''
+function G($name, $q){ ... catch { $script:failed = $script:failed + $name + ','; return '' } }
+```
+
+**实跑对比**：修复前 `ERR=`（`catch` 确实触发了，但调用方 `$failed` 恒空）→ 修复后 `ERR=MB`。
+改用引用类型 `[System.Collections.ArrayList]`（靠对象自身改内容，不受作用域影响）。
+**元教训**：这正是 T-19 要治理的同一类缺陷——失败/退化被静默吞掉。只读代码无法察觉，必须实跑。
+
+### 11.4 累计成果看板伪造数据（严重）
+
+- [x] `_cumulativeRamReclaimedGB` / `_cumulativeDiskCleanedGB` / `_bootTimeSavedSec` 初值 `3.6` / `8.4` / `4.2` **全部归零**——原值意味着**开机即宣称已回收 3.6 GB 内存、清理 8.4 GB 磁盘、节省 4.2 秒开机时间**
+- [x] `_quickOptimize()` 移除凭空 `+= 2.8 / += 6.5 / += 1.2` 与健康分写死 96
+- [x] `_handleClean` / `_handleDeleteLargeFiles` 不再累加未真实释放的体积
+- [x] 仪表盘「今日已累计优化」→「**本次会话**已累计优化」（原措辞暗示跨会话持久化，实际无落盘）
+
+### 11.5 安全性审查
+
+- [x] **DOM XSS sink**（重要）：`prototype/js/app.js` 的 `toast()` / `showInfoBar()` 用字符串拼接写 `innerHTML`。当前 16 处调用点均传静态文案或 mock 数据，**暂不可利用**，属潜伏漏洞（原型后续若拼入真实进程名/路径即成 XSS）。已改为 `textContent` + DOM 构造。**已用隔离 VM + DOM 桩实测**：恶意输入按纯文本处理、非法 severity 回退 `info`、空 msg 时省略节点
+- [x] **已核查未发现**：命令注入（全部 `Process.run` 参数数组 + `runInShell: false`，无字符串拼接）、路径遍历（`sendFile` 全为硬编码绝对路径，不接受用户输入）、SQL 注入（无数据库）、敏感信息泄露（巡检服务刻意只输出聚合计数）、剪贴板（只写不读）
+- [x] 开发服务器绑定面暴露（严重）——v1.8.155 已修，本轮复核确认 `HOST` 默认回环 + CORS 已收敛 + `limit: '64kb'` + 统一错误处理中间件
+
+### 11.6 上一轮（2026-10-05，v1.8.155）审查结论
+
+完整报告：**`docs/code_review/code-review-2026-10-05.md`**（15 项问题：严重 2 / 重要 7 / 一般 6；14 项已修复）。
+
+- [x] **安全：开发服务器绑定面暴露**（严重）——`server/index.js` 的 `HOST` 由硬编码 `0.0.0.0` 改为 `process.env.HOST || '127.0.0.1'`；`cors()` 收敛为仅回环来源；**实跑验证**：`VIA_LAN_IP=TIMEOUT`、`CORS(evil origin)=null`
+- [x] **硬件采集静默失效**（严重）——PowerShell 无反斜杠转义，`\"` 使主板/OS 采集语句解析失败并被 `G()` 吞成空串。已修复 + 实跑验证
+- [x] **硬件采集解析丢字段**（重要 ×2）——顶层/嵌套分隔符冲突致磁盘子字段静默丢失；`Select-Object -First 1 Name` 连表头输出。已修复 + 实跑验证
+- [x] **内存整理把权限失败误报为成功**（重要）——见 §3T-16 条目
+- [x] **`build()` 期间修改 State**（重要）——`_selectedIndex` 修正移入 `didUpdateWidget`，`build()` 内仅 `clamp` 兜底 + `addPostFrameCallback` 延迟回写
+- [x] **`firstWhere` 无 `orElse` 崩溃**（重要）——3 处改为 `where(...).isEmpty` 守卫
+- [x] **嵌套 `setState`**（重要）——5 处拆为顺序调用
+- [x] **「一键复制报告」从未写剪贴板**（重要）——虚假成功提示，已接入 `Clipboard.setData`；并删除报告中硬编码的虚假 OS 信息
+- [x] **`setState() called after dispose()`**（一般）——`_addLog` 与空闲触发链路补 `mounted` 守卫
+- [x] **内存整理可重入**（一般）——新增 `_trimInFlight` 守卫
+- [x] **T-18 仪表盘核心格子溢出**（一般）——列数自适应 + `FittedBox`兜底
+- [x] **M-6 Unlocker /「强制结束进程」虚假成功**（严重，上一轮评为「一般」属低估）——**已于 v1.8.156 修复**。实测发现同类缺陷遍布 6 文件 11 处，远超单点问题；「强制结束进程」现真实调用 `Process.kill`，Unlocker 如实说明能力未接入
+
+> **审查方法论警告**：`code-reviewer` skill 的自动脚本仅扫描 19 个 JS 文件，**完全未覆盖 `lib/` 的 49 个 Dart 文件**，而本轮全部真实缺陷都在 Dart 侧；其输出的 3 条"严重问题"经复核**全为误报**。Dart 代码不可依赖自动脚本，须人工审查。
+
