@@ -7,17 +7,17 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?logo=windows" alt="Platform: Windows 10/11 x64">
   <img src="https://img.shields.io/badge/Language-Rust-orange?logo=rust" alt="Rust">
-  <img src="https://img.shields.io/badge/UI-Iced%200.14-63A9D4?logo=rust" alt="UI: Iced 0.14 (pure Rust)">
-  <img src="https://img.shields.io/badge/Version-v1.8.200--dev-F59E0B" alt="Version: v1.8.200-dev">
+  <img src="https://img.shields.io/badge/UI-Iced%200.13-63A9D4?logo=rust" alt="UI: Iced 0.13 (pure Rust)">
+  <img src="https://img.shields.io/badge/Version-v1.8.201--dev-F59E0B" alt="Version: v1.8.201-dev">
   <img src="https://img.shields.io/badge/License-GPL--2.0-blue" alt="License: GPL-2.0-only">
   <img src="https://img.shields.io/badge/Status-WIP%20%E9%87%8D%E6%9E%84%E4%B8%AD-EF4444" alt="Status: WIP rewrite in progress">
 </p>
 
-> 🔧 **纯 Rust 重构进行中**：桌面 UI 已锁定 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（windows-rs 原生 API）。
+> 🔧 **纯 Rust 重构进行中**：桌面 UI 已锁定 **纯 Rust（Iced 0.13，`crates/sm-ui`）**，后端为 `crates/` 工作区（windows-rs 原生 API）。
 > **原 React/TS/Node 前端已彻底移除**，并由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防止回流（架构硬约束见 `docs/openspec/AGENTS.md §0`）。
 > `src-tauri/`（Tauri 2 宿主）暂留作过渡参考、已退出应用交付路径；`site/` 仅为纯 HTML 项目介绍页。
 > 任务拆分与里程碑见 **[docs/tasks.md §0](docs/tasks.md)**，路线图见 [docs/ROADMAP.md](docs/ROADMAP.md)。
-> 当前版本号 v1.8.200 为**开发中版本**（CI 全绿且 P2 屏落地后才切 v2.0.0 并发布），下方功能清单已标注「已落地 / 规划中」。
+> 当前版本号 v1.8.201 为**开发中版本**（CI 全绿且 P2 屏落地后才切 v2.0.0 并发布），下方功能清单已标注「已落地 / 规划中」。
 
 ---
 
@@ -107,7 +107,7 @@
 
 ### 获取与运行（当前为开发版）
 
-> ⚠️ **当前 v1.8.200 处于纯 Rust 重构 WIP 阶段，尚未发布可用桌面安装包。**
+> ⚠️ **当前 v1.8.201 处于纯 Rust 重构 WIP 阶段，尚未发布可用桌面安装包。**
 > [GitHub Releases](https://github.com/sutchan/SysMaster-Pro/releases) 中的历史 tag（如 v1.8.11）属于**旧 Flutter 时代构建**，与当前 Rust 主线不兼容，请勿用于当前源码。待 P2 屏落地、CI 全绿后将切 **v2.0.0** 并由 `release.yml` 发布正式产物（版本政策见 [docs/tasks.md §0.3](docs/tasks.md)）。
 
 **从源码体验 Iced 桌面 UI**（推荐路径；需 Rust stable-msvc 工具链，无需 Node / WebView2）：
@@ -115,7 +115,7 @@
 ```bash
 git clone https://github.com/sutchan/SysMaster-Pro.git
 cd SysMaster-Pro
-cargo run -p sm-ui        # 启动纯 Rust 原生窗口（Iced 0.14）
+cargo run -p sm-ui        # 启动纯 Rust 原生窗口（Iced 0.13）
 ```
 
 **过渡宿主 `src-tauri`**（Tauri 2，已退出应用交付路径，仅供参考/能力移植）：
@@ -146,7 +146,7 @@ cargo tauri build         # 内嵌 site/ 静态介绍页；需 WebView2 Runtime�
 | 领域 | 技术选型 |
 |------|----------|
 | 系统语言 | **Rust**（edition 2021，`windows-rs` 原生 API，`crates/` Cargo workspace） |
-| 桌面 UI（主线） | **Iced 0.14**（纯 Rust、Elm 架构，`crates/sm-ui`） |
+| 桌面 UI（主线） | **Iced 0.13**（纯 Rust、Elm 架构，`crates/sm-ui`） |
 | 过渡宿主 | Tauri 2（`src-tauri`：暂留参考、已退出交付路径；托盘/单实例等能力待 P3 移植进 `sm-ui` 后弃用） |
 | 后端分层 | `sm-core` 数据契约 / `sm-sys` 原生采集 / `sm-app` 编排门面 / `sm-elevate` 最小权限提权 |
 | Web 前端 | **已移除 React/TS/Node**；由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫拦截回流（架构硬约束） |
@@ -170,7 +170,7 @@ SysMaster-Pro/
 │   ├── sm-sys/       # windows-rs 原生采集：指标(CPU/内存/磁盘/网络/ping)、进程、启动项、清理、大文件、连接
 │   ├── sm-app/       # 业务编排与采集门面（collection / ipc 聚合）
 │   ├── sm-elevate/   # 最小权限提权代理：一次性 token、白名单、参数校验
-│   └── sm-ui/        # 桌面 UI 主线：Iced 0.14 原生窗口（6 屏已落盘，P2 四屏规划中）
+│   └── sm-ui/        # 桌面 UI 主线：Iced 0.13 原生窗口（6 屏已落盘，P2 四屏规划中）
 ├── src-tauri/        # Tauri 2 过渡宿主（已退出交付路径；内嵌 site/ 介绍页，独立 Cargo workspace）
 ├── site/             # 纯 HTML/CSS/JS 项目介绍落地页（EdgeOne Pages 部署，非应用前端）
 ├── scripts/          # CI 门禁脚本（版本一致性、大文件检查等；Node 仅服务于门禁）
@@ -257,7 +257,7 @@ A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删�
 
 ---
 
-**版本**: v1.8.200-dev（开发中 WIP；正式发布待切 v2.0.0）
+**版本**: v1.8.201-dev（开发中 WIP；正式发布待切 v2.0.0）
 **状态**: 纯 Rust 重构中（Iced 主线，尚未发布安装包）
 **许可证**: GPL-2.0-only（见 [LICENSE](LICENSE)）
 **界面语言**: 中文简体（文案内置于 `crates/sm-ui` 源码，暂无多语言切换）

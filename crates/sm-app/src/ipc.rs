@@ -1,4 +1,4 @@
-//! crates/sm-app/src/ipc.rs v1.8.168
+//! crates/sm-app/src/ipc.rs v1.8.201
 //!
 //! M-04 · IPC 契约 Rust 侧：`PlatformCall<T>` 三态 + 命令/事件名清单。
 //!
@@ -65,6 +65,20 @@ impl<T> PlatformCall<T> {
             status: PlatformCallStatus::Failed,
             value: None,
             message,
+            degraded_fields: Vec::new(),
+        }
+    }
+
+    /// neutral 构造：尚未执行的占位态（无数据、无原因）。
+    ///
+    /// 用于 UI 屏位初始态：不触发真实动作，渲染为「尚未执行」。契约上 `value` 为
+    /// `None`、状态记为 `Ok`（与 TS 侧 `ok` 兼容），但语义是「未执行」而非「成功读到数据」，
+    /// 以此区别于 [`PlatformCall::ok`]。
+    pub fn neutral() -> Self {
+        Self {
+            status: PlatformCallStatus::Ok,
+            value: None,
+            message: String::new(),
             degraded_fields: Vec::new(),
         }
     }

@@ -23,12 +23,7 @@ impl State {
     pub fn new() -> Self {
         Self {
             // 中性态：未执行，不触发真实清理。
-            call: PlatformCall {
-                status: PlatformCallStatus::Ok,
-                value: None,
-                message: String::new(),
-                degraded_fields: Vec::new(),
-            },
+            call: PlatformCall::neutral(),
         }
     }
 

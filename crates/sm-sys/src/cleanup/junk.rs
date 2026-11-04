@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/cleanup/junk.rs v1.8.197
+//! crates/sm-sys/src/cleanup/junk.rs v1.8.201
 //!
 //! 垃圾清理（回收站软删）原生实现：遍历白名单 Temp 目录，逐个软删至回收站（FOF_ALLOWUNDO 可还原）。
 
@@ -25,8 +25,15 @@ pub fn clean_junk_native() -> Result<CleanResult, String> {
         if !dir.exists() {
             continue;
         }
-        let (count, _bytes) = walk_bytes(dir);
-        if count == 0 {
+        // ⚠️ v1.8.201 性能修复（S-5）：旧实现先 `walk_bytes(dir)` 整树遍历一遍只为判断
+        // 是否非空，随后 `entry_size` 又对子目录递归 `walk_bytes` 一遍 ⇒ 整树至少遍历两次。
+        // 现改用轻量「目录是否含条目」判定，避免这次冗余全树遍历（实际移动体积仍由
+        // `entry_size` 精确累计，不影响如实计数）。
+        let is_empty = match std::fs::read_dir(dir) {
+            Ok(mut it) => it.next().is_none(),
+            Err(_) => continue,
+        };
+        if is_empty {
             continue;
         }
         // 回收站软删：逐个移动目录内条目（FOF_ALLOWUNDO 可还原），

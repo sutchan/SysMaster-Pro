@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/startup/mod.rs v1.8.194
+//! crates/sm-sys/src/startup/mod.rs v1.8.201
 //!
 //! M-08 · 开机自启项四源枚举（对齐 `lib/services/startup_service_script.dart` 口径）：
 //! 注册表 Run/RunOnce（HKCU/HKLM + Wow6432Node）、启动文件夹 `.lnk`、`系统服务`。
@@ -138,11 +138,16 @@ fn toggle_native(id: &str, enabled: bool) -> Result<String, String> {
             return Err(format!("非法服务名：{name}"));
         }
         service::toggle_service_item(name, enabled)
-    } else if let Some(name) = id.strip_prefix("lnk:") {
-        if name.contains("..") || name.contains('\\') || name.contains('/') || name.contains(':') {
-            return Err(format!("非法启动项名：{name}"));
+    } else if let Some(rest) = id.strip_prefix("lnk:") {
+        // id 形态 `lnk:{scope}:{name}`（scope ∈ {user, all}）；先校验、再按 `:` 拆出 scope。
+        if rest.contains("..") || rest.contains('\\') || rest.contains('/') {
+            return Err(format!("非法启动项名：{rest}"));
         }
-        folder::toggle_folder_item(name, enabled)
+        let (scope, name) = match rest.split_once(':') {
+            Some((scope, name)) if !scope.is_empty() && !name.is_empty() => (scope, name),
+            _ => return Err(format!("非法启动项 id（缺少来源作用域）：{id}")),
+        };
+        folder::toggle_folder_item(scope, name, enabled)
     } else if let Some(path) = id.strip_prefix("task:") {
         // 计划任务路径合法含 `\`（文件夹层级），仅拒绝遍历片段。
         if path.contains("..") {

@@ -1,4 +1,4 @@
-//! crates/sm-elevate/src/validate.rs v1.8.187
+//! crates/sm-elevate/src/validate.rs v1.8.201
 //!
 //! 严格校验提权参数：拒绝任意命令、越界路径、非法服务名（消除注入面，对齐 SEC-001~010）。
 //! 从原 `lib.rs` 拆分（v1.8.179，单一职责：参数校验）。
@@ -21,6 +21,12 @@ pub fn validate_args(op: WhitelistedOp, args: &[String]) -> Result<(), String> {
         WhitelistedOp::DisableStartupItem => {
             if args.len() != 1 {
                 return Err("DisableStartupItem 需要 1 个自启项 id".into());
+            }
+            // 防御纵深：提权边界处也校验 id（与 sm-sys::startup::toggle_native 对齐）。
+            // 拒绝路径遍历片段与目录分隔符；允许来源作用域分隔符 `:`（id 形如 `lnk:user:Name`）。
+            let id = &args[0];
+            if id.contains("..") || id.contains('\\') || id.contains('/') {
+                return Err(format!("非法自启项 id（含路径穿越片段）：{id}"));
             }
             Ok(())
         }

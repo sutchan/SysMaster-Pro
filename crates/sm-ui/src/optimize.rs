@@ -29,8 +29,8 @@ impl State {
     pub fn new() -> Self {
         Self {
             metric: collection::collect_metrics(),
-            clean: neutral(),
-            trim: neutral(),
+            clean: PlatformCall::neutral(),
+            trim: PlatformCall::neutral(),
         }
     }
 
@@ -59,16 +59,6 @@ impl State {
         body = body.push(trim_block(&self.trim));
 
         container(body).width(Length::Fill).into()
-    }
-}
-
-/// 中性态：未执行，不触发真实动作。
-fn neutral<T>() -> PlatformCall<T> {
-    PlatformCall {
-        status: PlatformCallStatus::Ok,
-        value: None,
-        message: String::new(),
-        degraded_fields: Vec::new(),
     }
 }
 

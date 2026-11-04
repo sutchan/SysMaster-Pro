@@ -21,12 +21,7 @@ pub struct State {
 impl State {
     pub fn new() -> Self {
         Self {
-            call: PlatformCall {
-                status: PlatformCallStatus::Ok,
-                value: None,
-                message: String::new(),
-                degraded_fields: Vec::new(),
-            },
+            call: PlatformCall::neutral(),
         }
     }
 

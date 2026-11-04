@@ -4,6 +4,23 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.201] - 2026-11-03
+
+### fix
+- 修复全局启动文件夹自启项开关假成功：id 未区分 user/all 来源，导致 all-users 项禁用无效；`folder.rs` 与 `startup/mod.rs` 改用 `lnk:{scope}:{name}` 来源作用域。
+- 修复 `ping` 解析在空/短缓冲区调用 `windows()` 潜在 panic（增加长度守卫）。
+- 修复维护执行器探针 panic 导致重入守卫永久锁死（改用 Drop 作用域守卫复位 `running`）。
+- 修复内存整理在进程枚举失败时伪装成「成功/0 进程」（fail-open → fail-closed，如实返回 Err）。
+- 修复提权代理 `DisableStartupItem` 缺少 id 路径穿越校验（与 `toggle_native` 安全铁律对齐）。
+
+### perf
+- 指标采集并行化 CPU 与网络双采样（启动阻塞由约 1.5s 降至约 1s）。
+- 垃圾清理移除冗余整树预遍历，避免目录双重遍历。
+
+### refactor
+- 新增 `PlatformCall::neutral()`，统一 UI 中性态（未执行）语义，消除 `ok + value:None` 契约不一致。
+- 注释对齐纯 Rust 宿主（去除遗留 Tauri 措辞）；`sm-ui/Cargo.toml` 的 iced 版本对齐 Cargo.lock（0.13）。
+
 ## [1.8.200] - 2026-11-03
 
 ### docs

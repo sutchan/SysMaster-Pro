@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/metrics.rs v1.8.182
+//! crates/sm-sys/src/metrics.rs v1.8.201
 //!
 //! M-06 · 实时系统指标采集编排（CPU / 内存 / 磁盘 / 网络吞吐 + ping 延迟）。
 //!
@@ -40,8 +40,22 @@ pub fn collect_metrics() -> Result<SystemMetric, String> {
 
 #[cfg(feature = "native")]
 fn metrics_native() -> Result<SystemMetric, String> {
+    // —— 并行采样：CPU（含 500ms 双采样）与网络（含 1s 双采样）各自 sleep，
+    //    顺序执行会叠加约 1.5s 阻塞；并行后总耗时取两者较大值（≈1s）。
+    //    两者无共享状态，故用 `thread::scope` 并发，API 与返回结构保持不变。
+    let (cpu_res, net_res) = std::thread::scope(|s| {
+        let cpu_h = s.spawn(|| cpu::sample_cpu());
+        let net_h = s.spawn(|| network::sample_network());
+        (
+            cpu_h
+                .join()
+                .unwrap_or_else(|_| Err("CPU 采样线程恐慌".to_string())),
+            net_h.join().unwrap_or((None, None)),
+        )
+    });
+
     // —— CPU 总体：GetSystemTimes 双采样 ——
-    let (cpu_percent, core_usages) = cpu::sample_cpu()?;
+    let (cpu_percent, core_usages) = cpu_res?;
 
     // —— 内存：GlobalMemoryStatusEx ——
     let (ram_used, ram_total) = memory::sample_memory();
@@ -50,7 +64,7 @@ fn metrics_native() -> Result<SystemMetric, String> {
     let (disk_used, disk_total) = disk::sample_disk("C:\\");
 
     // —— 网络吞吐：GetIfTable 双采样求速率 ——
-    let (down, up) = network::sample_network();
+    let (down, up) = net_res;
 
     Ok(SystemMetric {
         cpu_percent,

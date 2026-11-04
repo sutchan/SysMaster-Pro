@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/startup/folder.rs v1.8.185
+//! crates/sm-sys/src/startup/folder.rs v1.8.201
 //!
 //! 自启项 · 启动文件夹源（从 `startup.rs` 拆分，200 行门禁）：
 //! 枚举用户/全局启动文件夹的 `.lnk`；`lnk:` 开关在启动文件夹与同级
@@ -7,30 +7,42 @@
 use sm_core::models::StartupItem;
 
 /// 枚举用户 + 全局启动文件夹中的 `.lnk` 自启项。
+///
+/// ⚠️ id 必须带来源作用域（`lnk:user:` / `lnk:all:`），否则 `toggle_folder_item`
+/// 无法区分来源、会对全局项误操作用户目录（fail-open 假成功）。见 v1.8.201 修复。
 pub(super) fn startup_folder_items() -> Vec<StartupItem> {
     let mut out = Vec::new();
-    let folders = vec![user_startup_dir(), allusers_startup_dir()];
-    for dir in folders.into_iter().flatten() {
-        if let Ok(entries) = std::fs::read_dir(&dir) {
-            for e in entries.flatten() {
-                let p = e.path();
-                if p.extension().and_then(|s| s.to_str()) == Some("lnk") {
-                    let name = p
-                        .file_stem()
-                        .and_then(|s| s.to_str())
-                        .unwrap_or("")
-                        .to_string();
-                    out.push(StartupItem {
-                        id: format!("lnk:{name}"),
-                        name,
-                        publisher: String::new(),
-                        path: p.to_string_lossy().to_string(),
-                        item_type: "folder".into(),
-                        impact: "低".into(),
-                        boot_delay_seconds: 0.0,
-                        is_enabled: true,
-                    });
-                }
+    if let Some(dir) = user_startup_dir() {
+        out.extend(folder_items_in(&dir, "user"));
+    }
+    if let Some(dir) = allusers_startup_dir() {
+        out.extend(folder_items_in(&dir, "all"));
+    }
+    out
+}
+
+/// 枚举单个启动文件夹内的 `.lnk` 自启项，`scope` 写入 id 以区分来源。
+fn folder_items_in(dir: &str, scope: &str) -> Vec<StartupItem> {
+    let mut out = Vec::new();
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        for e in entries.flatten() {
+            let p = e.path();
+            if p.extension().and_then(|s| s.to_str()) == Some("lnk") {
+                let name = p
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("")
+                    .to_string();
+                out.push(StartupItem {
+                    id: format!("lnk:{scope}:{name}"),
+                    name,
+                    publisher: String::new(),
+                    path: p.to_string_lossy().to_string(),
+                    item_type: "folder".into(),
+                    impact: "低".into(),
+                    boot_delay_seconds: 0.0,
+                    is_enabled: true,
+                });
             }
         }
     }
@@ -38,8 +50,14 @@ pub(super) fn startup_folder_items() -> Vec<StartupItem> {
 }
 
 /// `lnk:` 开关：禁用=移入同级 `Disabled` 子目录；启用=移回启动文件夹。
-pub(super) fn toggle_folder_item(name: &str, enabled: bool) -> Result<String, String> {
-    let dir = user_startup_dir().ok_or("找不到用户启动文件夹")?;
+///
+/// `scope` 决定操作哪一个启动文件夹（`user`=当前用户，`all`=全局），
+/// 与 [`startup_folder_items`] 写入 id 的来源作用域一致。
+pub(super) fn toggle_folder_item(scope: &str, name: &str, enabled: bool) -> Result<String, String> {
+    let dir = match scope {
+        "all" => allusers_startup_dir().ok_or("找不到全局启动文件夹")?,
+        _ => user_startup_dir().ok_or("找不到用户启动文件夹")?,
+    };
     let active = format!("{dir}\\{name}.lnk");
     let disabled_dir = format!("{dir}\\Disabled");
     let disabled = format!("{disabled_dir}\\{name}.lnk");

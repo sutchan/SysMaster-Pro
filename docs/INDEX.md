@@ -1,11 +1,11 @@
 # SysMaster-Pro 文档导航
 
-**文档版本**: 1.8.200
+**文档版本**: 1.8.201
 **更新日期**: 2026-10-23
 **作者**: Sut
-**对应应用版本**: 1.8.200
+**对应应用版本**: 1.8.201
 
-> **🟢 Rust 重构（2026-10-18 启动）已完成并切换（M-24，当前 v1.8.200）**：项目已从 Flutter/Dart 全面迁移至 **Rust（`crates/`）+ Tauri 2 宿主（`src-tauri/`）**；前端现为纯静态 `site/`（HTML/JS，经 `tauri-build` 内嵌进 exe，**无 Node/React 构建步骤**）。重构任务拆分（M-01~M-24）与历史审查见 **[tasks-done.md](tasks-done.md)**；活跃未完成任务清单见 **[tasks.md](tasks.md)**；路线图 R-13 见 [ROADMAP.md](ROADMAP.md)。Dart/Flutter 栈与 npm 工程（package.json / `src` React 前端 / node_modules）已整体移除。
+> **🟢 Rust 重构（2026-10-18 启动）已完成并切换（M-24，当前 v1.8.201）**：项目已从 Flutter/Dart 全面迁移至 **Rust（`crates/`）+ Tauri 2 宿主（`src-tauri/`）**；前端现为纯静态 `site/`（HTML/JS，经 `tauri-build` 内嵌进 exe，**无 Node/React 构建步骤**）。重构任务拆分（M-01~M-24）与历史审查见 **[tasks-done.md](tasks-done.md)**；活跃未完成任务清单见 **[tasks.md](tasks.md)**；路线图 R-13 见 [ROADMAP.md](ROADMAP.md)。Dart/Flutter 栈与 npm 工程（package.json / `src` React 前端 / node_modules）已整体移除。
 
 > 2026-10-01 目录结构重构：docs/ 子目录索引文档统一改名为 `README.md`（原 `spec.md`，避免与 `openspec/specs/*/spec.md` 同名歧义），规范类文档集中到 `docs/standards/`，docs 根目录只保留 `INDEX.md` / `ROADMAP.md` / `docs-changelog.md` 三个索引级文件。
 
@@ -41,7 +41,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 |------|------|
 | [项目定义和规范](architecture/project.md) | 项目定义和规范 |
 | [技术栈](architecture/tech-stack.md) | 技术栈与依赖说明（Rust + Tauri 2；前端静态 site/） |
-| [应用变更日志](../CHANGELOG.md) | 应用版本变更记录（v1.8.200） |
+| [应用变更日志](../CHANGELOG.md) | 应用版本变更记录（v1.8.201） |
 | [文档格式规范](standards/doc-format.md) | 文档编写格式规范 |
 
 ### 2.2 系统架构

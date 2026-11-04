@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/metrics/ping.rs v1.8.193
+//! crates/sm-sys/src/metrics/ping.rs v1.8.201
 //!
 //! 网络延迟测速（经系统 ping.exe，非 PowerShell，无注入面）。从 `metrics.rs` 拆分（v1.8.182）。
 //! 非 `native` 门控：原生/非原生均可用。
@@ -92,8 +92,12 @@ fn parse_ping_ms_bytes(raw: &[u8]) -> Option<i64> {
 }
 
 /// 在字节串中找子串首位置（无重叠语义需求，线性扫描足矣）。
+///
+/// ⚠️ v1.8.201 修复：当 `haystack` 短于 `needle`（如 ping 成功但 stdout 异常为空）时，
+/// 直接调 `windows(needle.len())` 会 panic（`slice len is less than window len`）。
+/// 现前置长度守卫，短于 needle 直接返回 `None`，消除潜在崩溃。
 fn find_subslice(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    if needle.is_empty() {
+    if needle.is_empty() || haystack.len() < needle.len() {
         return None;
     }
     haystack.windows(needle.len()).position(|w| w == needle)
@@ -116,7 +120,6 @@ fn parse_after_marker(raw: &[u8], pos: usize) -> Option<i64> {
     Some(if v < 1.0 { 0 } else { v as i64 })
 }
 
-// 单元测试外移见 `ping/tests.rs`（200 行门禁：GBK 修复后本文件达 208 行，
-// 按 maintenance/mod.rs → maintenance/tests.rs 既有模式拆分为子模块）。
+// 单元测试外移见 `ping/tests.rs`（200 行门禁拆分模式，同 maintenance/mod.rs → maintenance/tests.rs）。
 #[cfg(test)]
 mod tests;
