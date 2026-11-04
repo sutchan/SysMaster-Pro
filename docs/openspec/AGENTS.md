@@ -1,6 +1,6 @@
 # OpenSpec 协作指南（AGENTS）
 
-> **🟢 纯 Rust 重构（进行中）**：项目正全面转用 **纯 Rust**——后端 `crates/`（sm-core / sm-sys / sm-app / sm-elevate），桌面应用 UI 用 **Iced**（`crates/sm-ui`，[iced](https://iced.rs) 0.13）重建 15 屏，**彻底移除 React/TS/Node 前端**；`site/` 仅为独立纯 HTML 项目介绍页（经 Tauri `frontendDist=../site` 内嵌）。本文描述 v1.8.x 主线，v2.0 切换后按 Rust 工序收口。
+> **🟢 纯 Rust 主线（已切换，当前 v1.8.202）**：后端 `crates/`（sm-core / sm-sys / sm-app / sm-elevate），桌面应用 UI 为 **Iced**（`crates/sm-ui`，[iced](https://iced.rs) 0.13），**React/TS/Node 前端已彻底移除**；`site/` 仅为独立纯 HTML 项目介绍页（经 Tauri `frontendDist=../site` 内嵌）。Flutter/Dart 时代表述已作废，现行工序以 `cargo` 门禁与根 `CONTRIBUTING.md` 为准。
 
 > openspec spec 是行为契约、跨技术栈不变；实现锚点从 Flutter 文件路径改为 `crates/` Rust 模块映射（[tasks.md §0.1](../tasks.md)），v2.0 时统一更新 spec 内的实现锚点。
 

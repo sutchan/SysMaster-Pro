@@ -1,174 +1,124 @@
-# 项目架构规范
-**文档版本**: 1.8.166
-**更新日期**: 2026-10-15
-**作者**: Sut
-**对应应用版本**: 1.8.166
+# 项目架构规范（纯 Rust 工作区）
 
-> **🟢 Rust 重构（R-13，2026-10-15 启动）**：本文描述 **v1.8.x Flutter 主线**的架构规范。Rust/Tauri 重写的目标分层为 `src/`（React UI + Zustand 状态）→ `crates/sm-core`（业务编排）→ `crates/sm-sys`（系统能力，windows-rs 原生调用）→ Windows API，依赖方向不变、边界判定原则沿用；目录与迁移映射见 **[../tasks.md §0](../tasks.md)**。v2.0 切换时按 M-24 重写本文。
+**文档版本**: 1.8.202
+**更新日期**: 2026-11-04
+**作者**: Sut
+**对应应用版本**: 1.8.202
+
+> **当前主线：纯 Rust（Iced 0.13 桌面 UI + `crates/` 后端工作区 + windows-rs 原生 API）**。本文取代 v1.8.x（Flutter/Dart）时代的旧架构规范。旧版中 `lib/`、`modules/`、`providers/`、`screens/`、`Provider` 分层等 Flutter 描述**已全部作废**，仅作历史留痕。
+>
+> 架构硬约束（不漂移）见 `docs/openspec/AGENTS.md §0`：`sm-core/tests/no_frontend_drift.rs` 在 CI 拦截 React/TS/Node 前端回流。
 
 ## 1. 项目概述
-SysMaster-Pro 是系统性能优化工具（**仅适用于 Windows 平台，Windows 10/11，64 位**），提供系统资源监控（CPU、内存、磁盘、网络）与系统清理 / 优化（临时文件与缓存清理、启动项管理、内存优化、系统优化等）功能，注重单元测试和代码质量。历史沿革：已完成 Python/Node.js → Dart/Flutter 的转换（v1.x 主线），**当前正进行 Dart/Flutter → Rust/Tauri 的转换（v2.0，R-13）**。
-## 2. 目录结构
-### 2.1 核心目录
+
+SysMaster-Pro 是一款**仅适用于 Windows 10/11（64 位）**的系统性能优化工具，聚焦**系统资源监控**（CPU / 内存 / 磁盘 / 网络 / 进程 / 启动项）与**系统清理 / 优化**（临时文件清理、启动项管理、内存释放、系统优化）。当前唯一实现为纯 Rust 工作区，无 Web 前端。
+
+- **系统语言**：Rust（edition 2021，`windows-rs` 原生 API）
+- **桌面 UI（主线）**：Iced 0.13（纯 Rust，Elm 架构，`crates/sm-ui`）
+- **过渡宿主**：Tauri 2（`src-tauri/`，独立 Cargo workspace，已退出应用交付路径，能力待 P3 移植进 `sm-ui` 后弃用）
+- **介绍页**：`site/` 纯 HTML/CSS/JS，经 Tauri `frontendDist=../site` 作为资源内嵌，**不是应用前端**
+- **版本唯一源**：根 `Cargo.toml` 的 `[workspace.package].version`（当前 1.8.202）
+
+## 2. 工作区与 crate 分层
+
+根 `Cargo.toml` 的 `[workspace]` 成员：`sm-core` / `sm-sys` / `sm-elevate` / `sm-app` / `sm-ui`（均为 `version.workspace = true`）。各 crate 职责：
+
+| crate | 层级 | 职责 | 依赖 |
+|-------|------|------|------|
+| `sm-core` | 核心层（底座） | 数据契约（`models`）、`AppState`、采样调度、维护编排（`IdleTrigger` / `MaintenanceExecutor` / `LogManager` / `LogArchive`）、网络解析（`net`）。**零 UI 依赖、零 windows-rs 依赖**，可无头单测 | serde / serde_json |
+| `sm-sys` | 系统交互层 | Windows 采集（指标 / 进程 / 连接 / 硬件 / 启动项 / 清理 / 大文件 / 维护探针）。优先 `windows-rs` 原生，无法原生化者保留 PowerShell 离散参数调用 | sm-core（+ `windows` 仅 `native` feature） |
+| `sm-elevate` | 提权代理层 | 最小权限提权：白名单 op + 参数校验 + 一次性 token 握手（CSPRNG，SEC-012） | serde / getrandom（+ `windows` 仅 `native`） |
+| `sm-app` | 业务编排层 | 应用用例组装、提权通道、`collection` IPC 门面，供宿主调用 | sm-core / sm-sys |
+| `sm-ui` | 桌面 UI 层 | Iced 原生窗口（Elm 架构）。已落 6 屏：仪表盘 / 启动项 / 内存 / C 盘清理 / 系统优化 / 设置；P2 四屏（进程 / 网络连接 / 日志 / 定时维护）规划中 | sm-core / sm-app / sm-sys(`native`) |
+
+> `sm-sys` 与 `sm-elevate` 的 `windows` 依赖由 `native` feature 门控：根 workspace 纯 crate 可在无 Windows SDK 环境用 `cargo clippy/fmt` 验证；仅宿主 / `sm-ui` 开启 `native` 做实采。
+
+## 3. 依赖方向（单向向下，禁止反向）
+
 ```
-├─ assets/       # 静态资源目录（字体等）
-├─ build/        # 构建输出目录
-├─ data/         # 本地数据文件（JSON）
-├─ docs/         # 项目规范与文档
-├─ lib/          # 主要源代码
-│  ├─ main.dart  # 应用入口
-│  ├─ l10n/      # 国际化资源
-│  ├─ models/    # 数据模型
-│  ├─ screens/   # 完整页面（原 modules 的 UI 已并入）
-│  ├─ services/  # 业务逻辑服务（file/memory/network/storage/system）
-│  ├─ theme/     # 主题与设计令牌
-│  ├─ utils/     # 工具类（命令执行、安全校验等）
-│  └─ widgets/   # 通用组件
-└─ web/          # Web 平台工程
+sm-ui  ──▶  sm-app  ──▶  sm-sys  ──▶  sm-core  （底座，零依赖）
+   │           │
+   └───────────┘（sm-ui 直接依赖 sm-core / sm-sys 以取模型与采集）
+sm-elevate  ──▶ 被 sm-app 调用（独立叶子，仅依赖 serde / getrandom）
 ```
 
-> ⚠️ **勘误（2026-10-05）**：上表已反映 2026-10-01 重构后的当前结构。**`lib/modules/` 与 `lib/providers/` 目录已移除**，原模块逻辑下沉至 `lib/screens/`（页面 UI）与 `lib/services/`（业务逻辑），`SettingsProvider` 等状态管理亦并入对应层。下文 §3.2 表格路径为重构前记录，仅供历史参考，当前精确路径以代码为准。
+**规则**：
 
-### 2.2 目录使用规则
-- **assets/**: 只存放静态资源（当前为字体文件）
-- **lib/models/**: 数据模型定义，与功能模块对应
-- **lib/services/**: 业务逻辑服务，处理复杂业务流程（按 file/memory/network/storage/system 子域划分）- **lib/screens/**: 完整页面实现，包含多个组件- **lib/widgets/**: 可复用的 UI 组件
-- **lib/utils/**: 工具函数和辅助类（如 command_executor、path 安全校验）- **lib/theme/**: 设计令牌（SysMasterTokens）与主题
-- **test/**: 测试代码与源码目录结构对应（当前为最小单元测试集）
-## 3. 模块设计
-### 3.1 模块划分原则
-- **单一职责原则**: 每个模块只负责一个功能域
-- **高内聚低耦合**: 模块内部紧密相关，模块之间依赖关系清晰- **可测试性**: 模块设计便于单元测试和集成测试- **可扩展性**: 模块设计支持功能扩展
+- 🔴 下层（`sm-core` / `sm-sys`）**不得**反向依赖上层（`sm-app` / `sm-ui`）；`sm-ui` 不被任何 crate 依赖。
+- 🔴 无循环依赖；依赖以直接路径引入，不做全局单例滥用。
+- 🟡 跨 crate 公开 API 经各 crate `lib.rs` 的 `pub use` 再导出，调用方从 crate 根引入。
+- 🟡 `sm-core` 保持「零 UI / 零 windows-rs」契约，便于无头单测与复用（见 `sm-core/src/lib.rs` 头注释）。
 
-### 3.2 核心模块
-| 模块名称 | 功能描述 | 文件路径 |
-|---------|---------|---------|
-| 内存清理模块 | 优化 Windows 系统内存使用，释放被占用的物理内存| lib/services/system/memory_cleanup_service.dart、lib/modules/memory_cleanup_impl.dart |
-| 进程管理模块 | 管理和监控系统进程| lib/services/system/process_manager_service.dart |
-| 系统优化模块 | 优化系统性能和启动项 | lib/modules/system_optimizer.dart |
-| 网络监控模块 | 监控网络连接和流量| lib/modules/network_monitor.dart |
-| 启动项管理模块| 管理系统启动项| lib/modules/startup_manager.dart |
-| 日志管理模块 | 管理系统日志 | lib/modules/log_manager.dart |
-| 性能监控模块 | 监控系统性能 | lib/modules/performance_monitor.dart |
-| C 盘清理模块| 扫描并清理 C 盘垃圾（移入回收站） | lib/services/file/c_drive_cleaner_service.dart |
-| 提权代理模块 | 最小权限架构：标准用户主程序经独立 requireAdministrator 代理执行高权限动作 | windows/elevated_helper/（C++ 代理）、lib/services/elevated/elevated_channel.dart（Dart 通道） |
+## 4. 目录结构（现状）
 
-> ⚠️ **勘误（2026-10-05）**：上表 `lib/modules/*.dart` 与 `lib/providers/settings_provider.dart` 路径为 2026-10-01 重构前记录，相关目录已移除；当前模块逻辑位于 `lib/screens/`（页面）与 `lib/services/`（业务逻辑）。精确路径以代码为准。
-> 注：应用设置经 `app_settings.dart` 模型 + 对应状态管理层管理，无独立 settings_manager 模块）
-## 4. 架构模式
-### 4.1 模块-服务-模型架构
 ```
-┌─────────────────┐
-│  UI Layer        │
-│ (pages/screens)  │
-└────────┬────────┘
-         ▼
-┌────────▼────────┐
-│  Module Layer    │
-│  (功能模块)      │
-└────────┬────────┘
-         ▼
-┌────────▼────────┐
-│  Service Layer   │
-│  (业务逻辑)      │
-└────────┬────────┘
-         ▼
-┌────────▼────────┐
-│  Model Layer     │
-│  (数据模型)      │
-└─────────────────┘
+SysMaster-Pro/
+├── Cargo.toml              # 工作区 + [workspace.package] 版本唯一源
+├── crates/
+│   ├── sm-core/  src/      # list_result · maintenance · models · net · window_state · window_state_io
+│   ├── sm-sys/   src/      # cleanup/ · hardware/ · metrics/ · process/ · startup/
+│   │                      #   + cleanup.rs · connections.rs · connections_native.rs
+│   │                      #   + large_file.rs · maintenance_probe.rs · metrics.rs · process.rs
+│   ├── sm-elevate/ src/    # token.rs（CSPRNG 一次性握手）· 参数校验 · 白名单 op
+│   ├── sm-app/   src/      # collection IPC 门面 · 提权通道 · 用例编排
+│   └── sm-ui/    src/      # main.rs · dashboard.rs · startup.rs · memory.rs
+│                          #   · disk_cleanup.rs · optimize.rs · settings.rs · theme.rs
+├── src-tauri/             # Tauri 2 过渡宿主（独立 workspace，已退出交付路径）
+├── site/                  # 纯 HTML 介绍页（Tauri 内嵌资源，非应用前端）
+├── scripts/               # CI 门禁：check_version_consistency.mjs · check_large_files.mjs
+├── docs/                  # 项目文档（INDEX.md / ROADMAP.md / docs-changelog.md + 子目录）
+└── .github/               # workflows · CONTRIBUTING.md · PULL_REQUEST_TEMPLATE.md
+```
 
+## 5. 模块设计原则
 
-### 4.2 依赖关系
-- 上层模块依赖下层模块
-- 模块之间通过明确的公开 API 通信（非 interface 抽象层）
-- 避免循环依赖（已验证：modules 间零互依赖、utils 无反向依赖）
-- 当前依赖以直接构造为主；依赖注入为演进方向，详见 §6.1/§6.2 规划
+- **单一职责**：每个 crate / 模块只负责一个领域（采集、编排、UI、提权）。
+- **核心零依赖**：`sm-core` 不引入 UI 框架或 Windows SDK，保证可无头测试与稳定复用。
+- **原生优先 + 容错降级**：`sm-sys` 优先 windows-rs 原生；`native` 关闭时函数返回 `unavailable` / `failed` / `None`，禁止伪造数据（见 §7）。
+- **可测试性**：采集与编排逻辑与 Iced 渲染解耦，便于 `#[cfg(test)]` 与 `tests/` 集成测试。
+- **200 行拆分**：单源文件 >200 行按职责拆分为子模块 / 子目录（CI 拦截）。
 
-## 5. 通信机制
-### 5.1 事件驱动
-- 使用 Stream 进行实时数据传输
-- 使用 Provider 进行状态管理（已落地 5 个 provider 域）
-- 跨模块通信目前以共享 provider / 直接方法调用实现；EventBus 为演进方向，详见 §6 规划
-### 5.2 异步编程
-- 所有耗时操作使用异步方法
-- 使用 async/await 语法
-- 处理异步错误
-- 使用 FutureBuilder 与 StreamBuilder 处理异步 UI 更新
+## 6. 通信与状态机制（Iced / Elm 架构）
 
-## 6. 扩展性设计
-> 注：以下 6.1 / 6.2 为**设计目标**，当前代码尚未实现，仅作为演进规划记录。
+- **UI 架构**：`sm-ui` 采用 Iced 的 Elm 模式——`struct State` + 消息枚举 + `update()` + `view()`；异步用 `Task` / `Command` 发消息回主循环，**禁止在 `view()` 内阻塞或做 IO**。
+- **数据采集**：`sm-app`/`sm-ui` 经 `sm-sys` 采集；`sm-core` 持有采样调度与 `AppState`。
+- **不漂移**：无 React/TS/Node 前端；桌面 UI 仅 Rust（Iced），由 `no_frontend_drift.rs` 守卫。
+- **用户偏好**：界面模式（简单 / 专家）与主题切换在 `settings.rs` / `theme.rs`，跨次启动持久化列入 P2（见 `docs/tasks.md` F-1）。
 
-### 6.1 插件机制（规划中）
-- 拟支持插件扩展功能
-- 拟定义统一的插件接口
-- 拟支持插件热加载
+## 7. 安全架构（最小权限）
 
-### 6.2 配置驱动（规划中）
-- 拟通过配置管理功能开关
-- 拟支持动态加载配置
-- 拟配置持久化存储
+- **命令执行**：一律 `Command::args` 参数数组，禁止 shell 拼接（防注入）；含外部路径的调用禁止命令行拼接，必要 PowerShell 走 base64 通道（`sm-sys/src/lib.rs` 安全契约）。
+- **缺测诚实**：指标缺测返回 `None`，UI 显式标注「无数据」，禁止以 `0` / 占位值伪装（对应代码审查头号反模式「静默回退 / 虚假成功」）。
+- **提权**：`sm-elevate` 一次性 token 由 OS CSPRNG（`getrandom`）生成（SEC-012），参数校验 + 白名单 op，最小权限。
+- **输入校验**：PID `4 ≤ pid ≤ 65535` 且非系统进程；路径防 `..` / 根遍历 / 白名单；环境变量展开仅白名单键（`validate::expand_env`，SEC-013）。
+- **密钥**：代码与日志不含密钥 / Token；敏感信息不入库。
 
-## 7. 性能优化
-### 7.1 内存管理
-- 及时释放资源
-- 使用内存缓存
-- 避免内存泄漏
-- 合理使用 Dispose 方法清理资源
+## 8. 部署与 CI 架构
 
-### 7.2 异步优化
-- 合理使用 Future 与 Stream
-- 避免阻塞主线程- 使用 Isolate 处理耗时操作
-- 使用 Compute 处理计算密集型任务
-### 7.3 UI 优化
-- 合理使用 const 构造函数- 避免不必要的 Widget 重建
-- 使用 ListView.builder 优化列表性能
-- 使用 RepaintBoundary 减少重绘
-- 优化图片加载和缓存
-## 8. 安全设计
-### 8.1 权限管理
-- 最小权限原则- 权限动态申请- 权限使用日志记录
+- **CI**：`.github/workflows/build.yml` 三条门禁——`rust`（fmt / clippy / build / test / `--all-features` native 测试 / cargo-deny / 版本一致性 / 200 行 / 不漂移守卫）、`sm-ui`（Iced 独立重编译 job）、`windows-app`（构建 `src-tauri` release 产物，过渡宿主）。
+- **发布**：`release.yml` 在打 `v*.*.*` tag 时构建并发布 GitHub Release；当前 WIP（v1.8.202-dev）不触发正式 Release，CI 全绿且屏面齐备后切 v2.0.0。
+- **版本门禁**：`scripts/check_version_consistency.mjs` 校验 10 个展示位（Cargo.toml / src-tauri/Cargo.toml / README / CHANGELOG / prototype×3 / site×2 / tauri.conf.json）与权威版本一致。
 
-### 8.2 数据安全
-- 敏感数据加密存储
-- 网络请求使用 HTTPS
-- 避免硬编码敏感信息- 输入验证和过滤
-## 9. 部署架构
-### 9.1 开发环境- Flutter SDK 3.0+
-- Dart SDK 3.0+
-- Visual Studio Code / Android Studio
-- Windows 10/11 开发环境
-### 9.2 构建流程
-- 使用 GitHub Actions 进行 CI/CD
-- 自动构建多平台版本- 自动运行测试和代码分析- 构建产物版本控制
+## 9. 与既有规范的分工
 
-### 9.3 发布策略
-- 语义化版本管理- 发布前进行全面测试- 发布日志记录
-- 多渠道发布支持
-## 10. 演进规划
-### 10.1 短期规划
-- 完善核心功能模块
-- 提高测试覆盖率- 优化 UI/UX 设计
-- 增强系统兼容性
-### 10.2 中期规划
-- 支持插件扩展
-- 增加更多系统优化功能
-- 支持远程监控
-- 增强数据分析能力
+- 架构 / 目录边界：本文 + `directory-structure.md`
+- 命名 / 风格：`naming-conventions.md`
+- 提交 / 分支 / PR / 版本：`CONTRIBUTING.md`
+- 审查标准 / 流程 / 清单：`docs/code_review/`
+- 迁移映射（Dart→Rust）：`docs/rust-migration/rust-migration-plan.md`
 
-### 10.3 长期规划
-- 支持多平台- 增加 AI 优化建议
-- 支持团队协作功能
-- 构建生态系统
+## 10. 术语统一
+
+| 旧（Flutter，已作废） | 现（Rust 主线） |
+|----------------------|------------------|
+| `lib/screens` + `lib/services` + `lib/modules` | `crates/*/src` 模块（如 `sm-sys/src/metrics.rs`） |
+| Provider / ChangeNotifier 状态层 | `sm-core::AppState` + Iced `State` / `Task` |
+| 原生采集 = `lib/services/*_io.dart` | `sm-sys`（windows-rs + 离散 PowerShell 兜底） |
+| Tauri 宿主 = 应用交付路径 | Tauri 宿主 = 过渡参考，已退出交付；Iced `sm-ui` 为主线 |
+
 ## 11. 版本历史
 
-| 版本| 更新日期   | 更新内容                                                                 | 作者?|
-| ------ | ---------- | ------------------------------------------------------------------------ | ---- |
-| 1.8.166 | 2026-10-15 | 增加 Rust/Tauri 重写（R-13）说明：目标分层与迁移映射指向 tasks.md §0；§1 增加技术栈转换沿革 | Sut  |
-| 1.8.18 | 2026-08-21 | 对齐 v1.8.17 代码清理：§3.2 核心模块表移除系统信息监控/磁盘空间分析/系统清理/计划任务/维护任务/维护结果等已删孤儿模块 | Sut  |
-| 1.8.72 | 2026-09-01 | 更新 §3.2 核心模块表新增「提权代理模块」；文档版本展示位统一至 v1.8.72 | Sut  |
-| 1.1.0  | 2026-04-13 | 更新项目架构规范，添加计划任务模块，完善模块列表和架构设计                | Sut  |
-| 1.0.13 | 2026-01-10 | 完善所有功能模块的代码实现，确保文档与代码同步                          | Sut  |
-| 1.0.11 | 2025-12-18 | 实现了所有功能模块的代码开发，包括进程管理、内存清理、定时任务和维护任务模块 | Sut  |
-| 1.0.6  | 2025-11-29 | 完善项目架构规范，添加模块关系图和协作流程                                 | Sut  |
-| 1.0.0  | 2025-03-01 | 初始版本发布，包含核心架构设计                                         | Sut  |
+| 版本 | 更新日期 | 更新内容 | 作者 |
+|------|----------|----------|------|
+| 1.8.202 | 2026-11-04 | 由 Flutter/Dart 架构规范重写为纯 Rust 工作区架构（crates 分层 / 依赖方向 / Iced 状态 / 安全架构） | Sut |
+| 1.8.166 | 2026-10-15 | 旧版：Flutter 架构规范（已作废） | Sut |

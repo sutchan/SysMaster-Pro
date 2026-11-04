@@ -1,6 +1,13 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.201**（对应应用版本 v1.8.201，更新日期 2026-11-03）
+> 当前文档版本：**1.8.202**（对应应用版本 v1.8.202，更新日期 2026-11-04）
+
+## 1.8.202 (2026-11-04)
+**文档与开发规范全面对齐纯 Rust（Iced）主线**：
+- 重写 `docs/standards/` 全部 10 项规范（naming-conventions / architecture-spec / directory-structure / doc-format / testing-standard / error-handling / state-management / ui-component-spec / module-design-spec / l10n-standard），消除 Flutter/Dart 遗留表述与 `CONTRIBUTING.md` 的命名矛盾
+- `docs/code_review/`（standard / process / checklist / README）审查工序收口为 Rust 门禁；安全基线映射至 `sm-sys`/`sm-elevate`（SEC-001~013）
+- `docs/INDEX.md` 修正架构矛盾（site 仅为介绍页，非应用前端）；`site/` 路由表替换为 Iced 屏位映射；`docs/openspec/AGENTS.md` 横幅更新为「重构已完成」
+- 提交信息格式 / 分支管理 / PR 流程 / 版本策略统一以根 `CONTRIBUTING.md` 为单一权威源（去重）
 
 ## 1.8.200 (2026-11-03)
 **任务看板重构（活跃视图分离）**：

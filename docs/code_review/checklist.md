@@ -1,48 +1,45 @@
-# 代码审查速查清单（Reviewer Checklist）
+# 代码审查速查清单（Reviewer Checklist · Rust 主线）
 
-> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；行为契约（openspec spec + 验证清单）不变，v2.0 切换后本规范按 Rust 工序收口（cargo clippy/fmt/test + tsc + vitest）。
+**文档版本**: 1.8.202
+**更新日期**: 2026-11-04
+**作者**: Sut
+**对应应用版本**: 1.8.202
 
-> 配合 [`standard.md`](standard.md) 使用。逐项核对，意见用 🔴🟡💭 定级。
-> 打印版：评审前过一遍，重点关注 🔴 行。
+> 配合 [`standard.md`](standard.md) 使用。逐项核对，意见用 🔴🟡💭 定级。打印版：评审前过一遍，重点关注 🔴 行。
 
 ## 🔴 必须修（Blocker）
-- [ ] **安全**：命令走 `CommandExecutor.run`，参数数组化、`runInShell:false`（SEC-001/003）
-- [ ] **安全**：PID 经 `validatePid`（4–65535 且非系统进程，SEC-005）；路径经 `PathValidator.isPathSafe`（SEC-006）
-- [ ] **安全**：导出扩展名白名单 `.log/.json/.txt`（SEC-007）；密钥不硬编码、不入库
-- [ ] **安全**：错误消息经 `ErrorMessageSanitizer.sanitize`，不向用户暴露原始异常（SEC-009）
-- [ ] **安全**：命令默认 30s 超时且超时让调用方感知（SEC-010）
-- [ ] **崩溃**：API/命令错误有 loading/success/error 三态 UI，无红屏
-- [ ] **依赖方向**：上层未反向 import 下层；`services`/`models` 不依赖 `screens`/`providers`
-- [ ] **令牌**：颜色来自 `colorScheme`/`ExtraTokens`，无 `Colors.*`/hex；间距用 `SysMasterTokens`
-- [ ] **组件**：复用 `Sys*` 组件，无裸 `ElevatedButton`/`Card`/`AlertDialog`
-- [ ] **裸 catch**：`catch` 带 `on` 子句；不捕获 `Error` 子类
-- [ ] **丢弃 Future**：`unawaited(...)` 显式标注
-- [ ] **analyze**：`flutter analyze` 零 error（`analysis_options.yaml` 生效）
-- [ ] **测试**：业务逻辑（providers/modules/services/utils）有单测
+- [ ] **安全**：系统命令经 `Command::args` 参数数组化，无 shell 字符串拼接（SEC-001/003）
+- [ ] **安全**：PID 经校验（`4–65535` 且非系统进程，SEC-005）；路径经校验（防 `..`/根遍历/白名单，SEC-006）
+- [ ] **安全**：导出扩展名白名单；密钥不硬编码、不入库
+- [ ] **安全**：错误消息经脱敏，不向用户暴露原始异常/路径/PID（SEC-009）
+- [ ] **安全**：原生调用默认超时且超时让调用方感知（SEC-010）
+- [ ] **安全**：提权 token 由 CSPRNG 生成（`sm-elevate`，SEC-012）；env 展开仅白名单（SEC-013）
+- [ ] **缺测诚实**：指标缺测返回 `None`，UI 显式标注「无数据」，无 `0`/占位值兜底（反模式：静默回退/虚假成功）
+- [ ] **崩溃**：系统操作错误有加载/成功/错误三态 UI，无 panic/红屏
+- [ ] **依赖方向**：下层未反向依赖上层；`sm-ui` 不被任何 crate 依赖
+- [ ] **令牌/主题**：颜色/间距来自主题令牌（`theme.rs`），无 hex/魔法数字；明暗双主题可读
+- [ ] **`unsafe`**：每个 `unsafe` 块带 `// SAFETY:` 注释与理由
+- [ ] **`unwrap`/`expect`**：库代码关键路径无未处理 `unwrap`；启动期 `expect` 写明原因
+- [ ] **clippy/fmt**：`cargo clippy --workspace -- -D warnings` 与 `cargo fmt --check` 零告警
+- [ ] **测试**：业务逻辑（采集/校验/编排/token）有单测；缺测/`None` 路径覆盖
+- [ ] **不漂移守卫**：`cargo test -p sm-core no_frontend_drift` 通过
 
 ## 🟡 应当修（Suggestion）
-- [ ] **DI**：状态管理器不内部 `new` 服务，改构造函数注入
-- [ ] **状态形状**：互斥状态不用「布尔标志汤」，用 `AsyncState`/`sealed`
-- [ ] **build 纯净**：无 IO/重算/`.listen()`/`async` 于 `build()`
-- [ ] **拆分**：单 widget `build()` ≤ 80–100 行；`_build*()` 抽成独立 widget
-- [ ] **重建范围**：`setState`/`Consumer` 最小作用域；大列表用 `ListView.builder`
-- [ ] **暗色**：`darkTheme` 下可读，无浅色背景假设
-- [ ] **dispose**：`Timer`/`StreamController`/`.listen()` 已释放
-- [ ] **挂载**：async 后 `setState`/导航/`ScaffoldMessenger` 前校验 `mounted`/`context.mounted`
-- [ ] **l10n**：用户可见文案走国际化，无 widget 内硬编码中文
-- [ ] **日志**：用 `log()`/`LogManager`，无 `print`
+- [ ] **UI 纯净**：`view()` 内无 IO/重算/阻塞；异步经 `Task`/`Command`
+- [ ] **拆分**：单屏/单文件 ≤ 200 行；过长逻辑抽子模块/私有函数
+- [ ] **状态形状**：互斥状态不用「布尔标志汤」，用枚举/`Option`
+- [ ] **语义 id**：关键容器/屏/按钮加语义化 `id`（`nav:*`/`btn:*`/`screen:*`）
+- [ ] **日志**：用统一日志设施；无 `dbg!`/临时 `println!`；无密钥打印
 - [ ] **输入校验**：所有用户输入（路径/PID/URL/扩展名）发送前校验
-- [ ] **依赖**：`^` 语义版本；无 `dependency_overrides`；`flutter pub outdated` 无高危
+- [ ] **依赖**：`^` 语义版本；`Cargo.lock` 入库；`cargo-deny check` 无高危
 - [ ] **覆盖**：新增代码覆盖达标（M2 ≥70%，核心 ≥80%）
-- [ ] **`// ignore:`**：每个抑制有理由注释
-- [ ] **Rust（v2.0，涉 `crates/**` 时）**：`cargo clippy -D warnings` 警告清零；`unsafe` 块均有 `// SAFETY:` 注释与理由
-- [ ] **Tauri（v2.0，涉 `#[tauri::command]` 时）**：参数已校验（路径/PID/枚举白名单）；PowerShell 字符串拼接已被原生调用替代
+- [ ] **`// allow:`**：每个抑制有理由注释
+- [ ] **i18n**：新增用户可见文案集中管理，避免散落魔法串
 
 ## 💭 可选（Nit）
-- [ ] `final`/`const` 使用、`late` 节制、Dart 3 现代写法（switch/if-case/records）
-- [ ] 命名一致（PascalCase 类 / camelCase 变量 / `_` 私有）；文件 ≤ 200 行
-- [ ] 语义/可访问性：`semanticLabel`、对比度 ≥4.5:1、触控 ≥48×48
-- [ ] 注释清晰、无冗余；单文件职责单一
+- [ ] 命名一致（类型 `UpperCamelCase` / 函数变量 `snake_case` / 常量 `SCREAMING_SNAKE_CASE`）；文件 ≤200 行
+- [ ] 语义/可访问性：对比度 ≥4.5:1、触控目标充足、颜色非唯一状态指示
+- [ ] 注释清晰（关键逻辑中文注释）、无冗余；单文件职责单一
 
 ## 评审收尾
 - [ ] 给每条意见标 🔴🟡💭；点名表扬良好实践

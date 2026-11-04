@@ -1,395 +1,114 @@
-# 错误处理与日志规范**文档版本**: 1.8.189
-**更新日期**: 2026-10-21
+# 错误处理与日志规范（Rust 主线）
+
+**文档版本**: 1.8.202
+**更新日期**: 2026-11-04
 **作者**: Sut
-**对应应用版本**: 1.8.189
+**对应应用版本**: 1.8.202
 
-> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**；Rust 重写已完成并切换（当前 v1.8.189，[tasks.md §0](../tasks.md) M-24），本文 v1.8.x（Flutter/Dart）部分已转为历史归档（仅供回溯）。
-
-## Rust/Tauri 对照（v2.0）
-
-| 本文（v1.8.x Flutter/Dart） | v2.0（Rust/Tauri） |
-|---|---|
-| `throw CustomError(...)` / `implements Exception` | `Result<T, E>` + `thiserror` 定义错误枚举 |
-| `on XxxException catch` 分类型捕获 | `match` / `?` 传播，按错误变体处理 |
-| `LogManager`（5 级日志） | `tracing` + `tracing-subscriber`（同分 5 级） |
-| `withRetry` 异步重试 | `tokio` 重试（如 `tokio-retry`），策略不变 |
-| UI 错误提示（`showErrorDialog`） | React 组件 toast/dialog，由 Tauri events 下发 |
+> **当前主线：纯 Rust（`crates/` 工作区）**。本文取代 v1.8.x（Flutter/Dart）时代的错误处理规范。旧版中 `throw`/`CustomError`/`LogManager`(Dart) 等表述已作废；行为契约（5 级日志、敏感信息保护、不吞异常、缺测返回 `None`）不变，已落到 `sm-sys`/`sm-elevate` 真实模块。
 
 ## 1. 概述
 
-本文档定义了 SysMaster-Pro 项目的错误处理和日志记录规范，确保错误能够被正确捕获、处理和记录，便于问题排查和系统维护。
-## 2. 错误分类
+本规范定义 SysMaster-Pro 的错误建模、日志与用户反馈约定，确保错误被正确捕获、映射与记录，便于排查且不泄露敏感信息。
 
-### 2.1 错误级别
+## 2. 错误建模
 
+### 2.1 优先 `Result<T, E>`
+- 可预期错误返回 `Result<T, E>` 并用 `?` 传播；`E` 用 `thiserror` 派生 `Display` / `Error`，错误枚举以 `Error` 结尾（`MetricsError`、`CleanupError`）。
+- **禁止**在库代码关键路径 `unwrap()` / `expect()` 未处理错误；启动期不可恢复配置可用 `expect("原因")`。
+
+### 2.2 缺测用 `Option<T>`
+- 指标缺测返回 `None`（缺键 ≠ 零），禁止以 `0` / 占位值兜底（见 `sm-sys/src/lib.rs` 安全契约）。UI 显式标注「无数据」。
+
+### 2.3 错误级别（5 级，与日志一致）
 | 级别 | 说明 | 示例 |
 |------|------|------|
-| DEBUG | 调试信息，仅开发阶段使用| 变量值、函数调用|
-| INFO | 一般信息，记录正常操作 | 应用启动、用户登录|
-| WARNING | 警告信息，潜在问题| 配置缺失、性能警告 |
-| ERROR | 错误信息，可恢复的错误| 网络超时、文件不存在 |
-| CRITICAL | 严重错误，系统无法正常运行| 数据库连接失败、权限不足|
-
-### 2.2 错误类型
-
-| 类型 | 说明 | 处理方式 |
-|------|------|----------|
-| 业务错误 | 业务逻辑异常 | 返回友好提示给用户|
-| 系统错误 | 系统级异常| 记录日志，通知管理员|
-| 网络错误 | 网络请求异常 | 重试机制、降级处理|
-| 用户错误 | 用户输入错误 | 输入验证、友好提示|
+| DEBUG | 调试信息，仅开发 | 变量值、函数入口 |
+| INFO | 正常操作 | 应用启动、采集周期 |
+| WARNING | 潜在问题 | 配置缺失、非致命失败 |
+| ERROR | 可恢复错误 | 采集失败、清理失败 |
+| CRITICAL | 严重错误 | 提权失败、关键能力不可用 |
 
 ## 3. 错误处理规范
 
-### 3.1 异常捕获
-
-```dart
-try {
-  // 可能抛出异常的代码  final result = await _service.cleanupMemory(level);
-  return result;
-} on FileSystemException catch (e) {
-  // 特定异常类型处理
-  await _logManager.logError('文件系统错误: ${e.message}', 'MemoryCleaner');
-  throw CustomError(
-    type: ErrorType.fileOperation,
-    message: '清理失败：文件操作异常,
-    details: e.message,
-  );
-} on FormatException catch (e) {
-  // 格式错误处理
-  await _logManager.logError('格式错误: ${e.message}', 'MemoryCleaner');
-  throw CustomError(
-    type: ErrorType.formatError,
-    message: '数据格式错误',
-    details: e.message,
-  );
-} catch (e) {
-  // 通用异常处理
-  await _logManager.logError('未知错误: $e', 'MemoryCleaner');
-  throw CustomError(
-    type: ErrorType.unknown,
-    message: '操作失败，请重试',
-    details: e.toString(),
-  );
+### 3.1 按变体处理
+```rust
+match collect_metrics() {
+    Ok(m) => ui.show(m),
+    Err(MetricsError::Unavailable) => ui.show_unavailable(), // native 未开启
+    Err(e) => ui.show_error(sanitize(&e)),                  // 脱敏后展示
 }
 ```
 
-### 3.2 自定义错误类
-
-```dart
-enum ErrorType {
-  fileOperation,
-  formatError,
-  networkError,
-  permissionDenied,
-  validationError,
-  unknown,
-}
-
-class CustomError implements Exception {
-  final ErrorType type;
-  final String message;
-  final String? details;
-  final Object? originalError;
-
-  const CustomError({
-    required this.type,
-    required this.message,
-    this.details,
-    this.originalError,
-  });
-
-  @override
-  String toString() {
-    return 'CustomError(type: $type, message: $message, details: $details)';
-  }
+### 3.2 自定义错误枚举（示例）
+```rust
+#[derive(thiserror::Error, Debug)]
+pub enum CleanupError {
+    #[error("路径不安全: {0}")]
+    UnsafePath(String),
+    #[error("回收站操作失败")]
+    RecycleFailed(#[from] std::io::Error),
 }
 ```
 
-### 3.3 错误恢复策略
-
+### 3.3 恢复策略
 | 错误类型 | 恢复策略 |
 |----------|----------|
-| 网络超时 | 重试 3 次，间隔递增 |
-| 权限不足 | 请求权限或提示用户|
-| 文件不存在| 使用默认值或提示用户 |
-| 数据格式错误 | 返回错误信息给用户|
-
-```dart
-Future<T> withRetry<T>(
-  Future<T> Function() operation, {
-  int maxRetries = 3,
-  Duration delay = const Duration(seconds: 1),
-}) async {
-  int retries = 0;
-  Exception? lastError;
-  
-  while (retries < maxRetries) {
-    try {
-      return await operation();
-    } catch (e) {
-      lastError = e as Exception;
-      retries++;
-      await Future.delayed(delay * retries);
-    }
-  }
-  
-  throw lastError ?? Exception('操作失败');
-}
-```
+| 采集超时 | 返回 `None` / `Unavailable`，UI 标注，下一周期重试 |
+| 权限不足 | 提示用户以管理员身份运行 / 走 `sm-elevate` 提权 |
+| 文件不存在 | 返回 `None` 或友好提示，不崩溃 |
+| 参数非法 | 校验失败直接返回 `Err`，不执行系统操作 |
 
 ## 4. 日志规范
 
-### 4.1 日志记录原则
+### 4.1 原则
+- **分级记录**：按重要性选择级别
+- **结构化**：统一格式 `[时间戳][级别][模块][消息]`
+- **敏感信息保护**：不记录密码、Token、原始异常栈细节（SEC-009）
+- **统一设施**：生产代码禁止 `dbg!` / 临时 `println!`；经项目统一日志设施（或 `tracing`）输出
 
-- **分级记录**: 根据重要性选择日志级别
-- **结构化记录**: 使用统一格式记录日志
-- **上下文信息**: 记录必要的上下文信息
-- **敏感信息保护**: 不记录密码、Token 等敏感信息
-### 4.2 日志格式
-
-```
-[时间戳] [级别] [模块] [消息] [详情]
-```
-
-示例：```
-[2024-01-15 10:30:45] [INFO] [PerformanceMonitor] 性能监控已启动[2024-01-15 10:30:46] [ERROR] [MemoryCleaner] 内存清理失败 [权限不足]
-```
-
-### 4.3 日志管理服务
-
-```dart
-class LogManager {
-  final String _logFile;
-  
-  LogManager({String? logFile}) 
-      : _logFile = logFile ?? 'sysmaster.log';
-
-  Future<void> logInfo(String message, String tag) async {
-    await _writeLog('INFO', tag, message);
-  }
-
-  Future<void> logWarning(String message, String tag) async {
-    await _writeLog('WARNING', tag, message);
-  }
-
-  Future<void> logError(String message, String tag) async {
-    await _writeLog('ERROR', tag, message);
-  }
-
-  Future<void> logCritical(String message, String tag) async {
-    await _writeLog('CRITICAL', tag, message);
-  }
-
-  Future<void> _writeLog(String level, String tag, String message) async {
-    final timestamp = DateTime.now().toIso8601String();
-    final logLine = '[$timestamp] [$level] [$tag] $message\n';
-    
-    try {
-      await File(_logFile).writeAsString(logLine, mode: FileMode.append);
-    } catch (e) {
-      print('Failed to write log: $e');
-    }
-  }
-
-  Future<String> getLogContent({int lines = 100}) async {
-    try {
-      final file = File(_logFile);
-      if (!await file.exists()) return '';
-      
-      final content = await file.readAsString();
-      final logLines = content.split('\n');
-      if (logLines.length <= lines) return content;
-      
-      return logLines.sublist(logLines.length - lines).join('\n');
-    } catch (e) {
-      return 'Failed to read log: $e';
-    }
-  }
-}
-```
-
-### 4.4 日志输出目标
-
+### 4.2 日志输出目标
 | 目标 | 说明 | 配置 |
 |------|------|------|
-| 文件 | 持久化存储| 生产环境 |
-| 控制台| 实时查看 | 开发环境|
-| 远程服务| 集中管理 | 生产环境 |
+| 文件 | 持久化（生产） | 日志目录 + 轮换 |
+| 控制台 | 实时查看（开发） | stderr/stdout |
+| 远程 | 集中管理（后续） | 待定 |
 
-### 4.5 日志轮换
-
-- **按大小轮换**: 日志文件达到一定大小（超过 10MB）时创建新文件- **按时间轮换**: 每天创建新的日志文件
-- **保留策略**: 保留最近 7 天的日志文件
-
-```dart
-Future<void> rotateLogIfNeeded() async {
-  final file = File(_logFile);
-  if (!await file.exists()) return;
-  
-  final size = await file.length();
-  const maxSize = 10 * 1024 * 1024; // 10MB
-  
-  if (size > maxSize) {
-    final timestamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-    await file.rename('${_logFile}.$timestamp');
-  }
-}
-```
+### 4.3 轮换
+- 按大小（>10MB）或时间（每日）轮换；保留最近 7 天。
 
 ## 5. 用户反馈规范
 
 ### 5.1 错误提示
-
-错误提示应遵循以下原则：
-- **友好性**: 使用用户易懂的语言
-- **明确性**: 清晰说明问题和解决方案- **一致性**: 保持提示风格一致
-```dart
-// 错误提示组件
-void showErrorDialog(BuildContext context, CustomError error) {
-  String message;
-  switch (error.type) {
-    case ErrorType.permissionDenied:
-      message = '需要管理员权限才能执行此操作，请以管理员身份运行应用;
-      break;
-    case ErrorType.networkError:
-      message = '网络连接失败，请检查网络设置后重试';
-      break;
-    default:
-      message = error.message;
-  }
-  
-  showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('操作失败'),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('确定'),
-        ),
-      ],
-    ),
-  );
-}
-```
+- **友好性**：用户易懂的中文
+- **明确性**：说明问题与建议（如「需要管理员权限才能执行此操作」）
+- **脱敏**：不暴露路径 / PID / 原始异常；原始信息仅入日志
+- **三态 UI**：加载 / 成功 / 错误，禁止红屏 / panic
 
 ### 5.2 成功提示
+- 仅陈述真实发生的动作（**反模式：虚假成功**——未接入的功能不得宣称「已成功」）
 
-```dart
-void showSuccessSnackBar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(message),
-      backgroundColor: Colors.green,
-      duration: const Duration(seconds: 2),
-    ),
-  );
+## 6. 安全红线（与 `code_review/standard.md` 协同）
+
+- 系统命令 `Command::args` 参数数组化，禁 shell 拼接（SEC-001/003）
+- PID 校验 `4 ≤ pid ≤ 65535` 且非系统进程（SEC-005）；路径防 `..`/根遍历（SEC-006）
+- 提权 token 由 CSPRNG 生成（SEC-012）；env 展开仅白名单（SEC-013）
+- 代码与日志不含密钥 / Token
+
+## 7. 不要吞掉错误
+```rust
+// 错误：吞掉
+if let Err(_) = operation() {}
+// 正确：记录并传播/处理
+match operation() {
+    Ok(v) => v,
+    Err(e) => { log_error("操作失败", &e); return Err(e.into()); }
 }
-```
-
-## 6. 监控与告警
-### 6.1 关键指标监控
-
-| 指标 | 监控内容 | 告警条件 |
-|------|----------|----------|
-| 错误率| 每分钟错误数量| > 10 次/分钟 |
-| 响应时间 | API 响应时间 | > 5 秒|
-| 内存使用 | 应用内存占用 | > 500MB |
-| CPU 使用 | CPU 使用率| > 80% |
-
-### 6.2 告警通知
-
-```dart
-class AlertManager {
-  final LogManager _logManager;
-  
-  AlertManager(this._logManager);
-  
-  Future<void> triggerAlert(String type, String message) async {
-    await _logManager.logCritical(message, 'AlertManager');
-    
-    // 发送桌面通知
-    _showDesktopNotification(type, message);
-    
-    // 记录到告警日志    await _writeAlertLog(type, message);
-  }
-  
-  void _showDesktopNotification(String type, String message) {
-    // 实现桌面通知逻辑
-  }
-  
-  Future<void> _writeAlertLog(String type, String message) async {
-    final file = File('alerts.log');
-    final line = '[${DateTime.now()}] [$type] $message\n';
-    await file.writeAsString(line, mode: FileMode.append);
-  }
-}
-```
-
-## 7. 最佳实践
-### 7.1 错误处理层次
-
-```
-┌───────────────┬────────────────┬────────────────┐
-│  层次          │  错误类型       │  处理方式       │
-├───────────────┼────────────────┼────────────────┤
-│  UI 层         │  用户提示       │  友好错误提示   │
-│  业务层         │  业务异常       │  记录 + 回退    │
-│  数据层         │  系统异常       │  告警 + 降级    │
-└───────────────┴────────────────┴────────────────┘
-```
-
-### 7.2 不要吞掉异常
-
-```dart
-// 错误：吞掉异常try {
-  await operation();
-} catch (e) {
-  // 什么都不做
-}
-
-// 正确：记录并处理异常
-try {
-  await operation();
-} catch (e) {
-  await _logManager.logError('操作失败: $e', 'Module');
-  rethrow; // 或处理异常}
-```
-
-### 7.3 提供错误上下文
-```dart
-try {
-  await processFile(filePath);
-} catch (e) {
-  await _logManager.logError(
-    '处理文件失败: $e, 文件路径: $filePath', 
-    'FileProcessor'
-  );
-  throw CustomError(
-    type: ErrorType.fileOperation,
-    message: '处理文件失败',
-    details: '文件路径: $filePath',
-    originalError: e,
-  );
-}
-```
-
-### 7.4 测试错误路径
-
-```dart
-test('should handle file not found', () async {
-  final service = FileService();
-  expect(
-    service.readFile('nonexistent.txt'),
-    throwsA(isA<CustomError>()),
-  );
-});
 ```
 
 ## 8. 版本历史
 
-| 版本号 | 更新日期 | 更新内容 | 作者 |
-|--------|----------|----------|------|
-| 1.0.0 | 2026-05-21 | 初始版本，定义错误处理与日志规范 | Sut |
+| 版本 | 更新日期 | 更新内容 | 作者 |
+|------|----------|----------|------|
+| 1.8.202 | 2026-11-04 | 由 Flutter/Dart 错误规范重写为纯 Rust（Result/thiserror/Option/5 级日志/脱敏） | Sut |
+| 1.8.189 | 2026-10-21 | 旧版：Flutter 错误处理规范（已作废） | Sut |

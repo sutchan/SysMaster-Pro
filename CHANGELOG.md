@@ -4,6 +4,15 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.202] - 2026-11-04
+
+### docs
+
+- 文档与开发规范全面对齐纯 Rust（Iced）主线：重写 `docs/standards/` 全部 10 项规范（命名/架构/目录/文档格式/测试/错误处理/状态/UI/模块设计/L10n），消除 Flutter/Dart 时代遗留表述，以及与 `CONTRIBUTING.md` 的命名矛盾（Dart 小驼峰 → Rust `snake_case`/`UpperCamelCase`）。
+- `docs/code_review/`（standard / process / checklist / README）审查工序由 Flutter 收口为 Rust 门禁（`cargo fmt`/`clippy`/`test`/`--all-features`/cargo-deny/版本门禁/200 行/不漂移守卫）；安全基线映射至 `sm-sys`/`sm-elevate` 真实模块（SEC-001~013）。
+- `docs/INDEX.md` 修正架构矛盾（「Rust + Tauri 2 宿主 + site 前端」→ 纯 Rust Iced 主线；`site/` 仅为介绍页），过时的 `site/` 路由表替换为 Iced 屏位映射；`docs/openspec/AGENTS.md` 横幅更新为「重构已完成」。
+- 规范间去重：提交信息格式 / 分支管理 / PR 流程 / 版本策略统一以根 `CONTRIBUTING.md` 为单一权威源，`standards/README.md` 仅做索引，不重复定义。
+
 ## [1.8.201] - 2026-11-03
 
 ### fix
