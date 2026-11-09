@@ -7,7 +7,7 @@
 'use strict';
 
 // 单一版本源（E1）：所有界面版本号由此注入，避免各文件头版本漂移
-const APP_VERSION = '1.8.211';
+const APP_VERSION = '1.8.212';
 
 // --------- Lucide icons (fallback safe) ---------
 try { window.addEventListener('load', () => { if (window.lucide && lucide.createIcons) lucide.createIcons(); }); } catch (e) {}

@@ -2,6 +2,12 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.212] - 2026-11-09
+
+### 修复
+- **CI clippy 门禁**：修复 `crates/sm-core/src/maintenance/mod.rs` 中 `let result = match ...; result` 触发的 `clippy::let-and-return`（`-D warnings` 下为 error）。改为直接返回 `match` 表达式，行为不变。此前该 lint 错误被 fmt/build 门禁失败遮挡未暴露，随格式化与锁一致性修复推进至 clippy 阶段后显现。
+
+
 ## [1.8.211] - 2026-11-09
 
 ### fix

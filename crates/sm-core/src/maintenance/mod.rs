@@ -1,4 +1,4 @@
-//! crates/sm-core/src/maintenance/mod.rs v1.8.201
+//! crates/sm-core/src/maintenance/mod.rs v1.8.212
 //!
 //! 维护编排（M-14）：`MaintenanceExecutor`（注入式探针 + 重入守卫）、
 //! `MaintenanceAction`（与 IPC `action` 字符串对齐）。
@@ -85,7 +85,7 @@ impl MaintenanceExecutor {
             };
         }
         self.running = true;
-        // ⚠️ v1.8.201 修复（C-1）：探针调用若 panic，原函数末尾 `self.running = false`
+        // ⚠️ v1.8.212 修复（C-1）：探针调用若 panic，原函数末尾 `self.running = false`
         // 不会执行 ⇒ 重入守卫永久锁死、`is_running()` 恒为 true，后续维护全被拒。
         // 改用作用域守卫：离开 `run` 时（含 panic 展开）必复位 `running`。
         struct RunningGuard<'a>(&'a mut bool);
@@ -96,7 +96,7 @@ impl MaintenanceExecutor {
         }
         let _guard = RunningGuard(&mut self.running);
 
-        let result = match action {
+        match action {
             MaintenanceAction::Memory => {
                 let t = probe.trim_memory();
                 MaintenanceResult {
@@ -119,8 +119,7 @@ impl MaintenanceExecutor {
                     freed_disk_gb: c.cleaned_bytes as f64 / 1024.0f64.powi(3),
                 }
             }
-        };
-        result
+        }
     }
 }
 
