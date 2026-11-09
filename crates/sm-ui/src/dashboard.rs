@@ -1,4 +1,4 @@
-//! crates/sm-ui/src/dashboard.rs v1.8.204 — 系统概览屏（P0：接 collect_metrics；P1 完善）
+//! crates/sm-ui/src/dashboard.rs v1.8.211 — 系统概览屏（P0：接 collect_metrics；P1 完善）
 //!
 //! 数据契约红线：PlatformCall 三态原样呈现；SystemMetric 字段为 Option，
 //! 缺测一律渲染「未接入」，禁止以 0/默认值兜底（见 sm-core models/metric.rs）。
@@ -58,7 +58,9 @@ impl State {
 
     fn status_text(&self) -> String {
         match self.call.status {
-            PlatformCallStatus::Failed => tf("common.collect_failed", &[("msg", &self.call.message)]),
+            PlatformCallStatus::Failed => {
+                tf("common.collect_failed", &[("msg", &self.call.message)])
+            }
             PlatformCallStatus::Fallback => t("common.degraded_short").to_string(),
             PlatformCallStatus::Ok => t("dash.no_data").to_string(),
         }
@@ -75,12 +77,18 @@ fn grid(m: &SystemMetric) -> Element<'_, Message> {
         .spacing(8.0),
         row![
             metric_card(t("dash.ram_usage"), pct(m.ram_percent())),
-            metric_card(t("dash.ram_capacity"), gb_pair(m.ram_used_gb, m.ram_total_gb)),
+            metric_card(
+                t("dash.ram_capacity"),
+                gb_pair(m.ram_used_gb, m.ram_total_gb)
+            ),
         ]
         .spacing(8.0),
         row![
             metric_card(t("dash.disk_usage"), pct(m.disk_percent())),
-            metric_card(t("dash.disk_capacity"), gb_pair(m.disk_used_gb, m.disk_total_gb)),
+            metric_card(
+                t("dash.disk_capacity"),
+                gb_pair(m.disk_used_gb, m.disk_total_gb)
+            ),
         ]
         .spacing(8.0),
         row![

@@ -1,11 +1,13 @@
-//! crates/sm-ui/src/network.rs v1.8.204 — P2 专家屏：网络连接
+//! crates/sm-ui/src/network.rs v1.8.211 — P2 专家屏：网络连接
 //!
 //! 消费 `sm_app::collection::{list_connections, probe_network_latency}`。
 //! 测速目标由用户输入，**sm-sys 侧先做语义校验**（F-3：仅主机名 / IPv4 / IPv6
 //! 字面量，fail-closed），非法目标直接返回失败并如实展示原因。
 //! F-4（v1.8.204）：全部文案经 `i18n` 取得。
 
-use iced::widget::{button, column, container, row, text, text_input, tooltip, tooltip::Position, Space};
+use iced::widget::{
+    button, column, container, row, text, text_input, tooltip, tooltip::Position, Space,
+};
 use iced::{Alignment, Element, Length};
 
 use sm_app::{collection, PlatformCall, PlatformCallStatus};
@@ -79,13 +81,19 @@ impl State {
         .spacing(10.0)
         .align_y(Alignment::Center);
 
-        let mut body = column![header, Space::with_height(10.0), probe, Space::with_height(10.0)]
-            .spacing(8.0);
+        let mut body = column![
+            header,
+            Space::with_height(10.0),
+            probe,
+            Space::with_height(10.0)
+        ]
+        .spacing(8.0);
 
         if let Some(l) = &self.latency {
             match (&l.status, &l.value) {
                 (PlatformCallStatus::Failed, _) => {
-                    body = body.push(text(tf("net.probe_failed", &[("msg", &l.message)])).size(14.0));
+                    body =
+                        body.push(text(tf("net.probe_failed", &[("msg", &l.message)])).size(14.0));
                 }
                 (_, Some(r)) => {
                     // 缺测不伪造：ping_ms 为 None 时如实标注「未测得」，不显示 0。
@@ -94,8 +102,11 @@ impl State {
                         None => t("common.unmeasured").to_string(),
                     };
                     body = body.push(
-                        text(tf("net.latency_line", &[("target", &r.target), ("ms", &ms), ("msg", &r.message)]))
-                            .size(14.0),
+                        text(tf(
+                            "net.latency_line",
+                            &[("target", &r.target), ("ms", &ms), ("msg", &r.message)],
+                        ))
+                        .size(14.0),
                     );
                 }
                 (_, None) => body = body.push(text(t("net.no_probe_data")).size(14.0)),
@@ -104,7 +115,9 @@ impl State {
 
         match self.call.status {
             PlatformCallStatus::Failed => {
-                body = body.push(text(tf("common.collect_failed", &[("msg", &self.call.message)])).size(14.0));
+                body = body.push(
+                    text(tf("common.collect_failed", &[("msg", &self.call.message)])).size(14.0),
+                );
             }
             PlatformCallStatus::Fallback => {
                 let fields = self.call.degraded_fields.join("、");
@@ -117,7 +130,9 @@ impl State {
             None => body = body.push(text(t("common.not_available")).size(14.0)),
             Some(list) => {
                 if !list.ok {
-                    body = body.push(text(tf("common.not_available_msg", &[("msg", &list.message)])).size(14.0));
+                    body = body.push(
+                        text(tf("common.not_available_msg", &[("msg", &list.message)])).size(14.0),
+                    );
                 } else if list.items.is_empty() {
                     body = body.push(text(t("net.empty")).size(14.0));
                 } else {

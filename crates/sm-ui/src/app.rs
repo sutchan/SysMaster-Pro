@@ -1,4 +1,4 @@
-//! crates/sm-ui/src/app.rs v1.8.204 — 应用根 Model（Elm 架构）：根状态、消息枚举、update / view
+//! crates/sm-ui/src/app.rs v1.8.211 — 应用根 Model（Elm 架构）：根状态、消息枚举、update / view
 //!
 //! 从 `main.rs` 拆分而来（保持单文件 ≤200 行）。偏好（模式 / 主题 / 语言）在此持有、
 //! 屏内不自持：F-1 经 `prefs.rs` 落盘，F-4 语言载入后即设全局并随偏好持久化；
@@ -7,19 +7,23 @@
 use iced::widget::{button, column, container, row, scrollable, text, Space};
 use iced::{Element, Length, Task};
 
-use crate::dashboard::{Message as DashMessage, State as DashState};
-use crate::disk_cleanup::{Message as DiskMessage, State as DiskState};
+mod message;
+
+pub use message::Message;
+
+use crate::dashboard::State as DashState;
+use crate::disk_cleanup::State as DiskState;
 use crate::i18n::{self, t, tf, Lang};
-use crate::logs::{Message as LogsMessage, State as LogsState};
-use crate::maintenance::{Message as MaintMessage, State as MaintState};
-use crate::memory::{Message as MemMessage, State as MemState};
-use crate::network::{Message as NetMessage, State as NetState};
-use crate::optimize::{Message as OptMessage, State as OptState};
+use crate::logs::State as LogsState;
+use crate::maintenance::State as MaintState;
+use crate::memory::State as MemState;
+use crate::network::State as NetState;
+use crate::optimize::State as OptState;
 use crate::prefs::{Prefs, PrefsService};
-use crate::process::{Message as ProcMessage, State as ProcState};
+use crate::process::State as ProcState;
 use crate::screen::Screen;
 use crate::settings::{AppMode, Message as SettingsMessage};
-use crate::startup::{Message as StartupMessage, State as StartupState};
+use crate::startup::State as StartupState;
 use crate::theme::AppTheme;
 
 /// 应用根 Model。
@@ -140,8 +144,7 @@ impl App {
             Screen::Dashboard => scrollable(self.dashboard.view().map(Message::Dashboard)),
             Screen::Startup => scrollable(self.startup.view().map(Message::Startup)),
             Screen::Settings => scrollable(
-                crate::settings::view(self.mode, self.theme, self.language)
-                    .map(Message::Settings),
+                crate::settings::view(self.mode, self.theme, self.language).map(Message::Settings),
             ),
             Screen::DiskCleanup => scrollable(self.disk_cleanup.view().map(Message::DiskCleanup)),
             Screen::Memory => scrollable(self.memory.view().map(Message::Memory)),
@@ -177,24 +180,9 @@ impl App {
         };
         match self.prefs.save_to(&path, &snapshot) {
             Ok(()) => self.prefs_notice = None,
-            Err(e) => self.prefs_notice = Some(tf("app.prefs_save_failed", &[("msg", &e.to_string())])),
+            Err(e) => {
+                self.prefs_notice = Some(tf("app.prefs_save_failed", &[("msg", &e.to_string())]))
+            }
         }
     }
-}
-
-/// 根消息。
-#[derive(Debug, Clone)]
-pub enum Message {
-    ToggleTheme,
-    Go(Screen),
-    Dashboard(DashMessage),
-    Startup(StartupMessage),
-    Settings(SettingsMessage),
-    DiskCleanup(DiskMessage),
-    Memory(MemMessage),
-    Optimize(OptMessage),
-    Process(ProcMessage),
-    Network(NetMessage),
-    Logs(LogsMessage),
-    Maintenance(MaintMessage),
 }

@@ -1,4 +1,4 @@
-//! crates/sm-core/src/prefs.rs v1.8.204 — 界面偏好持久化（JSON / 原子写 / fail-closed）
+//! crates/sm-core/src/prefs.rs v1.8.211 — 界面偏好持久化（JSON / 原子写 / fail-closed）
 //!
 //! F-1（v1.8.203）：界面偏好（模式 / 主题）此前仅存于内存，重启即丢失。
 //! F-4（v1.8.204）：新增 `language` 键（宿主取值域 `zh-CN` / `zh-TW` / `en`）。
@@ -112,7 +112,9 @@ mod tests {
     fn missing_file_yields_none() {
         let store = PrefsStore::new();
         let dir = scratch("missing");
-        let r = store.load_from(&dir.join(FILE_NAME)).expect("读取失败应 Err");
+        let r = store
+            .load_from(&dir.join(FILE_NAME))
+            .expect("读取失败应 Err");
         assert_eq!(r, None);
     }
 

@@ -1,4 +1,4 @@
-//! crates/sm-ui/src/maintenance.rs v1.8.204 — P2 专家屏：定时维护
+//! crates/sm-ui/src/maintenance.rs v1.8.211 — P2 专家屏：定时维护
 //!
 //! 消费 `sm_app::collection::run_maintenance`（内部走 `sm_core::maintenance::MaintenanceExecutor`
 //! + `sm_sys::maintenance_probe::NativeMaintenanceProbe`），展示真实执行结果。
@@ -86,7 +86,8 @@ impl State {
             None => body = body.push(text(t("maint.idle")).size(13.0)),
             Some(call) => match (call.status, &call.value) {
                 (PlatformCallStatus::Failed, _) => {
-                    body = body.push(text(tf("maint.failed", &[("msg", &call.message)])).size(14.0));
+                    body =
+                        body.push(text(tf("maint.failed", &[("msg", &call.message)])).size(14.0));
                 }
                 (_, Some(r)) => {
                     body = body.push(
@@ -94,7 +95,14 @@ impl State {
                             "maint.result_line",
                             &[
                                 ("action", &r.action),
-                                ("result", if r.ok { t("maint.ok") } else { t("maint.partial") }),
+                                (
+                                    "result",
+                                    if r.ok {
+                                        t("maint.ok")
+                                    } else {
+                                        t("maint.partial")
+                                    },
+                                ),
                                 ("ram", &format!("{:.2}", r.freed_ram_gb)),
                                 ("disk", &format!("{:.2}", r.freed_disk_gb)),
                             ],

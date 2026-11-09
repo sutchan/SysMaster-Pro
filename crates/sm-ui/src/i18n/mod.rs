@@ -1,4 +1,4 @@
-//! crates/sm-ui/src/i18n/mod.rs v1.8.204 — F-4：界面多语言（简体中文默认 → 繁体中文 → English）
+//! crates/sm-ui/src/i18n/mod.rs v1.8.211 — F-4：界面多语言（简体中文默认 → 繁体中文 → English）
 //!
 //! **语言优先级（全局规范，见 `docs/standards/l10n-standard.md`）**：
 //! 1. 简体中文（`zh-CN`，默认）；2. 繁体中文（`zh-TW`）；3. English（`en`）。
@@ -165,7 +165,10 @@ mod tests {
 
     #[test]
     fn tf_replaces_named_placeholders() {
-        let s = tf("startup.toggled_ok", &[("name", "X"), ("action", t("common.enable"))]);
+        let s = tf(
+            "startup.toggled_ok",
+            &[("name", "X"), ("action", t("common.enable"))],
+        );
         assert!(s.contains("X") && s.contains("启用"));
         // 占位符未提供时保留原样（不 panic）。
         assert!(tf("startup.toggled_ok", &[]).contains("{name}"));

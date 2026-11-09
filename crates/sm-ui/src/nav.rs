@@ -1,4 +1,4 @@
-//! crates/sm-ui/src/nav.rs v1.8.204 — 侧边栏导航（主题令牌配色 + 稳定元素标识）
+//! crates/sm-ui/src/nav.rs v1.8.211 — 侧边栏导航（主题令牌配色 + 稳定元素标识）
 //!
 //! F-3（v1.8.203）：当前屏标记由旧实现的 `> ` 文本前缀改为**主题令牌强调色**
 //! （`theme.rs` 的 `nav_active_style` / `nav_idle_style`），亮暗双主题一致，
@@ -17,10 +17,7 @@ use crate::theme::AppTheme;
 
 /// 侧边栏导航。
 pub fn sidebar<'a>(mode: AppMode, theme: AppTheme, current: Screen) -> Element<'a, Screen> {
-    let mut col = column![
-        text("SysMaster-Pro").size(22.0),
-        Space::with_height(16.0),
-    ];
+    let mut col = column![text("SysMaster-Pro").size(22.0), Space::with_height(16.0),];
 
     for s in [
         Screen::Dashboard,

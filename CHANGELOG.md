@@ -2,6 +2,18 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.211] - 2026-11-09
+
+### fix
+- **修复 CI `cargo fmt --all --check` 失败**：按 rustfmt 1.10.0-stable 期望排版重排 10 个源文件（`crates/sm-core/src/prefs.rs` 与 `crates/sm-ui/src/{app,dashboard,i18n/mod,logs,maintenance,nav,network,process,startup}.rs`），共 137 insertions / 56 deletions；**纯排版改动，无语义 / 行为变更**。
+  - 覆盖 CI 三处 fmt 门禁：`rust` job `cargo fmt --all --check`、`sm-ui` job `cargo fmt -p sm-ui -- --check`、`windows-app` job（`src-tauri`）`cargo fmt --all --check`；本机复核均 exit 0（含模拟 Windows CRLF 行尾）。
+  - **连带修复 200 行门禁**：rustfmt 排版使 `app.rs`（201 行）/ `startup.rs`（219 行）越过 `scripts/check_large_files.mjs` 上限；按 `process.rs` + `process/rows.rs` 先例，把根消息枚举拆到 `app/message.rs`、启动项行渲染拆到 `startup/rows.rs`，拆分后 188 / 173 行，82 个源码文件 0 超限。纯代码搬运 + `pub use` 重导出，外部契约不变。
+  - 本机 `cargo check -p sm-ui --locked` 因缺 MSVC `link.exe` 无法执行（仅安装 `x86_64-pc-windows-msvc` 目标）；已通过 rustfmt 语法解析与静态引用核对，**编译 / Clippy 由 CI 复核**。
+  - 按 §11.3 仅同步这 10 个被改文件的头注释版本至 v1.8.211；未改动文档头部不批量回刷。
+
+### chore
+- 版本同步至 v1.8.211（10 展示位 + 双 `Cargo.lock` 成员版本 + 被改文件头注释）；`.github/RELEASE_READY` 保持 `none`，不触发自动发布。
+
 ## [1.8.210] - 2026-11-09
 
 ### docs

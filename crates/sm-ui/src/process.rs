@@ -1,4 +1,4 @@
-//! crates/sm-ui/src/process.rs v1.8.204 — P2 专家屏：进程管理
+//! crates/sm-ui/src/process.rs v1.8.211 — P2 专家屏：进程管理
 //!
 //! 消费 `sm_app::collection::{list_processes, end_process}`，三态如实呈现。
 //! 红线（sm-core list_result.rs）：`CollectList.ok=false` 的空列表**不得**渲染成
@@ -28,7 +28,10 @@ use crate::i18n::{t, tf};
 pub enum Message {
     Refresh,
     /// 请求结束进程（进入二次确认）。
-    RequestTerminate { pid: i64, name: String },
+    RequestTerminate {
+        pid: i64,
+        name: String,
+    },
     ConfirmTerminate,
     CancelTerminate,
 }
@@ -76,9 +79,21 @@ impl State {
                 self.notice = Some(match res.status {
                     PlatformCallStatus::Failed => tf("proc.end_failed", &[("msg", &res.message)]),
                     _ => match &res.value {
-                        Some(r) if r.ok => tf("proc.terminated", &[("name", &p.name), ("pid", &pid)]),
-                        Some(r) => tf("proc.not_terminated", &[("name", &p.name), ("pid", &pid), ("msg", &r.message)]),
-                        None => tf("proc.not_terminated", &[("name", &p.name), ("pid", &pid), ("msg", t("common.no_return"))]),
+                        Some(r) if r.ok => {
+                            tf("proc.terminated", &[("name", &p.name), ("pid", &pid)])
+                        }
+                        Some(r) => tf(
+                            "proc.not_terminated",
+                            &[("name", &p.name), ("pid", &pid), ("msg", &r.message)],
+                        ),
+                        None => tf(
+                            "proc.not_terminated",
+                            &[
+                                ("name", &p.name),
+                                ("pid", &pid),
+                                ("msg", t("common.no_return")),
+                            ],
+                        ),
                     },
                 });
                 // 操作后以真实后端状态刷新列表。
@@ -104,7 +119,9 @@ impl State {
 
         match self.call.status {
             PlatformCallStatus::Failed => {
-                body = body.push(text(tf("common.collect_failed", &[("msg", &self.call.message)])).size(14.0));
+                body = body.push(
+                    text(tf("common.collect_failed", &[("msg", &self.call.message)])).size(14.0),
+                );
             }
             PlatformCallStatus::Fallback => {
                 let fields = self.call.degraded_fields.join("、");
@@ -122,8 +139,11 @@ impl State {
             body = body.push(
                 container(
                     row![
-                        text(tf("proc.confirm_end", &[("name", &p.name), ("pid", &p.pid.to_string())]))
-                            .size(14.0),
+                        text(tf(
+                            "proc.confirm_end",
+                            &[("name", &p.name), ("pid", &p.pid.to_string())]
+                        ))
+                        .size(14.0),
                         Space::with_width(Length::Fill),
                         tooltip(
                             button(t("common.confirm")).on_press(Message::ConfirmTerminate),
@@ -149,7 +169,9 @@ impl State {
             Some(list) => {
                 if !list.ok {
                     // 红线：采集未成功 ⇒ 空列表不等于「本机无进程」。
-                    body = body.push(text(tf("common.not_available_msg", &[("msg", &list.message)])).size(14.0));
+                    body = body.push(
+                        text(tf("common.not_available_msg", &[("msg", &list.message)])).size(14.0),
+                    );
                 } else if list.items.is_empty() {
                     body = body.push(text(t("proc.empty")).size(14.0));
                 } else {

@@ -1,4 +1,4 @@
-//! crates/sm-ui/src/logs.rs v1.8.204 — P2 专家屏：日志查看
+//! crates/sm-ui/src/logs.rs v1.8.211 — P2 专家屏：日志查看
 //!
 //! ⚠️ 能力边界（如实呈现，不虚构）：
 //! - **日志文件读取未接入**：Rust 侧目前只有日志**脱敏**能力（`sm_core::maintenance::LogManager`）
@@ -9,7 +9,9 @@
 //! 语义化标识：容器 `screen:logs`、按钮 `btn:logs:*`。
 //! F-4（v1.8.204）：全部文案经 `i18n` 取得。
 
-use iced::widget::{button, column, container, row, text, text_input, tooltip, tooltip::Position, Space};
+use iced::widget::{
+    button, column, container, row, text, text_input, tooltip, tooltip::Position, Space,
+};
 use iced::{Alignment, Element, Length};
 
 use sm_core::maintenance::{LogArchive, LogManager};
@@ -101,7 +103,11 @@ impl State {
                 None => text(t("logs.sanitize_idle")).size(12.0),
             },
             Space::with_height(12.0),
-            text(tf("logs.archive_count", &[("n", &self.archive.len().to_string())])).size(13.0),
+            text(tf(
+                "logs.archive_count",
+                &[("n", &self.archive.len().to_string())]
+            ))
+            .size(13.0),
             text(
                 self.archive
                     .entries()

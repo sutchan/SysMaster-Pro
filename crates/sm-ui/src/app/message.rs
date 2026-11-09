@@ -1,0 +1,33 @@
+//! crates/sm-ui/src/app/message.rs v1.8.211 — 根消息枚举（自 `app.rs` 拆分，保持单文件 ≤200 行）
+//!
+//! 各屏消息经 `Message` 汇总后由 `app::update` 分发；新增屏位须在此登记变体，
+//! 并在 `app.rs` 的 `update` / `view` 中补齐分发与映射。
+
+use crate::dashboard::Message as DashMessage;
+use crate::disk_cleanup::Message as DiskMessage;
+use crate::logs::Message as LogsMessage;
+use crate::maintenance::Message as MaintMessage;
+use crate::memory::Message as MemMessage;
+use crate::network::Message as NetMessage;
+use crate::optimize::Message as OptMessage;
+use crate::process::Message as ProcMessage;
+use crate::screen::Screen;
+use crate::settings::Message as SettingsMessage;
+use crate::startup::Message as StartupMessage;
+
+/// 根消息。
+#[derive(Debug, Clone)]
+pub enum Message {
+    ToggleTheme,
+    Go(Screen),
+    Dashboard(DashMessage),
+    Startup(StartupMessage),
+    Settings(SettingsMessage),
+    DiskCleanup(DiskMessage),
+    Memory(MemMessage),
+    Optimize(OptMessage),
+    Process(ProcMessage),
+    Network(NetMessage),
+    Logs(LogsMessage),
+    Maintenance(MaintMessage),
+}
