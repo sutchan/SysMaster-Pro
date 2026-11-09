@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.213] - 2026-11-09
+
+### 修复
+- **CI cargo-deny 门禁**：`deny.toml` 的 `[licenses] allow` 补入 `BSL-1.0` 与 `CC0-1.0`。Iced 0.14 传递依赖中 `clipboard-win` / `error-code`（经 `iced_winit → window_clipboard`）使用 BSL-1.0，`hexf-parse`（经 `wgpu → naga`）使用 CC0-1.0，此前未显式放行，导致 `cargo deny check` 报 `license is not explicitly allowed`（licenses FAILED）。advisories / bans / sources 均 ok。
+
 ## [1.8.212] - 2026-11-09
 
 ### 修复

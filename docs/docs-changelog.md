@@ -1,6 +1,11 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.212**（对应应用版本 v1.8.212，更新日期 2026-11-09）
+> 当前文档版本：**1.8.213**（对应应用版本 v1.8.213，更新日期 2026-11-09）
+
+## 1.8.213 (2026-11-09)
+**CI cargo-deny 门禁修复**：
+- `deny.toml` 的 `[licenses] allow` 补入 `BSL-1.0`、`CC0-1.0`（Iced 0.14 传递依赖 `clipboard-win` / `error-code` / `hexf-parse` 所用许可），消除 `cargo deny check` 的 licenses FAILED。
+- 10 个展示位与双 `Cargo.lock` 成员版本同步至 1.8.213。
 
 ## 1.8.212 (2026-11-09)
 **CI clippy 门禁修复**：
