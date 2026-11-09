@@ -1,9 +1,9 @@
 # CI/CD 架构与流水线说明
 
-**文档版本**: 1.8.209
+**文档版本**: 1.8.210
 **更新日期**: 2026-11-09
 **作者**: Sut
-**对应应用版本**: 1.8.209
+**对应应用版本**: 1.8.210
 
 > **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为**过渡宿主**（独立 workspace，CI 仍构建并交付 `sysmaster-tauri.exe`，待 P3 移植进 `sm-ui` 后弃用）；`site/` 仅为纯 HTML 项目介绍页（无 Node 构建步骤）。

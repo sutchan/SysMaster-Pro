@@ -1,9 +1,9 @@
 # SysMaster-Pro 代码审查标准（Code Review Standard · Rust 主线）
 
-**文档版本**: 1.8.205
-**更新日期**: 2026-11-07
+**文档版本**: 1.8.210
+**更新日期**: 2026-11-09
 **作者**: Sut
-**对应应用版本**: 1.8.205
+**对应应用版本**: 1.8.210
 
 > **当前主线：纯 Rust（Iced 0.14 桌面 UI + `crates/` 后端工作区 + windows-rs）**。本文取代 v1.8.x（Flutter/Dart）时代的审查标准。旧版中 `lib/**`、`Provider`、`analysis_options.yaml`、`pubspec.yaml`、`CommandExecutor`/`PathValidator` 等 Flutter/Dart 表述**已全部作废**，安全意图已迁移到 `sm-sys` / `sm-elevate` 真实模块。
 >

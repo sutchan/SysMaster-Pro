@@ -1,11 +1,11 @@
 # SysMaster-Pro 文档导航
 
-**文档版本**: 1.8.209
+**文档版本**: 1.8.210
 **更新日期**: 2026-11-09
 **作者**: Sut
-**对应应用版本**: 1.8.209
+**对应应用版本**: 1.8.210
 
-> **🟢 纯 Rust 主线（已切换，当前 v1.8.209 · 2026-11-09 文档同步）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](openspec/AGENTS.md)）。
+> **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为**过渡宿主**（独立 workspace）：UI 主线已切至 `sm-ui`，但 **CI `windows-app` job 与 `release.yml` 当前仍构建并上传 `sysmaster-tauri.exe`**，待 P3 移植完成后才弃用；`site/` 仅为纯 HTML 项目介绍页。**本文正文若描述 Flutter/Dart 实现，属 R-13 前历史归档、仅供回溯**；现行规范见根 [`CONTRIBUTING.md`](../CONTRIBUTING.md) 与 [`standards/README.md`](standards/README.md)，归档清单见 [`ARCHIVE.md`](ARCHIVE.md)，任务追踪见 [`tasks.md`](tasks.md)。
 
 > 2026-10-01 目录结构重构：docs/ 子目录索引文档统一改名为 `README.md`（原 `spec.md`，避免与 `openspec/specs/*/spec.md` 同名歧义），规范类文档集中到 `docs/standards/`，docs 根目录只保留 `INDEX.md` / `ROADMAP.md` / `docs-changelog.md` 三个索引级文件。

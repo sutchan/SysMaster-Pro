@@ -2,7 +2,19 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
-## [Unreleased] - 2026-10-18
+## [1.8.210] - 2026-11-09
+
+### docs
+- **全量文档↔代码一致性审查与订正（第 74 轮）**：覆盖根 README / CONTRIBUTING、`docs/` 现行规范与 L3 归档横幅、`.github/` 社区文档、`site/` 部署说明及源码注释；部分订正已由并行文档提交（`23167c36` / `a534904d`）先行落地，本小节汇总本轮最终口径，逐文件明细见 `docs/docs-changelog.md`。
+  - **事实基线**：归档横幅 / README 徽章 / tech-stack / tasks.md / `sm-ui/src/main.rs` 注释中的 `Iced 0.13` 统一订正为 `0.14`；`Cargo.toml` 头注释「四 crate / 仅 1 个脚本」改为「五 crate / 2 个门禁脚本」；IPC 命令数 12 → 13；`tauri.conf.json` 窗口标题由 v1.8.207 同步至权威版本。
+  - **删除虚构依赖与能力**：`thiserror` / `tracing` / 自定义错误枚举（`MetricsError`、`CleanupError`、`Unavailable`）、Iced `id()` API、`sm-core::AppState`、统一日志设施 / 5 级日志运行时 / 已生效的覆盖率门禁；改为现行 `Result<T, String>` + `PlatformCall<T>`（`Ok`/`Fallback`/`Failed`）、`Tooltip` 文本稳定标识，并把日志写入方、日志轮换、覆盖率明确标为「未落地 / 目标态」。
+  - **功能承诺收敛**：README 监控能力对齐 `SystemMetric` 真实字段，提权链路标注「`runas` 未接线、`run_elevated` 占位返回 Err」，删除不存在的「清空回收站」勾选项；docs/standards 与 docs/architecture 同步。
+  - **接口与流程**：`module-design-spec` 三态名、`state-management` 的 `SystemMetric` 示例签名、`architecture-spec` 的 CI 4 job 与发布就绪门、`code_review/standard` 的 SEC-001~013 编号语义与锚点（补齐 SEC-004/011）、各文档 `cargo test/clippy --locked --exclude sm-ui` 命令、失效链接与章节编号。
+  - **术语与格式**：51 处归档横幅写死的「当前 v1.8.205 · 2026-11-07 文档同步」统一为「当前版本以根 `Cargo.toml` 为准」；`doc-format.md` 示例模板改用 `X.Y.Z` 占位符；`openspec/README.md` 历史 Dart API 加作废标注；`site/DEPLOY.md` 删除与零依赖冲突的 `npx` 命令。
+- **变更清单**：逐文件明细见 `docs/docs-changelog.md` 1.8.210 条目；仍存疑问 / 需人工确认项见第 74 轮审查报告。
+
+### chore
+- 版本同步至 v1.8.210（10 展示位 + 双 `Cargo.lock` 成员版本 + 被改现行文档头部）；`.github/RELEASE_READY` 保持 `none`，不触发自动发布。
 
 ## [1.8.209] - 2026-11-09
 

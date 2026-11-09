@@ -1,6 +1,19 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.209**（对应应用版本 v1.8.209，更新日期 2026-11-09）
+> 当前文档版本：**1.8.210**（对应应用版本 v1.8.210，更新日期 2026-11-09）
+
+## 1.8.210 (2026-11-09)
+**全量文档一致性审查（第 74 轮）· 逐文件明细**：
+- 根 `README.md`：Iced 徽章 0.13→0.14；监控能力收敛到 `SystemMetric` 真实字段；提权代理标为「骨架 / runas 未接线」；删除虚构的「清空回收站」勾选项；版本展示位同步。
+- 根 `CONTRIBUTING.md`（L1 SSOT）：错误载荷改为 `Result<T, String>` + `PlatformCall<T>`；日志设施 / 5 级日志改为如实标注；三态构造器名订正；语义 id 补 Iced 0.14 例外。
+- `docs/standards/`（11 份）：`doc-format` 模板占位符；`error-handling` / `naming-conventions` / `state-management` / `module-design-spec` 删除 thiserror / 虚构错误枚举 / 虚构 `SystemMetric` 签名；`ui-component-spec` 与 `standards/README` 去掉 `id()` API；`testing-standard` 命令对齐 CI；`architecture-spec` 补第 4 个 CI job 与就绪门；`directory-structure` 统一根 docs 清单。
+- `docs/architecture/`（现行 3 份）：`tech-stack` iced 0.14；`project` / `README` 提权如实标注、crate 依赖与数据流返回值订正、横幅去版本硬编码。
+- `docs/build/ci-cd.md` / `docs/code_review/`（4 份）：Node 门禁措辞、CI 命令、4 job、SEC-001~013 编号语义与锚点、清单中虚构 API / 未生效门禁的去伪。
+- `docs/INDEX.md` / `docs/tasks.md` / `docs/security-regression.md` / `docs/openspec/`（2 份）：导航术语、屏位状态、轮次、版本头部、失效链接、历史 Dart API 作废标注、章节层级。
+- `.github/`（2 份）/ `site/DEPLOY.md`：Iced 版本断言、失效相对链接、`npx` 命令。
+- **L3 归档横幅**：核查并统一横幅中的现行技术事实（Iced 0.14 / 版本指向权威源），历史正文与头部版本按 `docs/ARCHIVE.md` §3 冻结不回刷；相关改动由本轮与并行提交共同落地，最终无独立待提交差异。
+- **源码注释类**（6 处）：`Cargo.toml`、`sm-ui/src/main.rs`、`sm-core/src/models/metric.rs`、`sm-sys/src/lib.rs`、`src-tauri/src/{main,commands}.rs` 的 crate 数 / 依赖版本 / 命令数 / Dart 路径残留；`tauri.conf.json` 窗口标题版本漂移。
+- 版本同步至 1.8.210（10 展示位 + 双 lock + 被改文档头）；`RELEASE_READY` 保持 `none`。
 
 ## 1.8.209 (2026-11-09)
 **生产就绪基线 + 自动发布就绪门**：

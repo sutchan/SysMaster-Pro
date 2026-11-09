@@ -1,9 +1,9 @@
 # 代码审查体系（Code Review System · Rust 主线）
 
-**文档版本**: 1.8.208
-**更新日期**: 2026-11-08
+**文档版本**: 1.8.210
+**更新日期**: 2026-11-09
 **作者**: Sut
-**对应应用版本**: 1.8.208
+**对应应用版本**: 1.8.210
 
 > **当前主线：纯 Rust（Iced 0.14 桌面 UI + `crates/` 后端工作区 + windows-rs）**。本文取代 v1.8.x（Flutter/Dart）时代的审查体系说明。旧版中 `lib/**`、`Provider`、`analysis_options.yaml` 等 Flutter/Dart 表述已作废；行为契约（安全基线 / 不漂移守卫 / 反模式）不变，已落到 `sm-sys` / `sm-elevate` 真实模块。
 

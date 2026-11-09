@@ -16,6 +16,14 @@
 .tmp-*
 *_tmp*
 
+# 工具产物目录（审查报告 / 覆盖率 / 测试输出等，不入库）
+/reports/
+/coverage/
+/playwright-report/
+/test-results/
+audit-*.json
+*-result.json
+
 # 日志文件
 *.log
 app_log.txt

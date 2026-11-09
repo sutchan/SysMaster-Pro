@@ -1,9 +1,9 @@
 # SysMaster-Pro 技术栈文档
 
-**文档版本**: 1.8.209
+**文档版本**: 1.8.210
 **更新日期**: 2026-11-09
 **作者**: Sut
-**对应应用版本**: 1.8.209
+**对应应用版本**: 1.8.210
 
 > **🟢 纯 Rust 主线（已切换；当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。**Flutter/Dart 时代的技术栈（pubspec 依赖、Provider、Stream、`flutter build` 等）已随 R-13 整体移除**，历史记录见 [`development/windows_app_build_spec.md`](../development/windows_app_build_spec.md) 与 [`rust-migration/rust-migration-plan.md`](../rust-migration/rust-migration-plan.md)。
