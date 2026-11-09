@@ -3,7 +3,7 @@
 > **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。**本文正文若描述 Flutter/Dart 实现，属 R-13 前历史归档、仅供回溯**；现行规范见 [`standards/README.md`](../standards/README.md)，任务追踪见 [`tasks.md`](../tasks.md)。
 
-> openspec spec 是**历史需求锚点**（R-13 前的行为契约，部分行为已与现行实现脱节，**不构成现行实现契约**；实现状态以 [tasks.md §0.1](../tasks.md) 与 `crates/` 源码为准）；实现锚点为 Flutter 文件路径，仅供历史回溯；`src/`（React/TS）已删除。
+> `specs/*/spec.md` 是**历史需求锚点**（R-13 前的行为契约，部分行为已与现行实现脱节，**不构成现行实现契约**；实现状态以 [tasks.md §0.1](../tasks.md) 与 `crates/` 源码为准）；实现锚点为 Flutter 文件路径，仅供历史回溯；`src/`（React/TS）已删除。**本文件 §0 的架构硬约束与 i18n 语言约束为现行有效**，不在归档冻结范围内。
 
 本文件为跨会话协作（含 AI 代理）提供 OpenSpec 规范的编写与对齐 SOP。规范格式权威定义见 [README.md](README.md)。
 

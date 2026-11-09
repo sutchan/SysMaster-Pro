@@ -20,7 +20,7 @@
 - [ ] **令牌/主题**：颜色/间距来自主题令牌（`theme.rs`），无 hex/魔法数字；明暗双主题可读
 - [ ] **`unsafe`**：每个 `unsafe` 块带 `// SAFETY:` 注释与理由
 - [ ] **`unwrap`/`expect`**：库代码关键路径无未处理 `unwrap`；启动期 `expect` 写明原因
-- [ ] **clippy/fmt**：`cargo clippy --workspace -- -D warnings` 与 `cargo fmt --check` 零告警
+- [ ] **clippy/fmt**：`cargo clippy --workspace --all-targets --exclude sm-ui -- -D warnings` 与 `cargo fmt --all --check` 零告警（另跑 `sm-ui` 独立 job 命令）
 - [ ] **测试**：业务逻辑（采集/校验/编排/token）有单测；缺测/`None` 路径覆盖
 - [ ] **不漂移守卫**：`cargo test -p sm-core no_frontend_drift` 通过
 

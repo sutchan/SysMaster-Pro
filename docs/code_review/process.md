@@ -30,7 +30,7 @@
 
 ## 3. 评审流程（5 步）
 
-1. **作者自查**：对照 [`checklist.md`](checklist.md) 与 PR 模板自查清单，确认 `cargo clippy --workspace -- -D warnings`、`cargo fmt --check`、`cargo test --workspace` 本地零错误、已加/改测试、无 `dbg!`/临时 `println!`、版本号同步。
+1. **作者自查**：对照 [`checklist.md`](checklist.md) 与 PR 模板自查清单，确认 `cargo clippy --workspace --all-targets --exclude sm-ui -- -D warnings`、`cargo fmt --all --check`、`cargo test --workspace --locked --exclude sm-ui` 本地零错误、已加/改测试、无 `dbg!`/临时 `println!`、版本号同步。
 2. **提交 PR**：用 `.github/PULL_REQUEST_TEMPLATE.md`，勾选变更类型，填动机与测试说明，关联 Issue（`Closes #`）。
 3. **CI 门禁**：`build.yml` 自动跑 fmt + clippy + build + test + `--all-features` native 测试 + cargo-deny + 版本一致性 + 200 行 + 不漂移守卫。**任一失败，PR 不可合并**。
 4. **人工评审**：评审者按 `standard.md` 逐条给 🔴🟡💭；至少 1 个 **Approval**（安全变更需安全评审者 Approval）。

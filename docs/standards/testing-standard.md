@@ -72,7 +72,7 @@ cargo llvm-cov --workspace --lcov --output-path lcov.info       # 覆盖率（�
 
 ## 7. CI 中的测试
 
-1. 代码提交触发 `build.yml`：`cargo test --workspace`（排除重编译的 `sm-ui`）+ `--all-features` native 测试
+1. 代码提交触发 `build.yml`：`cargo test --workspace --locked --exclude sm-ui` + `--all-features --locked --exclude sm-ui` native 测试；`sm-ui` 由独立 job 编译 + 单测
 2. CI 全绿后才可合并
 3. 覆盖率报告作为质量健康度指标（路线图 M2/M3 强化门禁）
 

@@ -102,10 +102,10 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 | C 盘清理 | `sm-ui/src/disk_cleanup.rs` | ✅ 已落地 |
 | 系统优化 | `sm-ui/src/optimize.rs` | ✅ 已落地 |
 | 设置 | `sm-ui/src/settings.rs` | ✅ 已落地 |
-| 进程管理 | `sm-ui/src/process.rs`（行渲染拆至 `process/rows.rs`） | ✅ 已落地（编译待 CI 验证） |
-| 网络连接 | `sm-ui/src/network.rs` | ✅ 已落地（编译待 CI 验证） |
-| 日志查看 | `sm-ui/src/logs.rs` | ✅ 已落地（编译待 CI 验证；**日志文件读取未接入**，UI 如实标注） |
-| 定时维护 | `sm-ui/src/maintenance.rs` | ✅ 已落地（编译待 CI 验证；**空闲触发调度未接入**，UI 如实标注） |
+| 进程管理 | `sm-ui/src/process.rs`（行渲染拆至 `process/rows.rs`） | ✅ 已落地（CI `sm-ui` job 编译 + 单测） |
+| 网络连接 | `sm-ui/src/network.rs` | ✅ 已落地（CI `sm-ui` job 编译 + 单测） |
+| 日志查看 | `sm-ui/src/logs.rs` | ✅ 已落地（**日志文件读取未接入**，UI 如实标注） |
+| 定时维护 | `sm-ui/src/maintenance.rs` | ✅ 已落地（**空闲触发调度未接入**，UI 如实标注） |
 
 > 公共模块：`sm-ui/src/main.rs`（入口）· `app.rs`（根 Model + 根 Message）· `screen.rs`（10 屏位枚举 + `is_expert()`）· `nav.rs`（令牌配色侧栏）· `prefs.rs`（偏好类型化映射）· `theme.rs`（主题令牌）。
 > 元素标识：iced 0.14 无通用 `Id`/`id()` API，稳定标识改用 `Tooltip` 文本（`nav:*` / `btn:*` / `screen:*`）。
@@ -204,7 +204,7 @@ OpenSpec 规范体系（**R-13 前的 Flutter/Dart 规范，已归档，仅供�
 
 ---
 
-## 4.1 发展与运维文档
+### 4.1 发展与运维文档
 
 | 文档 | 说明 |
 |------|------|

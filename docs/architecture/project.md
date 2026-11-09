@@ -5,7 +5,7 @@
 **作者**: Sut
 **对应应用版本**: 1.8.209
 
-> **🟢 纯 Rust 主线（已切换，当前 v1.8.209）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
+> **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。
 > 本文只保留**项目定义 / 范围 / 技术栈 / 目录结构 / 非功能预算**；命名、代码风格、测试、错误处理、版本策略等**规范性内容以 `docs/standards/` 与根 `CONTRIBUTING.md` 为准**，本文不重复定义（避免双源漂移）。
 
@@ -61,7 +61,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 10/11（64 位）**的系统性能
 
 - **`crates/<crate>/src/`**：源码。按 crate 分层归置；单文件 **≤200 行**，超限按职责拆分子模块（先例：`sm-ui/src/main.rs` → `app.rs`；`process.rs` → `process/rows.rs`）。
 - **`crates/*/tests/`** 或 `#[cfg(test)]` 模块：测试。分集成测试（`tests/*.rs`）与内联单测（`#[cfg(test)] mod tests`）。
-- **`docs/`**：文档。根目录仅保留索引级文件（`INDEX.md` / `ROADMAP.md` / `tasks.md` / `tasks-done.md` / `security-regression.md` / `docs-changelog.md`），其余按主题分目录（`architecture/` / `standards/` / `code_review/` / `features/` / `design/` / `development/` / `testing/` / `technical/` / `operations/` / `installation/` / `user-guide/` / `build/` / `openspec/` / `rust-migration/`）。
+- **`docs/`**：文档。根目录仅保留索引级文件（`INDEX.md` / `ARCHIVE.md` / `ROADMAP.md` / `tasks.md` / `tasks-done.md` / `security-regression.md` / `docs-changelog.md`），其余按主题分目录（`architecture/` / `standards/` / `code_review/` / `features/` / `design/` / `development/` / `testing/` / `technical/` / `operations/` / `installation/` / `user-guide/` / `build/` / `openspec/` / `rust-migration/`）。
 - **`site/`**：介绍页，**不参与应用构建**，禁止承载应用路由或业务逻辑。
 - **`src-tauri/`**：过渡宿主，**CI 仍构建并交付二进制（过渡宿主）**；新增功能不再落此目录。
 
@@ -85,7 +85,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 10/11（64 位）**的系统性能
 ## 5. 常用命令
 
 ```powershell
-cargo run -p sm-ui                                   # 运行桌面应用（需 MSVC 链接器）
+cargo run -p sm-ui --locked                          # 运行桌面应用（需 MSVC 链接器）
 cargo fmt --all --check                              # 格式门禁
 cargo clippy --workspace --all-targets --exclude sm-ui -- -D warnings
 cargo test  --workspace --locked --exclude sm-ui      # 后端测试

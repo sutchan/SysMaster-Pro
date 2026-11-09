@@ -36,6 +36,8 @@
 
 各 spec 中标注 `SEC-xxx` 的场景为 **R-13 前历史锚点**（Flutter/Dart API，已作废）；现行安全基线见 [`../security-regression.md`](../security-regression.md) 与 [`../code_review/standard.md`](../code_review/standard.md)：
 
+> ⚠️ 下列 SEC 条目为 **R-13 前 Flutter/Dart 实现锚点，已作废**，仅供回溯 spec 场景来源；现行编号语义见上节链接。
+
 - SEC-001 命令注入·进程终止：`Process.run('powershell.exe', ['-Command','Stop-Process','-Id', pid])`，`runInShell:false`
 - SEC-002 命令注入·启动项：注册表路径白名单 `_allowedRegistryPathPrefixes`
 - SEC-003 命令注入·清理：子命令白名单，`runInShell:false`

@@ -1,6 +1,6 @@
 //! src-tauri/src/commands.rs v1.8.178
 //!
-//! M-06~M-14 · IPC 命令实现：12 个 `#[tauri::command]` 对应 `INVOKE_COMMANDS`。
+//! M-06~M-14 · IPC 命令实现：13 个 `#[tauri::command]` 对应 `INVOKE_COMMANDS`。
 //! 全部委托 `sm_app::collection` 门面（已映射为 `PlatformCall<T>` 三态），本身不含业务逻辑。
 //!
 //! 进度事件：长任务（大文件枚举 / 清理）经回调向前端发 `largefile:progress` / `clean:progress`，

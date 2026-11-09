@@ -12,7 +12,7 @@
 
 仓库已完成从 Flutter/Dart + React/TS/Node 到 **纯 Rust（crates 工作区 + Iced `sm-ui`）+ Tauri 2 过渡宿主** 的迁移，CI 不再依赖 Flutter / npm 构建链；**仍执行两个零依赖 Node 门禁脚本**（`scripts/*.mjs`），Node 不参与应用构建：
 
-- **唯一版本权威源**：根 `Cargo.toml` 的 `[workspace.package].version`（v1.8.209）。`src-tauri` 为独立 workspace，其 `Cargo.toml` 通过 `version.workspace = true` 继承同一权威版本。
+- **唯一版本权威源**：根 `Cargo.toml` 的 `[workspace.package].version`（具体值以该文件实读为准，正文不写死）。`src-tauri` 为独立 workspace，其 `Cargo.toml` 通过 `version.workspace = true` 继承同一权威版本。
 - **版本一致性门禁**：`scripts/check_version_consistency.mjs` 校验 **10 个展示位**（根 `Cargo.toml` / `src-tauri/Cargo.toml` / `README.md` / `CHANGELOG.md` / `docs/design/prototype/{js/app.js,prototype.html,wireframes.html}` / `site/{index.html,app.js}` / `src-tauri/tauri.conf.json`），任一不一致 CI 即失败。
 - **大文件门禁**：`scripts/check_large_files.mjs` 扫描 `crates/` + `src-tauri/src/`（`site/` 静态页豁免），源码 `.rs` > 200 行即阻断，强制按职责拆分。
 - **不漂移守卫**：`crates/sm-core/tests/no_frontend_drift.rs` 在 `rust` job 内随 `sm-core` 运行，拦截 React/TS/Node/Flutter 前端回流。

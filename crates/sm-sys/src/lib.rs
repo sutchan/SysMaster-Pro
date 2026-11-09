@@ -1,8 +1,8 @@
 //! crates/sm-sys/src/lib.rs v1.8.172
 //!
-//! SysMaster-Pro **系统交互层**：对应 Dart 侧 `lib/services/*_io.dart` 的 12 个采集服务
+//! SysMaster-Pro **系统交互层**：windows-rs 原生采集与写操作（`native` feature 门控）。
 //! （指标 / 进程 / 连接 / 硬件 / ping / 内存整理 / 自启项 / 大文件 / 回收站清理 /
-//! 日志归档 / 系统负载 / 启动巡检）。
+//! 维护探针等域；公开 API 经 `lib.rs` 的 `pub use` 再导出（13 个门面入口）。
 //!
 //! 安全契约（迁移不得回退，见 spec §8 与 tasks §0.2 原则 5）：
 //! - 回收站软删等含外部输入路径的调用**禁止字符串拼接命令行**，消除 PowerShell 注入面。

@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-/// 实时系统指标快照（对齐 `lib/models/system_metric.dart`）。
+/// 实时系统指标快照（现行 Rust 契约，取代 R-13 前的 `lib/models/system_metric.dart`）。
 ///
 /// 全部数值字段可空：`None` = 本次未测得，UI 必须渲染「未接入」，禁止以 0 兜底
 /// （T-19/T-21：非空字段会在类型层迫使调用方编造数字）。

@@ -54,7 +54,7 @@
   - 注：`docs/` 下的 Markdown 文档行宽以 `doc-format.md` 的 ≤80 为准，与 Rust 代码无关。
 - **源文件长度**：单文件 **不超过 200 行**，超限按职责拆分（CI `scripts/check_large_files.mjs` 拦截；先例：`sm-sys/src/cleanup.rs` 209 行 → `cleanup/junk.rs` + `trim.rs`）。
 - **注释**：关键逻辑、安全敏感分支、`unsafe` 块必须有中文注释说明原因。
-- **调试输出**：生产代码禁止遗留 `dbg!` / 临时 `println!`；如需日志走统一日志设施（见 `error-handling.md`）。
+- **调试输出**：生产代码禁止遗留 `dbg!` / 临时 `println!`；当前无日志写入方与统一日志设施（见 `error-handling.md`），不得虚构日志调用。
 - **所有权与错误处理**：优先 `?` 传播错误；避免在库代码中 `unwrap()` / `expect()`（仅测试与启动期不可恢复配置可用 `expect` 并写明原因）。
 - **`unsafe`**：仅在 FFI / windows-rs 必要处使用，必须附 `// SAFETY:` 注释说明不变式（CI clippy 门禁与 `code_review/checklist.md` 核查）。
 - **并发**：跨线程共享状态优先 `Arc<Mutex<_>>` / `RwLock`，Iced 侧用 `Task` / `Command` 异步消息，禁止在 UI 线程阻塞。

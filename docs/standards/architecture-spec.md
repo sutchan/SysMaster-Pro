@@ -76,7 +76,7 @@ SysMaster-Pro/
 
 - **单一职责**：每个 crate / 模块只负责一个领域（采集、编排、UI、提权）。
 - **核心零依赖**：`sm-core` 不引入 UI 框架或 Windows SDK，保证可无头测试与稳定复用。
-- **原生优先 + 容错降级**：`sm-sys` 优先 windows-rs 原生；`native` 关闭时函数返回 `unavailable` / `failed` / `None`，禁止伪造数据（见 §7）。
+- **原生优先 + 容错降级**：`sm-sys` 优先 windows-rs 原生；`native` 关闭或采集失败时返回 `Result<_, String>` 的 `Err`，缺测字段为 `None`；`sm-app` 门面以 `PlatformCall` 的 `Failed` / `Fallback` 上抛，禁止伪造数据（见 §7）。
 - **可测试性**：采集与编排逻辑与 Iced 渲染解耦，便于 `#[cfg(test)]` 与 `tests/` 集成测试。
 - **200 行拆分**：单源文件 >200 行按职责拆分为子模块 / 子目录（CI 拦截）。
 

@@ -9,7 +9,7 @@
 //! F-4（v1.8.204）：界面多语言（`i18n/` 目录：`mod.rs` + `table.rs`，简体中文默认 → 繁体中文 → English）；
 //!   语言偏好随 F-1 一并持久化，所有用户可见文案经 `i18n::t()` / `i18n::tf()` 取得。
 //!
-//! iced 0.13：`iced::application(boot, update, view)` 构建器；根 `update` 须返回 `Task`
+//! iced 0.14：`iced::application(boot, update, view)` 构建器；根 `update` 须返回 `Task`
 //! （无副作用时 `Task::none()`）。所有尺寸/间距/内边距参数为 f32。
 //!
 //! 根 Model 与消息枚举见 `app.rs`（自本文件拆分，保持单文件 ≤200 行）。

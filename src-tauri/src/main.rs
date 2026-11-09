@@ -106,7 +106,7 @@ fn main() {
                 _ => {}
             }
         })
-        // M-06~M-14：注册 12 个采集/维护命令（实现见 `commands` 模块）。
+        // M-06~M-14：注册 13 个采集/维护命令（实现见 `commands` 模块）。
         .invoke_handler(tauri::generate_handler![
             commands::collect_metrics,
             commands::list_processes,

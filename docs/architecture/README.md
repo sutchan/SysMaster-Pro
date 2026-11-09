@@ -5,7 +5,7 @@
 **作者**: Sut
 **对应应用版本**: 1.8.209
 
-> **🟢 纯 Rust 主线（已切换，当前 v1.8.209）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
+> **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。本文描述**现行实现**；Flutter 时代的架构分层（`lib/`、Provider、`screens/`）已随 R-13 删除，历史版本见 [`development/架构设计.md`](../development/架构设计.md)（已归档）。
 
 ---
@@ -48,13 +48,13 @@ sm-elevate（独立叶子：提权代理；serde / getrandom 0.3 + windows 0.62(
 ```
 sm-sys 采集 → sm-core::models 归一化 → sm-app::collection 编排 → sm-ui State → view 渲染
 ```
-- 采集失败 / 指标缺测 ⇒ `Option::None` 一路上传，UI **显式标注「无数据」**，**禁止编 0**。
+- 采集**失败**以 `Result<_, String>` 的 `Err` 上抛；字段**缺测**为 `Option::None`，UI **显式标注「无数据」**，**禁止编 0**。
 
 **写操作（清理 / 结束进程 / 启动项开关）**
 ```
 sm-ui 交互（含二次确认）→ sm-app 用例 → sm-sys 原生写
    ├─ 标准权限可完成 ⇒ 直接执行
-   └─ 需管理员 ⇒ sm-elevate（一次性 token + 白名单 op）
+   └─ 需管理员 ⇒ sm-elevate（一次性 token + 白名单 op；⚠️ `runas` 拉起与宿主分发未接线，`run_elevated` 占位返回 `Err`）
 ```
 - 破坏性操作须**二次确认**；结束进程须 `expected_name` **身份复核**（防 TOCTOU）。
 - 错误以 `Result` 上抛，UI 如实呈现失败原因，**禁止「假成功」**。

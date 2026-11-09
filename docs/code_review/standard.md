@@ -45,7 +45,7 @@ sm-elevate  ──▶  被 sm-app 调用（独立叶子）
 
 🔴 **颜色 / 间距 / 圆角**：一律来自主题令牌（亮/暗两套），禁止硬编码 hex / 魔法数字（`padding: 12`）。
 🔴 **明暗兼容**：所有界面必须在暗色主题下可读，不得假设浅色背景。
-🟡 **语义化 id**：关键容器 / 屏 / 按钮加语义化 `id`（如 `nav:*`、`btn:dashboard:*`），便于测试定位与无障碍（见 `ui-component-spec.md`）。
+🟡 **稳定标识**：`sm-ui` 用 `Tooltip` 文本（`nav:*` / `btn:*` / `screen:*`）作稳定标识；Iced 0.14 无 `id()` API，`site/` 静态页仍用 DOM `id`（见 `ui-component-spec.md`）。
 🟡 **语义色**：成功/警告/信息取自主题令牌，勿用主色充当语义色。
 
 ```rust
@@ -82,21 +82,23 @@ container.style(move |t| theme.card(t))
 
 ## 6. 安全（SEC-001 ~ SEC-013 落地检查）🔴
 
-本项目安全基线已落地到 `sm-sys` / `sm-elevate`，**每条涉及系统操作的 PR 必须逐条核对**：
+编号口径以 [`../security-regression.md`](../security-regression.md) 为**唯一权威**；本项目安全基线落在 `sm-sys` / `sm-elevate`，**每条涉及系统操作的 PR 必须逐条核对**：
 
-| 编号 | 要求 | 实现锚点 |
-|------|------|----------|
-| SEC-001 | 系统命令：`Command::new(exe).args([...])` 参数数组化，禁止字符串拼接 / shell | `sm-sys` 离散参数调用、`Command` |
-| SEC-002 | 注册表 / 启动项路径白名单前缀 | `sm-sys/src/startup.rs` 白名单 |
-| SEC-003 | 子命令白名单（清理 / 维护） | `sm-sys/src/cleanup.rs` |
-| SEC-005 | PID 校验 `4 ≤ pid ≤ 65535` 且非系统关键进程 | `sm-sys` PID 校验 |
-| SEC-006 | 路径注入防护（`..` / 根遍历 / 白名单） | 路径校验工具 |
-| SEC-007 | 导出扩展名白名单 `.log/.json/.txt` | 导出逻辑 |
-| SEC-008 | 单例 / 代理生命周期由调用方管理 | `sm-elevate` |
-| SEC-009 | 错误消息脱敏：不向用户暴露原始异常 / 路径 / PID | 错误映射层 |
-| SEC-010 | 原生调用默认超时且超时让调用方感知 | `sm-sys` 超时 |
-| SEC-012 | 一次性握手 token 用 OS CSPRNG（`getrandom`），禁时间戳+pid 可预测构造 | `sm-elevate/src/token.rs` |
-| SEC-013 | 环境变量展开仅白名单键，缺失即 `None`（fail-closed） | `sm-sys/src/validate.rs::expand_env` |
+| 编号 | 要求 | 实现锚点 / 状态 |
+|------|------|------------------|
+| SEC-001 | 命令注入 0 容忍：原生 windows-rs / `ping.exe` 离散参数，不经 shell | `sm-sys/*`、`metrics/ping.rs` ✅ |
+| SEC-002 | base64 参数通道仅作保留兜底 | 原生路径已消除 PowerShell 往返 ✅ |
+| SEC-003 | 提权白名单 + 一次性 token | `sm-elevate`；🟡 `runas` 拉起与宿主 `--elevated` 分发**待接线** |
+| SEC-004 | 回收站软删白名单 | `sm-sys/src/cleanup/junk.rs`（`FOF_ALLOWUNDO`）✅ |
+| SEC-005 | 路径穿越（`..`） | `sm-elevate` 拒绝；🟡 读路径待真机复核 |
+| SEC-006 | PID 复用误杀（TOCTOU） | `sm-sys/src/process/terminate.rs` 的 `expected_name` 复核 ✅ |
+| SEC-007 | 注入型 UI 渲染 | Iced 原生渲染，无 HTML sink ✅ |
+| SEC-008 | 密钥 / token 不落日志 | `sm-core/src/maintenance/log.rs` ✅ |
+| SEC-009 | 日志脱敏 | `LogManager::sanitize_line` ✅ |
+| SEC-010 | CSP / 宿主权限最小化 | `src-tauri/tauri.conf.json` + `capabilities/default.json`（作用于过渡宿主）✅ |
+| SEC-011 | 提权白名单裸前缀越界 | `sm-elevate/src/lib.rs` 分隔符边界校验 ✅ |
+| SEC-012 | 提权 token 熵源 | `sm-elevate/src/token.rs`（`getrandom` CSPRNG）✅ |
+| SEC-013 | env 展开 fail-open | `sm-elevate/src/validate.rs::expand_env` → `Option` ✅ |
 
 🔴 **命令执行**：一律 `Command::args` 数组化，**禁止** shell 拼接 / `powershell -Command` 拼接用户输入。
 🔴 **密钥**：API key 不硬编码；敏感数据不入库；日志/UI 不打印 token / 密码。
@@ -115,14 +117,14 @@ Command::new("powershell").args(["-NoProfile", "-Command", &script]).arg(path);
 
 🔴 **不崩溃**：系统操作错误必须映射为用户友好 UI（加载 / 成功 / 错误三态），禁止红屏 / panic。
 🔴 **缺测诚实**：指标缺测返回 `None`，UI 显式标注「无数据」，禁止以 `0` / 占位值伪装（头号反模式：静默回退 / 虚假成功）。
-🟡 **日志分级**：用统一日志设施（5 级 DEBUG/INFO/WARNING/ERROR/CRITICAL）；生产代码禁止 `dbg!` / 临时 `println!`。
+🟡 **日志**：当前无统一日志设施、未引入 5 级日志运行时，日志屏如实标注「未接入」；生产代码禁止 `dbg!` / 临时 `println!`。
 🟡 **异常映射**：原始错误在到达 UI 前脱敏（SEC-009）；原始串仅入日志。
 🟡 **全局兜底**：顶层错误经 `sm-app` / `sm-ui` 捕获并转友好文案。
 
 ## 8. 测试
 
 🔴 **单测**：所有业务逻辑（`sm-sys` / `sm-app` / `sm-core` 的采集、校验、编排，尤其 PID/路径校验与 token）必须有单测。
-🟴 **覆盖率门禁（建议）**：新增代码行覆盖 ≥ 70%，核心逻辑 ≥ 80%（见 `process.md` 路线图）。
+💭 **覆盖率门禁（规划中，CI 未生效）**：新增代码行覆盖目标 ≥ 70%，核心逻辑 ≥ 80%（见 `process.md` 路线图）。
 🟡 **隔离**：外部依赖（Windows API / 文件 / 进程）用 `Option`/注入或条件编译隔离；一个测试文件只测一个模块。
 🟡 **状态全覆盖**：成功 → 错误 → 边界 → 缺测（`None`）路径都要有例。
 🟡 **守卫测试**：`sm-core/tests/no_frontend_drift.rs` 拦截 React/TS/Node 前端回流，PR 必须过。
@@ -130,7 +132,7 @@ Command::new("powershell").args(["-NoProfile", "-Command", &script]).arg(path);
 
 ## 9. 可访问性
 
-🟡 **语义 id**：交互元素 / 容器加语义化 `id`（`nav:*`、`btn:*`、`screen:*`），便于测试与无障碍。
+🟡 **稳定标识**：`sm-ui` 交互元素 / 容器用 `Tooltip` 文本标识（`nav:*`、`btn:*`、`screen:*`），便于测试与无障碍。
 🟡 **对比度**：文字/背景对比 ≥ 4.5:1（主题令牌已保证，自定义色须自查）。
 🟡 **触控目标**：可点区域充足；颜色不作为唯一状态指示（配图标/文字）。
 
@@ -150,7 +152,7 @@ F-4（v1.8.204）已接入三语 i18n：语言优先级简体中文（默认）�
 
 ## 12. 静态分析（自动门禁）
 
-🔴 **零告警合并**：`cargo clippy --workspace --all-targets -- -D warnings` 与 `cargo fmt --all --check` 必须零 error/warning（CI 强制）。
+🔴 **零告警合并**：`cargo clippy --workspace --all-targets --exclude sm-ui -- -D warnings` 与 `cargo fmt --all --check` 必须零 error/warning（CI 强制；`sm-ui` 由独立 job 跑对应命令）。
 🟡 **`// allow:` 需理由**：每个抑制必须注释说明为何合理（禁止为过 lint 而抑制）。
 🟡 **CI 必过**：`build.yml` 中 fmt/clippy/build/test/版本一致性/200 行/不漂移守卫失败即阻断合并。
 
@@ -159,7 +161,7 @@ F-4（v1.8.204）已接入三语 i18n：语言优先级简体中文（默认）�
 - ✅ `sm-sys` 安全契约：禁止命令行拼接、缺测返回 `None`、PowerShell 走 base64 通道。
 - ✅ `sm-elevate`：CSPRNG 一次性 token + 参数校验 + 白名单 op（最小权限）。
 - ✅ `no_frontend_drift.rs` 不漂移守卫，拦截已删除的 Web 前端回流。
-- ✅ 错误脱敏与 5 级日志约定。
+- ✅ 错误脱敏约定（`Result<T, String>` / `PlatformCall<T>`）；⚠️ 5 级日志与日志写入方**尚未落地**。
 - ✅ 主题令牌单一来源（`theme.rs`），明暗双主题。
 
 > 评审者请将上述标准与 [`checklist.md`](checklist.md) 对照使用；标准修订须经团队评审并更新版本号。
