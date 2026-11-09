@@ -21,7 +21,7 @@
 | 3 | [naming-conventions.md](naming-conventions.md) | 命名与代码风格（Rust） | 文件/模块 `snake_case`、类型 `UpperCamelCase`、常量 `SCREAMING_SNAKE_CASE`、布尔 `is/has`；`cargo fmt`+`clippy -D warnings`；单文件 ≤200 行 | 新增约定或风格分歧时 |
 | 4 | [doc-format.md](doc-format.md) | Markdown 文档格式与元信息 | UTF-8 无 BOM；标题层级唯一 `#`；段间空行；行宽 ≤80；头部四字段 | 新增/修订任何 .md 时 |
 | 5 | [testing-standard.md](testing-standard.md) | 测试分类、位置、命名 | 单测 `#[cfg(test)]` / 集成 `tests/*.rs`；`cargo test --workspace`；覆盖成功/错误/边界/缺测路径 | 新增测试类型或 CI 门禁变更时 |
-| 6 | [error-handling.md](error-handling.md) | 错误分类、建模、日志 | `Result<T,E>`+`thiserror`；缺测 `None`；5 级日志；无密钥/无 XSS；原始错误脱敏 | 新增错误类型或日志策略变更时 |
+| 6 | [error-handling.md](error-handling.md) | 错误分类、建模、日志 | `Result<T, String>` + `PlatformCall<T>` 三态；无 `thiserror` / 自定义错误枚举；**当前无日志写入方与统一日志设施**；原始错误脱敏、无密钥 | 新增错误类型或日志策略变更时 |
 | 7 | [state-management.md](state-management.md) | 数据模型与状态管理（Rust/Iced） | `sm-core` 模型 `serde` 序列化；Iced `State`+`Task`/`Command`；状态分散于各屏 `State`；`Option`/`Result` 编译期安全 | 状态范式或模型变更时 |
 | 8 | [ui-component-spec.md](ui-component-spec.md) | Iced UI 组件层次与目录 | 每屏一个 `.rs`（dashboard/startup/memory/...）；主题令牌 `theme.rs`；语义化 id | 组件增删或主题变更时 |
 | 9 | [module-design-spec.md](module-design-spec.md) | 各功能模块设计契约（Rust 映射） | 模块以 `sm-sys/src/<domain>` / `sm-ui/src/<screen>` 归属；契约稳定 | 模块接口/模型变更时 |

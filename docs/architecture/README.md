@@ -23,11 +23,11 @@ sm-app（用例编排 / IPC 门面）
    ↑
 sm-ui（Iced 桌面 UI，Elm 架构）
 
-sm-elevate（独立叶子：提权代理，仅依赖 serde）
+sm-elevate（独立叶子：提权代理；serde / getrandom 0.3 + windows 0.62(native)）
 ```
 
-- **`sm-core` 不得依赖任何下游 crate**，也不直接调用 Win32；仅 `serde`。
-- **`sm-sys` 是唯一允许调用 Windows API 的 crate**（经 `windows` 0.62，`native` feature 门控）。
+- **`sm-core` 不得依赖任何下游 crate**，也不直接调用 Win32；仅 `serde` / `serde_json`。
+- **主采集层仅 `sm-sys` 调用 Windows API**（经 `windows` 0.62，`native` feature 门控）；`sm-elevate` 的提权相关调用为白名单例外，且当前 `runas` 未接线。
 - **`sm-app` 聚合 `sm-core` + `sm-sys`**，对外提供用例级入口与 IPC 契约。
 - **`sm-ui` 只消费下层**，不含系统调用，可被替换（当前 Iced）。
 - **`sm-elevate` 独立**，由提权场景单独拉起，不进入 UI 依赖链。

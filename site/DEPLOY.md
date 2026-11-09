@@ -9,11 +9,10 @@
 
 ## 本地预览
 
-在仓库根任选其一：
+在仓库根执行（仅需本机 Python，项目零依赖、无 npm / npx 构建步骤）：
 
 ```bash
 python -m http.server 8080 --directory site   # 浏览器访问 http://localhost:8080
-npx serve site
 ```
 
 ## 版本号口径

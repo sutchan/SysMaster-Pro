@@ -1,6 +1,6 @@
 # OpenSpec 规范体系索引
 
-> **🟢 纯 Rust 主线（已切换，当前 v1.8.205 · 2026-11-07 文档同步）**：桌面 UI 为 **纯 Rust（Iced 0.13，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
+> **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。**本文正文若描述 Flutter/Dart 实现，属 R-13 前历史归档、仅供回溯**；现行规范见 [`standards/README.md`](../standards/README.md)，任务追踪见 [`tasks.md`](../tasks.md)。
 
 > openspec spec 是**历史需求锚点**（R-13 前的行为契约，部分行为已与现行实现脱节，**不构成现行实现契约**；实现状态以 [tasks.md](../tasks.md) 与 `crates/` 源码为准）；实现锚点为 Flutter 文件路径，仅供历史回溯；`src/`（React/TS）已删除。
@@ -34,7 +34,7 @@
 
 ## 安全规范（跨模块引用）
 
-各 spec 中标注 `SEC-xxx` 的场景对齐 `../technical/security_best_practices_report.md`：
+各 spec 中标注 `SEC-xxx` 的场景为 **R-13 前历史锚点**（Flutter/Dart API，已作废）；现行安全基线见 [`../security-regression.md`](../security-regression.md) 与 [`../code_review/standard.md`](../code_review/standard.md)：
 
 - SEC-001 命令注入·进程终止：`Process.run('powershell.exe', ['-Command','Stop-Process','-Id', pid])`，`runInShell:false`
 - SEC-002 命令注入·启动项：注册表路径白名单 `_allowedRegistryPathPrefixes`
@@ -48,7 +48,7 @@
 
 ## 阅读顺序建议
 
-1. `design-system`（全局约束）→ 2~15 按模块阅读；每个 spec 末尾注明依赖的设计令牌与组件章节。
+1. `design-system`（全局约束）→ 2~10 按已交付模块阅读（另 3 个 `status: planned` 占位 spec 见下节）；每个 spec 末尾注明依赖的设计令牌与组件章节。
 
 ## 占位 spec 与未来方向
 

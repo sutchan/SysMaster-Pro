@@ -60,7 +60,7 @@ SysMaster-Pro/
 │   ├── sm-sys/   src/      # cleanup/ · hardware/ · startup/ 子目录
 │   │                      #   + cleanup.rs · connections.rs · connections_native.rs · metrics.rs
 │   │                      #   + large_file.rs · maintenance_probe.rs · process.rs
-│   ├── sm-elevate/ src/    # token.rs（CSPRNG 一次性握手）· ops.rs · validate.rs · runas 拉起
+│   ├── sm-elevate/ src/    # token.rs（CSPRNG 一次性握手）· ops.rs · validate.rs（`run_elevated` 占位，runas 未接线）
 │   ├── sm-app/   src/      # collection IPC 门面 · ipc 契约（PlatformCall）· 用例编排
 │   └── sm-ui/    src/      # main.rs · app.rs · screen.rs · nav.rs · prefs.rs · theme.rs
 │                          #   · P1 六屏 dashboard/startup/memory/disk_cleanup/optimize/settings
@@ -97,8 +97,8 @@ SysMaster-Pro/
 
 ## 8. 部署与 CI 架构
 
-- **CI**：`.github/workflows/build.yml` 三条门禁——`rust`（fmt / clippy / build / test / `--all-features` native 测试 / cargo-deny / 版本一致性 / 200 行 / 不漂移守卫）、`sm-ui`（Iced 独立重编译 job）、`windows-app`（构建 `src-tauri` release 产物，过渡宿主）。
-- **发布**：`release.yml` 在打 `v*.*.*` tag 时构建并发布 GitHub Release；当前 WIP（v1.8.203-dev）不触发正式 Release，CI 全绿且屏面齐备后切 v2.0.0。
+- **CI**：`.github/workflows/build.yml` 四个 job——`rust`（fmt / clippy / build / test / `--all-features` native 测试 / cargo-deny / 版本一致性 / 200 行 / 不漂移守卫）、`sm-ui`（Iced 独立重编译 job）、`windows-app`（构建 `src-tauri` release 产物，过渡宿主）、`auto-release`（三门禁全绿且 `main` push 时校验就绪门后推 tag）。
+- **发布**：`release.yml` 在打 `v*.*.*` tag 时构建并发布 GitHub Release；`auto-release` 的**显式就绪门** `.github/RELEASE_READY` 当前为 `none`，WIP 版本不会自动发布；置位须与权威版本逐字符相等并经 PR 评审（见根 `CONTRIBUTING.md` §11.4）。
 - **版本门禁**：`scripts/check_version_consistency.mjs` 校验 10 个展示位（Cargo.toml / src-tauri/Cargo.toml / README / CHANGELOG / prototype×3 / site×2 / tauri.conf.json）与权威版本一致。
 
 ## 9. 与既有规范的分工

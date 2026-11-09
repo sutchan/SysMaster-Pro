@@ -1,6 +1,6 @@
 # 获取支持 (Getting Support)
 
-> **当前主线为纯 Rust（已切换）**：桌面 UI = `crates/sm-ui`（Iced 0.13），后端 = `crates/` 工作区（windows-rs）；历史 Flutter/Dart 与 React/TS 前端已移除。开发进度与剩余门控统一见 [docs/tasks.md](../docs/tasks.md)。
+> **当前主线为纯 Rust（已切换）**：桌面 UI = `crates/sm-ui`（Iced 0.14），后端 = `crates/` 工作区（windows-rs）；历史 Flutter/Dart 与 React/TS 前端已移除。开发进度与剩余门控统一见 [docs/tasks.md](../docs/tasks.md)。
 
 感谢使用 **SysMaster-Pro**！以下渠道可帮助你解决问题。
 
@@ -12,7 +12,7 @@
 
 - 当前主线为开发版本（版本号以根 `Cargo.toml` / README 徽章为准）、暂无稳定安装包；历史 Releases 为旧 Flutter 产物，与当前 Rust 主线不兼容，请勿直接安装；源码构建见 [README](../README.md)
 - 阅读 [README](../README.md) 了解基本用法
-- 查看 [docs/](docs/) 目录下的文档
+- 查看 [docs/](../docs/) 目录下的文档
 - 查看 [CHANGELOG](../CHANGELOG.md) 了解版本变更
 
 ---

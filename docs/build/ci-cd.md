@@ -5,12 +5,12 @@
 **作者**: Sut
 **对应应用版本**: 1.8.209
 
-> **🟢 纯 Rust 主线（已切换，当前 v1.8.209）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
+> **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为**过渡宿主**（独立 workspace，CI 仍构建并交付 `sysmaster-tauri.exe`，待 P3 移植进 `sm-ui` 后弃用）；`site/` 仅为纯 HTML 项目介绍页（无 Node 构建步骤）。
 
 ## 1. 总览
 
-仓库已完成从 Flutter/Dart + React/TS/Node 到 **纯 Rust（crates 工作区 + Iced `sm-ui`）+ Tauri 2 过渡宿主** 的迁移，CI 不再依赖 Flutter / Node 工具链：
+仓库已完成从 Flutter/Dart + React/TS/Node 到 **纯 Rust（crates 工作区 + Iced `sm-ui`）+ Tauri 2 过渡宿主** 的迁移，CI 不再依赖 Flutter / npm 构建链；**仍执行两个零依赖 Node 门禁脚本**（`scripts/*.mjs`），Node 不参与应用构建：
 
 - **唯一版本权威源**：根 `Cargo.toml` 的 `[workspace.package].version`（v1.8.209）。`src-tauri` 为独立 workspace，其 `Cargo.toml` 通过 `version.workspace = true` 继承同一权威版本。
 - **版本一致性门禁**：`scripts/check_version_consistency.mjs` 校验 **10 个展示位**（根 `Cargo.toml` / `src-tauri/Cargo.toml` / `README.md` / `CHANGELOG.md` / `docs/design/prototype/{js/app.js,prototype.html,wireframes.html}` / `site/{index.html,app.js}` / `src-tauri/tauri.conf.json`），任一不一致 CI 即失败。

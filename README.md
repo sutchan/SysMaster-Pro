@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?logo=windows" alt="Platform: Windows 10/11 x64">
   <img src="https://img.shields.io/badge/Language-Rust-orange?logo=rust" alt="Rust">
-  <img src="https://img.shields.io/badge/UI-Iced%200.13-63A9D4?logo=rust" alt="UI: Iced 0.14 (pure Rust)">
+  <img src="https://img.shields.io/badge/UI-Iced%200.14-63A9D4?logo=rust" alt="UI: Iced 0.14 (pure Rust)">
   <img src="https://img.shields.io/badge/Version-v1.8.209--dev-F59E0B" alt="Version: v1.8.209-dev">
   <img src="https://img.shields.io/badge/License-GPL--2.0-blue" alt="License: GPL-2.0-only">
   <img src="https://img.shields.io/badge/Status-WIP%20%E9%87%8D%E6%9E%84%E4%B8%AD-EF4444" alt="Status: WIP rewrite in progress">
@@ -25,7 +25,7 @@
 
 **SysMaster-Pro 是一款仅适用于 Windows 平台（Windows 10/11，64 位）的系统优化工具**，专注于**系统资源监控**与**系统清理 / 优化**，帮助 Windows 用户保持系统高效、稳定运行。下文罗列的能力范围包含已落地能力与规划目标，逐项可用状态见「主要功能」章节的 ✅ / 🚧 标注。
 
-- **监控的系统资源类型**：实时观测 CPU（使用率 / 频率 / 进程占用）、内存（物理内存 / 可用内存 / 虚拟内存页面文件）、磁盘（各分区空间占用 / 读写活动 / 大文件与重复文件）、网络（实时上传下载速率 / 连接状态 / 按进程与适配器流量），以及进程、启动项等系统运行状态。
+- **监控的系统资源类型**（以 `SystemMetric` 真实字段为准）：CPU 使用率与逐核心负载、内存（已用 / 总量 / 可用）、磁盘（系统盘已用 / 总量 / 可用）、网络上下行速率；另可枚举进程与启动项。**尚未接入**：GPU / 显存、CPU 温度与频率、页面文件、磁盘读写活动、按进程与适配器流量、重复文件检测、趋势图表（字段即使存在也恒为空，逐项状态见「主要功能」）。
 - **清理与优化功能范围**：
   - **临时文件 / 缓存清理**：清理系统与应用程序产生的临时文件、缓存、日志及垃圾文件，释放磁盘空间（软删除至回收站，可恢复）。
   - **启动项管理**：查看并启用 / 禁用开机自启动程序，加快系统启动速度。
@@ -74,7 +74,7 @@
 **后端系统能力（`crates/sm-sys`，供 UI 调用）**
 - 进程枚举与结束（`terminate`，需谨慎操作）
 - 大文件扫描、网络连接枚举、`ping` 连通性探测（离散参数调用，无 shell 拼接）
-- 提权代理（`sm-elevate`：一次性 token + 白名单 + 参数校验，最小权限）
+- 提权代理**骨架**（`sm-elevate`：CSPRNG 一次性 token + 5 类 op 白名单 + 参数校验）；⚠️ **`runas` 拉起与宿主 `--elevated` 分发尚未接线**，`run_elevated` 当前占位返回 `Err`，**不可视为已可用**（见 `docs/tasks.md` §A.1 G-3 / PR-08~11）
 
 ### 🚧 后续增强（目标功能，尚未实现）
 
@@ -261,7 +261,7 @@ A: 结束系统关键进程可能导致系统不稳定。请仅结束您确认�
 A: 在"启动项管理"页面，找到要禁用的程序，将开关关闭即可。
 
 ### Q: 误删了文件怎么办？
-A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删除），可从回收站恢复。如需彻底释放空间，请在清理完成后手动清空回收站；也可在「C 盘清理」中勾选"清空回收站"项主动清除。
+A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删除），可从回收站恢复。如需彻底释放空间，请在清理完成后手动清空回收站；当前「C 盘清理」屏仅提供「开始清理」按钮，**没有「清空回收站」勾选项**。
 
 ---
 

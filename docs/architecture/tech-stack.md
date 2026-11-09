@@ -19,11 +19,11 @@ SysMaster-Pro 是**仅适用于 Windows 10/11（64 位）**的系统性能与优
 | 领域 | 技术 | 版本 / 来源 | 说明 |
 |------|------|-------------|------|
 | 语言 | **Rust**（stable） | 钉死于 `rust-toolchain.toml`；MSRV 见 `Cargo.toml [workspace.package].rust-version` | edition 2021，`cargo` 工作区 |
-| 桌面 UI | **Iced** | `iced = "0.13"`（`crates/sm-ui/Cargo.toml`） | Elm 架构：`application(boot, update, view)`，`Task<Message>` 副作用 |
+| 桌面 UI | **Iced** | `iced = "0.14"`（`crates/sm-ui/Cargo.toml`） | Elm 架构：`iced::application(boot, update, view)` 构建器（`crates/sm-ui/src/main.rs`），`Task<Message>` 副作用；数值参数为 `f32` |
 | 系统交互 | **windows**（windows-rs） | `windows = "0.62"`，feature 门控 `native` | PDH / SCM / Toolhelp32 / 注册表 / IFileOperation 等 |
 | 序列化 | **serde** + `serde_json` | `sm-core` / `sm-app` | 模型与偏好（`sm-core::prefs` 原子写 JSON） |
 | 时间 | **chrono** | `sm-sys` | 时间戳格式化（纯依赖，无需 Windows SDK） |
-| 提权 | **`sm-elevate`**（自研） | `crates/sm-elevate` | 主程序侧 `asInvoker` 最小权限，必要时经 `runas` 拉起代理 + CSPRNG 一次性 token + op 白名单（5 类，参数校验） |
+| 提权 | **`sm-elevate`**（自研） | `crates/sm-elevate` | 主程序侧 `asInvoker` 最小权限；已落地 CSPRNG 一次性 token + 5 类 op 白名单 + 参数校验；⚠️ **`runas` 拉起与宿主 `--elevated` 分发未接线**，`run_elevated` 占位返回 `Err`（见 `tasks.md` §A.1 G-3） |
 | 测试 | **`cargo test`** | `#[cfg(test)]` + `tests/*.rs` | 单测 / 集成 / 不漂移守卫 |
 | 静态检查 | **`cargo clippy -D warnings`** + **`cargo fmt --check`** | CI `rust` job | 见 [`CONTRIBUTING.md`](../../CONTRIBUTING.md) §3 |
 | 依赖审计 | **`cargo-deny`** | `deny.toml`（`[graph] all-features`） | CI 下载官方 Windows 二进制并 SHA256 校验 |

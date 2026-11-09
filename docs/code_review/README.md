@@ -44,7 +44,7 @@ SysMaster-Pro 的代码质量保障机制。把「代码质量参差」转为 **
 
 ## 如何使用
 
-1. **作者**：提交前按 PR 模板自查 → 跑 `cargo clippy --workspace -- -D warnings` 与 `cargo fmt --check` 与 `cargo test --workspace` → 开 PR。
+1. **作者**：提交前按 PR 模板自查 → 跑 `cargo clippy --workspace --all-targets --exclude sm-ui -- -D warnings`、`cargo fmt --all --check`、`cargo test --workspace --locked --exclude sm-ui`（另跑 `sm-ui` 独立 job 命令）→ 开 PR。
 2. **评审者**：打开 [`checklist.md`](checklist.md) 逐项核对，引用 [`standard.md`](standard.md) 给 🔴🟡💭 意见。
 3. **批准者**：确认 🔴 全 resolved、CI 绿、安全评审到位后合并。
 

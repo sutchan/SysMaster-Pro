@@ -91,9 +91,9 @@ SysMaster-Pro/
 1. `cargo fmt --all` 为唯一格式标准；`cargo clippy -D warnings` 零告警方可提交。禁止用 `#[allow(...)]` 掩盖告警，确需豁免须注释说明原因。
 2. **单文件 ≤200 行**：仅适用于**代码文件**（`.rs`/`.ts`/`.js` 等）。超限按职责拆分，保持公开 API 稳定（先例：`sm-sys/src/cleanup.rs` → `cleanup/junk.rs` + `trim.rs`）。**文档 `.md` 不拆分**，无论多长保持单文件完整。CI 由 `scripts/check_large_files.mjs` 拦截。
 3. 注释用中文解释「**为什么**」，不复述「做了什么」；公共 API 用 `///`；不留注释掉的代码块。文件头版本注释格式 `// path vX.Y.Z`，仅随该文件改动更新（§11.3）。
-4. 错误用 `Result<T, E>` 显式传播，业务错误用 `thiserror`；生产路径禁止 `unwrap()` / `expect()`；缺失值用 `Option`，**指标缺测返回 `None`，禁止编 0 或伪成功**。
+4. 错误用 `Result<T, String>` 显式传播（`sm-sys` / `sm-elevate` 现行载荷为 `String`，`sm-app` 门面用 `PlatformCall<T>` 三态）；**当前未引入 `thiserror`、无自定义错误枚举**；生产路径禁止 `unwrap()` / `expect()`；缺失值用 `Option`，**指标缺测返回 `None`，禁止编 0 或伪成功**。
 5. 可见性：模块私有优先，跨模块 `pub(crate)`，跨 crate 用 `pub` 并经 `lib.rs` 的 `pub use` 再导出。
-6. **语义化 id**：UI 组件、页面级容器与站点 HTML 主要区块（header/main/section/卡片根节点）须加语义化 `id`，命名用可读 kebab-case / 小驼峰（如 `site-header`、`status-grid`），便于调试、无障碍与测试定位；禁止 `div1` 之类无意义命名。
+6. **语义化 id**：站点 HTML 主要区块（header/main/section/卡片根节点）须加语义化 `id`，命名用可读 kebab-case / 小驼峰（如 `site-header`、`status-grid`），便于调试、无障碍与测试定位；禁止 `div1` 之类无意义命名。**`sm-ui` 例外**：Iced 0.14 无通用 `Id` / `id()` API，稳定标识改用 `Tooltip` 文本（`nav:*` / `btn:*` / `screen:*`），不得写成 `id()` 调用。
 7. **依赖方向单向向下**：`sm-ui → sm-app → sm-sys → sm-core`；`sm-elevate` 为独立叶子；`sm-core` 保持「零 UI / 零 windows-rs」。禁止反向依赖与循环依赖。
 8. Iced 用 `State` + `Message` + `update()` + `view()`；异步用 `Task` 发消息回主循环；**禁止在 `view()` 内阻塞或做 IO**。
 
@@ -125,7 +125,7 @@ SysMaster-Pro/
 | 一次性 token 用 CSPRNG，空 token fail-closed | `sm-elevate`（SEC-012） |
 | 环境变量展开走白名单，缺失即 `None` | `sm-elevate/src/validate.rs`（SEC-013） |
 | 指标缺测返回 `None`，UI 显式标注「无数据」，**禁编 0 / 禁假成功** | `sm-core` 模型 + `sm-ui` |
-| 日志脱敏后落盘，禁打印密钥 / Token；5 级日志 | `sm-core/src/maintenance` |
+| 日志脱敏工具与归档索引已落地；**当前无日志写入方 / 无统一日志设施 / 无 5 级日志运行时**，日志查看屏如实标注「未接入」；禁打印密钥 / Token | `sm-core/src/maintenance/log.rs`、`sm-ui/src/logs.rs` |
 | 破坏性操作（清理 / 结束进程 / 禁用启动项）须二次确认 + 可恢复 | `sm-ui` 各屏 |
 | 清理删除先入回收站（软删除） | `sm-sys/src/cleanup` |
 
@@ -137,7 +137,7 @@ SysMaster-Pro/
 
 - 单测内联 `#[cfg(test)]`（纯函数、边界、错误路径）；集成测试放 `crates/<crate>/tests/*.rs`（跨模块、文件 IO）。
 - 每个公开行为须覆盖**成功 / 失败 / 边界 / 缺测**四类路径；临时目录用 `tempfile`。
-- 三态契约 `PlatformCall<T>`：`ok` / `failed` / `neutral`，缺测与未执行不得伪造为成功。
+- 三态契约 `PlatformCall<T>`：状态枚举 `Ok` / `Fallback` / `Failed`，构造器 `ok()` / `fallback()` / `failed()` / `neutral()`（中性态表示未执行）；缺测与未执行不得伪造为成功。
 - 新增文案三语齐全（`crates/sm-ui/src/i18n/`），由单测保证非空与 key 唯一。
 - `crates/sm-core/tests/no_frontend_drift.rs` 阻止 React/TS/Node 前端回流，**随 `rust` job 的 `cargo test` 执行，不是独立 CI step**。
 - CI 命令矩阵见 §10；无 MSVC 链接器的受限环境不得声称已编译验证（如实红线）。

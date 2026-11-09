@@ -55,11 +55,11 @@
 ## 5. 运行命令
 
 ```bash
-cargo test --workspace                 # 默认 feature（纯 crate）
-cargo test --workspace --all-features   # 含 native 真实采集测试（Windows）
-cargo test -p sm-ui                    # Iced UI crate（渲染需 GPU，CI 仅编译+单测）
-cargo test -p sm-core no_frontend_drift # 不漂移守卫
-cargo llvm-cov --workspace --lcov --output-path lcov.info   # 覆盖率（建议）
+cargo test --workspace --locked --exclude sm-ui                 # 后端默认 feature
+cargo test --workspace --all-features --locked --exclude sm-ui  # 含 native 真实采集测试（Windows）
+cargo test -p sm-ui --locked                                    # Iced UI crate（CI 独立 job）
+cargo test -p sm-core no_frontend_drift                         # 不漂移守卫
+cargo llvm-cov --workspace --lcov --output-path lcov.info       # 覆盖率（规划中，未入 CI 门禁）
 ```
 
 ## 6. 最佳实践

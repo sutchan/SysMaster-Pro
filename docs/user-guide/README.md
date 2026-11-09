@@ -3,7 +3,7 @@
 **更新日期**: 2026-11-07
 **对应应用版本**: 1.8.205
 
-> **🟢 纯 Rust 主线（已切换，当前 v1.8.205 · 2026-11-07 文档同步）**：桌面 UI 为 **纯 Rust（Iced 0.13，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
+> **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。**本文正文若描述 Flutter/Dart 实现，属 R-13 前历史归档、仅供回溯**；现行规范见 [`standards/README.md`](../standards/README.md)，任务追踪见 [`tasks.md`](../tasks.md)。
 
 > 📌 历史说明：Tauri 安装包（MSI/NSIS）为过渡宿主时代规划；现行主线为 `crates/sm-ui` 原生窗口，界面偏好落盘于 `Documents/sysmaster_prefs.json`（F-1/F-4），正式发版产物待 v2.0.0 确定。
@@ -17,7 +17,7 @@
 | 常见问题.md | 常见问题解答和故障排查| 所有用户|
 | 使用技巧.md | 高级使用技巧和最佳实践| 高级用户 |
 
-## 3. 应用简介：SysMaster-Pro 是一款功能全面的 **Windows 专用系统工具**（**仅适用于 Windows 10/11，64 位**），专为 Windows 系统优化设计，使用 **纯 Rust（`crates/` 工作区 + Iced 0.13 原生桌面 UI）** 开发，旨在帮助用户监控 **CPU、内存、磁盘、网络**等系统资源，并执行**临时文件与缓存清理、启动项管理、内存与系统优化**等操作；支持简体中文 / 繁体中文 / English 三语界面。
+## 3. 应用简介：SysMaster-Pro 是一款功能全面的 **Windows 专用系统工具**（**仅适用于 Windows 10/11，64 位**），专为 Windows 系统优化设计，使用 **纯 Rust（`crates/` 工作区 + Iced 0.14 原生桌面 UI）** 开发，旨在帮助用户监控 **CPU、内存、磁盘、网络**等系统资源，并执行**临时文件与缓存清理、启动项管理、内存与系统优化**等操作；支持简体中文 / 繁体中文 / English 三语界面。
 ### 3.1 核心功能
 - **进程管理**：查看、结束和优先级调整，详细监控 CPU 和内存使用- **性能监控**：CPU、内存、磁盘和网络使用实时图表，支持性能报告导出
 - **系统清理**：清理系统临时文件和缓存，扫描磁盘空间- **系统信息监控**：获取完整的系统配置和硬件信息- **系统优化**：优化启动项、系统服务和网络设置

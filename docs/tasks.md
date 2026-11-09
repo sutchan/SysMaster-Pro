@@ -16,7 +16,7 @@
 
 ### A.1 结论与发布准入
 
-**成熟度判定：不可投入生产（内部验证 / Pre-release 阶段）**。纯 Rust 主线（`crates/` workspace + Iced 0.13 的 10 屏 UI + 三语 i18n）已成形，但发布准入八项中仍有 **6 项未达标（G-1 / G-3 / G-5 / G-6 / G-7 / G-8）**；其中 G-2（WIP 误发）本轮核实已缓解、G-4（发版 commit 过门禁）已基本达成。本轮（第 72 轮）实读 `build.yml` / `release.yml` / `src-tauri/` 后修正前轮（第 71 轮）两处过时判断：① `build.yml` 已新增 **`sm-ui (Iced) gates` 独立 job**（L189-217：fmt/clippy/build/test 全跑），`sm-ui` **已在 CI 编译并单测**（PR-12 已落地）；② `auto-release` 已落地**显式发布就绪门** `.github/RELEASE_READY`（L315-327，当前值 `none`），WIP 版本**不会被自动推成正式 Release**（PR-05 已落地，G-2 已缓解）。
+**成熟度判定：不可投入生产（内部验证 / Pre-release 阶段）**。纯 Rust 主线（`crates/` workspace + Iced 0.14 的 10 屏 UI + 三语 i18n）已成形，但发布准入八项中仍有 **6 项未达标（G-1 / G-3 / G-5 / G-6 / G-7 / G-8）**；其中 G-2（WIP 误发）本轮核实已缓解、G-4（发版 commit 过门禁）已基本达成。本轮（第 72 轮）实读 `build.yml` / `release.yml` / `src-tauri/` 后修正前轮（第 71 轮）两处过时判断：① `build.yml` 已新增 **`sm-ui (Iced) gates` 独立 job**（L189-217：fmt/clippy/build/test 全跑），`sm-ui` **已在 CI 编译并单测**（PR-12 已落地）；② `auto-release` 已落地**显式发布就绪门** `.github/RELEASE_READY`（L315-327，当前值 `none`），WIP 版本**不会被自动推成正式 Release**（PR-05 已落地，G-2 已缓解）。
 
 **最致命的错配（G-1，仍未解决）**：`release.yml` L118-121 与 `build.yml` `windows-app` job L253-265 构建 / 打包的始终是过渡宿主 `src-tauri/sysmaster-tauri.exe`——一个 Tauri 2 宿主，其 WebView2 前端是静态 `site/` HTML 落地页（`src-tauri/src/main.rs` L109-124 注册的 13 个 IPC 命令 + L59-89 系统托盘）。而真正的产品 UI（`crates/sm-ui`，Iced 原生 10 屏）是**与之互斥的另一套独立二进制**，从未进入发布链路 ⇒ **用户拿到的永远是过渡宿主的 HTML 落地页，而非 10 屏主线**。这是发布阻断的源头，须先于任何发版解决。
 

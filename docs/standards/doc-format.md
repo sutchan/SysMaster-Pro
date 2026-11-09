@@ -148,10 +148,10 @@ pub fn collect_metrics() -> Option<SystemMetric> { None }
 
 ```markdown
 # 文档标题
-**文档版本**: 1.8.205
+**文档版本**: X.Y.Z
 **更新日期**: YYYY-MM-DD
 **作者**: Sut
-**对应应用版本**: 1.8.205
+**对应应用版本**: X.Y.Z
 
 ## 1. 概述
 简要介绍文档内容和目的

@@ -17,7 +17,7 @@
 | 分类 | 位置 | 说明 |
 |------|------|------|
 | 领域模型 | `sm-core/src/models/` | 系统指标 / 启动项 / 连接 / 大文件等（`SystemMetric` / `StartupItem` / `NetworkConnection` / `LargeFileItem`） |
-| 错误模型 | 各 crate | `XxxError`（`thiserror` 派生） |
+| 错误模型 | 各 crate | **无自定义错误枚举**、未引入 `thiserror`；`sm-sys` / `sm-elevate` 用 `Result<T, String>`，`sm-app` 门面用 `PlatformCall<T>`（`Ok` / `Fallback` / `Failed`） |
 | UI 视图模型 | `sm-ui/src/<screen>.rs` | 屏内 `State` 与消息枚举 |
 
 ### 2.2 设计原则
@@ -32,13 +32,17 @@
 - 枚举变体 `UpperCamelCase`（`CleanupLevel::Light`）
 
 ```rust
-#[derive(Debug, Clone, Serialize, Deserialize)]
+// sm-core/src/models/metric.rs（真实契约：数值字段全部可空）
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SystemMetric {
-    pub cpu_usage: f32,        // 0.0–100.0
-    pub memory_total: u64,     // 字节
-    pub memory_available: u64,
+    pub cpu_percent: Option<f64>,
+    pub ram_used_gb: Option<f64>,
+    pub ram_total_gb: Option<f64>,
+    pub disk_used_gb: Option<f64>,
+    pub net_download_mbs: Option<f64>,
+    // 其余字段（cpu_core_usages / gpu_* / ping_ms / health_score 等）见源码
 }
-// 缺测：指标字段用 Option<f32> 或整体返回 Option<SystemMetric>
+// 缺测：字段为 None；整体采集失败返回 Result<SystemMetric, String> 的 Err
 ```
 
 ## 3. 状态管理规范（Iced / Elm 架构）
@@ -59,7 +63,7 @@ pub struct Dashboard {
 }
 #[derive(Debug)]
 pub enum Message {
-    MetricsLoaded(Result<SystemMetric, MetricsError>),
+    MetricsLoaded(Result<SystemMetric, String>),
     Tick,
 }
 impl Dashboard {
@@ -83,7 +87,7 @@ impl Dashboard {
 | 数据类型 | 存储方式 | 说明 |
 |----------|----------|------|
 | 设置 / 窗口状态 | JSON 文件（`serde`）+ `window_state_io` | 轻量键值/结构 |
-| 日志 | 文本日志（`sm-core` `LogManager` / `LogArchive`） | 异步追加 + 轮换 |
+| 日志 | `sm-core::maintenance::log`（`sanitize_line` / `LogArchive` 索引） | **当前无日志写入方、无落盘与轮换**；日志查看屏如实标注「未接入」 |
 | 清理历史 | 待定（后续增强） | — |
 
 ## 5. 数据流规范

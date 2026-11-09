@@ -181,7 +181,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 | [测试规范](standards/testing-standard.md) | 测试分类、位置、命名（Rust：cargo test） |
 | [国际化(L10n)规范](standards/l10n-standard.md) | 国际化规范（F-4：三语已接入，简体中文默认 → 繁体 → 英语） |
 | [数据模型与状态管理规范](standards/state-management.md) | 数据与状态管理（`sm-core` 模型 + Iced `State`） |
-| [错误处理与日志规范](standards/error-handling.md) | 错误与日志规范（Result / thiserror / Option） |
+| [错误处理与日志规范](standards/error-handling.md) | 错误与日志规范（`Result<T, String>` / `PlatformCall<T>` / `Option`；无 `thiserror`，日志写入方未接入） |
 | [UI 组件设计规范](standards/ui-component-spec.md) | UI 组件层次与目录（Iced 屏 / 组件 / 主题令牌） |
 | [代码审查速查清单](code_review/checklist.md) | 代码审查要点（配合 standard.md/process.md） |
 

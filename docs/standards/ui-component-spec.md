@@ -5,7 +5,7 @@
 **作者**: Sut
 **对应应用版本**: 1.8.205
 
-> **当前主线：纯 Rust（Iced 0.14 桌面 UI，`crates/sm-ui`）**。本文取代 v1.8.x（Flutter/Dart）时代的 UI 组件规范。旧版中 `lib/widgets/` / `Sys*` 组件 / `Theme.of(context)` 等 Flutter 表述已作废；行为契约（令牌不硬编码、暗色兼容、语义化 id、组件复用、单文件 ≤200 行）不变，实现载体换为 Iced widget + `theme.rs`。
+> **当前主线：纯 Rust（Iced 0.14 桌面 UI，`crates/sm-ui`）**。本文取代 v1.8.x（Flutter/Dart）时代的 UI 组件规范。旧版中 `lib/widgets/` / `Sys*` 组件 / `Theme.of(context)` 等 Flutter 表述已作废；行为契约（令牌不硬编码、暗色兼容、`Tooltip` 文本稳定标识、组件复用、单文件 ≤200 行）不变，实现载体换为 Iced widget + `theme.rs`。
 
 ## 1. 概述
 
@@ -47,7 +47,7 @@ sm-ui/src/
 - 屏文件 `snake_case.rs`（`dashboard.rs`）；屏 `State` 结构体 `UpperCamelCase`（`Dashboard`）
 - 消息枚举 `UpperCamelCase`，变体 `UpperCamelCase`（`Message::MetricsLoaded`）
 - 视图辅助函数 `snake_case`（`view_metric_card`）
-- 语义化 `id`：`nav:*` / `btn:<screen>:<action>` / `screen:<name>`（便于测试与无障碍）
+- 稳定标识（`Tooltip` 文本）：`nav:*` / `btn:<screen>:<action>` / `screen:<name>`（便于测试与无障碍；Iced 0.14 无 `id()` API，`site/` 静态页仍用 DOM `id`）
 
 ## 4. 设计令牌（主题）
 
@@ -72,8 +72,8 @@ container.style(move |_| t.card())
 🔴 `view()` 内禁止 IO / 重计算 / 阻塞；异步经 `Task` / `Command` 发消息回主循环。
 🟡 大列表用 Iced 虚拟滚动 / 键控，避免每帧全树重建。
 
-### 5.3 语义化 id 与无障碍
-- 关键容器 / 屏 / 按钮加 `id()`（如 `Id::new("nav:dashboard")`）。
+### 5.3 稳定标识与无障碍
+- **Iced 0.14 无通用 `Id` / `id()` API**：关键容器 / 屏 / 按钮的稳定标识改用 `Tooltip` 文本（`nav:*` / `btn:<screen>:<action>` / `screen:<name>`），不得写成 `id()` 调用；`site/` 静态页仍用 DOM `id`。
 - 对比度 ≥ 4.5:1（令牌保证）；颜色非唯一状态指示（配图标/文字）。
 
 ### 5.4 响应式

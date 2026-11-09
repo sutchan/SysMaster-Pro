@@ -13,8 +13,10 @@
 
 ## 2. 错误建模
 
-### 2.1 优先 `Result<T, E>`
-- 可预期错误返回 `Result<T, E>` 并用 `?` 传播；`E` 用 `thiserror` 派生 `Display` / `Error`，错误枚举以 `Error` 结尾（`MetricsError`、`CleanupError`）。**规划中**：当前系统层门面暂以 `Result<T, String>` 携带错误文案（见 `sm-sys/src/lib.rs` 安全契约），后续统一为错误枚举。
+### 2.1 现行错误载荷
+- 可预期错误返回 `Result<T, String>` 并用 `?` 传播（`sm-sys` / `sm-elevate` 全链路）；`sm-app` 门面用 `PlatformCall<T>` 三态（`Ok` / `Fallback` / `Failed`）承载结果与降级说明。
+- **全仓未引入 `thiserror`，无自定义错误枚举**；`MetricsError` / `CleanupError` 等仅为历史示例，不得作为现行契约。后续若引入错误枚举，须先修订根 `CONTRIBUTING.md` §3 与本文。
+- IO 路径使用标准库 `std::io::Error`（`sm-core/prefs.rs`、`window_state_io.rs`）。
 - **禁止**在库代码关键路径 `unwrap()` / `expect()` 未处理错误；启动期不可恢复配置可用 `expect("原因")`。
 
 ### 2.2 缺测用 `Option<T>`
@@ -31,25 +33,18 @@
 
 ## 3. 错误处理规范
 
-### 3.1 按变体处理
+### 3.1 按返回值处理
 ```rust
-match collect_metrics() {
+match sm_sys::collect_metrics() {
     Ok(m) => ui.show(m),
-    Err(MetricsError::Unavailable) => ui.show_unavailable(), // native 未开启
-    Err(e) => ui.show_error(sanitize(&e)),                  // 脱敏后展示
+    Err(e) => ui.show_unavailable(&sanitize(&e)), // String 错误载荷，脱敏后展示
 }
 ```
 
-### 3.2 自定义错误枚举（示例）
-```rust
-#[derive(thiserror::Error, Debug)]
-pub enum CleanupError {
-    #[error("路径不安全: {0}")]
-    UnsafePath(String),
-    #[error("回收站操作失败")]
-    RecycleFailed(#[from] std::io::Error),
-}
-```
+### 3.2 错误文案约定（现行）
+- `Err(String)` 一律为面向用户的中文文案，禁含路径 / PID / 原始异常栈；敏感细节仅入日志（脱敏后）。
+- `PlatformCall::failed(msg)` 与 `fallback(value, degraded)` 的 `message` 同样遵守脱敏约定；`neutral()` 表示尚未执行，不得报成功。
+- **自定义错误枚举 / `thiserror` 属目标态**，落地前不得作为现行 API 示例。
 
 ### 3.3 恢复策略
 | 错误类型 | 恢复策略 |

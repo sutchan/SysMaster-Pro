@@ -6,9 +6,10 @@
 > 细则见 [`docs/standards/README.md`](/docs/standards/README.md)，PR 自查见
 > [`.github/PULL_REQUEST_TEMPLATE.md`](/.github/PULL_REQUEST_TEMPLATE.md)，归档治理见 [`docs/ARCHIVE.md`](/docs/ARCHIVE.md)。
 >
-> 两处常见过时表述请勿沿用（以根 CONTRIBUTING.md 为准）：
-> - 桌面 UI 为 **Iced 0.13**（不是 0.14）；`src-tauri/` 为过渡宿主，CI 仍在构建。
-> - 提交 type 共 **10 种**；`dev` / `develop` 分支已废除，PR 一律面向 `main`。
+> 常见过时表述与现行事实对照（以根 CONTRIBUTING.md 为准）：
+> - 桌面 UI：**Iced 0.14**（`crates/sm-ui/Cargo.toml`）；写「Iced 0.13 / 不是 0.14」已过时。
+> - 提交 type：**10 种**；`dev` / `develop` 分支已废除，PR 一律面向 `main`。
+> - `src-tauri/`：称**过渡宿主**（独立 workspace，CI 仍构建交付二进制），此项为现行事实，不得写成「已退出交付链路」。
 
 快速开始：
 

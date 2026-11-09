@@ -28,7 +28,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 10/11（64 位）**的系统性能
 | 桌面 UI | **Iced 0.14**（`crates/sm-ui`，Elm 架构） |
 | 系统交互 | **windows-rs（`windows` 0.62）**，feature `native` 门控，仅 `sm-sys` / `sm-elevate` 可调用 |
 | 序列化 / 存储 | `serde` + `serde_json`（偏好与窗口状态，原子写 JSON） |
-| 提权 | `sm-elevate`（主程序 `asInvoker` 最小权限 + `runas` 拉起代理 + CSPRNG 一次性 token + op 白名单） |
+| 提权 | `sm-elevate`（主程序 `asInvoker` 最小权限 + CSPRNG 一次性 token + 5 类 op 白名单 + 参数校验）；⚠️ **`runas` 拉起与宿主 `--elevated` 分发未接线**，`run_elevated` 占位返回 `Err`（见 `tasks.md` §A.1 G-3） |
 | 目标平台 | Windows 10 / 11（x64） |
 | 构建 | `cargo`（工作区）；安装包 MSI/NSIS 待切 v2.0.0 后随 `release.yml` 产出 |
 
@@ -95,7 +95,7 @@ node scripts/check_version_consistency.mjs           # 版本一致性（10 展�
 node scripts/check_large_files.mjs                   # 单文件 ≤200 行
 ```
 
-> 完整门禁与 CI 矩阵见 [`CONTRIBUTING.md`](../../CONTRIBUTING.md) §3 与 [`build/ci-cd.md`](../build/ci-cd.md)。
+> 完整门禁与 CI 矩阵见 [`CONTRIBUTING.md`](../../CONTRIBUTING.md) §10 / §12 与 [`build/ci-cd.md`](../build/ci-cd.md)。
 
 ## 6. 愿景与目标
 

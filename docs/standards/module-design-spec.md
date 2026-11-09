@@ -37,7 +37,7 @@
 
 ### 2.1 业务编排门面 API（`sm-app/src/collection.rs`，共 13 个 pub fn）
 
-> 宿主（`sm-ui`）统一经 `sm_app::collection::*` 调用，返回值均为 `PlatformCall<T>` 三态（ok / failed / unavailable，见 `sm-app/src/ipc.rs`）。下表为真实签名快照（以源码为准）：
+> 宿主（`sm-ui`）统一经 `sm_app::collection::*` 调用，返回值均为 `PlatformCall<T>`；状态枚举为 `Ok` / `Fallback` / `Failed`，构造器为 `ok()` / `fallback()` / `failed()` / `neutral()`（见 `sm-app/src/ipc.rs`；`neutral()` 表示未执行的中性态，不是第四种状态）。下表为真实签名快照（以源码为准）：
 
 | 门面函数 | 返回 `PlatformCall<T>` 的载荷 |
 |----------|------------------------------|
@@ -59,7 +59,7 @@
 
 ### 3.1 数据模型
 - 领域模型定义在 `sm-core/src/models/`，`serde` 序列化；不可变 `struct`。
-- 缺测字段用 `Option<T>`；整体缺测返回 `Option<T>` 或 `Result<T, Unavailable>`（非 `0` 占位）。
+- 缺测字段用 `Option<T>`；整体采集失败返回 `Result<T, String>` 的 `Err`（非 `0` 占位、非 `None`）；`sm-app` 门面再包一层 `PlatformCall<T>`（`Failed` / `Fallback`）。全仓无自定义错误枚举。
 
 ### 3.2 依赖声明
 - crate 间依赖在 `Cargo.toml` 显式声明；下层不反向依赖上层。
@@ -91,7 +91,7 @@ pub fn trim_memory_native() -> Result<TrimResult, String> {
 
 ## 5. 演进规划
 
-- 短期：补齐 P2 四屏的未接入能力（日志文件读取 / 空闲触发调度）与 `sm-ui` 的 CI 编译验证
+- 短期：补齐 P2 四屏的未接入能力（日志文件读取 / 空闲触发调度）与屏级单测 / GUI 冒烟；`sm-ui` 的 CI 独立编译门禁已落地（见 `docs/tasks.md` §B PR-12）
 - 中期：补全核心模块单测至覆盖率门禁（M2/M3）
 - 长期：视产品需求评估跨平台 / 插件机制（当前仍仅 Windows）
 

@@ -73,7 +73,7 @@ container.style(move |t| theme.card(t))
 🟡 **重建范围**：大列表用 Iced 虚拟滚动 / 键控，避免每帧重建全树。
 💭 `iced::widget::*` 优先复用，避免裸重建。
 
-## 5. 状态管理（Iced `State` + `sm-core::AppState`）
+## 5. 状态管理（Iced `State` + `sm-core` 模型 / `prefs`）
 
 🟡 **业务逻辑外置**：UI 不直接调用系统 API，经 `sm-app` 编排 → `sm-sys` 采集。
 🟡 **状态形状**：互斥状态避免「布尔标志汤」；用枚举 / `Option` 表达（如 `AsyncState`）。

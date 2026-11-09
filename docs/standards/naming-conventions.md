@@ -35,7 +35,7 @@
 
 ### 2.1 补充约定
 
-- **错误类型**：`Result<T, E>`，错误枚举以 `Error` 结尾（`MetricsError`、`CleanupError`），用 `thiserror` 派生 `Display` / `Error`（规划中：当前系统层门面暂以 `Result<T, String>` 携带错误文案，见 `sm-sys/src/lib.rs` 安全契约，后续统一为错误枚举）。
+- **错误类型**：现行统一 `Result<T, String>`（`sm-sys` / `sm-elevate`）或 `PlatformCall<T>`（`sm-app` 门面）；**全仓无自定义错误枚举、未引入 `thiserror`**，`MetricsError` / `CleanupError` 仅为历史示例，不得作为现行契约（见 `sm-sys/src/lib.rs` 安全契约）。
 - **领域模型**：与 `sm-core::models` 对齐，结构体名用名词（`NetworkConnection`、`LargeFileItem`、`SystemMetric`）。
 - **采集函数**：统一返回 `Result<T, E>` 或 `Option<T>`；缺测返回 `None`（缺键 ≠ 零），禁止以 `0` / 占位值兜底（见 §5 与 `sm-sys/src/lib.rs` 安全契约）。
 - **命令式函数**：以动词开头（`trim_memory`、`toggle_startup_item`、`list_processes`）。
@@ -61,7 +61,7 @@
 
 ## 5. 错误处理与安全红线（与 `code_review` 协同）
 
-- **错误建模**：领域错误用 `Result<T, E>` + `thiserror`；缺测指标用 `Option<T>` 显式表达「无数据」。
+- **错误建模**：领域错误用 `Result<T, String>`（无自定义错误枚举 / 无 `thiserror`），`sm-app` 门面用 `PlatformCall<T>`；缺测指标用 `Option<T>` 显式表达「无数据」。
 - **用户可见错误**：原始错误在到达 UI 前脱敏（不暴露路径 / PID / 原始异常栈），转为中文友好文案。
 - **系统操作安全**（详见 `docs/code_review/standard.md` 与 `sm-sys` 安全契约）：
   - 外部命令一律用 `Command::args` **参数数组**调用，**禁止** shell 字符串拼接（防注入）。

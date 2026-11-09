@@ -36,7 +36,7 @@ SysMaster-Pro/                      # 仓库根（Git 单一仓库）
 │   │   │   ├── hardware/ / cleanup/ / startup/   # 子域子目录（startup/ 7 文件）
 │   │   │   └── large_file.rs / maintenance_probe.rs / cleanup.rs
 │   ├── sm-elevate/                 # 提权代理：一次性 token（CSPRNG）/ 参数校验 / 白名单 op
-│   │   └── src/                    # lib.rs · token.rs · ops.rs · validate.rs · runas 拉起
+│   │   └── src/                    # lib.rs · token.rs · ops.rs · validate.rs（`run_elevated` 占位，runas 未接线）
 │   ├── sm-app/                     # 业务编排层：collection IPC 门面 / ipc 契约 / 用例组装
 │   └── sm-ui/                      # 桌面 UI 层（Iced）：每屏一个 .rs 文件
 │       └── src/
@@ -70,7 +70,7 @@ SysMaster-Pro/                      # 仓库根（Git 单一仓库）
 
 ## 2. 文档目录组织
 
-`docs/` 子目录索引统一为 `README.md`（避免与 `openspec/specs/*/spec.md` 同名歧义）；规范类集中在 `docs/standards/`；根 `docs/` 仅保留索引级三文件。
+`docs/` 子目录索引统一为 `README.md`（避免与 `openspec/specs/*/spec.md` 同名歧义）；规范类集中在 `docs/standards/`；根 `docs/` 仅保留索引级文件：`INDEX.md` / `ARCHIVE.md` / `ROADMAP.md` / `tasks.md` / `tasks-done.md` / `security-regression.md` / `docs-changelog.md`（与 `architecture/project.md` §3.1 口径一致）。
 
 | 目录 | 职责 | 现状 |
 |------|------|------|

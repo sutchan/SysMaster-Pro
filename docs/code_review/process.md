@@ -40,7 +40,7 @@
 
 ## 4. CI 门禁（现状）
 
-`build.yml` 三条 job：
+`build.yml` 四个 job（`rust` / `sm-ui` / `windows-app` / `auto-release`；后者仅在 `main` push 且三门禁全绿时执行）：
 
 ```yaml
 # rust job（根 workspace，排除 sm-ui 重编译）
