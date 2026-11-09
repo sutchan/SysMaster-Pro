@@ -2,6 +2,11 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.214] - 2026-11-09
+
+### 修复
+- **CI clippy 门禁**：修复 `crates/sm-sys/src/metrics.rs` 两处 `clippy::redundant-closure`——`s.spawn(|| cpu::sample_cpu())` / `s.spawn(|| network::sample_network())` 改为直接传函数项（`thread::scope` 的 `Scope::spawn` 接受 `FnOnce() -> T`，行为与并发结构不变）。`sm-core` 修复后其依赖 crate 才被 clippy 覆盖，故本轮才暴露。
+
 ## [1.8.213] - 2026-11-09
 
 ### 修复
