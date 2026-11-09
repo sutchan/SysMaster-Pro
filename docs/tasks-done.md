@@ -1,12 +1,26 @@
 # 已完成任务归档 (Tasks Done)
 
-> 记录**已完成任务归档（累计，截至 2026-10-29 · 第 55 轮，v1.8.199 已提交待 push）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档（活跃视图分离，本文件保留 1.8.199 归档作者版本）。
+> 记录**已完成任务归档（累计，截至 2026-11-05 · 第 65 轮，v1.8.203）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档（活跃视图分离，本文件保留 1.8.199 归档作者版本）。
 > 本文件即已完成任务归档（含 T-01~T-24 全表与第 1~61 轮审查史）；活跃未完成任务清单见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-10-29 (UTC+8) · 进度摘要　**项目版本**: v1.8.199（工作树）　**当前进度**: Rust 重构 24/24 代码完成（后端）；**本机全门禁实跑绿**（Rust：fmt / clippy 双 feature 态 / test 85 例 / 宿主 clippy+build+test / `--locked`；Node 仅余 `check_version_consistency.mjs` 10/10）。**CI Node-free 改造完成**（build/release/dependabot 去 Node，已归档下方条目）。**纯 Rust(Iced) 重构基础完成**：`crates/sm-ui` 骨架已建 + 不漂移守卫测试 + AGENTS.md 硬约束 + CI 隔离 sm-ui（均归档下方条目）；P0 待用户 `cargo run -p sm-ui` 验证。⬜ 收尾待核（均需外部输入）：CI 实跑结论回传 / v2.0.0 发布门
+> **最后更新时间戳**: 2026-11-05 (UTC+8) · 进度摘要　**项目版本**: v1.8.203（工作树）　**当前进度**: 纯 Rust(Iced) UI **P0 骨架 + P1 6 屏 + P2 4 屏均已接真实后端**；F-1 偏好持久化 / F-3 ping 目标校验 / N-3 版本继承工作区已闭合（详见下方「任务推进完成项（2026-11-05 · v1.8.203）」）。**本机可验证门禁实跑绿**（`cargo check --workspace --exclude sm-ui --locked --offline` exit 0；`check_version_consistency.mjs` 10/10；`check_large_files.mjs` 0 超限）。⬜ 收尾待核（均需外部输入）：CI `sm-ui` job 编译结论回传 / CI 实跑结论回传 / v2.0.0 发布门
 
 ---
+
+## 任务推进完成项（2026-11-05 · v1.8.203）· P2 专家屏 4 屏 + F-1 + F-3 + N-3
+
+- **状态**: ✅ 已完成（代码已落盘；`sm-core` / `sm-sys` 经 `cargo check --locked --offline` 实编译通过；`sm-ui` 因沙箱缺 MSVC 链接器待 CI 编译验证）
+- **完成人**: 本会话（第 65 轮，2026-11-05）
+- **完成项**：
+  - **P2 专家屏 4 屏落地**（`crates/sm-ui/src/`）：`process.rs`（进程管理：`list_processes` + `end_process`，破坏性操作二次确认 + `expected_name` 身份复核）、`network.rs`（网络连接列表 + 测速输入）、`logs.rs`（日志查看：归档索引 + 脱敏预览，**日志文件读取未接入如实标注**，不展示虚假日志列表）、`maintenance.rs`（定时维护：`run_maintenance` 真实执行，**空闲触发调度未接入如实标注**）；配套新增 `screen.rs`（屏位枚举 + `is_expert()` + 稳定 id）与 `nav.rs`（令牌配色导航）；`main.rs` 接线 10 屏并实现「简单版切回自动回概览」（不留空屏）。
+  - **F-1 界面偏好跨重启持久化**：新增核心层 `crates/sm-core/src/prefs.rs`（JSON 原子写 + fail-closed：文件缺失/损坏 ⇒ `Ok(None)`，其他 I/O 失败 ⇒ `Err` 上抛不静默吞）；sm-ui 侧 `prefs.rs` 仅做类型化映射（`AppMode`/`AppTheme` ↔ 键值，未知键值回退默认，脏数据不进 UI 状态）。
+  - **F-3 ping 目标语义校验**（`sm-sys/src/metrics/ping.rs`）：仅接受主机名 / IPv4 / IPv6 字面量；空白、控制字符、shell 元字符、路径分隔符、>255 字节一律在**派生进程之前**拒绝（fail-closed），避免「ping 失败」被误读为「网络不通」；新增单测 3 例（合法形态 / 非法形态 / 进程派生前拒绝）。
+  - **N-3 `sm-ui` 版本继承工作区**：`crates/sm-ui/Cargo.toml` 改 `version.workspace = true`（消除 `0.1.0` 硬编码漂移），`Cargo.lock` 5 个成员版本同步为 `1.8.203`。
+  - **令牌配色（F-3 另一面）**：导航当前屏由 `> ` 文本前缀改为 `theme.rs` 语义令牌（强调色 / 浅底 / 次级文字 / 分隔线 / 选中态样式），亮暗双主题一致，不再把状态只编码在文本里。
+- **语义化标识结论（iced 0.13 约束）**：核对 iced 0.13.4 源码确认**无通用 `Id`/`id()` API**（仅 `container` / `scrollable` / `text_input` 具备），故 Rust 侧改用 `Tooltip` 文本作为稳定元素标识（`nav:<id>` / `btn:<screen>:<action>` / `screen:<id>`），其文本进入无障碍树，可被 UI 测试定位；与原型侧 `nav:*` / `btn:*` 标识保持一致。
+- **动机**：完成 P2 里程碑剩余 4 屏、闭合 F-1 / F-3 / N-3 工程债，使「全部屏接真实后端可用」里程碑更接近 v2.0.0 门槛。
+- **验证**：`cargo check -p sm-core -p sm-sys --locked --offline` → exit 0（实编译通过）；`cargo check --workspace --exclude sm-ui --locked --offline` → exit 0（`--locked` 成立 ⇒ `Cargo.lock` 与清单一致）；`scripts/check_version_consistency.mjs` → 10/10 = v1.8.203；`scripts/check_large_files.mjs` → 0 超限。**`sm-ui` 未本地编译**：沙箱无 `link.exe` 与 Windows SDK 导入库，且 iced/wgpu 依赖的 host 构建脚本已被清理 ⇒ 须 CI `sm-ui` job 或开发机 `cargo check -p sm-ui` 复验。
 
 ## Dependabot `lru` 传递漏洞实修（iced 0.13→0.14 升级）· 2026-10-29
 

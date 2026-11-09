@@ -1,268 +1,124 @@
-# 项目定义
+# 项目定义（Project Definition）
 
-> **🟢 Rust 重构（2026-10-15 启动）**：本文描述项目定义与规范。**技术栈、目录结构、构建与环境章节以「当前（v1.8.x Flutter）」与「目标（v2.0 Rust/Tauri）」双态呈现**；重构任务拆分见 [../tasks.md §0](../tasks.md)。v2.0 切换后删除当前态内容。
+**文档版本**: 1.8.209
+**更新日期**: 2026-11-09
+**作者**: Sut
+**对应应用版本**: 1.8.209
 
-## 项目概览
+> **🟢 纯 Rust 主线（已切换，当前 v1.8.209）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
+> `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。
+> 本文只保留**项目定义 / 范围 / 技术栈 / 目录结构 / 非功能预算**；命名、代码风格、测试、错误处理、版本策略等**规范性内容以 `docs/standards/` 与根 `CONTRIBUTING.md` 为准**，本文不重复定义（避免双源漂移）。
 
-SysMaster-Pro 是一个**仅适用于 Windows 平台（Windows 10/11，64 位）**的专业系统性能与优化工具，专注于监控系统资源（CPU、内存、磁盘、网络）与执行系统清理 / 优化（临时文件与缓存清理、启动项管理、内存优化、系统优化等），底层依赖 Windows 系统 API（v2.0 起以 Rust `windows-rs` 原生调用为主），不支持非 Windows 平台，是一个特色鲜明、功能全面的系统优化工具。
+---
 
-## 技术栈
+## 1. 项目概览
 
-| 领域 | 当前（v1.8.x 主线） | 目标（v2.0，Rust 重写中） |
-|------|---------------------|---------------------------|
-| 开发语言 | Dart 3.x | **Rust**（stable） |
-| UI 框架 | Flutter 3.x | **Tauri 2** |
-| 前端 | Flutter Widget | **React 18 + TypeScript + Vite** |
-| 状态管理 | Provider（未使用 Riverpod） | **Zustand**（前端）+ Tauri commands/events |
-| UI 设计 | Material Design 3 | 沿用设计令牌（`docs/design/design_system.md`），CSS 变量化 |
-| 目标平台 | Windows 10/11 | Windows 10/11（不变） |
+SysMaster-Pro 是一款**仅适用于 Windows 10/11（64 位）**的系统性能与优化工具，专注两大能力：
 
-## 目录结构规范
+- **系统资源监控**：CPU、内存、磁盘、网络实时指标；进程、启动项、网络连接等运行状态。
+- **清理与优化**：临时文件 / 缓存清理、C 盘空间分析、启动项管理、内存优化、系统优化（服务 / 网络适配器 / 虚拟内存）、定时维护。
 
-### 主要目录说明（当前 v1.8.x，Flutter）
+**定位**：**本地优先、可解释、可审计**的 Windows 桌面工具——不上传用户数据，无云端账号，不做云端推理。
 
-> 重构目标目录（`src/` + `crates/` workspace）见 [../tasks.md §0.1](../tasks.md)；v2.0 切换后本节替换为目标结构。
+## 2. 技术栈（现行）
+
+| 领域 | 现行实现 |
+|------|----------|
+| 语言 | **Rust**（stable，MSRV 见 `Cargo.toml [workspace.package].rust-version`） |
+| 桌面 UI | **Iced 0.14**（`crates/sm-ui`，Elm 架构） |
+| 系统交互 | **windows-rs（`windows` 0.62）**，feature `native` 门控，仅 `sm-sys` / `sm-elevate` 可调用 |
+| 序列化 / 存储 | `serde` + `serde_json`（偏好与窗口状态，原子写 JSON） |
+| 提权 | `sm-elevate`（主程序 `asInvoker` 最小权限 + `runas` 拉起代理 + CSPRNG 一次性 token + op 白名单） |
+| 目标平台 | Windows 10 / 11（x64） |
+| 构建 | `cargo`（工作区）；安装包 MSI/NSIS 待切 v2.0.0 后随 `release.yml` 产出 |
+
+> 详细选型与模块清单见 [tech-stack.md](tech-stack.md) 与 [README.md](README.md)。
+> 历史技术栈（Dart 3 / Flutter 3 / Provider / pubspec 依赖）已随 R-13 删除，仅供回溯，见 [development/架构设计.md](../development/架构设计.md)（已归档）。
+
+## 3. 目录结构（现行）
 
 ```
-├── docs/             # 项目文档（规范/设计/指南/特性）
-├── lib/              # 主要源代码
-│   ├── main.dart     # 应用入口
-│   ├── models/       # 数据类型
-│   ├── modules/      # 业务模块（纯逻辑，扁平组织）
-│   ├── providers/    # 状态管理
-│   ├── screens/      # 完整页面（UI）
-│   │   └── settings/ # 设置页子组件
-│   ├── services/     # 服务层
-│   │   ├── file/     # 文件相关服务
-│   │   ├── network/  # 网络相关服务
-│   │   ├── storage/  # 存储相关服务
-│   │   └── system/   # 系统相关服务
-│   ├── theme/        # 主题配置
-│   ├── utils/        # 工具类
-│   └── widgets/      # 通用组件
-├── docs/openspec/      # 项目规范文档（specs/ 按 feature 分目录）
-├── prototype/        # 可交互原型（prototype.html）
-├── scripts/          # 构建/维护脚本
-├── test/             # 测试代码（与源代码目录结构对应）
-├── web/              # Web 平台支持
-└── windows/          # Windows 原生宿主（C++/CMake）
+.
+├── Cargo.toml              # 工作区清单（版本权威源 = [workspace.package].version）
+├── Cargo.lock              # 根工作区锁（CI 用 --locked）
+├── rust-toolchain.toml     # 工具链钉死（本地唯一真源）
+├── CONTRIBUTING.md         # 提交 / 分支 / PR / 版本策略单一权威源
+├── CHANGELOG.md            # 版本变更记录（门禁要求含当前版本小节）
+├── crates/
+│   ├── sm-core/            # 模型 / 契约 / 偏好 / 维护调度骨架（仅 serde）
+│   ├── sm-sys/             # windows-rs 原生采集与写操作（feature = native）
+│   ├── sm-app/             # 用例编排 / IPC 门面
+│   ├── sm-elevate/         # 提权代理（独立叶子）
+│   └── sm-ui/              # Iced 桌面 UI（main.rs → app.rs → 各屏模块）
+├── src-tauri/              # 过渡宿主（独立 workspace，CI 仍构建并交付二进制（过渡宿主））
+├── site/                   # 纯 HTML 项目介绍页（非应用前端，不参与构建）
+├── scripts/                # 两个零依赖门禁脚本（版本一致性 / 200 行）
+├── docs/                   # 项目文档（见 §5）
+└── .github/                # CI 工作流与 Community Health Files
 ```
 
-### 目录使用规则
+### 3.1 目录使用规则
 
-- **docs/**: 存放所有项目规范与文档，子目录按主题划分（features/、technical/、testing/、operations/、installation/、user-guide/、design/、development/、build/）
-- **docs/openspec/**: 存放 OpenSpec 规范文件，功能需求按 `specs/<feature>/spec.md` 组织
-- **lib/modules/**: 存放核心功能模块，每个模块独立封装（扁平组织，不分子目录）
-- **lib/services/**: 按领域分子目录（file/network/storage/system）封装底层系统调用
-- **lib/widgets/**: 存放可复用的 UI 组件
-- **lib/utils/**: 存放工具函数和辅助类
-- **test/**: 所有测试代码必须放在此目录，与源代码目录结构对应
+- **`crates/<crate>/src/`**：源码。按 crate 分层归置；单文件 **≤200 行**，超限按职责拆分子模块（先例：`sm-ui/src/main.rs` → `app.rs`；`process.rs` → `process/rows.rs`）。
+- **`crates/*/tests/`** 或 `#[cfg(test)]` 模块：测试。分集成测试（`tests/*.rs`）与内联单测（`#[cfg(test)] mod tests`）。
+- **`docs/`**：文档。根目录仅保留索引级文件（`INDEX.md` / `ROADMAP.md` / `tasks.md` / `tasks-done.md` / `security-regression.md` / `docs-changelog.md`），其余按主题分目录（`architecture/` / `standards/` / `code_review/` / `features/` / `design/` / `development/` / `testing/` / `technical/` / `operations/` / `installation/` / `user-guide/` / `build/` / `openspec/` / `rust-migration/`）。
+- **`site/`**：介绍页，**不参与应用构建**，禁止承载应用路由或业务逻辑。
+- **`src-tauri/`**：过渡宿主，**CI 仍构建并交付二进制（过渡宿主）**；新增功能不再落此目录。
 
-## 命名规范
+## 4. 规范归属（避免双源）
 
-> Rust 对照（v2.0 起生效）：文件 `snake_case.rs`、类型 `UpperCamelCase`、函数/变量 `snake_case`、常量 `SCREAMING_SNAKE_CASE`、布尔 `is_/has_` 前缀——与下述 Dart 规范同构，`clippy` 负责强制。
+| 主题 | 单一权威源 |
+|------|-----------|
+| 命名 / 代码风格 | [`docs/standards/naming-conventions.md`](../standards/naming-conventions.md) |
+| 架构分层 / crate 边界 | [`docs/standards/architecture-spec.md`](../standards/architecture-spec.md) |
+| 目录组织 | [`docs/standards/directory-structure.md`](../standards/directory-structure.md) |
+| 模块设计契约 | [`docs/standards/module-design-spec.md`](../standards/module-design-spec.md) |
+| 状态与数据模型 | [`docs/standards/state-management.md`](../standards/state-management.md) |
+| 错误处理与日志 | [`docs/standards/error-handling.md`](../standards/error-handling.md) |
+| 测试 | [`docs/standards/testing-standard.md`](../standards/testing-standard.md) |
+| UI 组件 / 主题令牌 | [`docs/standards/ui-component-spec.md`](../standards/ui-component-spec.md) |
+| 国际化（F-4：三语已接入，zh-CN 默认 → zh-TW → en） | [`docs/standards/l10n-standard.md`](../standards/l10n-standard.md) |
+| 文档格式 | [`docs/standards/doc-format.md`](../standards/doc-format.md) |
+| 提交 / 分支 / PR / 版本 | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |
+| 代码审查 | [`docs/code_review/`](../code_review/README.md) |
 
-### 文件命名
+## 5. 常用命令
 
-- 文件名使用小写蛇形命名法（snake_case），符合 Dart 官方规范，例如：`performance_monitor.dart`、`system_cleanup.dart`
-
-### 类名命名
-
-- 类名使用大驼峰命名法（UpperCamelCase），例如：`PerformanceMonitor`、`SystemCleanup`
-
-### 方法命名
-
-- 方法和函数名使用小写驼峰命名法，私有方法和变量以下划线开头，例如：`_privateMethod`、`_privateVariable`
-
-### 变量命名
-
-- 变量名使用小写驼峰命名法，常量使用全大写加下划线，例如：`MAX_RETRY_COUNT`
-- 布尔变量使用 `is` 或 `has` 开头，例如：`isEnabled`、`hasPermission`
-
-## 代码风格规范
-
-> Rust 对照（v2.0 起生效）：缩进与格式由 `cargo fmt`（rustfmt 默认 4 空格、行宽 100）统一，不手工套用下述 2 空格规则；注释仍用中文、文档注释用 `///`。
-
-### 缩进与换行
-
-- 使用 2 个空格进行缩进，每行不超过 80 个字符，方法参数超过 3 个时换行
-- 大括号 `{` 不单独换行，与前面的代码在同一行
-- 小括号 `()`、中括号 `[]`、大括号 `{}` 内部不空格，外部留空格
-
-### 注释规范
-
-- 类和方法必须添加注释，使用 Dart doc 格式
-- 复杂逻辑必须添加行注释，说明代码意图
-- 注释语言使用中文，保持简洁明了
-
-### 导入规范
-
-- 导入顺序：标准库 → 第三方库 → 本地库
-- 相同类型的导入按字母顺序排列
-- 使用相对路径导入本地文件
-
-## Flutter 特有规范
-
-### Widget 编写规范
-
-- 优先使用 StatelessWidget，需要状态管理时使用 StatefulWidget
-- Widget 应合理拆分，单个 Widget 不超过 200 行
-- 使用 const 构造函数优化性能，避免在 build 方法中创建新对象
-
-### 状态管理
-
-- 使用 Provider 进行状态管理（未采用 Riverpod）
-- 状态应合理分层，避免全局状态滥用
-- 状态更新应遵循不可变原则
-
-### 路由管理
-
-- 使用命名路由，在统一位置管理路由表
-- 路由参数应清晰明确，避免复杂参数传递
-- 页面跳转使用 `Navigator.pushNamed()` 方法
-
-## 性能优化规范
-
-### 内存管理
-
-- 及时释放不再使用的资源
-- 避免内存泄漏，特别是在使用 Stream 和 Timer 时
-- 使用 `dispose()` 方法清理资源
-
-### UI 性能
-
-- 避免不必要的 Widget 重建
-- 使用 `const` 构造函数和 `const` 变量
-- 优化列表性能，使用 `ListView.builder` 等懒加载组件
-- 图片使用适当的分辨率和压缩格式
-
-### 网络性能
-
-- 合理使用缓存策略
-- 减少网络请求次数，合并相关请求
-- 使用异步编程，避免阻塞主线程
-- 设置合理的超时时间
-
-## 测试规范
-
-### 测试类型
-
-- **单元测试**: 测试单个函数或类的功能
-- **集成测试**: 测试多个组件或模块的交互
-- **UI 测试**: 测试用户界面的交互和表现
-
-### 测试覆盖率
-
-- 核心功能模块测试覆盖率不低于 80%
-- 新增功能必须添加对应的测试用例
-- 修复 bug 后必须添加回归测试
-
-### 测试命名
-
-- 当前（v1.8.x，Dart）：测试文件以 `_test.dart` 结尾；测试方法名以 `test` 开头，描述测试场景
-- 目标（v2.0）：Rust 测试内联于 `crates/*/tests/` 或 `#[cfg(test)]` 模块，函数名描述场景（`assert` 断言）；前端测试 `*.test.tsx`（vitest + Testing Library）
-
-## 版本控制规范
-
-### 分支管理
-
-- **main**: 主分支，存放稳定版本代码
-- **develop**: 开发分支，所有开发工作在此分支进行
-- **feature/xxx**: 功能分支，用于开发新功能
-- **fix/xxx**: 修复分支，用于修复 bug
-
-### 提交规范
-
-- 提交信息必须清晰明了，使用中文
-- 提交应合理，每个提交对应一个功能或一个修复
-- 提交信息格式：`<类型>: <描述>`，例如：`feat: 添加性能监控功能`
-- 支持的提交类型：`feat`(新功能)、`fix`(修复)、`docs`(文档)、`style`(样式)、`refactor`(重构)、`test`(测试)、`chore`(构建/工具)
-
-## 构建与发布规范
-
-### 构建流程
-
-- 当前（v1.8.x）：开发环境 `flutter run`；测试环境 `flutter build windows --debug`；生产环境 `flutter build windows --release`
-- 目标（v2.0）：开发环境 `cargo tauri dev`；生产环境 `cargo tauri build`（MSI/NSIS 安装包 + 签名，见 [../tasks.md §0.4](../tasks.md) MS-4）
-
-### 发布版本
-
-- 版本使用语义化版本，格式为 `MAJOR.MINOR.PATCH`
-- 发布前必须运行所有测试用例
-- 发布前必须进行性能测试和安全测试
-- 发布时生成完整的发布说明
-
-## 安全规范
-
-- 严禁在代码中硬编码敏感信息
-- 网络请求必须使用 HTTPS
-- 数据存储必须加密
-- 定期进行安全评估
-- 遵循最小权限原则
-
-## 文档规范
-
-- 所有功能模块必须有对应的文档文件
-- 文档必须与代码同步更新
-- 文档使用 Markdown 格式编写
-- 文档结构清晰，包含：概述、功能特点、API 说明、使用示例
-
-## 团队协作
-
-- 定期召开团队会议，沟通项目进展
-- 代码变更必须通过代码审查
-- 使用 Issue 跟踪任务和 bug
-- 保持代码仓库整洁，及时清理无用文件
-
-## 工具与环境
-
-- **开发工具**: Visual Studio Code（当前）；Rust 重构后另需 rustup + Tauri 2 CLI
-- **当前工具链**: Flutter SDK 3.0+、Dart SDK 3.0+
-- **目标工具链（v2.0）**: Rust stable（`rust-toolchain.toml`）、Node.js 20+（pnpm/npm）、Tauri CLI 2
-- **版本控制**: Git
-- **CI/CD**: GitHub Actions
-
-## 常用命令
-
-```bash
-# ── 当前（v1.8.x，Flutter）─────────────────────
-flutter run                      # 运行应用
-flutter build windows --release  # 构建发布版本
-flutter test                     # 运行测试
-flutter analyze                  # 代码分析
-
-# ── 目标（v2.0，Rust/Tauri）────────────────────
-cargo tauri dev                  # 开发运行（前端 + Rust 热重载）
-cargo tauri build                # 构建发布安装包
-cargo test --workspace           # 运行全部 Rust 测试
-cargo clippy --workspace -- -D warnings  # 代码检查（门禁）
-cargo fmt --all --check          # 格式检查（门禁）
-pnpm test                        # 前端测试（vitest）
-pnpm typecheck                   # TypeScript 检查（tsc --noEmit）
+```powershell
+cargo run -p sm-ui                                   # 运行桌面应用（需 MSVC 链接器）
+cargo fmt --all --check                              # 格式门禁
+cargo clippy --workspace --all-targets --exclude sm-ui -- -D warnings
+cargo test  --workspace --locked --exclude sm-ui      # 后端测试
+cargo test  --workspace --all-features --locked --exclude sm-ui   # 含 native
+cargo deny check                                     # 依赖审计
+node scripts/check_version_consistency.mjs           # 版本一致性（10 展示位）
+node scripts/check_large_files.mjs                   # 单文件 ≤200 行
 ```
 
-## 愿景与目标
+> 完整门禁与 CI 矩阵见 [`CONTRIBUTING.md`](../../CONTRIBUTING.md) §3 与 [`build/ci-cd.md`](../build/ci-cd.md)。
 
-SysMaster-Pro 致力于成为 **Windows 平台本地优先的专业系统优化工具**：在不上传任何用户数据的前提下，提供可解释、可审计、安全的性能与代码优化能力。
+## 6. 愿景与目标
 
-**核心目标**：
-- **安全优先**：所有系统级操作默认参数化、最小权限、可审计（见 `technical/security_best_practices_report.md`）。
-- **本地优先**：不依赖云端账号，AI 能力仅基于本地规则/遥测（见 `ROADMAP.md` §5 非目标）。
+SysMaster-Pro 致力于成为 **Windows 平台本地优先的专业系统优化工具**：在不上传任何用户数据的前提下，提供可解释、可审计、安全的性能与优化能力。
+
+- **安全优先**：系统级操作默认参数化、最小权限、可审计（见 [安全设计](../technical/安全设计.md) 与 [安全回归审计](../security-regression.md)）。
+- **本地优先**：不依赖云端账号；AI 能力仅基于本地规则/遥测（见 [ROADMAP](../ROADMAP.md) §5 非目标）。
 - **可演进**：中长期能力（AI 建议、远程监控、插件、跨平台）以 OpenSpec spec 为需求锚点，渐进交付。
 
-## 非功能需求预算
+## 7. 非功能需求预算
 
-| 类别 | 预算/目标 |
-|------|-----------|
-| 测试覆盖率 | 核心模块 ≥ 80%（CI 门禁，规划中 R-08） |
+| 类别 | 预算 / 目标 |
+|------|-------------|
+| 测试覆盖率 | 核心模块 ≥ 80%（门禁落地状态见 `tasks.md` §1 R-08） |
 | 应用体积 | Release 包增量更新优先，避免整包下发（R-09） |
 | 兼容性 | Windows 10 / 11（x64）；跨平台为长期目标 R-11 |
-| 安全性 | 命令执行 0 命令注入（SEC-001~004 基线）；新攻击面见安全报告 |
-| 可访问性 | 遵循 Material Design 3 语义化结构，关键容器具语义化 id |
-| 性能 | 监控轮询不阻塞 UI 主线程；列表懒加载（`ListView.builder`） |
+| 安全性 | 命令执行 0 注入（SEC-001~004 基线）；其余基线见安全回归审计 |
+| 可访问性 | 语义化结构；关键容器与交互元素具稳定标识（iced 侧经 `Tooltip` 文本标识） |
+| 性能 | 监控轮询不阻塞 UI；大列表按需渲染；缺测时如实标注，不伪造数据 |
 
-## 相关文档
+## 8. 相关文档
 
-- 发展路线图：[ROADMAP.md](ROADMAP.md)
-- 安全基线：[technical/security_best_practices_report.md](technical/security_best_practices_report.md)
-- 规范体系索引：[../openspec/README.md](../openspec/README.md)
+- 架构总览：[README.md](README.md) · 技术栈：[tech-stack.md](tech-stack.md) · Iced 重构计划：[iced-refactor-plan.md](iced-refactor-plan.md)
+- 发展路线图：[ROADMAP.md](../ROADMAP.md) · 任务看板：[tasks.md](../tasks.md) / [tasks-done.md](../tasks-done.md)
+- 文档导航：[INDEX.md](../INDEX.md) · 规范索引：[standards/README.md](../standards/README.md)
+- 历史（Flutter 时代，已归档）：[development/架构设计.md](../development/架构设计.md) · [development/开发规范.md](../development/开发规范.md)

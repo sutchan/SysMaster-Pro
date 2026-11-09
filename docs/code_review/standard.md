@@ -1,13 +1,13 @@
 # SysMaster-Pro 代码审查标准（Code Review Standard · Rust 主线）
 
-**文档版本**: 1.8.202
-**更新日期**: 2026-11-04
+**文档版本**: 1.8.205
+**更新日期**: 2026-11-07
 **作者**: Sut
-**对应应用版本**: 1.8.202
+**对应应用版本**: 1.8.205
 
-> **当前主线：纯 Rust（Iced 0.13 桌面 UI + `crates/` 后端工作区 + windows-rs）**。本文取代 v1.8.x（Flutter/Dart）时代的审查标准。旧版中 `lib/**`、`Provider`、`analysis_options.yaml`、`pubspec.yaml`、`CommandExecutor`/`PathValidator` 等 Flutter/Dart 表述**已全部作废**，安全意图已迁移到 `sm-sys` / `sm-elevate` 真实模块。
+> **当前主线：纯 Rust（Iced 0.14 桌面 UI + `crates/` 后端工作区 + windows-rs）**。本文取代 v1.8.x（Flutter/Dart）时代的审查标准。旧版中 `lib/**`、`Provider`、`analysis_options.yaml`、`pubspec.yaml`、`CommandExecutor`/`PathValidator` 等 Flutter/Dart 表述**已全部作废**，安全意图已迁移到 `sm-sys` / `sm-elevate` 真实模块。
 >
-> 配套：本文与 [`process.md`](process.md)（流程）、[`checklist.md`](checklist.md)（速查）、[`../../.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md)（自查）配合使用。技术基线：Rust stable（edition 2021）、Iced 0.13、`windows-rs` 0.62（仅 `native` feature）。
+> 配套：本文与 [`process.md`](process.md)（流程）、[`checklist.md`](checklist.md)（速查）、[`../../.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md)（自查）配合使用。技术基线：Rust stable（edition 2021）、Iced 0.14、`windows-rs` 0.62（仅 `native` feature）。
 
 ---
 
@@ -77,7 +77,7 @@ container.style(move |t| theme.card(t))
 
 🟡 **业务逻辑外置**：UI 不直接调用系统 API，经 `sm-app` 编排 → `sm-sys` 采集。
 🟡 **状态形状**：互斥状态避免「布尔标志汤」；用枚举 / `Option` 表达（如 `AsyncState`）。
-🟡 **持久化**：用户偏好（界面模式 / 主题）经 `window_state` / 设置持久化；跨次启动持久化列入 P2。
+🟡 **持久化**：用户偏好（界面模式 / 主题 / 语言）经 `sm-core::prefs` JSON 原子写跨重启持久化（F-1 / F-4，`sysmaster_prefs.json`）；`window_state` 仅负责窗口几何。
 💭 局部 UI 状态用 `State` 字段，不过度全局化。
 
 ## 6. 安全（SEC-001 ~ SEC-013 落地检查）🔴
@@ -142,11 +142,11 @@ Command::new("powershell").args(["-NoProfile", "-Command", &script]).arg(path);
 
 ## 11. 国际化（l10n）
 
-当前 UI 中文硬编码于 `sm-ui` 源码（无 i18n 框架）。
+F-4（v1.8.204）已接入三语 i18n：语言优先级简体中文（默认）→ 繁体中文 → English，文案集中于 `crates/sm-ui/src/i18n/`（`mod.rs` 逻辑 + `table.rs` 三语表），设置屏语言切换即时生效并随偏好持久化。
 
-🔴 **新增用户可见文案**：集中管理，便于未来接入 i18n；避免散落魔法串（至少抽为常量 / 模块级 `const`）。
-🟡 **格式**：日期/数字按系统区域显示（如有）。
-💭 重新接入 i18n 见 `l10n-standard.md`。
+🔴 **新增用户可见文案**：必须进 `i18n/table.rs`，三语齐全（单测保证 key 唯一 / 三语非空）；屏代码禁止硬编码文案，动态值用 `tf()` 具名占位。
+🟡 **格式**：日期/数字按系统区域显示（如有）；后端透传的自由文本与语义化 `id` 不翻译。
+💭 完整规范见 `l10n-standard.md`。
 
 ## 12. 静态分析（自动门禁）
 

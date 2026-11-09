@@ -1,8 +1,18 @@
-# 架构规范（Architecture）
+# 架构规范（Architecture）· Flutter 时代历史归档
 
-> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**的分层契约；Rust 重写已完成并切换（当前 v1.8.189，[tasks.md §0](../tasks.md) M-24），本文 v1.8.x（Flutter/Dart）部分已转为历史归档（仅供回溯）。
+**文档版本**: 1.8.205
+**更新日期**: 2026-11-07
+**作者**: Sut
+**对应应用版本**: 1.8.205
 
-> 本文件记录 SysMaster-Pro 的分层契约、模块边界判定与命名规范。
+> **🟢 纯 Rust 主线（已切换，当前 v1.8.205）**：桌面 UI 为 **纯 Rust（Iced 0.13，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
+> `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。
+
+> **⚠️ 本文为 R-13 前的 Flutter/Dart 分层契约，已归档、仅供回溯，不再约束现行实现。**
+> **现行架构规范 = [`docs/standards/architecture-spec.md`](../standards/architecture-spec.md)**；架构总览 = [`README.md`](README.md)。
+> 分层映射（历史 → 现行）：`lib/models/` → `crates/sm-core/src/models/`；`lib/services/` → `crates/sm-sys/src/`；`lib/modules/` → `crates/sm-app/src/`；`lib/providers/` + `lib/screens/` → `crates/sm-ui/src/`（`app.rs` + 各屏模块）。`BaseService` 契约在 Rust 侧不再需要（trait 边界由 crate 公开 API 承担），`close()` 语义由 `Drop` 与显式 `Task` 取消承担。
+
+> 本文件记录 SysMaster-Pro（Flutter 时代）的分层契约、模块边界判定与命名规范。
 > 属于架构治理文档，**不随功能 PR 膨胀**，只在架构决策变更时更新。
 
 ## 1. 分层与依赖方向
@@ -29,7 +39,7 @@
 
 ## 3. BaseService 最小契约
 
-见 [`lib/services/base_service.dart`](lib/services/base_service.dart)：仅 `initialize()` / `close()`。
+见 `lib/services/base_service.dart`（Flutter 时代路径，已随 R-13 删除，仅作历史留痕）：仅 `initialize()` / `close()`。
 
 - **新 service 必须 `extends BaseService`**。
 - 既有 service：**童子军法则**——仅在被改动时顺势迁移，不做一次性全量迁移（避免大爆炸回归）。

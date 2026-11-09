@@ -1,9 +1,9 @@
-//! crates/sm-ui/src/startup.rs — P1 首屏：启动项管理
+//! crates/sm-ui/src/startup.rs v1.8.204 — P1 首屏：启动项管理
 //!
-//! 消费 `sm_app::collection::{list_startup_items, toggle_startup_item}`，三态如实呈现。
-//! 红线（sm-core list_result.rs）：`CollectList.ok=false` 的空列表**不得**渲染成
-//! 「本机无启动项」；失败/退化字段必须如实标注。
-//! 破坏性操作（启用/禁用）走二次确认，遵循 openspec 交互口径。
+//! 消费 `sm_app::collection::{list_startup_items, toggle_startup_item}`，三态如实呈现；
+//! 红线（sm-core list_result.rs）：`CollectList.ok=false` 的空列表**不得**渲染成「本机无启动项」，
+//! 失败/退化字段必须如实标注；破坏性操作（启用/禁用）走二次确认；
+//! F-4（v1.8.204）：全部文案经 `i18n` 取得，后端枚举值（类型/影响等级）经标签映射本地化。
 
 use iced::widget::{button, column, container, row, text, Space};
 use iced::{Element, Length};
@@ -11,6 +11,8 @@ use iced::{Element, Length};
 use sm_app::{collection, PlatformCall, PlatformCallStatus};
 use sm_core::list_result::CollectList;
 use sm_core::models::StartupItem;
+
+use crate::i18n::{self, t, tf};
 
 #[derive(Debug, Clone)]
 pub enum Message {
@@ -65,14 +67,15 @@ impl State {
                 };
                 let target = p.enabled;
                 let res = collection::toggle_startup_item(p.id.clone(), target);
+                let action = if target { t("common.enable") } else { t("common.disable") };
                 self.notice = Some(match res.status {
-                    PlatformCallStatus::Failed => format!("操作失败：{}", res.message),
+                    PlatformCallStatus::Failed => tf("common.op_failed", &[("msg", &res.message)]),
                     _ => match &res.value {
                         Some(r) if r.ok => {
-                            format!("「{}」已{}", p.name, if target { "启用" } else { "禁用" })
+                            tf("startup.toggled_ok", &[("name", &p.name), ("action", action)])
                         }
-                        Some(r) => format!("「{}」未变更：{}", p.name, r.message),
-                        None => format!("「{}」未变更（无返回）", p.name),
+                        Some(r) => tf("common.unchanged_msg", &[("name", &p.name), ("msg", &r.message)]),
+                        None => tf("common.unchanged_noresp", &[("name", &p.name)]),
                     },
                 });
                 // 写回后以真实后端状态刷新列表。
@@ -83,28 +86,23 @@ impl State {
 
     pub fn view(&self) -> Element<'_, Message> {
         let header = row![
-            text("启动项管理").size(18.0),
+            text(t("screen.startup")).size(18.0),
             Space::with_width(Length::Fill),
-            button("刷新").on_press(Message::Refresh),
+            button(t("common.refresh")).on_press(Message::Refresh),
         ]
         .align_y(iced::Alignment::Center)
         .spacing(10.0);
 
         let mut body = column![header, Space::with_height(12.0)].spacing(8.0);
 
-        // 三态如实呈现（失败原因 / 退化字段）。
         match self.call.status {
             PlatformCallStatus::Failed => {
-                body = body.push(text(format!("采集失败：{}", self.call.message)).size(14.0));
+                body = body
+                    .push(text(tf("common.collect_failed", &[("msg", &self.call.message)])).size(14.0));
             }
             PlatformCallStatus::Fallback => {
-                body = body.push(
-                    text(format!(
-                        "部分数据未接入（退化字段：{}）",
-                        self.call.degraded_fields.join("、")
-                    ))
-                    .size(14.0),
-                );
+                let fields = self.call.degraded_fields.join("、");
+                body = body.push(text(tf("common.degraded", &[("fields", &fields)])).size(14.0));
             }
             PlatformCallStatus::Ok => {}
         }
@@ -115,18 +113,15 @@ impl State {
 
         // 二次确认横幅（破坏性操作）。
         if let Some(p) = &self.pending {
+            let action = if p.enabled { t("common.enable") } else { t("common.disable") };
             body = body.push(
                 container(
                     row![
-                        text(format!(
-                            "确认{}「{}」？",
-                            if p.enabled { "启用" } else { "禁用" },
-                            p.name
-                        ))
-                        .size(14.0),
+                        text(tf("startup.confirm_toggle", &[("action", action), ("name", &p.name)]))
+                            .size(14.0),
                         Space::with_width(Length::Fill),
-                        button("确认").on_press(Message::ConfirmToggle),
-                        button("取消").on_press(Message::CancelToggle),
+                        button(t("common.confirm")).on_press(Message::ConfirmToggle),
+                        button(t("common.cancel")).on_press(Message::CancelToggle),
                     ]
                     .align_y(iced::Alignment::Center)
                     .spacing(10.0),
@@ -137,13 +132,13 @@ impl State {
         }
 
         match &self.call.value {
-            None => body = body.push(text("未接入").size(14.0)),
+            None => body = body.push(text(t("common.not_available")).size(14.0)),
             Some(list) => {
                 if !list.ok {
                     // 红线：采集未成功 ⇒ 空列表不等于「本机无数据」。
-                    body = body.push(text(format!("未接入：{}", list.message)).size(14.0));
+                    body = body.push(text(tf("common.not_available_msg", &[("msg", &list.message)])).size(14.0));
                 } else if list.items.is_empty() {
-                    body = body.push(text("本机真实数据：0 条启动项").size(14.0));
+                    body = body.push(text(t("startup.empty")).size(14.0));
                 } else {
                     let pending_id = self.pending.as_ref().map(|p| p.id.as_str());
                     for item in &list.items {
@@ -159,9 +154,9 @@ impl State {
 
 fn startup_row<'a>(item: &'a StartupItem, pending_id: Option<&str>) -> Element<'a, Message> {
     let action: Element<'a, Message> = if pending_id == Some(item.id.as_str()) {
-        text("待确认…").size(12.0).into()
+        text(t("common.pending")).size(12.0).into()
     } else {
-        button(if item.is_enabled { "禁用" } else { "启用" })
+        button(if item.is_enabled { t("common.disable") } else { t("common.enable") })
             .on_press(Message::RequestToggle {
                 id: item.id.clone(),
                 name: item.name.clone(),
@@ -170,22 +165,28 @@ fn startup_row<'a>(item: &'a StartupItem, pending_id: Option<&str>) -> Element<'
             .into()
     };
 
+    let meta = tf(
+        "startup.meta",
+        &[
+            ("type", &i18n::startup_type_label(&item.item_type)),
+            ("publisher", &item.publisher),
+            ("impact", &i18n::impact_label(&item.impact)),
+            ("delay", &format!("+{:.1}s", item.boot_delay_seconds)),
+        ],
+    );
+
     container(
         row![
             column![
                 text(item.name.as_str()).size(14.0),
-                text(format!(
-                    "{} · {} · 影响{} · 开机 +{:.1}s",
-                    item.item_type, item.publisher, item.impact, item.boot_delay_seconds
-                ))
-                .size(12.0),
+                text(meta).size(12.0),
             ]
             .spacing(4.0)
             .width(Length::Fill),
             text(if item.is_enabled {
-                "已启用"
+                t("common.enabled")
             } else {
-                "已禁用"
+                t("common.disabled")
             })
             .size(12.0),
             action,

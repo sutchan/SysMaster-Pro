@@ -1,11 +1,11 @@
 # 命名与代码风格规范（Rust / Iced 主线）
 
-**文档版本**: 1.8.202
-**更新日期**: 2026-11-04
+**文档版本**: 1.8.205
+**更新日期**: 2026-11-07
 **作者**: Sut
-**对应应用版本**: 1.8.202
+**对应应用版本**: 1.8.205
 
-> **当前主线：纯 Rust（Iced 0.13，Elm 架构）**。本规范取代 v1.8.x（Flutter/Dart）时代的旧版同名文档。旧版中有关 Dart/Flutter 的命名与示例（小驼峰文件名、大驼峰类名、`lib/**` 目录、Provider 等）**已全部作废**，仅作历史留痕，不再具有约束力。
+> **当前主线：纯 Rust（Iced 0.14，Elm 架构）**。本规范取代 v1.8.x（Flutter/Dart）时代的旧版同名文档。旧版中有关 Dart/Flutter 的命名与示例（小驼峰文件名、大驼峰类名、`lib/**` 目录、Provider 等）**已全部作废**，仅作历史留痕，不再具有约束力。
 >
 > 本规范与根目录 [`CONTRIBUTING.md`](../../CONTRIBUTING.md) 中的「命名规范 / 编码约定」章节同源；贡献者以 `CONTRIBUTING.md` 为准，本文提供细则与示例。提交信息格式、分支管理、PR 流程、版本号策略统一见 `CONTRIBUTING.md`，本文不重复。
 
@@ -35,7 +35,7 @@
 
 ### 2.1 补充约定
 
-- **错误类型**：`Result<T, E>`，错误枚举以 `Error` 结尾（`MetricsError`、`CleanupError`），用 `thiserror` 派生 `Display` / `Error`。
+- **错误类型**：`Result<T, E>`，错误枚举以 `Error` 结尾（`MetricsError`、`CleanupError`），用 `thiserror` 派生 `Display` / `Error`（规划中：当前系统层门面暂以 `Result<T, String>` 携带错误文案，见 `sm-sys/src/lib.rs` 安全契约，后续统一为错误枚举）。
 - **领域模型**：与 `sm-core::models` 对齐，结构体名用名词（`NetworkConnection`、`LargeFileItem`、`SystemMetric`）。
 - **采集函数**：统一返回 `Result<T, E>` 或 `Option<T>`；缺测返回 `None`（缺键 ≠ 零），禁止以 `0` / 占位值兜底（见 §5 与 `sm-sys/src/lib.rs` 安全契约）。
 - **命令式函数**：以动词开头（`trim_memory`、`toggle_startup_item`、`list_processes`）。
@@ -97,10 +97,10 @@
 |---------------------------|------------------|
 | `lib/` 目录、Dart 文件 | `crates/<crate>/src/`、`.rs` 文件 |
 | 小驼峰文件名 / 大驼峰类名 | `snake_case` 文件 / `UpperCamelCase` 类型 |
-| Provider / ChangeNotifier | Iced `State` + `Task`/`Command` 消息；`sm-core` 的 `AppState` |
+| Provider / ChangeNotifier | Iced `State` + `Task`/`Command` 消息（sm-ui 各屏承载状态，无 `sm-core::AppState` 聚合类型） |
 | `flutter analyze` | `cargo clippy -D warnings` + `cargo fmt --check` |
 | `_test.dart` | `tests/*.rs` 或 `#[cfg(test)]` |
-| 前端 `site/` / React | 纯静态介绍页（仅 `site/` HTML/JS，非应用前端，经 Tauri 内嵌） |
+| 前端 `site/` / React | 无应用前端；`site/` 仅纯 HTML 项目介绍页（过渡宿主内嵌参考，非交付路径） |
 | `pubspec.yaml` / `package.json` | `Cargo.toml`（`[workspace.package].version` 为唯一版本源） |
 
 ## 9. 提交信息编码（UTF-8，必读）

@@ -1,9 +1,9 @@
 # 错误处理与日志规范（Rust 主线）
 
-**文档版本**: 1.8.202
-**更新日期**: 2026-11-04
+**文档版本**: 1.8.205
+**更新日期**: 2026-11-07
 **作者**: Sut
-**对应应用版本**: 1.8.202
+**对应应用版本**: 1.8.205
 
 > **当前主线：纯 Rust（`crates/` 工作区）**。本文取代 v1.8.x（Flutter/Dart）时代的错误处理规范。旧版中 `throw`/`CustomError`/`LogManager`(Dart) 等表述已作废；行为契约（5 级日志、敏感信息保护、不吞异常、缺测返回 `None`）不变，已落到 `sm-sys`/`sm-elevate` 真实模块。
 
@@ -14,7 +14,7 @@
 ## 2. 错误建模
 
 ### 2.1 优先 `Result<T, E>`
-- 可预期错误返回 `Result<T, E>` 并用 `?` 传播；`E` 用 `thiserror` 派生 `Display` / `Error`，错误枚举以 `Error` 结尾（`MetricsError`、`CleanupError`）。
+- 可预期错误返回 `Result<T, E>` 并用 `?` 传播；`E` 用 `thiserror` 派生 `Display` / `Error`，错误枚举以 `Error` 结尾（`MetricsError`、`CleanupError`）。**规划中**：当前系统层门面暂以 `Result<T, String>` 携带错误文案（见 `sm-sys/src/lib.rs` 安全契约），后续统一为错误枚举。
 - **禁止**在库代码关键路径 `unwrap()` / `expect()` 未处理错误；启动期不可恢复配置可用 `expect("原因")`。
 
 ### 2.2 缺测用 `Option<T>`

@@ -4,6 +4,87 @@
 
 ## [Unreleased] - 2026-10-18
 
+## [1.8.209] - 2026-11-09
+
+### docs
+- **生产就绪差距分析与最小模块任务拆解**（`docs/tasks.md`）：新增 §A（8 项发布 Gate、八维差距表、P0~P3 定义、四阶段完善建议）与 §B（`PR-01`~`PR-34` 最小可验收模块总表，含依赖 / 涉及文件 / DoD / 来源、§0/§1 全覆盖映射与关键路径）；§B 定为唯一执行口径，原 §0/§1/§2 历史摘要保留，补第 71~73 轮摘要。
+- **自动发布链路文档同步**：`README.md`、`CONTRIBUTING.md` §10 / §11.4、`docs/build/ci-cd.md` §1 / §2.4、`docs/architecture/tech-stack.md` 对齐 `PR-05` 就绪门语义；明确「仅有 CHANGELOG 本版本小节不足以触发发布」。
+
+### ci
+- **`PR-05` 显式发布就绪门**（`.github/workflows/build.yml` + 新增 `.github/RELEASE_READY`）：`auto-release` 推 tag 前须校验就绪标记首个非注释行逐字符等于权威版本；文件缺失 / 全注释 / `none` / 版本不等一律跳过并写 Job Summary。默认 `none`，WIP 版本不再因「CHANGELOG 含本版本小节」被自动发布。
+- `.gitignore` 补 `.tmp/` / `.tmp-*` / `*_tmp*` 忽略，会话级临时产物不入库、不污染门禁。
+
+### chore
+- 版本同步至 v1.8.209（10 展示位 + 双 `Cargo.lock` 成员版本 + 被改文档头）；`Cargo.toml` 头注释 v1.8.207 漂移一并订正（`PR-26` 部分）。
+
+## [1.8.208] - 2026-11-08
+
+### docs
+- **任务看板审查与订正**（`docs/tasks.md`）：§0.1 ⑥ 去除括号嵌套重复（「过渡宿主（CI 仍构建并交付二进制）」）；§0.1 N-3 条目改为「`Cargo.lock` 成员版本随权威版本 bump 自动同步」，消除对历史版本号的硬编码引用；§1 R-03 安全项覆盖从 SEC-001~010 修正为 **SEC-001~013**（与 `docs/security-regression.md` 对齐），关联指向改为该文件，并补记 `sm-ui::i18n` 6 例单测现状。
+- **审查体系索引与流程订正**：`docs/code_review/README.md` 文档地图「最新审查报告」指向第 68 轮（`code-review-2026-11-08-round68.md`），状态节补记 v1.8.203~207 治理演进；`process.md` 横幅措辞对齐 ARCHIVE §5（「过渡宿主（CI 仍构建并交付二进制）」）、§4 里程碑表述去陈旧版本号硬编码、头部元信息回补。
+- **头部元信息回补**：`docs/build/ci-cd.md` 头部版本由 1.8.206 同步至当前；被改 L2 文档头部统一刷新。
+- 版本同步至 v1.8.208（10 展示位 + 双 Cargo.lock 成员版本 + 被改文档头）。
+
+## [1.8.207] - 2026-11-07
+
+### docs
+- **全面文档↔代码一致性审查与修订**（README、INDEX、ARCHIVE、standards/、architecture/、openspec/ 横幅层共 60+ 份）：
+  - `README.md`：工作流表补 `auto-release` 自动发布链路；快速开始/过渡宿主构建命令与 CI 真实命令对齐（`--locked`、`cargo build --features custom-protocol`）；系统要求补 MSRV 1.99；仪表盘能力描述收敛到 `SystemMetric` 真实字段（GPU/频率/页面文件为规划项）。
+  - `docs/standards/module-design-spec.md`：模块映射表与示例改为真实签名（`Result<SystemMetric,String>`、`TrimResult`、`startup/` 7 文件、`list_large_files` 进度回调），新增 `sm-app` 门面 13 个 API 表，订正 `thiserror` 表述为现行 `String` 错误载荷。
+  - `docs/standards/directory-structure.md` / `architecture-spec.md`：目录树补全至真实文件（sm-ui 19 文件、sm-core `maintenance/` 与 `prefs.rs`、sm-elevate `token/ops/validate`）；正文去掉硬编码版本号。
+  - `docs/architecture/tech-stack.md`：提权描述订正为 `asInvoker` 最小权限（原 `requireAdministrator` 与代码不符）；横幅版本去硬编码；构建/审计命令对齐 CI。
+  - `docs/ARCHIVE.md`：L3 归档清单改逐文件粒度（`ci-cd.md`、`tech-stack.md`、`project.md` 等现行文档移出冻结范围）；openspec 定位统一为「历史需求锚点，不构成现行实现契约」。
+  - 横幅层批量订正 61 份文档：`已退出应用交付路径` → `过渡宿主（CI 仍构建并交付二进制）`，与根 `CONTRIBUTING.md` §0.3 口径统一；版本引用改为「以根 `Cargo.toml` 为准」。
+  - `docs/INDEX.md`：规范份数口径统一、补登记 `测试报告模板.md`、openspec 定位改写。
+- 版本同步至 v1.8.207（10 展示位 + 双 Cargo.lock 成员版本 + 被改现行文档头部）。
+
+## [1.8.206] - 2026-11-07
+
+### ci
+- **自动发布链路落地**：`build.yml` 新增 `auto-release` job——`rust` / `sm-ui` / `windows-app` 三门禁 job 全绿且为 `main` push 时，自动解析 `Cargo.toml` 权威版本 → 定版护栏（`CHANGELOG.md` 必须已含 `## [<ver>]` 小节）→ tag 幂等护栏（已存在即跳过，不覆盖历史发布）→ 推送 annotated tag `v<ver>`，由 `release.yml`（tag push 触发）完成构建、打包、SHA256 与 GitHub Release 发布，实现「所有工作流全绿后自动发布 Releases」。
+
+### docs
+- `docs/build/ci-cd.md` 新增 §2.4（auto-release 链路与双护栏）、更新 §1 总览表与发布现状；根 `CONTRIBUTING.md` §10 门禁矩阵与 §11.4 发布章节改为全自动链路，明确「bump 版本必须同步新增 CHANGELOG 小节，否则自动发布被定版护栏跳过」。
+- 版本同步至 v1.8.206（10 展示位 + 双 Cargo.lock 成员版本 + 被改文档头）。
+
+## [1.8.205] - 2026-11-07
+
+### docs
+- 全量文档对齐 v1.8.204 代码现实：根 README 功能清单修正（10 屏已落地、F-1 偏好 / F-4 三语 i18n 已持久化），消除与「界面语言」章节的自相矛盾。
+- 现行文档逐项修正过时表述：`docs/INDEX.md`（归档提示 / 屏位状态 / 开发环境 / CI 口径）、`docs/standards/`（架构 10 屏、偏好持久化、L10n 审查条款、示例模板）、`docs/code_review/`（i18n 已接入、cargo 门禁）、`docs/architecture/project.md`、`docs/user-guide/README.md`、`docs/ROADMAP.md`、`docs/tasks.md`、`docs/openspec/README.md`、`docs/build/BUILD_INSTRUCTIONS.md`。
+- `.github/CONTRIBUTING.md` / `SUPPORT.md` / `SECURITY.md` 与根 `CONTRIBUTING.md` 单一权威源对齐（Iced 0.13、10 屏、版本号不硬编码）。
+- `docs/` 全量文档头部元信息（文档版本 / 对应应用版本 / 更新日期 / 横幅）统一同步至 1.8.205；历史归档正文、CHANGELOG 历史小节、tasks-done 与 code_review 历次报告**不篡改**。
+- 根 `CONTRIBUTING.md` 扩写为**唯一权威完整开发规范（SSOT, 14 章）**：术语基线 / 编码风格 / 命名 / 目录 / 提交信息（10 种 type、≤50 字符）/ 分支 / 代码审查（CODEOWNERS 批准 + 审查清单）/ CI 门禁矩阵 / 版本策略 / 文档治理 / 安全红线 / 可复制命令清单，消除规范散落与前后矛盾。
+- 新建 `docs/ARCHIVE.md`：三层文档模型（L1 权威 / L2 细则 / L3 归档冻结）、归档清单、冻结规则、统一横幅模板、重复文档登记、受保护对象；明确归档文档历史版本号属设计如此、不参与版本门禁、禁止批量回刷。
+- `.github/CONTRIBUTING.md` 降为指针（消除 Iced 0.14 / 8 种 type / 错误门禁命令 / `develop` 分支等与 SSOT 的冲突）；PR 模板补齐 10 种 type 与真实 CI 命令、相对链接改仓库根路径。
+- `docs/standards/README.md` 声明唯一权威源并消除 type 双源并列；`doc-format.md` 头部模板改用 `X.Y.Z` 占位符（避免每次 bump 产生「模板版本 ≠ 头部版本」矛盾）并补归档冻结条款。
+- `docs/INDEX.md` 登记 SSOT 与归档治理索引，订正「src-tauri 已退出应用交付路径」为「过渡宿主（CI 仍构建 `sysmaster-tauri.exe`）」；`crates/sm-ui/src/main.rs` 注释修正 i18n 实际路径为 `i18n/`（`mod.rs` + `table.rs`）。
+
+## [1.8.204] - 2026-11-07
+
+### feat
+- F-4 界面多语言落地：**语言优先级（全局规范）= 简体中文（`zh-CN`，默认）→ 繁体中文（`zh-TW`）→ English（`en`）**。新增 `crates/sm-ui/src/i18n/` 三语字符串表（约 100 组文案，`t()` 静态查表 / `tf()` 具名占位替换），全部 10 屏 + 应用壳/导航/设置的用户可见文案不再硬编码；缺键回退 key 本身便于发现漏配。
+- 设置屏新增**语言切换**（三选一，即时生效）；语言偏好随 F-1 持久化（`sysmaster_prefs.json` 的 `language` 键，旧文件缺字段 serde 默认回退 `zh-CN`，不判脏数据）。
+- 后端枚举值本地化：启动项类型（registry/task/service/folder）与影响等级（高/中/低）经 `startup_type_label()` / `impact_label()` 映射，未知值原样返回（缺测诚实）。
+- i18n 单测：key 唯一、三语非空、键值往返、占位替换、标签映射。
+
+### docs
+- 语言优先级写入全局规范：`docs/openspec/AGENTS.md §0` 硬约束新增「文案必须集中于 i18n/ 且三语齐全」；`docs/standards/l10n-standard.md` 重写为三语已接入现实（含新增文案流程与术语对照表）；README「界面语言」、`docs/INDEX.md`、`docs/standards/README.md` 同步更新。
+
+## [1.8.203] - 2026-11-05
+
+### feat
+- P2 专家屏落地 4 屏：**进程管理**（`list_processes` / `end_process`，破坏性操作二次确认 + `expected_name` 身份复核）、**网络连接**（`list_connections` + 测速输入）、**日志查看**（归档索引 + 脱敏预览，未接入项如实标注）、**定时维护**（`run_maintenance` 真实执行，空闲调度未接入如实标注）；专家模式可达，简单版切回自动回概览。
+- F-1 界面偏好（模式 / 主题）**跨重启持久化**：新增核心层 `sm-core::prefs`（JSON 原子写 + fail-closed：缺失/损坏⇒`Ok(None)`，其他 I/O 失败⇒`Err` 上抛），sm-ui 侧做类型化映射（未知键值回退默认）。
+
+### fix
+- F-3 ping 目标**语义校验**（fail-closed）：仅接受主机名 / IPv4 / IPv6 字面量，空白、控制字符、shell 元字符、路径分隔符一律在派生进程前拒绝（新增单测）。
+- N-3 `crates/sm-ui/Cargo.toml` 版本继承工作区（`version.workspace = true`），消除 `0.1.0` 硬编码导致的版本漂移，`Cargo.lock` 5 个成员版本同步为 1.8.203。
+- 导航当前屏改用**主题令牌**强调色（原 `> ` 文本前缀），亮暗双主题一致；`theme.rs` 补齐语义令牌（强调 / 次级文字 / 分隔线 / 选中态样式）。
+
+### docs
+- 任务看板同步：`docs/tasks.md` 更新未完成项优先级与状态并记录本次时间戳（2026-11-05）；已完成项迁入 `docs/tasks-done.md`。
+
 ## [1.8.202] - 2026-11-04
 
 ### docs

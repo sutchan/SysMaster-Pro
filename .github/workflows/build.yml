@@ -263,3 +263,92 @@ jobs:
           path: src-tauri/target/release/sysmaster-tauri.exe
           if-no-files-found: error
           retention-days: 7
+
+  # ============================================================================
+  # 自动发布（v1.8.206 新增）：三个门禁 job 全绿 + 主干 push ⇒ 自动发布 Release。
+  #
+  # 链路：rust / sm-ui / windows-app 全部 success → 本 job 解析 Cargo.toml
+  # 权威版本 → 护栏校验 → 创建并推送 annotated tag → release.yml 由 tag push
+  # 触发，完成构建、打包、SHA256 与 GitHub Release 发布（发布逻辑不在此重复）。
+  #
+  # 护栏（缺一不发）：
+  #   1. 显式发布就绪门（PR-05 / G-2）：`.github/RELEASE_READY` 首个非注释行必须
+  #      精确等于当前权威版本，否则一律跳过。默认 `none` ⇒ WIP 不会被自动发布；
+  #      置位须经 PR 评审，是「版本 bump + CHANGELOG 小节」之外的独立人工确认。
+  #      ⚠️ 手工推 tag 走 release.yml，不经本门，由 PR-07 单独收口。
+  #   2. needs 任一 job 失败或被跳过 ⇒ 本 job 一并跳过（默认语义即「全绿才跑」），
+  #      绝不带病发布；PR 验证（pull_request 事件）不发布。
+  #   3. CHANGELOG.md 必须已含 `## [<version>]` 小节：发版说明是发布的输入，
+  #      未写说明视为未定版，跳过并写明原因（release.yml 也从这里抽取 notes）。
+  #   4. tag 已存在 ⇒ 幂等跳过：同一版本重跑/回退 bump 不覆盖历史发布。
+  #   5. tag 一律取自 Cargo.toml 权威版本，与 release.yml 的版本强校验天然一致；
+  #      tag push 不会反向触发本工作流（push.branches=[main] 已过滤 tag）。
+  # ============================================================================
+  auto-release:
+    name: Auto release (all gates green)
+    needs: [rust, sm-ui, windows-app]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # 仅做版本解析与 git tag 推送，无需 Windows 工具链，用最快最省的 runner。
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # 打 tag 并推送需要写 contents（workflow 级为 read，此处 job 级收窄覆盖）。
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Resolve version, guard, push tag
+        shell: bash
+        env:
+          HEAD_SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          # 权威版本：Cargo.toml [workspace.package] 小节内的 version 字段。
+          ver="$(awk '/^\[workspace\.package\]/{f=1;next} /^\[/{f=0} f && /^version *=/{gsub(/.*"|"$/,"",$0);print;exit}' Cargo.toml)"
+          if [ -z "$ver" ]; then echo "::error::无法从 Cargo.toml 解析 [workspace.package].version"; exit 1; fi
+          tag="v$ver"
+          sum="${GITHUB_STEP_SUMMARY:-/dev/null}"
+
+          # 护栏 1：显式发布就绪门（PR-05 / G-2）。
+          # 就绪值取 .github/RELEASE_READY 首个「去注释、去空白」后的非空行；
+          # 文件缺失 / 全注释 / 值为 none 均视为未就绪，一律跳过。
+          ready_file=".github/RELEASE_READY"
+          ready=""
+          if [ -f "$ready_file" ]; then
+            ready="$(awk '{sub(/#.*/,""); gsub(/[[:space:]]/,""); if (length($0)) {print; exit}}' "$ready_file")"
+          fi
+          if [ "$ready" != "$ver" ]; then
+            echo "::notice::发布未就绪：$ready_file = '${ready:-EMPTY}'，权威版本 = '$ver'，跳过自动发布（CI 运行 $RUN_URL）"
+            { echo "### 自动发布已跳过"; echo "- 显式发布就绪门未置位：\`$ready_file\` 当前为 \`${ready:-EMPTY}\`，需置为 \`$ver\` 才会发布"; } >> "$sum"
+            exit 0
+          fi
+
+          # 护栏 3：CHANGELOG 必须已写本版本小节（发版说明真源）。
+          if ! grep -Eq "^## \\[$ver\\]" CHANGELOG.md; then
+            echo "::warning::CHANGELOG.md 缺少 ## [$ver] 小节，视为未定版，跳过自动发布（CI 运行 $RUN_URL）"
+            { echo "### 自动发布已跳过"; echo "- 版本 \`$ver\`：CHANGELOG.md 缺少 \`## [$ver]\` 发版小节（未定版）"; } >> "$sum"
+            exit 0
+          fi
+
+          # 护栏 4：tag 已存在 ⇒ 幂等跳过，不覆盖历史发布。
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "::notice::tag $tag 已存在（该版本已发布过），幂等跳过"
+            { echo "### 自动发布已跳过"; echo "- 版本 \`$ver\`：tag \`$tag\` 已存在（该版本已发布过）"; } >> "$sum"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "SysMaster-Pro $tag" -m "Auto release: all CI gates green on $HEAD_SHA"
+          git push origin "$tag"
+
+          echo "::notice::已推送 tag $tag，release.yml 将自动构建并发布 Release"
+          {
+            echo "### 自动发布已触发"
+            echo "- 门禁全绿（rust / sm-ui / windows-app）→ 推送 tag \`$tag\`（$HEAD_SHA）"
+            echo "- \`release.yml\` 正在构建并发布：完成后见仓库 Releases 页"
+          } >> "$sum"
+

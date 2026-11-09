@@ -1,11 +1,11 @@
 # SysMaster-Pro 代码审查流程（Code Review Process · Rust 主线）
 
-**文档版本**: 1.8.202
-**更新日期**: 2026-11-04
+**文档版本**: 1.8.208
+**更新日期**: 2026-11-08
 **作者**: Sut
-**对应应用版本**: 1.8.202
+**对应应用版本**: 1.8.208
 
-> **当前主线：纯 Rust（Iced + `crates/` + `src-tauri`）**。本文取代 v1.8.x（Flutter/Dart）时代的审查流程。旧版中 `flutter analyze`/`flutter test`/`flutter build windows` 等表述已作废，CI 命令已切换为 `cargo` 门禁（见 `build.yml`）。
+> **当前主线：纯 Rust（Iced 0.14 + `crates/` 工作区；`src-tauri` 为过渡宿主，CI 仍构建并交付二进制）**。本文取代 v1.8.x（Flutter/Dart）时代的审查流程。旧版中 `flutter analyze`/`flutter test`/`flutter build windows` 等表述已作废，CI 命令已切换为 `cargo` 门禁（见 `build.yml`）。
 >
 > 与 [`standard.md`](standard.md) 配套。目标：把「代码质量参差」转为可预期、可度量、可回溯的常态化机制。
 
@@ -70,7 +70,7 @@
 | M3 | 核心逻辑（`sm-sys`/`sm-app`/`sm-core`）覆盖 ≥ 80% | 核心模块覆盖门禁 |
 | M4 | 依赖审计常态化（`cargo-deny` 已接入 CI） | 高危依赖阻断 |
 
-> **v2.0 切 v1.8.202-dev → 2.0.0 后**：CI 门禁维持 `cargo` 体系；`sm-ui` 屏面齐备后由 `release.yml` 打 tag 发布。
+> **切 v2.0.0 后**：CI 门禁维持 `cargo` 体系；`sm-ui` 屏面齐备且 CI 全绿后由 `release.yml` 打 tag 发布（tag 版本须与根 `Cargo.toml` 逐字符一致）。
 
 ## 5. 合并规则
 

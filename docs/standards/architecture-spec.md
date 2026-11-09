@@ -1,11 +1,11 @@
 # 项目架构规范（纯 Rust 工作区）
 
-**文档版本**: 1.8.202
-**更新日期**: 2026-11-04
+**文档版本**: 1.8.207
+**更新日期**: 2026-11-07
 **作者**: Sut
-**对应应用版本**: 1.8.202
+**对应应用版本**: 1.8.207
 
-> **当前主线：纯 Rust（Iced 0.13 桌面 UI + `crates/` 后端工作区 + windows-rs 原生 API）**。本文取代 v1.8.x（Flutter/Dart）时代的旧架构规范。旧版中 `lib/`、`modules/`、`providers/`、`screens/`、`Provider` 分层等 Flutter 描述**已全部作废**，仅作历史留痕。
+> **当前主线：纯 Rust（Iced 0.14 桌面 UI + `crates/` 后端工作区 + windows-rs 原生 API）**。本文取代 v1.8.x（Flutter/Dart）时代的旧架构规范。旧版中 `lib/`、`modules/`、`providers/`、`screens/`、`Provider` 分层等 Flutter 描述**已全部作废**，仅作历史留痕。
 >
 > 架构硬约束（不漂移）见 `docs/openspec/AGENTS.md §0`：`sm-core/tests/no_frontend_drift.rs` 在 CI 拦截 React/TS/Node 前端回流。
 
@@ -14,10 +14,10 @@
 SysMaster-Pro 是一款**仅适用于 Windows 10/11（64 位）**的系统性能优化工具，聚焦**系统资源监控**（CPU / 内存 / 磁盘 / 网络 / 进程 / 启动项）与**系统清理 / 优化**（临时文件清理、启动项管理、内存释放、系统优化）。当前唯一实现为纯 Rust 工作区，无 Web 前端。
 
 - **系统语言**：Rust（edition 2021，`windows-rs` 原生 API）
-- **桌面 UI（主线）**：Iced 0.13（纯 Rust，Elm 架构，`crates/sm-ui`）
-- **过渡宿主**：Tauri 2（`src-tauri/`，独立 Cargo workspace，已退出应用交付路径，能力待 P3 移植进 `sm-ui` 后弃用）
+- **桌面 UI（主线）**：Iced 0.14（纯 Rust，Elm 架构，`crates/sm-ui`）
+- **过渡宿主**：Tauri 2（`src-tauri/`，独立 Cargo workspace；CI 仍构建并交付二进制，能力待 P3 移植进 `sm-ui` 后弃用）
 - **介绍页**：`site/` 纯 HTML/CSS/JS，经 Tauri `frontendDist=../site` 作为资源内嵌，**不是应用前端**
-- **版本唯一源**：根 `Cargo.toml` 的 `[workspace.package].version`（当前 1.8.202）
+- **版本唯一源**：根 `Cargo.toml` 的 `[workspace.package].version`（以 `node scripts/check_version_consistency.mjs` 输出为准，正文不写死版本号）
 
 ## 2. 工作区与 crate 分层
 
@@ -25,11 +25,11 @@ SysMaster-Pro 是一款**仅适用于 Windows 10/11（64 位）**的系统性能
 
 | crate | 层级 | 职责 | 依赖 |
 |-------|------|------|------|
-| `sm-core` | 核心层（底座） | 数据契约（`models`）、`AppState`、采样调度、维护编排（`IdleTrigger` / `MaintenanceExecutor` / `LogManager` / `LogArchive`）、网络解析（`net`）。**零 UI 依赖、零 windows-rs 依赖**，可无头单测 | serde / serde_json |
+| `sm-core` | 核心层（底座） | 数据契约（`models`）、采样调度、维护编排（`IdleTrigger` / `MaintenanceExecutor` / `LogManager` / `LogArchive`）、网络解析（`net`）。**零 UI 依赖、零 windows-rs 依赖**，可无头单测 | serde / serde_json |
 | `sm-sys` | 系统交互层 | Windows 采集（指标 / 进程 / 连接 / 硬件 / 启动项 / 清理 / 大文件 / 维护探针）。优先 `windows-rs` 原生，无法原生化者保留 PowerShell 离散参数调用 | sm-core（+ `windows` 仅 `native` feature） |
 | `sm-elevate` | 提权代理层 | 最小权限提权：白名单 op + 参数校验 + 一次性 token 握手（CSPRNG，SEC-012） | serde / getrandom（+ `windows` 仅 `native`） |
 | `sm-app` | 业务编排层 | 应用用例组装、提权通道、`collection` IPC 门面，供宿主调用 | sm-core / sm-sys |
-| `sm-ui` | 桌面 UI 层 | Iced 原生窗口（Elm 架构）。已落 6 屏：仪表盘 / 启动项 / 内存 / C 盘清理 / 系统优化 / 设置；P2 四屏（进程 / 网络连接 / 日志 / 定时维护）规划中 | sm-core / sm-app / sm-sys(`native`) |
+| `sm-ui` | 桌面 UI 层 | Iced 原生窗口（Elm 架构）。已落 10 屏：6 个基础屏（仪表盘 / 启动项 / 内存 / C 盘清理 / 系统优化 / 设置）+ 4 个专家屏（进程 / 网络连接 / 日志 / 定时维护）；`i18n/` 提供三语文案 | sm-core / sm-app / sm-sys(`native`) |
 
 > `sm-sys` 与 `sm-elevate` 的 `windows` 依赖由 `native` feature 门控：根 workspace 纯 crate 可在无 Windows SDK 环境用 `cargo clippy/fmt` 验证；仅宿主 / `sm-ui` 开启 `native` 做实采。
 
@@ -55,15 +55,17 @@ sm-elevate  ──▶ 被 sm-app 调用（独立叶子，仅依赖 serde / getra
 SysMaster-Pro/
 ├── Cargo.toml              # 工作区 + [workspace.package] 版本唯一源
 ├── crates/
-│   ├── sm-core/  src/      # list_result · maintenance · models · net · window_state · window_state_io
-│   ├── sm-sys/   src/      # cleanup/ · hardware/ · metrics/ · process/ · startup/
-│   │                      #   + cleanup.rs · connections.rs · connections_native.rs
-│   │                      #   + large_file.rs · maintenance_probe.rs · metrics.rs · process.rs
-│   ├── sm-elevate/ src/    # token.rs（CSPRNG 一次性握手）· 参数校验 · 白名单 op
-│   ├── sm-app/   src/      # collection IPC 门面 · 提权通道 · 用例编排
-│   └── sm-ui/    src/      # main.rs · dashboard.rs · startup.rs · memory.rs
-│                          #   · disk_cleanup.rs · optimize.rs · settings.rs · theme.rs
-├── src-tauri/             # Tauri 2 过渡宿主（独立 workspace，已退出交付路径）
+│   ├── sm-core/  src/      # list_result · maintenance/（idle·log·mod·tests）· models/（7 模型）
+│   │                      #   · net · prefs · window_state · window_state_io
+│   ├── sm-sys/   src/      # cleanup/ · hardware/ · startup/ 子目录
+│   │                      #   + cleanup.rs · connections.rs · connections_native.rs · metrics.rs
+│   │                      #   + large_file.rs · maintenance_probe.rs · process.rs
+│   ├── sm-elevate/ src/    # token.rs（CSPRNG 一次性握手）· ops.rs · validate.rs · runas 拉起
+│   ├── sm-app/   src/      # collection IPC 门面 · ipc 契约（PlatformCall）· 用例编排
+│   └── sm-ui/    src/      # main.rs · app.rs · screen.rs · nav.rs · prefs.rs · theme.rs
+│                          #   · P1 六屏 dashboard/startup/memory/disk_cleanup/optimize/settings
+│                          #   · P2 四屏 process(+rows/)·network·logs·maintenance · i18n/（mod·table）
+├── src-tauri/             # Tauri 2 过渡宿主（独立 workspace；CI 仍构建并交付二进制）
 ├── site/                  # 纯 HTML 介绍页（Tauri 内嵌资源，非应用前端）
 ├── scripts/               # CI 门禁：check_version_consistency.mjs · check_large_files.mjs
 ├── docs/                  # 项目文档（INDEX.md / ROADMAP.md / docs-changelog.md + 子目录）
@@ -81,9 +83,9 @@ SysMaster-Pro/
 ## 6. 通信与状态机制（Iced / Elm 架构）
 
 - **UI 架构**：`sm-ui` 采用 Iced 的 Elm 模式——`struct State` + 消息枚举 + `update()` + `view()`；异步用 `Task` / `Command` 发消息回主循环，**禁止在 `view()` 内阻塞或做 IO**。
-- **数据采集**：`sm-app`/`sm-ui` 经 `sm-sys` 采集；`sm-core` 持有采样调度与 `AppState`。
+- **数据采集**：`sm-app`/`sm-ui` 经 `sm-sys` 采集；`sm-core` 提供数据契约与采样/维护骨架，UI 状态由 Iced 各屏 `State` 承载。
 - **不漂移**：无 React/TS/Node 前端；桌面 UI 仅 Rust（Iced），由 `no_frontend_drift.rs` 守卫。
-- **用户偏好**：界面模式（简单 / 专家）与主题切换在 `settings.rs` / `theme.rs`，跨次启动持久化列入 P2（见 `docs/tasks.md` F-1）。
+- **用户偏好**：界面模式（简单 / 专家）、主题与界面语言在 `settings.rs` / `theme.rs` / `i18n/`，经 `sm-core::prefs` 以 JSON 原子写跨重启持久化（F-1 / F-4，`sysmaster_prefs.json`）。
 
 ## 7. 安全架构（最小权限）
 
@@ -96,7 +98,7 @@ SysMaster-Pro/
 ## 8. 部署与 CI 架构
 
 - **CI**：`.github/workflows/build.yml` 三条门禁——`rust`（fmt / clippy / build / test / `--all-features` native 测试 / cargo-deny / 版本一致性 / 200 行 / 不漂移守卫）、`sm-ui`（Iced 独立重编译 job）、`windows-app`（构建 `src-tauri` release 产物，过渡宿主）。
-- **发布**：`release.yml` 在打 `v*.*.*` tag 时构建并发布 GitHub Release；当前 WIP（v1.8.202-dev）不触发正式 Release，CI 全绿且屏面齐备后切 v2.0.0。
+- **发布**：`release.yml` 在打 `v*.*.*` tag 时构建并发布 GitHub Release；当前 WIP（v1.8.203-dev）不触发正式 Release，CI 全绿且屏面齐备后切 v2.0.0。
 - **版本门禁**：`scripts/check_version_consistency.mjs` 校验 10 个展示位（Cargo.toml / src-tauri/Cargo.toml / README / CHANGELOG / prototype×3 / site×2 / tauri.conf.json）与权威版本一致。
 
 ## 9. 与既有规范的分工
@@ -112,13 +114,14 @@ SysMaster-Pro/
 | 旧（Flutter，已作废） | 现（Rust 主线） |
 |----------------------|------------------|
 | `lib/screens` + `lib/services` + `lib/modules` | `crates/*/src` 模块（如 `sm-sys/src/metrics.rs`） |
-| Provider / ChangeNotifier 状态层 | `sm-core::AppState` + Iced `State` / `Task` |
-| 原生采集 = `lib/services/*_io.dart` | `sm-sys`（windows-rs + 离散 PowerShell 兜底） |
-| Tauri 宿主 = 应用交付路径 | Tauri 宿主 = 过渡参考，已退出交付；Iced `sm-ui` 为主线 |
+| Provider / ChangeNotifier 状态层 | Iced 各屏 `State`（根 Model 在 `app.rs`）+ `sm-core` 模型/`prefs` |
+| 原生采集 = `lib/services/*_io.dart` | `sm-sys`（windows-rs 原生为主；PowerShell 仅保留 base64 兜底通道，SEC-002） |
+| Tauri 宿主 = 应用交付路径 | Tauri 宿主 = 过渡宿主（独立 workspace，CI 仍构建并交付 `sysmaster-tauri.exe`，待 P3 移植进 `sm-ui` 后弃用） |
 
 ## 11. 版本历史
 
 | 版本 | 更新日期 | 更新内容 | 作者 |
 |------|----------|----------|------|
+| 1.8.203 | 2026-11-05 | PowerShell 兜底表述与 SEC-002 对齐；全仓文档同步轮（头部元信息随权威版本刷新） | Sut |
 | 1.8.202 | 2026-11-04 | 由 Flutter/Dart 架构规范重写为纯 Rust 工作区架构（crates 分层 / 依赖方向 / Iced 状态 / 安全架构） | Sut |
 | 1.8.166 | 2026-10-15 | 旧版：Flutter 架构规范（已作废） | Sut |

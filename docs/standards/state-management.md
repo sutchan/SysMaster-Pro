@@ -1,9 +1,9 @@
 # 数据模型与状态管理规范（Rust / Iced 主线）
 
-**文档版本**: 1.8.202
-**更新日期**: 2026-11-04
+**文档版本**: 1.8.205
+**更新日期**: 2026-11-07
 **作者**: Sut
-**对应应用版本**: 1.8.202
+**对应应用版本**: 1.8.205
 
 > **当前主线：纯 Rust（Iced 桌面 UI + `crates/` 后端）**。本文取代 v1.8.x（Flutter/Dart）时代的规范。旧版中 `Provider` / `ChangeNotifier` / `final` / `lib/models/` 等表述已作废；行为契约（模型不可变、类型安全、状态集中管理）不变，实现载体换为 `sm-core` 模型 + Iced `State`。
 
@@ -46,7 +46,7 @@ pub struct SystemMetric {
 ### 3.1 策略
 | 场景 | 方案 |
 |------|------|
-| 全局应用状态 | `sm-core::AppState` + Iced `State`（消息驱动 update） |
+| 全局应用状态 | Iced 各屏 `State`（根 Model 在 `app.rs`）+ `sm-core` 模型/`prefs`（无单一 `AppState` 聚合类型） |
 | 屏内状态 | `sm-ui/src/<screen>.rs` 的 `struct State` + 消息枚举 |
 | 异步数据流 | Iced `Task` / `Command` 发消息回主循环，禁止在 `view()` 内 IO |
 | 采集调度 | `sm-core` 采样调度，`sm-app` 编排门面 |
@@ -76,7 +76,7 @@ impl Dashboard {
 ### 3.3 状态更新规则
 - 状态变更经 `update(msg)`，不在 `view()` 直接改后重建
 - 互斥状态用枚举（`AsyncState`），避免「布尔标志汤」
-- 用户偏好（界面模式 / 主题）经 `window_state` 持久化；跨次启动持久化列入 P2
+- 用户偏好（界面模式 / 主题 / 语言）经 `sm-core::prefs` 以 JSON 原子写跨重启持久化（F-1 / F-4）；`window_state` 仅负责窗口几何状态
 
 ## 4. 数据持久化
 

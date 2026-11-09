@@ -1,11 +1,11 @@
 # 代码审查体系（Code Review System · Rust 主线）
 
-**文档版本**: 1.8.202
-**更新日期**: 2026-11-04
+**文档版本**: 1.8.208
+**更新日期**: 2026-11-08
 **作者**: Sut
-**对应应用版本**: 1.8.202
+**对应应用版本**: 1.8.208
 
-> **当前主线：纯 Rust（Iced 0.13 桌面 UI + `crates/` 后端工作区 + windows-rs）**。本文取代 v1.8.x（Flutter/Dart）时代的审查体系说明。旧版中 `lib/**`、`Provider`、`analysis_options.yaml` 等 Flutter/Dart 表述已作废；行为契约（安全基线 / 不漂移守卫 / 反模式）不变，已落到 `sm-sys` / `sm-elevate` 真实模块。
+> **当前主线：纯 Rust（Iced 0.14 桌面 UI + `crates/` 后端工作区 + windows-rs）**。本文取代 v1.8.x（Flutter/Dart）时代的审查体系说明。旧版中 `lib/**`、`Provider`、`analysis_options.yaml` 等 Flutter/Dart 表述已作废；行为契约（安全基线 / 不漂移守卫 / 反模式）不变，已落到 `sm-sys` / `sm-elevate` 真实模块。
 
 SysMaster-Pro 的代码质量保障机制。把「代码质量参差」转为 **可预期、可度量、可回溯** 的常态化审查。
 
@@ -13,13 +13,13 @@ SysMaster-Pro 的代码质量保障机制。把「代码质量参差」转为 **
 
 | 文件 | 作用 | 受众 |
 |------|------|------|
-| [`code-review-2026-11-04-round63.md`](code-review-2026-11-04-round63.md) | **最新审查报告**（v1.8.202）：静态审查 + 安全专项，0 严重/重要缺陷，0 高危/中危漏洞；N-1~N-4 工程债待 cargo 验证 | 全体 |
+| [`code-review-2026-11-09-round70.md`](code-review-2026-11-09-round70.md) | **最新审查报告**（第 70 轮）：静态审查 + 安全专项，0 严重/重要缺陷，0 高危/中危漏洞；cargo 不在沙箱 PATH ⇒ 无 Rust 改动落盘 | 全体 |
 | [`code_review_report.md`](code_review_report.md) | 审查总报告索引 | 全体 |
 | [`standard.md`](standard.md) | **审查标准**：按优先级 🔴🟡💭 列出审查要点，锚定本仓库真实约定（crates 分层 / SEC-001~013 / Iced / 不漂移） | 评审者 / 作者 |
 | [`process.md`](process.md) | **审查流程**：角色、触发、5 步流程、CI 门禁、合并规则、分歧处理、质量闭环 | 团队 / 负责人 |
 | [`checklist.md`](checklist.md) | **速查清单**：单页勾选表，评审前过一遍 | 评审者（打印友好） |
 | [`../../.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md) | **PR 模板**：作者自查清单已接入上述标准 | 作者 |
-| [`../../.github/workflows/build.yml`](../..github/workflows/build.yml) | **CI**：`cargo fmt`/`clippy`/`build`/`test`/`--all-features`/cargo-deny/版本门禁/200 行/不漂移守卫 | 机器人 |
+| [`../../.github/workflows/build.yml`](../../.github/workflows/build.yml) | **CI**：`cargo fmt`/`clippy`/`build`/`test`/`--all-features`/cargo-deny/版本门禁/200 行/不漂移守卫 | 机器人 |
 
 > 历次轮次报告（`code-review-2026-*` / `round*`）为历史存档，记录演进；新审查以最新一轮为准，结论见 `code_review_report.md`。
 
@@ -57,5 +57,6 @@ SysMaster-Pro 的代码质量保障机制。把「代码质量参差」转为 **
 ## 状态
 
 - v1.8.202（2026-11-04）：由 Flutter/Dart 审查体系重写为纯 Rust（Iced）体系；保留反模式与安全基线并映射到 `sm-sys`/`sm-elevate`；CI 命令切换为 `cargo` 门禁。
+- v1.8.203~v1.8.207（2026-11-05 ~ 11-08）：随文档治理推进——SEC 覆盖扩至 001~013（`docs/security-regression.md`）、审查体系并入 `docs/ARCHIVE.md` 三层归档模型（L3 冻结层不回刷版本）、历轮报告按日期+轮次命名归档。
 - 历史：v1.3（2026-10-07）确立「静默回退 / 虚假成功」三类头号反模式；v1.0（2026-08-25）标准/流程/速查/PR 模板一次性落地（Flutter 时代，已作废）。
 - 下一步：M2 补关键路径单测与覆盖率门禁（详见 `process.md` §4/§8）。

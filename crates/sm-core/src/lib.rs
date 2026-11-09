@@ -1,4 +1,4 @@
-//! crates/sm-core/src/lib.rs v1.8.172
+//! crates/sm-core/src/lib.rs v1.8.203
 //!
 //! SysMaster-Pro **核心层**：数据契约（models）、`AppState`、采样调度、维护编排、
 //! 空闲触发器（IdleTrigger）、维护执行器（MaintenanceExecutor，注入式探针）。
@@ -17,6 +17,7 @@ pub mod list_result;
 pub mod maintenance;
 pub mod models;
 pub mod net;
+pub mod prefs;
 pub mod window_state;
 pub mod window_state_io;
 
@@ -29,5 +30,6 @@ pub use net::{
     connection_sort_rank, is_attributable_pid, normalize_connection_state, parse_connection_line,
     K_NET_FULL_SCALE_MBS,
 };
+pub use prefs::{PrefsStore, UiPrefs};
 pub use window_state::WindowStateData;
 pub use window_state_io::WindowStateService;

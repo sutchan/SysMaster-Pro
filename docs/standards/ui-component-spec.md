@@ -1,11 +1,11 @@
 # UI 组件设计规范（Iced 主线）
 
-**文档版本**: 1.8.202
-**更新日期**: 2026-11-04
+**文档版本**: 1.8.205
+**更新日期**: 2026-11-07
 **作者**: Sut
-**对应应用版本**: 1.8.202
+**对应应用版本**: 1.8.205
 
-> **当前主线：纯 Rust（Iced 0.13 桌面 UI，`crates/sm-ui`）**。本文取代 v1.8.x（Flutter/Dart）时代的 UI 组件规范。旧版中 `lib/widgets/` / `Sys*` 组件 / `Theme.of(context)` 等 Flutter 表述已作废；行为契约（令牌不硬编码、暗色兼容、语义化 id、组件复用、单文件 ≤200 行）不变，实现载体换为 Iced widget + `theme.rs`。
+> **当前主线：纯 Rust（Iced 0.14 桌面 UI，`crates/sm-ui`）**。本文取代 v1.8.x（Flutter/Dart）时代的 UI 组件规范。旧版中 `lib/widgets/` / `Sys*` 组件 / `Theme.of(context)` 等 Flutter 表述已作废；行为契约（令牌不硬编码、暗色兼容、语义化 id、组件复用、单文件 ≤200 行）不变，实现载体换为 Iced widget + `theme.rs`。
 
 ## 1. 概述
 
@@ -16,21 +16,30 @@
 ### 2.1 屏与组件层次
 | 层次 | 类型 | 说明 | 示例 |
 |------|------|------|------|
-| 屏（页面） | `sm-ui/src/<screen>.rs` | 完整页面（Elm 架构：`State` + 消息 + `update` + `view`） | `dashboard.rs` / `startup.rs` / `memory.rs` / `disk_cleanup.rs` / `optimize.rs` / `settings.rs` |
+| 屏（页面） | `sm-ui/src/<screen>.rs` | 完整页面（Elm 架构：`State` + 消息 + `update` + `view`） | 10 屏：`dashboard` / `startup` / `settings` / `disk_cleanup` / `memory` / `optimize`（基础）+ `process`（含 `process/rows.rs`）/ `network` / `logs` / `maintenance`（专家） |
 | 组件（复用） | 屏内函数 / 私有 `fn view_*` 或独立 widget | 由原子 widget 组合 | 指标卡 / 开关 / 进度条 |
 | 原子 widget | Iced 内置 `widget::*` | 按钮 / 文本 / 容器 | `button` / `text` / `container` |
 
 ### 2.2 目录
 ```
 sm-ui/src/
-├── main.rs        # 入口：iced::application() 构建器
-├── dashboard.rs   # 系统概览屏
-├── startup.rs     # 启动项管理屏（三态 + 二次确认）
-├── memory.rs      # 内存清理屏
-├── disk_cleanup.rs# C 盘清理屏
-├── optimize.rs    # 系统优化屏
-├── settings.rs    # 设置屏（模式 + 主题）
-└── theme.rs       # 亮/暗主题令牌（唯一来源）
+├── main.rs          # 入口：iced::application() 构建器
+├── app.rs           # 根 Model + 根 Message（全局状态分散于各屏 State）
+├── screen.rs        # 10 屏枚举（Dashboard/Startup/Settings/DiskCleanup/Memory/Optimize/Process/Network/Logs/Maintenance）+ is_expert()
+├── nav.rs           # 侧栏导航（令牌配色）
+├── dashboard.rs     # 系统概览屏
+├── startup.rs       # 启动项管理屏（三态 + 二次确认）
+├── settings.rs      # 设置屏（模式 + 主题 + 语言）
+├── disk_cleanup.rs  # C 盘清理屏
+├── memory.rs        # 内存清理屏
+├── optimize.rs      # 系统优化屏
+├── process.rs       # 进程管理屏（含 process/rows.rs 行渲染）
+├── network.rs       # 网络连接屏
+├── logs.rs          # 日志查看屏
+├── maintenance.rs   # 定时维护屏
+├── prefs.rs         # 偏好类型化映射
+├── theme.rs         # 亮/暗主题令牌（唯一来源）
+└── i18n/            # 三语字符串表（mod.rs + table.rs）
 ```
 
 ## 3. 命名规范

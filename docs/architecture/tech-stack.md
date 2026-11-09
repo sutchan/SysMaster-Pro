@@ -1,200 +1,115 @@
 # SysMaster-Pro 技术栈文档
-**文档版本**: 1.8.189
-**对应应用版本**: 1.8.189
 
-> **🟢 Rust 重构目标技术栈（2026-10-15 确立，已完成并切换）**
->
-> 项目正全面转用 Rust 一次性重写（R-13），v2.0 起目标技术栈如下；**§1~§10 描述当前 v1.8.x（Flutter/Dart）主线**，在重构完成前仍有效，切换时按 [tasks.md §0](../tasks.md) M-24 收口。
->
-> | 领域 | 目标技术 | 说明 |
-> |------|----------|------|
-> | 系统语言 | **Rust**（stable，MSRV **1.99**，钉死于 `rust-toolchain.toml`） | `windows-rs` 原生 API，消除 PowerShell 外部进程依赖 |
-> | UI 框架 | **Tauri 2** | Rust 桌面壳：窗口/托盘/快捷键/单实例/CSP 权限模型 |
-> | 前端 | **React 18 + TypeScript + Vite** | `src/` 目录，路由对齐现有 18 条 |
-> | 状态管理 | **Zustand（前端）+ Tauri commands/events（IPC）** | 替代 Provider/ChangeNotifier |
-> | 图表 | Recharts 或 ECharts（前端） | 替代 fl_chart |
-> | 持久化 | JSON 文件（`serde`/`serde_json`）+ Tauri store | 替代 SharedPreferences + path_provider |
-> | 系统交互 | `windows` crate（PDH/SCM/Toolhelp32/IFileOperation 等） | 仅无法原生化者保留 PowerShell |
-> | 提权 | Rust `sm-elevate`（manifest requireAdministrator） | 重写 C++ `elevated_helper`，契约不变 |
-> | 测试 | `cargo test` + `cargo clippy -D warnings` + `cargo fmt --check` + vitest + tsc | 门禁见 [tasks.md §0.3 M-22](../tasks.md) |
->
-> 完整选型理由、目录映射与里程碑见 **[tasks.md §0](../tasks.md)**。
+**文档版本**: 1.8.209
+**更新日期**: 2026-11-09
+**作者**: Sut
+**对应应用版本**: 1.8.209
+
+> **🟢 纯 Rust 主线（已切换；当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
+> `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。**Flutter/Dart 时代的技术栈（pubspec 依赖、Provider、Stream、`flutter build` 等）已随 R-13 整体移除**，历史记录见 [`development/windows_app_build_spec.md`](../development/windows_app_build_spec.md) 与 [`rust-migration/rust-migration-plan.md`](../rust-migration/rust-migration-plan.md)。
+
+---
 
 ## 1. 项目概览
-SysMaster-Pro 是系统性能优化工具（**仅适用于 Windows 平台，Windows 10/11，64 位**），专注于监控系统资源（CPU、内存、磁盘、网络）与执行系统清理 / 优化（临时文件与缓存清理、启动项管理、内存优化、系统优化等），不支持非 Windows 平台。当前实现（v1.8.x 主线）基于 Flutter/Dart，底层依赖 Windows 系统 API 与 PowerShell；**Rust/Tauri 2 重写（R-13）进行中，v2.0 起以 Rust 原生 API 为主**。
+
+SysMaster-Pro 是**仅适用于 Windows 10/11（64 位）**的系统性能与优化工具：监控 CPU / 内存 / 磁盘 / 网络，执行临时文件与缓存清理、启动项管理、内存优化、系统优化等；不支持非 Windows 平台。**当前实现为纯 Rust**：系统能力经 `windows-rs` 原生调用（无 PowerShell 拼接），桌面 UI 为 Iced。
+
 ## 2. 核心技术栈
-### 2.1 基础框架
-| 技术              | 版本 | 用途                          | 来源 |
-| ------------------ | ---- | ------------------------------ | ---- |
-| **Dart** > =3.3.0   |      | 开发语言 | pubspec.yaml:7 |
-| **Flutter**        | >=3.0.0 | 跨平台 UI 框架 | pubspec.yaml:10-11 |
-| **flutter_localizations** | - | 本地化支持（**依赖在库但当前未接线**：`lib/l10n/` 已于 v1.8.145 移除，见 `docs/standards/l10n-standard.md`） | pubspec.yaml:12-13 |
-### 2.2 状态管理
-| 技术              | 版本   | 用途                          | 来源 |
-| ----------------- | ------ | ------------------------------ | ---- |
-| **Provider** 6.0+ | ^6.1.0 | 状态管理 | pubspec.yaml:14 |
-### 2.3 系统交互
-| 技术                      | 版本                | 用途        | 来源 |
-| -------------------------- | ------------------- | ------------ | ---- |
-| **Material Design 3**      | - | UI 设计规范 | lib/main.dart:75-79 |
-| **fl_chart**               | ^0.69.0 | 图表可视化 | pubspec.yaml:21 |
-| **window_manager** 0.4+    | ^0.4.2 | 窗口管理 | pubspec.yaml:22 |
-### 2.4 数据处理与存储
-| 技术                        | 版本   | 用途           | 来源 |
-| ---------------------------- | ------ | --------------- | ---- |
-| **shared_preferences** 2+    | ^2.2.2 | 持久化数据存储 | pubspec.yaml:17 |
-| **path_provider** 2.1+       | ^2.1.3 | 文件路径管理 | pubspec.yaml:16 |
-### 2.5 网络与通信
-| 技术                 | 版本     | 用途     | 来源 |
-| --------------------- | -------- | --------- | ---- |
-| **dio** 5.4+           | ^5.4.0 | HTTP 客户端 | pubspec.yaml:20 |
-| **url_launcher** 6+    | ^6.2.0 | 链接打开 | pubspec.yaml:23 |
-### 2.6 数据可视化
-| 技术 | 版本 | 用途 | 来源 |
-| ---- | ---- | ---- | ---- |
-| fl_chart | 0.69.0 | 图表绘制 | pubspec.yaml |
-### 2.7 工具库
-| 技术 | 版本 | 用途 | 来源 |
-|------|------|------|------|
-| intl | 0.20.2 | 国际化支持（随 `flutter_localizations` 间接引入，pubspec 未直接声明；当前未接线） | pubspec.yaml |
-| flutter_localizations | - | 本地化支持（依赖在库，**`main.dart` 未引用**；`lib/l10n/` 已于 v1.8.145 移除） | pubspec.yaml:12-13 |
-## 3. 架构设计
-### 3.1 分层架构
-```
-┌────────────────────────────────────────────────────────────┐
-│                  Presentation                             │
-│ (screens/ 页面、widgets/ 组件、导航)                        │
-├────────────────────────────────────────────────────────────┤
-│                    State                                  │
-│ (providers/ 状态管理，基于 Provider)                         │
-├────────────────────────────────────────────────────────────┤
-│               Business Logic                              │
-│ (modules/ 功能模块单例，如 PerformanceMonitor/SystemOptimizer)│
-├────────────────────────────────────────────────────────────┤
-│               System Services                            │
-│ (services/ 细粒度系统服务：file/memory/network/storage/system)│
-├────────────────────────────────────────────────────────────┤
-│                    Data                                   │
-│ (models/ 数据模型)                                         │
-├────────────────────────────────────────────────────────────┤
-│              System Interaction                           │
-│ (process_run/system_info2/file/window_manager/dio)        │
-└────────────────────────────────────────────────────────────┘
-```
-### 3.2 核心模块架构
-#### 3.2.1 性能监控模块
-```
-PerformanceMonitorScreen (UI, 监听 Stream)
-       ↓
-PerformanceMonitor (modules/ 单例, 通过 Stream 推送实时数据)
-       ↓
-System Info APIs (system_info2 等) (System Interaction)
-```
-> 说明：性能监控采用 `PerformanceMonitor` 单例 + `Stream` 实时推送，
-> 页面通过 `Stream.listen` 订阅并在 `dispose` 中取消订阅；
-> `providers/performance_monitor_provider.dart` 用于计划任务等需要 Provider 集成的场景。
 
-#### 3.2.2 启动项管理模块
+| 领域 | 技术 | 版本 / 来源 | 说明 |
+|------|------|-------------|------|
+| 语言 | **Rust**（stable） | 钉死于 `rust-toolchain.toml`；MSRV 见 `Cargo.toml [workspace.package].rust-version` | edition 2021，`cargo` 工作区 |
+| 桌面 UI | **Iced** | `iced = "0.13"`（`crates/sm-ui/Cargo.toml`） | Elm 架构：`application(boot, update, view)`，`Task<Message>` 副作用 |
+| 系统交互 | **windows**（windows-rs） | `windows = "0.62"`，feature 门控 `native` | PDH / SCM / Toolhelp32 / 注册表 / IFileOperation 等 |
+| 序列化 | **serde** + `serde_json` | `sm-core` / `sm-app` | 模型与偏好（`sm-core::prefs` 原子写 JSON） |
+| 时间 | **chrono** | `sm-sys` | 时间戳格式化（纯依赖，无需 Windows SDK） |
+| 提权 | **`sm-elevate`**（自研） | `crates/sm-elevate` | 主程序侧 `asInvoker` 最小权限，必要时经 `runas` 拉起代理 + CSPRNG 一次性 token + op 白名单（5 类，参数校验） |
+| 测试 | **`cargo test`** | `#[cfg(test)]` + `tests/*.rs` | 单测 / 集成 / 不漂移守卫 |
+| 静态检查 | **`cargo clippy -D warnings`** + **`cargo fmt --check`** | CI `rust` job | 见 [`CONTRIBUTING.md`](../../CONTRIBUTING.md) §3 |
+| 依赖审计 | **`cargo-deny`** | `deny.toml`（`[graph] all-features`） | CI 下载官方 Windows 二进制并 SHA256 校验 |
+| 门禁脚本 | **Node（仅脚本）** | `scripts/check_version_consistency.mjs`、`scripts/check_large_files.mjs` | 零依赖 `.mjs`；Node **不参与应用构建** |
+
+## 3. 分层架构
+
 ```
-StartupManagerScreen (UI)
-       ↓
-StartupManagerProvider (State)
-       ↓
-StartupManager (modules/ 单例)
-       ↓
-Windows Registry + Startup Folders (System Interaction)
+sm-core（模型 / 契约 / 偏好 / 维护调度骨架，仅 serde）
+   ↑
+sm-sys（windows-rs 原生采集与写操作，feature = "native"）
+   ↑
+sm-app（用例编排 / IPC 门面）
+   ↑
+sm-ui（Iced 桌面 UI）
+
+sm-elevate（独立叶子：提权代理）
 ```
-### 3.3 设计模式
-1. **单例模式**：功能模块层（modules/）使用单例模式，确保全局只有一个实例
-   - 示例：`PerformanceMonitor`、`SystemOptimizer`、`NetworkMonitorService`
-2. **工厂模式**：用于创建对象实例
-   - 示例：`StartupApp.fromJson()`
-3. **观察者模式**：使用 Stream 进行实时数据更新
-   - 示例：`PerformanceMonitor.cpuDataStream` 等五路实时流
-4. **依赖注入**：使用 Provider 进行依赖注入
-   - 示例：`MultiProvider` 在 `main.dart` 中配置
-## 4. 核心功能实现
-### 4.1 性能监控
-- **实现方式**：通过 `PerformanceMonitor` 单例采集 CPU、内存、磁盘、网络、GPU 性能数据，并以 Stream 实时推送
-- **更新频率**：由 `setUpdateInterval` 控制（默认每秒）
-- **数据流转**：System APIs → `PerformanceMonitor` 单例 → Stream → UI（Stream.listen + dispose 取消）
+
+- 依赖**单向、无环**；`sm-core` 不得反向依赖；Win32 调用仅限 `sm-sys` / `sm-elevate`。
+- 详见 [架构总览](README.md) 与 [架构规范](../standards/architecture-spec.md)。
+
+## 4. 关键实现要点
+
+### 4.1 指标采集
+- `sm-sys/src/metrics/`（`cpu` / `memory` / `disk` / `network` / `ping`）→ `sm-core::models::metric` 归一化 → `sm-app::collection` 编排 → `sm-ui` State 渲染。
+- **缺测即 `None`**：数据不可得时 UI 显式标注「无数据」，**不编 0、不伪造**。
+- 网络测速经 `ping.exe` **离散参数**调用（不经 shell），并对目标做**语义校验**（仅主机名 / IPv4 / IPv6，非法形态在派生进程前拒绝）。
+
 ### 4.2 启动项管理
-- **实现方式**：
-  - 从 Windows 注册表获取启动项
-  - 从启动文件夹读取快捷方式
-  - 使用 `reg` 命令修改注册表
-- **支持操作**：查看、启用、禁用、添加、删除启动项
-### 4.3 日志管理
-- **实现方式**：自定义日志管理器，支持不同日志级别
-- **日志存储**：本地文件存储
-- **日志级别**：Info、Warning、Error
-## 5. 开发工具链
-| 工具 | 用途 | 来源 |
-|------|------|------|
-| Visual Studio Code | 主要开发工具 | - |
-| Flutter SDK | 开发框架 | - |
-| Dart SDK | 开发语言 | - |
-| Git | 版本控制 | - |
-| flutter_test | 测试框架 | pubspec.yaml |
-| flutter_lints | 代码检查 | pubspec.yaml |
-## 6. 构建与部署
-### 6.1 构建命令
-- 开发运行：`flutter run`
-- 发布构建：`flutter build windows --release`
-### 6.2 部署方式
-- 构建产物：`build/windows/runner/Release/`
-- 发布目录：`dist/`
-## 7. 代码质量与测试
-### 7.1 代码规范
-- 遵循 Dart 官方代码规范
-- 使用 `flutter_lints` 进行代码检查
-- 函数和类都有详细的注释
-### 7.2 测试策略
-- 单元测试：测试核心功能模块
-- 集成测试：测试模块间的交互
-- UI 测试：测试用户界面的交互和表现
-## 8. 未来技术规划
-1. **Rust/Tauri 重写（R-13，已立项，最高优先级）**：
-   - 系统能力 Rust 原生化（`windows-rs`），消除 PowerShell 拼接与注入面
-   - UI 切换 Tauri 2 + React/TS，任务拆分见 [tasks.md §0](../tasks.md)
-2. **性能优化**：
-   - 优化系统调用频率，实现更高效率的数据处理算法
-3. **功能扩展**：
-   - 添加更多系统优化功能
-   - 支持更多系统信息监控
-   - 进程监控功能已实现（进程管理模块）
-4. **用户体验**：
-   - 优化界面设计
-   - 提高响应速度
-   - 支持更多个性化设置
+- 注册表 Run 键（HKLM/HKCU 双 hive，含 `Wow6432Node`）+ 启动文件夹快捷方式 + 计划任务 / 服务。
+- 项 id 采用 `lnk:{scope}:{name}` 形式区分 user / all 来源，避免「全局项禁用无效」类假成功。
 
-> 原「升级到 Flutter 4.x / 维持 Provider / 实现 CI/CD 流水线」规划中，前两项随 R-13 失效；CI/CD 流水线已落地并将在 M-22 切换为 Rust 工序。
-## 9. 依赖关系图
+### 4.3 清理与维护
+- `sm-sys/src/cleanup/`（`junk` / `trim`）：白名单路径 + 环境变量白名单展开，缺失即 `None`（fail-closed）。
+- `sm-core::maintenance`：`IdleTrigger` + `MaintenanceExecutor`（Drop 守卫复位 `running`，防 panic 后永久锁死）。
+- `sm-ui` 定时维护屏已接 `run_maintenance`；**空闲触发调度尚未接入宿主**（见 `tasks.md` §0）。
+
+### 4.4 持久化
+- 界面偏好：`sm-core::prefs`（JSON 原子写；文件缺失/损坏 ⇒ `Ok(None)`，其他 I/O 失败 ⇒ `Err` 上抛）。
+- 窗口状态：`sm-core::window_state` / `window_state_io`。
+
+### 4.5 日志
+- `sm-core::maintenance::log` 提供 `LogManager::sanitize_line` 脱敏与 `LogArchive` 归档索引结构。
+- **当前无日志写入方**，故日志查看屏如实标注「未接入」，不展示虚构日志（见 `tasks.md` §0）。
+
+## 5. 开发工具链
+
+| 工具 | 用途 |
+|------|------|
+| Rust（stable）+ rustup | `cargo build/run/test/clippy/fmt` |
+| VS2022 生成工具 + Windows SDK | 原生链接（`link.exe`、`kernel32.lib` 等），**编译 `sm-sys` / `sm-ui` 必需** |
+| Node.js | 仅运行两个门禁脚本 |
+| Git | 版本控制（分支 / 提交 / PR 规范见 [`CONTRIBUTING.md`](../../CONTRIBUTING.md)） |
+| VS Code（+ rust-analyzer） | 主要编辑器 |
+
+## 6. 构建与部署
+
+```powershell
+cargo run -p sm-ui --locked                         # 开发运行（--locked 与 CI 门禁一致）
+cargo build -p sm-ui --release --locked             # 发布构建
+cargo build --workspace --locked --exclude sm-ui    # 后端全量构建
 ```
-Flutter SDK  ──┬─── flutter_localizations
-              ├─── provider
-              ├─── intl
-              ├─── path_provider
-              ├─── shared_preferences
-              ├─── process_run
-              ├─── system_info2
-              ├─── dio
-              ├─── fl_chart
-              ├─── window_manager
-              └─── url_launcher
-```
-## 10. 关键文件清单
-| 文件路径 | 用途 |
-|----------|------|
-| lib/main.dart | 应用入口文件 |
-| lib/models/startup_app.dart | 启动项数据结构 |
-| lib/services/performance_monitor_service.dart | 性能监控服务 |
-| lib/services/startup_manager_service.dart | 启动项管理服务 |
-| lib/providers/ | 状态管理 providers |
-| lib/screens/ | 页面组件（UI） |
-| pubspec.yaml | 项目依赖配置 |
-| docs/openspec/ | 项目规范文档 |
----
-**文档版本**: 1.8.166
-**更新日期**：2026-10-15
-**作者**：Sut
+
+- **发布形态**：main push 且全部门禁绿、**且 `.github/RELEASE_READY` 已置为当前版本**时，`auto-release` job 才自动推 tag（默认 `none` 一律跳过）；`release.yml`（tag `v*.*.*`）构建并发布 GitHub Release（护栏见 [`build/ci-cd.md`](../build/ci-cd.md) §2.4）；破坏性变更切 v2.0.0。
+- 历史产物（Flutter 时代）与当前 Rust 主线不兼容，勿混用。
+- CI/CD 详情见 [`build/ci-cd.md`](../build/ci-cd.md)。
+
+## 7. 代码质量与测试
+
+| 门禁 | 命令 |
+|------|------|
+| 格式 | `cargo fmt --all --check` |
+| 静态检查 | `cargo clippy --workspace --all-targets --exclude sm-ui -- -D warnings` |
+| 测试 | `cargo test --workspace --locked --exclude sm-ui`（另跑 `--all-features` 覆盖 native） |
+| UI 编译/测试 | CI `sm-ui` job：`cargo build/test -p sm-ui --locked` |
+| 依赖审计 | `cargo-deny check`（根 + `src-tauri`） |
+| 版本一致性 | `node scripts/check_version_consistency.mjs`（10 展示位） |
+| 大文件 | `node scripts/check_large_files.mjs`（单文件 ≤200 行） |
+| 不漂移 | `cargo test -p sm-core no_frontend_drift` |
+
+规范细则：[测试规范](../standards/testing-standard.md) · [命名与代码风格](../standards/naming-conventions.md) · [错误处理](../standards/error-handling.md)。
+
+## 8. 相关文档
+
+- 架构总览：[README.md](README.md) · 架构规范：[`standards/architecture-spec.md`](../standards/architecture-spec.md)
+- 项目定义：[project.md](project.md) · Iced 重构计划：[iced-refactor-plan.md](iced-refactor-plan.md)
+- Rust 迁移映射（历史参考）：[`rust-migration/rust-migration-plan.md`](../rust-migration/rust-migration-plan.md)
+- 提交 / 分支 / PR / 版本策略：[`CONTRIBUTING.md`](../../CONTRIBUTING.md)

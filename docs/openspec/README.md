@@ -1,20 +1,25 @@
 # OpenSpec 规范体系索引
 
-> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；v2.0 切换后按 Rust 工序收口。
+> **🟢 纯 Rust 主线（已切换，当前 v1.8.205 · 2026-11-07 文档同步）**：桌面 UI 为 **纯 Rust（Iced 0.13，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
+> `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。**本文正文若描述 Flutter/Dart 实现，属 R-13 前历史归档、仅供回溯**；现行规范见 [`standards/README.md`](../standards/README.md)，任务追踪见 [`tasks.md`](../tasks.md)。
 
-> openspec spec 是行为契约、跨技术栈不变；实现锚点从 Flutter 文件路径改为 `crates/` + `src/` 映射（[tasks.md §0.1](../tasks.md)），v2.0 时统一更新 spec 内的实现锚点。
+> openspec spec 是**历史需求锚点**（R-13 前的行为契约，部分行为已与现行实现脱节，**不构成现行实现契约**；实现状态以 [tasks.md](../tasks.md) 与 `crates/` 源码为准）；实现锚点为 Flutter 文件路径，仅供历史回溯；`src/`（React/TS）已删除。
 
-**项目**：SysMaster-Pro（**仅适用于 Windows 平台**的 Flutter 系统优化工具：监控系统资源 CPU/内存/磁盘/网络，执行系统清理与优化）
+**项目**：SysMaster-Pro（**仅适用于 Windows 平台**的纯 Rust / Iced 系统优化工具：监控系统资源 CPU/内存/磁盘/网络，执行系统清理与优化）
 **建立日期**：2026-07-21
 **规范格式**：OpenSpec（每个 feature 一个目录 `specs/<feature>/spec.md`，含 `## Requirements`，需求下含 `#### Scenario: <Given/When/Then>`）
 **设计令牌来源**：`prototype/prototype.html` `:root`（详见 `../design/design_system.md`）
 **配套文档**：`../design/design_system.md`、`../design/component_library.md`、`../design/interaction_standards.md`
 
-> 本索引实现 **原型屏幕 id ↔ Flutter 文件 ↔ 规范** 的最小颗粒度对齐。每个 spec 的 Requirement 来自对应 `lib/modules/*.dart` 的真实 API 与 `prototype.html` 的实际交互。
+> 🗄 **下表为 R-13 前 Flutter/Dart 实现锚点（历史归档，冻结）**：仅用于回溯 spec 与旧模块的对应关系，**不是现行实现依据**。现行锚点为 `crates/sm-*/src/` 模块（见 [`docs/standards/architecture-spec.md`](../standards/architecture-spec.md) 与 [`docs/openspec/AGENTS.md`](AGENTS.md) §0）；`lib/modules/*.dart` / `lib/screens/*.dart` 路径已删除，禁止在新文档中引用为现行代码。归档治理见 [`docs/ARCHIVE.md`](../ARCHIVE.md)。
+
+> 本索引实现 **原型屏幕 id ↔ Flutter 文件 ↔ 规范** 的最小颗粒度对齐（历史）。每个 spec 的 Requirement 来自对应 `lib/modules/*.dart` 的真实 API 与 `prototype.html` 的实际交互（R-13 前）。
 
 ## 功能清单（10 个已交付 feature + 3 个占位 spec）
 
-| # | feature | 原型屏幕 id | 模块 API（lib/modules） | Screen（lib/screens） | 说明 |
+> ⚠️ 表中「模块 API」「Screen」两列为 **Flutter 时代历史路径**，现行等同能力见 `crates/sm-ui/src/<screen>.rs` 与 `crates/sm-sys/src/<domain>/`；下表不随版本 bump 回刷。
+
+| # | feature | 原型屏幕 id | 模块 API（lib/modules，历史） | Screen（lib/screens，历史） | 说明 |
 |---|---------|-------------|--------------------------|------------------------|------|
 | 1 | design-system | `screen-components` | `lib/theme/sysmaster_theme.dart`（`SysMasterTokens`/`ExtraTokens` 已落地）、`lib/models/app_settings.dart`（`uiMode` 已落地） | `design_system_screen.dart`（可选增强，未建） | 设计令牌、主题、组件一致性、**界面模式（简单/专家）** 已真实落地；仅组件自检页为可选增强 |
 | 2 | dashboard | `screen-dashboard` | 聚合首屏（CPU/Mem/Disk 预取） | `dashboard_screen.dart` | 仪表盘首屏 ≤4 卡+1 图+1 快捷 |

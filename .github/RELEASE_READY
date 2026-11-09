@@ -1,0 +1,11 @@
+# 显式发布就绪门（PR-05 / G-2）
+#
+# build.yml 的 auto-release job 仅当本文件「首个非注释、非空行」精确等于
+# Cargo.toml [workspace.package].version 时，才会推送 v<ver> tag。
+#
+# 置位流程：确认 docs/tasks.md §A.1 的 G-1~G-8 全绿 → 通过 PR 把下方值改为
+# 目标版本（形如 x.y.z）→ 合并后由 main push 触发自动发布。
+# 发布完成后改回 none，避免同版本后续重跑被误判为可发布。
+#
+# 当前值（none = 未就绪，禁止自动发布）：
+none

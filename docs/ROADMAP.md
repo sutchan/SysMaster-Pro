@@ -1,13 +1,13 @@
 # 发展路线图（Roadmap）
 
-**文档版本**: 1.8.201
-**更新日期**: 2026-10-23
+**文档版本**: 1.8.209
+**更新日期**: 2026-11-09
 **作者**: Sut
-**对应应用版本**: 1.8.201
+**对应应用版本**: 1.8.209
 
 > 本文件是项目**战略方向 / 非目标 / 状态定义**的单一来源（路线图）。**任务追踪已迁出**：所有任务（剩余 / 未完成 / 路线图 R-01~R-13）现统一在 [`docs/tasks.md`](tasks.md) 追踪（R 任务见 §1），本文件不再承载任务表。历史 OpenSpec 规范（`openspec/specs/`，R-13 前的 Flutter/Dart 需求锚点）已归档，仅供回溯。状态定义见 §1。
 >
-> **🟢 R-13 Rust/Tauri 2 重写已完成（M-24）**：项目已从 Flutter/Dart 全面迁移至 **Rust（`crates/`）+ Tauri 2 宿主（`src-tauri/`）**；前端经 R-13 后进一步定为**纯 Rust（Iced `crates/sm-ui`）**，`site/` 仅作独立项目介绍页（纯 HTML，保留），**无 Node/React 构建步骤**。原 Flutter 专项（R-02/R-04/R-07/R-08/R-09）已随 Dart 栈移除；npm 工程（package.json / `src` React 前端 / node_modules）已删除，CI 仅保留 `scripts/check_version_consistency.mjs`（版本门禁，build.yml 明文保留）。任务拆分与里程碑见 [tasks-done.md](tasks-done.md)。
+> **🟢 纯 Rust 主线（R-13 / M-24 已完成，当前 v1.8.209）**：项目已从 Flutter/Dart 全面迁移至 **Rust（`crates/` 工作区）**；桌面 UI 为**纯 Rust（Iced 0.14，`crates/sm-ui`）**，`site/` 仅作独立项目介绍页（纯 HTML），**无 Node/React 构建步骤**，且由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（硬约束见 [`openspec/AGENTS.md`](openspec/AGENTS.md) §0）。`src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）。原 Flutter 专项（R-02/R-04/R-07/R-08/R-09）已随 Dart 栈移除；npm 工程已删除，CI 保留**两个零依赖 Node 门禁脚本**（`scripts/check_version_consistency.mjs` 版本一致性 10 展示位 + `scripts/check_large_files.mjs` 单文件 200 行）。任务拆分与里程碑见 [tasks-done.md](tasks-done.md)。
 
 ## 1. 状态定义
 
@@ -34,7 +34,7 @@
 ## 5. 非目标（明确不做）
 
 - 不做云端账号体系与用户数据上传（隐私优先，本地优先架构）。
-- ~~不引入 Riverpod（保持 Provider）~~ **R-13 后状态管理改用 Rust 状态 + Tauri 命令/事件通道**（Provider/Riverpod 均随 Flutter 栈移除）。
+- ~~不引入 Riverpod（保持 Provider）~~ **R-13 后状态管理改用 Rust 状态 + Iced Elm（`State` + `Message` + `update()` / `view()`）**（Provider/Riverpod 均随 Flutter 栈移除）。
 - 不在应用内嵌第三方 AI 大模型推理（AI 仅基于本地规则/遥测）。
 
 ## 6. 与历史 OpenSpec 的关系（已归档）
@@ -49,7 +49,7 @@
 
 经 2026-09-01 完善度核查，项目（彼时 Flutter 主线）已完成度很高（16 屏全接入、真实系统数据、完整 UAC 提权代理、无 TODO 残留）。本轮不实现占位 spec（R-05/R-06/R-10 已标 ⏸ 暂缓），聚焦**质量加固与细节收敛**：
 
-> 📌 **勘误（v1.8.145）**：本文件 §7.1/§7.2 中「12 语言」「多语言全覆盖」为当时记录，现已不成立——`lib/l10n/` 已确认无 `.arb` 真源、应用层零引用、非中文条目实为英文原文占位，已于 v1.8.145 整体移除。当前界面语言为中文硬编码，无语言切换入口，详见 `docs/standards/l10n-standard.md`。
+> 📌 **勘误（v1.8.145）**：本文件 §7.1/§7.2 中「12 语言」「多语言全覆盖」为当时记录，现已不成立——`lib/l10n/` 已确认无 `.arb` 真源、应用层零引用、非中文条目实为英文原文占位，已于 v1.8.145 整体移除。当时界面语言为中文硬编码、无语言切换入口；**F-4（v1.8.204）已接入三语 i18n**（zh-CN 默认 → zh-TW → en）并提供设置屏切换与偏好持久化，详见 `docs/standards/l10n-standard.md`。
 
 ### 7.1 已交付（v1.8.55–v1.8.70，Flutter 时代）
 - ✅ 日志查看器接入真实 `LogManager`，移除 mock 假数据（v1.8.55）
@@ -83,6 +83,7 @@
 
 ## 8. 相关文档
 
-- [项目架构规范](项目架构规范.md) §10 演进规划（本文件细化来源）
+- [项目架构规范](standards/architecture-spec.md)（架构分层与 crate 边界；本文件为战略方向的细化来源）
 - [OpenSpec 索引](openspec/README.md)（R-13 前的 Flutter/Dart 规范，已归档，仅供回溯）
-- [安全审查报告](technical/security_best_practices_report.md)
+- [安全设计](technical/安全设计.md) · [安全回归审计](security-regression.md)
+- [任务清单](tasks.md)（未完成） · [已完成归档](tasks-done.md)

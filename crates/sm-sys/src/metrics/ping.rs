@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/metrics/ping.rs v1.8.201
+//! crates/sm-sys/src/metrics/ping.rs v1.8.203
 //!
 //! 网络延迟测速（经系统 ping.exe，非 PowerShell，无注入面）。从 `metrics.rs` 拆分（v1.8.182）。
 //! 非 `native` 门控：原生/非原生均可用。
@@ -22,6 +22,10 @@ use sm_core::models::LatencyResult;
 /// 解析按中/英文回显（`时间` / `time`）尽力提取毫秒；解析失败则 `ping_ms=None`
 /// （如实「未测得」），不伪装 0。
 pub fn probe_network_latency(target: String) -> Result<LatencyResult, String> {
+    // F-3（v1.8.203）：目标语义校验前置，fail-closed。目标虽以独立参数传入
+    // （无 shell 注入面），但空白 / 控制字符 / shell 元字符 / 路径分隔符等异常目标
+    // 仍不应透传给外部进程——否则「ping 失败」会被误读为「网络不通」。
+    validate_ping_target(&target)?;
     let mut child = Command::new("ping.exe")
         .args(["-n", "1", "-w", "1000", &target])
         .stdout(std::process::Stdio::piped())
@@ -53,6 +57,30 @@ pub fn probe_network_latency(target: String) -> Result<LatencyResult, String> {
             "ok(未解析到延迟)".into()
         },
     })
+}
+
+/// 测速目标语义校验（F-3）：仅接受「主机名 / IPv4 / IPv6」字面形态。
+///
+/// **fail-closed**：空白、控制字符、shell 元字符、路径分隔符等一律拒绝并返回 `Err`，
+/// 由调用方如实呈现为「目标非法」，而非让外部进程静默失败后被误读为「网络不通」。
+/// 允许字符集：`[A-Za-z0-9]` 与 `.` `-` `:` `_`（覆盖 IPv6 字面量与常见主机名）。
+pub fn validate_ping_target(target: &str) -> Result<(), String> {
+    if target.is_empty() {
+        return Err("测速目标为空".into());
+    }
+    if target.len() > 255 {
+        return Err("测速目标过长（>255 字节）".into());
+    }
+    if target.trim() != target {
+        return Err("测速目标含首尾空白".into());
+    }
+    for ch in target.chars() {
+        let ok = ch.is_ascii_alphanumeric() || matches!(ch, '.' | '-' | ':' | '_');
+        if !ok {
+            return Err(format!("测速目标含非法字符：{ch}"));
+        }
+    }
+    Ok(())
 }
 
 /// 从 ping 回显文本中提取毫秒数（中文 `时间`、英文 `time`/`Time`）。

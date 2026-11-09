@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/metrics/ping/tests.rs v1.8.193
+//! crates/sm-sys/src/metrics/ping/tests.rs v1.8.203
 //!
 //! `ping.rs` 的单元测试（200 行门禁外移：GBK 修复后 ping.rs 达 208 行触发
 //! `check_large_files` 阻断，按项目既有模式 maintenance/mod.rs → maintenance/tests.rs
@@ -7,7 +7,7 @@
 //! 覆盖：中英文回显解析、低延迟判 0、小数取整、缺测不造数、回环/不可达探测路径，
 //! 以及 GBK(CP936) 字节级回显回归（v1.8.193）。
 
-use super::{parse_ping_ms, parse_ping_ms_bytes, probe_network_latency};
+use super::{parse_ping_ms, parse_ping_ms_bytes, probe_network_latency, validate_ping_target};
 
 #[test]
 fn parses_chinese_and_english_echo() {
@@ -93,4 +93,36 @@ fn probe_unreachable_reports_none_not_fabricated() {
     let r = probe_network_latency("192.0.2.1".to_string()).expect("失败也应返回 Ok");
     assert_eq!(r.ping_ms, None);
     assert!(r.message.contains("失败"), "应如实标注失败：{}", r.message);
+}
+
+#[test]
+fn validate_target_accepts_hostname_and_ip_literals() {
+    // 合法形态：主机名 / IPv4 / IPv6 字面量。
+    assert!(validate_ping_target("127.0.0.1").is_ok());
+    assert!(validate_ping_target("example.com").is_ok());
+    assert!(validate_ping_target("my-host_01").is_ok());
+    assert!(validate_ping_target("::1").is_ok());
+    assert!(validate_ping_target("fe80::1").is_ok());
+}
+
+#[test]
+fn validate_target_rejects_illegal_forms_fail_closed() {
+    // F-3：空白 / 控制字符 / shell 元字符 / 路径分隔符一律拒绝。
+    assert!(validate_ping_target("").is_err());
+    assert!(validate_ping_target(" ").is_err());
+    assert!(validate_ping_target(" example.com").is_err());
+    assert!(validate_ping_target("example.com ").is_err());
+    assert!(validate_ping_target("a&b").is_err());
+    assert!(validate_ping_target("a|b").is_err());
+    assert!(validate_ping_target("a;calc").is_err());
+    assert!(validate_ping_target("../../etc/passwd").is_err());
+    assert!(validate_ping_target("a\nb").is_err());
+    assert!(validate_ping_target(&"a".repeat(256)).is_err());
+}
+
+#[test]
+fn probe_rejects_illegal_target_before_spawning() {
+    // 非法目标必须在**派生进程之前**被拒（返回 Err），不产生「ping 失败」歧义。
+    let err = probe_network_latency("a&calc".to_string()).expect_err("非法目标应返回 Err");
+    assert!(err.contains("非法字符"), "应如实标注非法字符：{err}");
 }

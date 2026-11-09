@@ -11,6 +11,11 @@
 *.user
 *.userosscache
 
+# 会话级临时产物（一次性脚本 / 中间结果 / 取证输出，用完即删）
+.tmp/
+.tmp-*
+*_tmp*
+
 # 日志文件
 *.log
 app_log.txt

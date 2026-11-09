@@ -1,7 +1,10 @@
 [package]
 name = "sm-ui"
-version = "0.1.0"
-edition = "2021"
+# N-3（v1.8.203）：版本继承工作区，消除 `0.1.0` 硬编码导致的版本漂移
+# （Cargo.lock 中 sm-ui 曾长期显示 0.1.0，与其余 4 crate 的工作区版本不一致）。
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 description = "SysMaster-Pro 纯 Rust 桌面 UI（Iced）"
 license.workspace = true
 publish = false
@@ -9,8 +12,10 @@ publish = false
 # P0 骨架：仅引入 iced 与既有后端。sm-sys 显式开 native，保证 Windows 上采集真实数据
 # （collection 门面委托 sm-sys；native 由宿主侧开启，此处显式开启以拿到真实指标）。
 [dependencies]
-# ⚠️ 与 Cargo.lock / AGENTS.md 对齐：当前锁定 iced 0.13（v1.8.199 曾升 0.14，v1.8.200 回退至 0.13）。
-iced = "0.13"
+# ⚠️ 与 Cargo.lock 对齐：当前锁定 iced 0.14（v1.8.199 升 0.14 以根除 lru UAF，Cargo.lock 始终为 0.14；
+# v1.8.200 的「回退至 0.13」仅改了本清单、未落到 Cargo.lock，导致清单(0.13)与锁(0.14)长期互斥、
+# `cargo build --locked` 失效；现以锁为准订正回 0.14，保留 lru 安全修复）。
+iced = "0.14"
 sm-core = { path = "../sm-core" }
 sm-app = { path = "../sm-app" }
 sm-sys = { path = "../sm-sys", features = ["native"] }

@@ -1,11 +1,12 @@
 # SysMaster-Pro 文档导航
 
-**文档版本**: 1.8.202
-**更新日期**: 2026-11-04
+**文档版本**: 1.8.209
+**更新日期**: 2026-11-09
 **作者**: Sut
-**对应应用版本**: 1.8.202
+**对应应用版本**: 1.8.209
 
-> **🟢 纯 Rust 重构已完成并切换（当前 v1.8.202）**：桌面 UI 为 **纯 Rust（Iced 0.13，`crates/sm-ui`）**，后端为 `crates/` 工作区（windows-rs 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，并由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防止回流（架构硬约束见 `docs/openspec/AGENTS.md §0`）。`src-tauri/`（Tauri 2 宿主）暂留作过渡参考、已退出应用交付路径；`site/` 仅为纯 HTML 项目介绍页（经 Tauri 内嵌，非应用前端）。重构任务拆分（M-01~M-24）与历史审查见 **[tasks-done.md](tasks-done.md)**；活跃未完成任务清单见 **[tasks.md](tasks.md)**；路线图见 [ROADMAP.md](ROADMAP.md)。
+> **🟢 纯 Rust 主线（已切换，当前 v1.8.209 · 2026-11-09 文档同步）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](openspec/AGENTS.md)）。
+> `src-tauri/`（Tauri 2 宿主）为**过渡宿主**（独立 workspace）：UI 主线已切至 `sm-ui`，但 **CI `windows-app` job 与 `release.yml` 当前仍构建并上传 `sysmaster-tauri.exe`**，待 P3 移植完成后才弃用；`site/` 仅为纯 HTML 项目介绍页。**本文正文若描述 Flutter/Dart 实现，属 R-13 前历史归档、仅供回溯**；现行规范见根 [`CONTRIBUTING.md`](../CONTRIBUTING.md) 与 [`standards/README.md`](standards/README.md)，归档清单见 [`ARCHIVE.md`](ARCHIVE.md)，任务追踪见 [`tasks.md`](tasks.md)。
 
 > 2026-10-01 目录结构重构：docs/ 子目录索引文档统一改名为 `README.md`（原 `spec.md`，避免与 `openspec/specs/*/spec.md` 同名歧义），规范类文档集中到 `docs/standards/`，docs 根目录只保留 `INDEX.md` / `ROADMAP.md` / `docs-changelog.md` 三个索引级文件。
 
@@ -18,7 +19,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 - **监控的系统资源**：CPU、内存、磁盘、网络的实时使用情况，以及进程、启动项等系统运行状态。
 - **清理与优化范围**：临时文件 / 缓存清理、启动项管理、内存优化、系统优化（系统服务 / 网络适配器 / 虚拟内存）、磁盘空间分析与系统维护。
 
-原基于 Flutter 框架开发（v1.8.x 主线）；现已完成**纯 Rust 重构**：桌面 UI 为 Iced（`crates/sm-ui`），后端为 `crates/` 工作区（`sm-core`/`sm-sys`/`sm-elevate`/`sm-app`），Dart/Flutter 栈、npm 工程与 React/TS 前端已整体移除。`src-tauri/`（Tauri 2）为过渡参考宿主，已退出应用交付路径；`site/` 仅为纯 HTML 介绍页。**仅支持 Windows 10/11（64 位）**。
+原基于 Flutter 框架开发（v1.8.x 主线）；现已完成**纯 Rust 重构**：桌面 UI 为 Iced 0.14（`crates/sm-ui`），后端为 `crates/` 工作区（`sm-core`/`sm-sys`/`sm-elevate`/`sm-app`），Dart/Flutter 栈、npm 工程与 React/TS 前端已整体移除。`src-tauri/`（Tauri 2）为**过渡宿主**（独立 workspace，CI 仍构建交付二进制，待 P3 移植进 `sm-ui` 后弃用）；`site/` 仅为纯 HTML 介绍页。**仅支持 Windows 10/11（64 位）**。
 
 ### 1.1 主要功能
 
@@ -41,8 +42,12 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 |------|------|
 | [项目定义和规范](architecture/project.md) | 项目定义和规范 |
 | [技术栈](architecture/tech-stack.md) | 技术栈与依赖说明（纯 Rust crates 工作区 + Iced；`site/` 仅为介绍页） |
-| [应用变更日志](../CHANGELOG.md) | 应用版本变更记录（v1.8.202） |
-| [文档格式规范](standards/doc-format.md) | 文档编写格式规范 |
+| [应用变更日志](../CHANGELOG.md) | 应用版本变更记录（最新小节为准） |
+| [**开发规范（唯一权威 SSOT）**](../CONTRIBUTING.md) | 术语基线 / 编码风格 / 命名 / 目录 / 提交 / 分支 / 审查 / 版本 / CI 矩阵 / 文档治理 / 安全红线 |
+| [**文档结构与归档治理**](ARCHIVE.md) | 三层文档模型、L3 归档清单、冻结规则、统一横幅模板、受保护对象 |
+| [规范细则地图](standards/README.md) | `docs/standards/` 10 份细则 + 1 份地图（README）的入口与更新触发 |
+| [安全回归审计](security-regression.md) | SEC-001~013 逐条对照实现状态 |
+| [文档格式规范](standards/doc-format.md) | 文档编写格式规范（头部四字段、模板用 `X.Y.Z` 占位符） |
 
 ### 2.2 系统架构
 
@@ -54,7 +59,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 
 ### 2.3 开发文档（R-13 前 Flutter 历史归档）
 
-> 📌 **归档提示**：`development/` 下文档为 **R-13 前的 Flutter/Dart 开发文档**，已随重构归档，非现行规范；现行以 `crates/` + `src-tauri/` + `site/` 为准。
+> 📌 **归档提示**：`development/` 下文档为 **R-13 前的 Flutter/Dart 开发文档**，已随重构归档，非现行规范；现行以 `crates/`（纯 Rust Iced 主线）为准，`src-tauri/` 为过渡参考、`site/` 仅为介绍页。
 
 | 文档 | 说明 |
 |------|------|
@@ -68,7 +73,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 
 ### 2.4 功能模块（R-13 前 Flutter 历史归档）
 
-> 📌 **归档提示**：`features/`、`openspec/` 均为 **R-13 前的 Flutter/Dart 历史文档**，已随重构归档，非现行规范；现行以 `crates/` + `src-tauri/` + `site/` 为准。
+> 📌 **归档提示**：`features/`、`openspec/` 均为 **R-13 前的 Flutter/Dart 历史文档**，已随重构归档，非现行规范；现行以 `crates/`（纯 Rust Iced 主线）为准，`src-tauri/` 为过渡参考、`site/` 仅为介绍页。
 
 | 模块文档 | 对应 openspec feature |
 |----------|----------------------|
@@ -97,7 +102,13 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 | C 盘清理 | `sm-ui/src/disk_cleanup.rs` | ✅ 已落地 |
 | 系统优化 | `sm-ui/src/optimize.rs` | ✅ 已落地 |
 | 设置 | `sm-ui/src/settings.rs` | ✅ 已落地 |
-| 进程管理 / 网络连接 / 日志查看 / 定时维护 | — | 🚧 规划中（P2，见 `tasks.md`） |
+| 进程管理 | `sm-ui/src/process.rs`（行渲染拆至 `process/rows.rs`） | ✅ 已落地（编译待 CI 验证） |
+| 网络连接 | `sm-ui/src/network.rs` | ✅ 已落地（编译待 CI 验证） |
+| 日志查看 | `sm-ui/src/logs.rs` | ✅ 已落地（编译待 CI 验证；**日志文件读取未接入**，UI 如实标注） |
+| 定时维护 | `sm-ui/src/maintenance.rs` | ✅ 已落地（编译待 CI 验证；**空闲触发调度未接入**，UI 如实标注） |
+
+> 公共模块：`sm-ui/src/main.rs`（入口）· `app.rs`（根 Model + 根 Message）· `screen.rs`（10 屏位枚举 + `is_expert()`）· `nav.rs`（令牌配色侧栏）· `prefs.rs`（偏好类型化映射）· `theme.rs`（主题令牌）。
+> 元素标识：iced 0.14 无通用 `Id`/`id()` API，稳定标识改用 `Tooltip` 文本（`nav:*` / `btn:*` / `screen:*`）。
 
 > 历史说明：早期 Tauri 宿主过渡期的 `site/` 路由表（`/system-info` 等 18 条）已随纯 Rust 重构作废；`site/` 现仅为纯 HTML 项目介绍页（经 Tauri 内嵌），不再承载应用导航。
 
@@ -128,7 +139,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 |------|------|
 | [技术总览](technical/README.md) | 技术文档总览 |
 | [安全设计](technical/安全设计.md) | 安全架构与最佳实践 |
-| [开发环境搭建](technical/开发环境搭建.md) | 开发环境配置（Rust + VS2022 MSVC + Tauri 2 CLI） |
+| [开发环境搭建](technical/开发环境搭建.md) | 开发环境配置（历史归档；现行仅需 Rust stable-msvc，见 README「快速开始」） |
 | [数据存储与访问](technical/数据存储与访问.md) | 数据持久化设计 |
 | [测试策略与方法](technical/测试策略与方法.md) | 测试方法论（Rust：cargo test） |
 
@@ -143,12 +154,13 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 | [测试执行流程](testing/测试执行流程.md) | 测试执行流程 |
 | [测试用例设计](testing/测试用例设计.md) | 用例设计规范 |
 | [集成测试指南](testing/集成测试指南.md) | 集成测试方法 |
+| [测试报告模板](testing/测试报告模板.md) | 测试报告填写模板 |
 
 ### 2.9 用户指南
 
 | 文档 | 说明 |
 |------|------|
-| [用户指南总览(user-guide/README.md) | 用户指南索引 |
+| [用户指南总览](user-guide/README.md) | 用户指南索引 |
 | [使用指南](user-guide/user_guide.md) | 全面使用说明 |
 | [使用技巧](user-guide/使用技巧.md) | 实用技巧 |
 | [常见问题](user-guide/常见问题.md) | 常见问题解答 |
@@ -167,7 +179,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 | [文档格式规范](standards/doc-format.md) | Markdown 格式与元信息 |
 | [命名与代码风格规范](standards/naming-conventions.md) | 命名与风格约定（Rust：snake_case / UpperCamelCase） |
 | [测试规范](standards/testing-standard.md) | 测试分类、位置、命名（Rust：cargo test） |
-| [国际化(L10n)规范](standards/l10n-standard.md) | 国际化规范（当前未接入，文案中文硬编码） |
+| [国际化(L10n)规范](standards/l10n-standard.md) | 国际化规范（F-4：三语已接入，简体中文默认 → 繁体 → 英语） |
 | [数据模型与状态管理规范](standards/state-management.md) | 数据与状态管理（`sm-core` 模型 + Iced `State`） |
 | [错误处理与日志规范](standards/error-handling.md) | 错误与日志规范（Result / thiserror / Option） |
 | [UI 组件设计规范](standards/ui-component-spec.md) | UI 组件层次与目录（Iced 屏 / 组件 / 主题令牌） |
@@ -177,7 +189,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 
 ## 3. OpenSpec 规范（已归档）
 
-OpenSpec 规范体系（**R-13 前的 Flutter/Dart 规范，已归档，仅供回溯**）索引见 [openspec/README.md](openspec/README.md)；含 10 个历史 feature 的 `spec.md`（位于 `openspec/specs/<feature>/`）与 3 个 `status: planned` 占位 spec（`ai-recommend` / `remote-monitor` / `plugin-system`）。跨会话协作 SOP 见 [openspec/AGENTS.md](../openspec/AGENTS.md)。
+OpenSpec 规范体系（**R-13 前的 Flutter/Dart 规范，已归档，仅供回溯**）索引见 [openspec/README.md](openspec/README.md)；含 10 个历史 feature 的 `spec.md`（位于 `openspec/specs/<feature>/`）与 3 个 `status: planned` 占位 spec（`ai-recommend` / `remote-monitor` / `plugin-system`）。**定位为历史需求锚点**：其中行为描述（如三档清理级别、趋势图、2s/60s 分层刷新）为当年需求，**不构成现行实现契约**，实现状态以 [tasks.md](tasks.md) 与 `crates/` 源码为准。跨会话协作 SOP 见 [openspec/AGENTS.md](openspec/AGENTS.md)。
 
 ---
 
@@ -196,16 +208,16 @@ OpenSpec 规范体系（**R-13 前的 Flutter/Dart 规范，已归档，仅供�
 
 | 文档 | 说明 |
 |------|------|
-| [发展路线图](ROADMAP.md) | 战略方向 / 非目标 / 状态定义（路线图）；任务追踪已迁入 tasks.md §0.6；R-13 已完成 |
-| [任务清单](tasks.md) | **未完成任务清单（活跃视图）**：仅 3 项工程未完成任务 + 10 项开放路线图（R-02/R-03/R-05/R-06/R-07/R-08/R-09/R-10/R-11/R-12）；已完成明细与第 1~61 轮审查史归档于 [`tasks-done.md`](tasks-done.md) 子页 |
+| [发展路线图](ROADMAP.md) | 战略方向 / 非目标 / 状态定义（路线图）；任务追踪见 tasks.md §0 / §1；R-13 已完成 |
+| [任务清单](tasks.md) | **未完成任务清单（活跃视图）**：7 项工程任务（5 项为门控）+ 10 项开放路线图（R-02/R-03/R-05/R-06/R-07/R-08/R-09/R-10/R-11/R-12），含第 62 轮起轮次摘要；已完成明细与第 1~61 轮审查史归档于 [`tasks-done.md`](tasks-done.md) |
 | [Rust 迁移规格](rust-migration/rust-migration-plan.md) | Rust 迁移映射参考（Dart→Rust 分层映射、行为契约、Windows API 对照）；进度以 tasks.md §0 为准 |
-| [CI/CD 与发布分发](build/ci-cd.md) | GitHub Actions 流水线、产物与签名策略（Rust/Tauri 构建，无 Node 前端门禁） |
+| [CI/CD 与发布分发](build/ci-cd.md) | GitHub Actions 流水线、产物与签名策略（纯 Rust cargo 门禁，无 Node 前端） |
 
 ---
 
 ## 5. 文档更新
 
-文档会定期更新以反映系统最新状态。重要变更记录在 [CHANGELOG.md(../CHANGELOG.md)。
+文档会定期更新以反映系统最新状态。重要变更记录在 [CHANGELOG.md](../CHANGELOG.md)，文档层变更单独记录于 [docs-changelog.md](docs-changelog.md)。
 
 ---
 

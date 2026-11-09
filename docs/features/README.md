@@ -1,17 +1,18 @@
 # 功能模块规范
 
-**文档版本**: 1.8.166
-**更新日期**: 2026-10-15
+**文档版本**: 1.8.205
+**更新日期**: 2026-11-07
 **作者**: Sut
-**对应应用版本**: 1.8.166
+**对应应用版本**: 1.8.205
 
-> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；**功能行为契约（openspec spec + tasks.md §3 验证清单）跨栈不变**，v2.0 切换后本文按 Rust/React 实现收口。
+> **🟢 纯 Rust 主线（已切换，当前 v1.8.205 · 2026-11-07 文档同步）**：桌面 UI 为 **纯 Rust（Iced 0.13，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
+> `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。**本文正文若描述 Flutter/Dart 实现，属 R-13 前历史归档、仅供回溯**；现行规范见 [`standards/README.md`](../standards/README.md)，任务追踪见 [`tasks.md`](../tasks.md)。
 
 ## 1. 功能模块概述
 
 SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）**的系统优化工具，其功能模块覆盖 **CPU、内存、磁盘、网络**等系统资源监控，以及**临时文件与缓存清理、启动项管理、内存与系统优化**等操作。项目采用模块化设计，将系统功能划分为多个独立的功能模块，每个模块负责特定的功能领域。这种设计使得系统具有良好的可扩展性、可维护性和可测试性。各功能模块之间通过清晰的接口进行通信，实现了低耦合、高内聚的设计目标。模块之间的依赖关系简单，便于独立开发、测试和部署。
 
-> **规范对齐**：本文档为功能模块总览。每个模块的**权威需求规范**（Requirement / Scenario）见 [openspec/specs/<feature>/spec.md](../openspec/specs/<feature>/spec.md)，实现「原型屏幕 id ↔ Flutter 文件 ↔ 规范」最小颗粒度对齐。本目录下各 `<模块名>.md` 为模块级详细设计文档（实现细节、代码示例、交互流程）。
+> **规范对齐**：本文档为功能模块总览。每个模块的**历史需求规范**（Requirement / Scenario）见 `openspec/specs/<feature>/spec.md`（R-13 前 Flutter 时代，已归档），实现「原型屏幕 id ↔ Flutter 文件 ↔ 规范」最小颗粒度对齐。本目录下各 `<模块名>.md` 为模块级详细设计文档（**Flutter 时代实现细节，历史归档**）；**现行 Rust 实现**落在 `crates/sm-sys/src/<domain>`（后端）与 `crates/sm-ui/src/<screen>.rs`（UI）。
 
 > **Rust 对照**：各模块 API（lib/modules）将迁移至 crates/sm-core + crates/sm-sys + src/screens（映射见 [tasks.md §0.1](../tasks.md)），行为以 openspec spec 为准。
 
@@ -29,7 +30,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 | 网络监控模块               | network-monitor   | `network_monitor.dart` | [网络监控模块.md](网络监控模块.md) |
 | 日志管理模块               | log-viewer        | `log_manager.dart` | [日志管理模块.md](日志管理模块.md) |
 | 设置模块                   | settings          | `lib/providers/settings_provider.dart` | [设置模块.md](设置模块.md) |
-| （设计令牌/组件规范）       | design-system     | —（全局约束） | [UI组件设计规范.md](../UI组件设计规范.md)、[design 目录](../design/) |
+| （设计令牌/组件规范）       | design-system     | —（全局约束） | [UI 组件设计规范](../standards/ui-component-spec.md)、[design 目录](../design/) |
 
 > **注**：系统信息监控、磁盘空间分析、系统清理、计划任务、维护任务/结果等模块已于 v1.8.17 随对应孤儿代码（未接入导航的 screen 及其 module 链）一并移除，本文档不再列出。旧版「C盘清理模块」「清理历史模块」等已废弃，不再列入。
 
@@ -121,7 +122,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 - [进程管理模块](进程管理模块.md)
 - [网络监控模块](网络监控模块.md)
 - [设置模块](设置模块.md)
-- [Windows 应用构建规范](windows_app_build.md)
+- [Windows 应用构建规范](../development/windows_app_build_spec.md)（Flutter 时代，历史）
 
 ## 7. 版本历史
 

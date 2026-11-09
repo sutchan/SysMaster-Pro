@@ -1,9 +1,9 @@
 # 目录结构规范（纯 Rust 工作区）
 
-**文档版本**: 1.8.202
-**更新日期**: 2026-11-04
+**文档版本**: 1.8.207
+**更新日期**: 2026-11-07
 **作者**: Sut
-**对应应用版本**: 1.8.202
+**对应应用版本**: 1.8.207
 
 > **当前主线：纯 Rust（Iced + `crates/` 工作区）**。本文取代 v1.8.x（Flutter/Dart）时代的目录方案文档（旧版描述 `lib/` 结构，已作废）。本文同时规定**源码目录组织**与**文档目录组织**两套约定，二者均为现行规范。
 
@@ -18,12 +18,12 @@ SysMaster-Pro/                      # 仓库根（Git 单一仓库）
 ├── rust-toolchain.toml             # 固定 stable 工具链 + 组件
 ├── deny.toml                       # cargo-deny 依赖审计策略
 ├── crates/                         # Rust 后端 + 桌面 UI 工作区（根 workspace 成员）
-│   ├── sm-core/                    # 核心层：数据契约 / AppState / 采样 / 维护编排（零 UI / 零 windows-rs）
+│   ├── sm-core/                    # 核心层：数据契约 / 采样调度 / 维护编排（零 UI / 零 windows-rs）
 │   │   ├── Cargo.toml
 │   │   ├── src/
 │   │   │   ├── lib.rs              # 模块再导出（pub use）
 │   │   │   ├── models/             # 领域模型（SystemMetric / StartupItem / NetworkConnection / ...）
-│   │   │   ├── maintenance.rs      # IdleTrigger / MaintenanceExecutor / LogManager / LogArchive
+│   │   │   ├── maintenance/        # IdleTrigger / MaintenanceExecutor / LogManager / LogArchive（idle.rs · log.rs · mod.rs · tests.rs）
 │   │   │   ├── net.rs              # 连接解析（parse_connection_line / 排序 / 归属判定）
 │   │   │   ├── list_result.rs
 │   │   │   ├── window_state.rs / window_state_io.rs
@@ -33,23 +33,26 @@ SysMaster-Pro/                      # 仓库根（Git 单一仓库）
 │   │   ├── src/
 │   │   │   ├── lib.rs
 │   │   │   ├── metrics.rs / process.rs / connections.rs / connections_native.rs
-│   │   │   ├── hardware/ / cleanup/ / startup/   # 子域子目录
-│   │   │   ├── large_file.rs / maintenance_probe.rs / cleanup.rs
-│   │   │   └── （validate / token 等安全模块按域归属）
+│   │   │   ├── hardware/ / cleanup/ / startup/   # 子域子目录（startup/ 7 文件）
+│   │   │   └── large_file.rs / maintenance_probe.rs / cleanup.rs
 │   ├── sm-elevate/                 # 提权代理：一次性 token（CSPRNG）/ 参数校验 / 白名单 op
-│   ├── sm-app/                     # 业务编排层：collection IPC 门面 / 提权通道 / 用例组装
+│   │   └── src/                    # lib.rs · token.rs · ops.rs · validate.rs · runas 拉起
+│   ├── sm-app/                     # 业务编排层：collection IPC 门面 / ipc 契约 / 用例组装
 │   └── sm-ui/                      # 桌面 UI 层（Iced）：每屏一个 .rs 文件
 │       └── src/
 │           ├── main.rs             # 入口：iced::application() 构建器（替代废弃 Sandbox）
-│           ├── dashboard.rs / startup.rs / memory.rs / disk_cleanup.rs / optimize.rs / settings.rs
-│           └── theme.rs            # 亮 / 暗主题令牌
-├── src-tauri/                      # Tauri 2 过渡宿主（独立 workspace，已退出交付路径）
+│           ├── app.rs / screen.rs / nav.rs / prefs.rs / theme.rs   # 应用装配 / 屏协议 / 导航 / 偏好 / 主题
+│           ├── dashboard.rs / startup.rs / memory.rs / disk_cleanup.rs / optimize.rs / settings.rs   # P1 六屏
+│           ├── process.rs + process/rows.rs / network.rs / logs.rs / maintenance.rs   # P2 专家四屏
+│           └── i18n/               # 三语字符串表（mod.rs + table.rs）
+├── src-tauri/                      # Tauri 2 过渡宿主（独立 workspace，CI 仍构建并交付二进制（过渡宿主））
 │   ├── Cargo.toml                  # 独立 [workspace] + 独立版本（须与根版本一致）
 │   ├── tauri.conf.json             # frontendDist=../site（内嵌介绍页）；含版本字段（展示位之一）
 │   └── src/
 ├── site/                           # 纯 HTML/CSS/JS 介绍页（零依赖静态资源，非应用前端）
 │   ├── index.html                  # 含版本展示位 vX.Y.Z
-│   └── app.js                      # 含 APP_VERSION 展示位
+│   ├── styles.css / app.js         # 样式与交互（app.js 含 APP_VERSION 展示位）
+│   └── DEPLOY.md                   # EdgeOne Pages 部署说明
 ├── scripts/                        # CI 门禁脚本（Node，零依赖）
 │   ├── check_version_consistency.mjs   # 10 个版本展示位一致性
 │   └── check_large_files.mjs          # 源文件 >200 行拦截
@@ -77,7 +80,7 @@ SysMaster-Pro/                      # 仓库根（Git 单一仓库）
 | `docs/architecture/` · `docs/build/` · `docs/technical/` · `docs/operations/` · `docs/testing/` · `docs/user-guide/` · `docs/design/` · `docs/rust-migration/` | 架构 / CI / 技术 / 运维 / 测试 / 用户 / 设计 / 迁移 | 现行（部分含历史归档） |
 | `docs/development/` · `docs/features/` · `docs/installation/` · `docs/openspec/` | Flutter 时代历史文档 | **历史归档，非现行规范** |
 
-> ⚠️ `development/` / `features/` / `installation/` / `openspec/` 为 R-13 前 Flutter/Dart 历史文档，仅供回溯；现行以 `crates/` + `src-tauri/` + `site/` 为准。新增规范放入对应子目录并在 `INDEX.md` 与 `standards/README.md` 登记。
+> ⚠️ `development/` / `features/` / `installation/` / `openspec/` 为 R-13 前 Flutter/Dart 历史文档，仅供回溯；现行以 `crates/`（纯 Rust Iced 主线）为准，`src-tauri/` 为过渡参考、`site/` 仅为介绍页。新增规范放入对应子目录并在 `INDEX.md` 与 `standards/README.md` 登记。
 
 ## 3. 文档维护流程
 

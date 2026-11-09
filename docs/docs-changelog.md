@@ -1,6 +1,56 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.202**（对应应用版本 v1.8.202，更新日期 2026-11-04）
+> 当前文档版本：**1.8.209**（对应应用版本 v1.8.209，更新日期 2026-11-09）
+
+## 1.8.209 (2026-11-09)
+**生产就绪基线 + 自动发布就绪门**：
+- `docs/tasks.md`：新增 §A 生产就绪差距基线（8 Gate / 八维 / 四阶段）与 §B 最小模块总表 `PR-01`~`PR-34`；补第 71~73 轮摘要；§B 为唯一执行口径
+- `README.md` / `CONTRIBUTING.md` §10·§11.4 / `docs/build/ci-cd.md` §1·§2.4 / `docs/architecture/tech-stack.md`：自动发布描述对齐显式就绪门（`.github/RELEASE_READY`）
+- 新增 `.github/RELEASE_READY`（默认 `none`）；`build.yml` `auto-release` 增就绪门校验；`.gitignore` 补 `.tmp/` 忽略
+- 版本同步至 1.8.209（10 展示位 + 双 lock 成员 + 被改文档头）
+
+## 1.8.208 (2026-11-08)
+**任务看板审查 + 审查体系索引/流程订正**：
+- `docs/tasks.md`：§0.1 ⑥ 去括号嵌套重复；N-3 条目改为「lock 成员版本随 bump 自动同步」；§1 R-03 覆盖修正为 SEC-001~013（对齐 `security-regression.md`）并补记 i18n 6 例单测；头部版本/轮次同步
+- `docs/code_review/README.md`：最新报告指向第 68 轮；状态节补 v1.8.203~207 治理演进；`process.md`：横幅措辞对齐 ARCHIVE §5、§4 去陈旧版本硬编码、头部回补
+- `docs/build/ci-cd.md`：头部版本 1.8.206 → 当前
+- 版本同步至 1.8.208（10 展示位 + 双 lock 成员 + 被改文档头）
+
+## 1.8.207 (2026-11-07)
+**全面文档↔代码一致性审查与修订（60+ 份）**：
+- README：工作流表补 auto-release、构建命令对齐 CI（`--locked`）、补 MSRV 1.99、仪表盘字段收敛到 `SystemMetric` 真实能力
+- `module-design-spec.md`：接口签名真实化（`Result<_, String>` / `TrimResult` / `startup/` 目录 / 进度回调）+ 新增 sm-app 门面 13 API 表；`architecture-spec.md` / `directory-structure.md`：目录树补全至真实文件、去正文硬编码版本
+- `tech-stack.md`：提权订正为 `asInvoker` 最小权限（原 `requireAdministrator` 与代码不符）
+- `ARCHIVE.md`：L3 清单改逐文件粒度（现行文档移出冻结）；openspec 定位统一为「历史需求锚点」
+- 横幅层批量订正 61 份：`已退出应用交付路径` → `过渡宿主（CI 仍构建并交付二进制）`；版本引用改为「以根 `Cargo.toml` 为准」
+- 版本同步至 1.8.207（10 展示位 + 双 lock 成员 + 被改现行文档头部）
+
+## 1.8.206 (2026-11-07)
+**自动发布链路落地（全绿即发布）**：
+- `.github/workflows/build.yml` 新增 `auto-release` job：`rust` / `sm-ui` / `windows-app` 三门禁全绿且 `main` push 时，自动解析权威版本 → 定版护栏（`CHANGELOG.md` 须含本版本小节）→ tag 幂等护栏 → 推送 `v<ver>` tag，交由 `release.yml` 完成 GitHub Release 发布
+- `docs/build/ci-cd.md` 新增 §2.4（链路与双护栏）、更新 §1 总览与发布现状；根 `CONTRIBUTING.md` §10/§11.4 改为全自动发布链路
+- 版本同步至 1.8.206：9 展示位 + 根 `Cargo.lock`（5 成员）+ `src-tauri/Cargo.lock`（4 成员，含修复 1.8.198 → 1.8.206 的 `--locked` 构建阻断漂移）+ 被改文档头
+
+## 1.8.205 (2026-11-07)
+**全量文档对齐 v1.8.204 代码现实（10 屏 / F-1 / F-4）**：
+- 根 README 修正功能清单与界面语言章节的自相矛盾；INDEX / standards / code_review / architecture / user-guide / ROADMAP / tasks / openspec / build 逐项去过时表述
+- `.github/` 三份社区文档与根 CONTRIBUTING.md 单一权威源对齐（Iced 0.13、10 屏、版本真值不硬编码）
+- 全量文档头元信息同步至 1.8.205（更新日期 2026-11-07）；历史归档正文与变更历史不改
+- **规范体系收口**：根 `CONTRIBUTING.md` 扩写为唯一权威完整开发规范（14 章，含术语基线/命名/目录/提交/分支/审查/CI 矩阵/版本/文档治理/安全红线/可复制门禁清单）；新建 `docs/ARCHIVE.md`（三层文档模型 + L3 归档清单 + 冻结规则 + 统一横幅模板 + 重复文档登记 + 受保护对象）
+- **消除冲突**：`.github/CONTRIBUTING.md` 降为指针（去 Iced 0.14 / 8 种 type / 错误门禁命令 / `develop` 分支）；PR 模板补齐 10 种 type 与真实 CI 命令、链接改仓库根路径；`standards/README.md` 声明唯一权威源与上游文档登记、去掉正文硬编码版本；`doc-format.md` 模板改用 `X.Y.Z` 占位符并补归档冻结条款
+- **一致性订正**：`INDEX.md` 登记 SSOT 与归档索引、订正「过渡宿主 CI 仍构建 exe」；`crates/sm-ui/src/main.rs` 注释修正 i18n 路径为 `i18n/`
+
+## 1.8.204 (2026-11-07)
+**F-4 界面多语言落地（简体中文默认 → 繁体中文 → English）**：
+- 新增 `crates/sm-ui/src/i18n/` 三语字符串表（`mod.rs` 逻辑 + `table.rs` 数据）；全部 10 屏 + 应用壳/导航文案经 `t()`/`tf()` 取得
+- 设置屏语言切换即时生效；语言偏好持久化（`UiPrefs.language`，旧文件 serde 默认回退 zh-CN）
+- 语言优先级写入全局规范：`docs/openspec/AGENTS.md §0` 硬约束 + `docs/standards/l10n-standard.md` 重写
+- README「界面语言」、`docs/INDEX.md`、`docs/standards/README.md` 同步更新
+
+## 1.8.203 (2026-11-05)
+**任务看板推进 + P2 专家屏落地**：
+- `docs/tasks.md` 更新未完成项优先级与状态并记录本次时间戳；已完成项迁入 `docs/tasks-done.md`
+- `crates/sm-ui` 新增 4 个专家屏（进程管理 / 网络连接 / 日志查看 / 定时维护）、`screen.rs` 屏位枚举、`nav.rs` 令牌导航；`crates/sm-core` 新增 `prefs` 偏好持久化；`sm-sys` 新增 ping 目标语义校验
 
 ## 1.8.202 (2026-11-04)
 **文档与开发规范全面对齐纯 Rust（Iced）主线**：
