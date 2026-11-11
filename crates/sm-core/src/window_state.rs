@@ -110,7 +110,12 @@ impl WindowStateData {
         let h = Self::clamp_height(self.height);
         let visible_w = f64::min(self.x + w, ax + aw) - f64::max(self.x, ax);
         let visible_h = f64::min(self.y + h, ay + ah) - f64::max(self.y, ay);
-        visible_w >= Self::MIN_WIDTH / 2.0 && visible_h >= Self::MIN_HEIGHT / 2.0
+        visible_w >= Self::MIN_WIDTH / 2.0
+            && visible_h >= Self::MIN_HEIGHT / 2.0
+            // 尺寸本身超出工作区也属越界：脏存档的 5000×3000 窗口左上角虽在
+            // 工作区内，旧实现仍判「可见」并原样恢复，绕过回退分支的钳制。
+            && w <= aw
+            && h <= ah
     }
 
     /// 在**任一**显示器工作区内可见（多显示器恢复的判定口径）。

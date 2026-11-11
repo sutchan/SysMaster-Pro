@@ -53,14 +53,24 @@ impl SystemMetric {
     /// 占用百分比：未测得或总量 ≤ 0 时返回 `None`（总量 0 = 容量未测得，非 0%）。
     fn ratio(used: Option<f64>, total: Option<f64>) -> Option<f64> {
         match (used, total) {
-            (Some(u), Some(t)) if t > 0.0 => Some(u / t * 100.0),
+            // 脏采集值（NaN/∞/负数/用量大于总量）不得产出 >100% 或 NaN，
+            // 否则 UI 会渲染失真的占用率。有限值统一钳制到 [0, 100]。
+            (Some(u), Some(t))
+                if t > 0.0 && t.is_finite() && u.is_finite() && u >= 0.0 =>
+            {
+                Some((u / t * 100.0).clamp(0.0, 100.0))
+            }
             _ => None,
         }
     }
 
     fn free(used: Option<f64>, total: Option<f64>) -> Option<f64> {
         match (used, total) {
-            (Some(u), Some(t)) if t > 0.0 => Some(t - u),
+            (Some(u), Some(t))
+                if t > 0.0 && t.is_finite() && u.is_finite() && u >= 0.0 =>
+            {
+                Some((t - u).max(0.0))
+            }
             _ => None,
         }
     }

@@ -101,8 +101,9 @@ impl MaintenanceExecutor {
                 let t = probe.trim_memory();
                 MaintenanceResult {
                     action: action.as_str().to_string(),
-                    // 计数 0 = 未整理到任何进程 ⇒ 不伪造成功/释放量。
-                    ok: t.trimmed_count > 0,
+                    // 计数 0 = 未整理到任何进程 ⇒ 不伪造成功/释放量；
+                    // 部分进程整理失败也不能聚合为 ok=true（fail-closed）。
+                    ok: t.trimmed_count > 0 && t.failed_count == 0,
                     detail: t.message,
                     freed_ram_gb: t.freed_mb / 1024.0,
                     freed_disk_gb: 0.0,

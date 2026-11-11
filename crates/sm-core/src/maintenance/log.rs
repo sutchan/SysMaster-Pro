@@ -29,7 +29,8 @@ fn redact_users(s: &str) -> String {
         // ASCII 大小写变化不改变字节长度，故 lower 与 s 的字节下标对齐。
         if lower[i..].starts_with("users\\") || lower[i..].starts_with("users/") {
             let sep = bytes[i + 5] as char; // '\\' 或 '/'
-            out.push_str("Users");
+            // 保留原始大小写：脱敏不应改写非敏感文本（旧实现把 users 写成 Users）。
+            out.push_str(&s[i..i + 5]);
             out.push(sep);
             out.push_str("***");
             let mut j = i + 6;
@@ -54,7 +55,8 @@ fn redact_base64(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut run = String::new();
     for ch in s.chars() {
-        if ch.is_ascii_alphanumeric() || ch == '+' || ch == '/' {
+        // '=' 是 base64 padding：必须并入 run 一并脱敏，否则会残留 `<REDACTED>==`。
+        if ch.is_ascii_alphanumeric() || ch == '+' || ch == '/' || ch == '=' {
             run.push(ch);
         } else {
             flush_run(&mut out, &mut run);
@@ -106,7 +108,10 @@ impl LogArchive {
     }
 
     pub fn total_size_bytes(&self) -> u64 {
-        self.entries.iter().map(|e| e.size_bytes).sum()
+        // `sum()` 在多条大尺寸条目相加时会 u64 溢出（debug panic / release 回绕）。
+        self.entries
+            .iter()
+            .fold(0u64, |acc, e| acc.saturating_add(e.size_bytes))
     }
 }
 

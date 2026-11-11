@@ -53,6 +53,18 @@ impl IdleTrigger {
         if idle_ms < self.idle_threshold_ms {
             return false;
         }
+        // NaN/无穷大属于异常读数：`NaN > th` 恒为 false，若不拦截会被当成
+        // 「CPU 未超阈值」而错误触发维护。异常一律 fail-closed（不触发）。
+        if let Some(cpu) = cpu_percent {
+            if !cpu.is_finite() {
+                return false;
+            }
+        }
+        if let Some(th) = self.cpu_threshold_percent {
+            if !th.is_finite() {
+                return false;
+            }
+        }
         !matches!(
             (cpu_percent, self.cpu_threshold_percent),
             (Some(cpu), Some(th)) if cpu > th

@@ -45,7 +45,8 @@ pub(super) fn registry_run_items() -> Vec<StartupItem> {
             let mut name_buf = [0u16; 512];
             let mut name_len = name_buf.len() as u32;
             let mut data_buf = [0u16; 1024];
-            let mut data_len = data_buf.len() as u32;
+            // RegEnumValueW 的 lpcbData 以**字节**计（lpcchValueName 才是字符数）。
+            let mut data_len = (data_buf.len() * 2) as u32;
             let mut val_type = 0u32;
             let r = unsafe {
                 RegEnumValueW(
@@ -112,7 +113,8 @@ pub(super) fn read_dword(key: HKEY, value: &str) -> Option<u32> {
 /// 读字符串值（如服务 `ImagePath`）。
 pub(super) fn read_string(key: HKEY, value: &str) -> Option<String> {
     let mut buf = [0u16; 1024];
-    let mut len = buf.len() as u32;
+    // RegQueryValueExW 的 lpcbData 以**字节**计；buf 是 u16 数组，须乘 2。
+    let mut len = (buf.len() * 2) as u32;
     let r = unsafe {
         RegQueryValueExW(
             key,

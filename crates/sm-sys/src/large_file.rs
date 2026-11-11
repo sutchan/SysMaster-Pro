@@ -66,7 +66,12 @@ fn list_large_files_native(progress: Option<&dyn Fn(usize)>) -> Result<Vec<Large
             break;
         }
         let root = format!("{}:\\", letter as char);
-        let w: Vec<u16> = std::ffi::OsStr::new(&root).encode_wide().collect();
+        // PCWSTR 必须以 NUL 结尾：漏补会让 Win32 一直读到随机内存中的 0，
+        // 导致盘符类型判定随机失败（大文件枚举直接返回空列表）。
+        let w: Vec<u16> = std::ffi::OsStr::new(&root)
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect();
         if unsafe { GetDriveTypeW(windows::core::PCWSTR::from_raw(w.as_ptr())) } != DRIVE_FIXED {
             continue;
         }

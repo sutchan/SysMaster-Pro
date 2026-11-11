@@ -129,7 +129,19 @@ fn toggle_native(id: &str, enabled: bool) -> Result<String, String> {
     // 安全边界：拒绝路径遍历与非法分隔符，防止越权写/删（对齐 sm-elevate validate 的 SEC 铁律）。
     // reg/svc/lnk 名不允许出现 `..` `\` `/` `:`；task 路径合法含 `\`（层级），仅拒绝 `..`。
     if let Some(name) = id.strip_prefix("reg:") {
-        if name.contains("..") || name.contains('\\') || name.contains('/') || name.contains(':') {
+        // 枚举侧生成的 id 形如 `reg:HKCU\AppName`：反斜杠是 hive TAG 与值名的
+        // 合法分隔符，写侧 `split_run_id` 也要求它存在。旧实现把 `\` 一律拒绝，
+        // 导致所有注册表自启项的启用/禁用 100% 失败。
+        let (tag, value_name) = name
+            .split_once('\\')
+            .ok_or_else(|| format!("自启项 id 缺少 hive 前缀：{id}"))?;
+        if tag.is_empty()
+            || value_name.is_empty()
+            || value_name.contains("..")
+            || value_name.contains('\\')
+            || value_name.contains('/')
+            || value_name.contains(':')
+        {
             return Err(format!("非法自启项名：{name}"));
         }
         registry_write::toggle_registry_run(name, enabled)
@@ -175,5 +187,9 @@ pub(super) fn wide(s: &str) -> Vec<u16> {
 pub(super) fn utf16_to_string(buf: &[u16], len_bytes: u32) -> String {
     let chars = len_bytes as usize / 2;
     let chars = chars.min(buf.len());
+    // REG_SZ 的字节长度含结尾 NUL，不剥离会让启动项 path 带 '\0'（UI 显示
+    // 垃圾字符，且作为去重键/备份值参与比较时失配）。
     String::from_utf16_lossy(&buf[..chars])
+        .trim_end_matches('\0')
+        .to_string()
 }

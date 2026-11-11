@@ -52,7 +52,8 @@ pub(super) fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<Stri
         return None;
     }
     let mut buf = [0u16; 1024];
-    let mut len = buf.len() as u32;
+    // RegQueryValueExW 的 lpcbData 以**字节**计；buf 是 u16 数组，须乘 2。
+    let mut len = (buf.len() * 2) as u32;
     let r = unsafe {
         RegQueryValueExW(
             key,

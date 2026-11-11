@@ -61,12 +61,12 @@ fn action_parse_roundtrip_and_unknown_is_none() {
 }
 
 #[test]
-fn memory_run_maps_mb_to_gb_and_ok_when_positive() {
+fn memory_run_maps_mb_to_gb_and_ok_when_all_succeeded() {
     let mut ex = MaintenanceExecutor::new();
     let mut probe = FakeProbe::new(
         Some(TrimResult {
             trimmed_count: 3,
-            failed_count: 1,
+            failed_count: 0,
             freed_mb: 2048.0,
             message: "已整理 3 个进程".into(),
         }),
@@ -78,6 +78,22 @@ fn memory_run_maps_mb_to_gb_and_ok_when_positive() {
     assert_eq!(r.freed_ram_gb, 2.0);
     assert_eq!(probe.trim_calls, 1);
     assert!(!ex.is_running(), "执行后须复位重入守卫");
+}
+
+#[test]
+fn memory_run_reports_failure_when_some_trims_failed() {
+    let mut ex = MaintenanceExecutor::new();
+    let mut probe = FakeProbe::new(
+        Some(TrimResult {
+            trimmed_count: 3,
+            failed_count: 1,
+            freed_mb: 2048.0,
+            message: "已整理 3 个进程，1 个失败".into(),
+        }),
+        None,
+    );
+    let r = ex.run(MaintenanceAction::Memory, &mut probe);
+    assert!(!r.ok, "部分失败不得聚合为成功");
 }
 
 #[test]

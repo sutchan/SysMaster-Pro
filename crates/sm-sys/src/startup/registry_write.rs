@@ -111,7 +111,8 @@ fn read_string_value(hive: HKEY, sub: &str, value: &str) -> Option<String> {
         return None;
     }
     let mut buf = [0u16; 2048];
-    let mut len = buf.len() as u32;
+    // RegQueryValueExW 的 lpcbData 以**字节**计；buf 是 u16 数组，须乘 2。
+    let mut len = (buf.len() * 2) as u32;
     let r = unsafe {
         RegQueryValueExW(
             key,

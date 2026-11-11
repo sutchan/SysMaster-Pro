@@ -28,6 +28,10 @@ pub fn normalize_connection_state(raw: &str) -> String {
         "timewait" => "TIME_WAIT".to_string(),
         "closewait" => "CLOSE_WAIT".to_string(),
         "closing" => "CLOSING".to_string(),
+        "finwait1" => "FIN_WAIT_1".to_string(),
+        "finwait2" => "FIN_WAIT_2".to_string(),
+        "lastack" => "LAST_ACK".to_string(),
+        "deletetcb" => "DELETE_TCB".to_string(),
         "bound" => "BOUND".to_string(),
         // 未知状态保留原始词面（转大写），不静默丢弃。
         _ => trimmed.to_uppercase(),
@@ -41,7 +45,8 @@ pub fn connection_sort_rank(state: &str) -> u8 {
         "LISTENING" => 1,
         "SYN_SENT" | "SYN_RECEIVED" => 2,
         "TIME_WAIT" => 3,
-        "CLOSE_WAIT" => 4,
+        "CLOSE_WAIT" | "CLOSING" | "FIN_WAIT_1" | "FIN_WAIT_2" | "LAST_ACK"
+        | "DELETE_TCB" => 4,
         _ => 5,
     }
 }
