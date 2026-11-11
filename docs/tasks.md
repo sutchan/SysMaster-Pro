@@ -1,8 +1,8 @@
 # SysMaster-Pro 未完成任务清单 (Tasks)
 
 **文档版本**: 1.8.214（与产品版本对齐）
-**更新日期**: 2026-11-11
-**最新轮次**: 第 76 轮（2026-11-11 · code-reviewer 自动化第 16 次：全仓审查 + 安全专项 + §A 差距再核验）
+**更新日期**: 2026-11-12
+**最新轮次**: 第 77 轮（2026-11-12 · code-reviewer 自动化第 17 次：全仓审查 + 安全专项 + 新提交安全修复源码核验）
 **发布准入**: 🔴 未达标（§A.1 的 8 项 Gate 全绿前不得发布）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -262,6 +262,29 @@
 **自动修复评估**：无安全可落盘代码修复项（门禁全绿、无新缺陷、无版本漂移；cargo 不可用 ⇒ 依「未验证不提交」不落盘任何 Rust 改动）；已落盘文档层——本文件第 76 轮块 + 头部轮次 + `docs/code_review/` 本轮报告与归档 JSON。
 
 **交付物**：[`docs/code_review/code-review-2026-11-11-round76.md`](./code_review/code-review-2026-11-11-round76.md) · [`code_review_report.md`](./code_review/code_review_report.md) · `review_results-2026-11-11-round76.json`。
+
+**未完成项不变**：§B 32/34 项 PR 模块（PR-05/PR-12 ✅）+ §0 七项（5 门控）+ §1 十项路线图均非代码缺陷、非本沙箱可独立完成；自动化如实标注，不伪称完成。
+
+---
+
+### 🆕 第 77 轮（2026-11-12）code-reviewer 自动化第 17 次：全仓审查 + 安全专项 + 新提交安全修复核验
+
+**承接**：第 76 轮后，HEAD 推进至 `3895820e`，落地 PID 越界/白名单绕过/提权空参/日志脱敏等安全修复（round 76 时尚未提交）。
+
+**本机真实验证门禁（全绿）**：
+- `scripts/check_version_consistency.mjs` → **10/10 = v1.8.214**，exit 0（无版本漂移）
+- `scripts/check_large_files.mjs` → 85 文件 **0 超限**，exit 0
+- code-reviewer 技能扫 `site/` → 1 文件 / 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）
+
+**新提交安全修复核验（读源码，非信 commit）**：`validate.rs` `ensure_whitelisted_path` 分隔符边界+`..`+精确目录拒、`expand_env` 缺变量 fail-closed ⇒ **SEC-013 白名单绕过真正闭环**；`process.rs`/`terminate.rs` `pid>u32::MAX` 越界守卫 + 空名复核 fail-closed ⇒ **PID 越界截断/复核 fail-open 真正闭环**；`lib.rs` `validate_args` 拒空/控制字符（提权空参闭环）。**但 `run_elevated` 的 `runas` 拉起仍占位「未接线」⇒ G-3 端到端未解**。
+
+**全仓静态审查 + 安全专项（针对当前代码）**：唯一 `Command::new("ping.exe")` 离散 args 无 shell；`terminate` TOCTOU fail-closed；`token` CSPRNG(SEC-012) fail-closed；`validate` 白名单+env 缺失 None(SEC-013)；`src-tauri` 仅 `thread::spawn`；**0 命中** `shell:true`/`exec`/`eval`/`innerHTML`/`todo!`/`unimplemented!`/`unreachable!`/裸 `panic!`；`unsafe` 全为合法 FFI。**0 严重/一般缺陷新增；0 高危/中危未修复漏洞**。
+
+**工作树状态（诚实记录）**：`git status` 未提交——`Cargo.lock`×2 改、`docs/build/*` 改、`crates/sm-core/src/maintenance/log/tests.rs` **删（与 HEAD `3895820e` 新增矛盾，须用户核实）**、`.workbuddy` git 删（物理仍在）。
+
+**自动修复（已落盘并验证）**：文档层——本文件第 77 轮块 + 头部轮次/日期；`code_review_report.md` 本轮 site 扫描重生成（0/0/57）+ 归档 `review_results-2026-11-12-round77.json`；`code_review/README.md` 指针 round75→round77；项目 `MEMORY.md` 自动化段补第 16/17 次 + 并行工作态更新。N-1/N-4/PR-18~24/08~11 因无 cargo+MSVC 验证未动（依「未验证不提交」）。
+
+**交付物**：[`code-review-2026-11-12-round77.md`](./code_review/code-review-2026-11-12-round77.md) · [`code_review_report.md`](./code_review/code_review_report.md) · `review_results-2026-11-12-round77.json`。
 
 **未完成项不变**：§B 32/34 项 PR 模块（PR-05/PR-12 ✅）+ §0 七项（5 门控）+ §1 十项路线图均非代码缺陷、非本沙箱可独立完成；自动化如实标注，不伪称完成。
 
