@@ -1,137 +1,91 @@
 # 功能模块规范
 
+> **本文档状态**：已于 **v1.8.214 文档同步轮** 更新为 **Rust 现行实现口径**——模块映射表由 Flutter 时代的 `lib/modules/*.dart` 改为 crates 真实路径，模块清单对齐当前 **10 个屏位**。头部「文档版本 / 对应应用版本」按项目约定（`docs/ARCHIVE.md` §5）冻结保留历史原貌，不回刷。
+> **当前版本以根 `Cargo.toml` `[workspace.package].version` 为准**（v1.8.214）。现行规范见 [`standards/README.md`](../standards/README.md)，任务追踪见 [`tasks.md`](../tasks.md)。
+
 **文档版本**: 1.8.205
 **更新日期**: 2026-11-07
 **作者**: Sut
 **对应应用版本**: 1.8.205
 
 > **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
-> `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。**本文正文若描述 Flutter/Dart 实现，属 R-13 前历史归档、仅供回溯**；现行规范见 [`standards/README.md`](../standards/README.md)，任务追踪见 [`tasks.md`](../tasks.md)。
+> `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。
+
+---
 
 ## 1. 功能模块概述
 
-SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）**的系统优化工具，其功能模块覆盖 **CPU、内存、磁盘、网络**等系统资源监控，以及**临时文件与缓存清理、启动项管理、内存与系统优化**等操作。项目采用模块化设计，将系统功能划分为多个独立的功能模块，每个模块负责特定的功能领域。这种设计使得系统具有良好的可扩展性、可维护性和可测试性。各功能模块之间通过清晰的接口进行通信，实现了低耦合、高内聚的设计目标。模块之间的依赖关系简单，便于独立开发、测试和部署。
+SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）**的系统优化工具，功能覆盖 **CPU / 内存 / 磁盘 / 网络**等系统资源监控，以及**临时文件与缓存清理、启动项管理、内存与系统优化**等操作。实现采用模块化设计：UI 侧每屏一个 `State`（Elm 架构：`State` + `Message` + `update` + `view`），系统侧按领域拆分原生模块，跨屏能力（数据契约、维护编排、偏好、连接解析）下沉 `sm-core`。模块间通过清晰接口通信，低耦合、高内聚、可独立测试。
 
-> **规范对齐**：本文档为功能模块总览。每个模块的**历史需求规范**（Requirement / Scenario）见 `openspec/specs/<feature>/spec.md`（R-13 前 Flutter 时代，已归档），实现「原型屏幕 id ↔ Flutter 文件 ↔ 规范」最小颗粒度对齐。本目录下各 `<模块名>.md` 为模块级详细设计文档（**Flutter 时代实现细节，历史归档**）；**现行 Rust 实现**落在 `crates/sm-sys/src/<domain>`（后端）与 `crates/sm-ui/src/<screen>.rs`（UI）。
+## 2. 现行模块映射（10 屏）
 
-> **Rust 对照**：各模块 API（lib/modules）将迁移至 crates/sm-core + crates/sm-sys + src/screens（映射见 [tasks.md §0.1](../tasks.md)），行为以 openspec spec 为准。
+界面按**简单版（6 屏）/ 专家版（4 屏）**分档；专家屏在简单版下不可达（`crates/sm-ui/src/screen.rs::is_expert()`，并由根 `App` 的屏位写入点统一钳制）。
 
-## 2. 功能模块清单
+| 屏位 | 分档 | UI 实现（`crates/sm-ui/src`） | 系统层实现（`crates/sm-sys/src`） | 数据契约（`crates/sm-core/src`） | 模块文档 |
+| ---- | ---- | --------------------------- | ---------------------------------- | ------------------------------- | -------- |
+| 系统概览 | 基础 | `dashboard.rs` | `metrics.rs`、`hardware/mod.rs` | `models/metric.rs`、`models/hardware.rs` | [性能监控模块.md](性能监控模块.md) |
+| 启动项管理 | 基础 | `startup.rs`（+ `startup/rows.rs`） | `startup/`（`registry.rs`、`registry_write.rs`、`scheduled.rs`） | `models/startup.rs` | [启动项管理模块.md](启动项管理模块.md) |
+| 设置 | 基础 | `settings.rs` | —（仅偏好落盘） | `prefs.rs` | [设置模块.md](设置模块.md)、[界面模式模块.md](界面模式模块.md) |
+| C 盘清理 | 基础 | `disk_cleanup.rs` | `cleanup/`（`junk.rs`） | `models/cleaner.rs` | 无独立文档（原「系统清理模块」已移除） |
+| 内存清理 | 基础 | `memory.rs` | `cleanup/`（`trim.rs`） | `models/cleaner.rs` | [内存清理模块.md](内存清理模块.md) |
+| 系统优化 | 基础 | `optimize.rs` | `cleanup.rs` | `models/cleaner.rs` | [系统优化模块.md](系统优化模块.md) |
+| 进程管理 | **专家** | `process.rs`（+ `process/rows.rs`） | `process.rs`（`process/enumerate.rs`、`process/terminate.rs`） | `models/process.rs` | [进程管理模块.md](进程管理模块.md) |
+| 网络连接 | **专家** | `network.rs` | `connections_native.rs`（+ `sm-core/net.rs` 解析） | `models/network.rs` | [网络监控模块.md](网络监控模块.md) |
+| 日志查看 | **专家** | `logs.rs` | `sm-core/maintenance/log.rs`（归档 + 脱敏） | `models/maintenance.rs` | [日志管理模块.md](日志管理模块.md) |
+| 定时维护 | **专家** | `maintenance.rs` | `sm-core/maintenance/idle.rs`（+ `sm-sys/maintenance_probe.rs`） | `models/maintenance.rs` | 无独立文档（原「维护任务模块」已移除） |
 
-功能模块与 `../openspec/specs/` 的 feature 一一对应，映射关系如下：
+> **注**：系统信息监控、磁盘空间分析、系统清理、计划任务、维护任务/结果等**孤儿模块**（未接入导航的 screen 及其 module 链）已于 v1.8.17 一并移除，本文档不再列出。
 
-| 功能模块（docs/features） | openspec feature | 模块 API（lib/modules） | 详细设计文档 |
-| -------------------------- | ---------------- | ----------------------- | ------------ |
-| 性能监控模块               | performance-monitor | `performance_monitor.dart` | [性能监控模块.md](性能监控模块.md) |
-| 内存清理模块               | memory-cleaner    | `system_cleaner.dart`、`process_manager.dart` | [内存清理模块.md](内存清理模块.md) |
-| 系统优化模块               | system-optimizer  | `system_optimizer.dart` | [系统优化模块.md](系统优化模块.md) |
-| 进程管理模块               | process-manager   | `process_manager.dart` | [进程管理模块.md](进程管理模块.md) |
-| 启动项管理模块             | startup-manager   | `startup_manager.dart` | [启动项管理模块.md](启动项管理模块.md) |
-| 网络监控模块               | network-monitor   | `network_monitor.dart` | [网络监控模块.md](网络监控模块.md) |
-| 日志管理模块               | log-viewer        | `log_manager.dart` | [日志管理模块.md](日志管理模块.md) |
-| 设置模块                   | settings          | `lib/providers/settings_provider.dart` | [设置模块.md](设置模块.md) |
-| （设计令牌/组件规范）       | design-system     | —（全局约束） | [UI 组件设计规范](../standards/ui-component-spec.md)、[design 目录](../design/) |
+## 3. 跨层职责（现行分层）
 
-> **注**：系统信息监控、磁盘空间分析、系统清理、计划任务、维护任务/结果等模块已于 v1.8.17 随对应孤儿代码（未接入导航的 screen 及其 module 链）一并移除，本文档不再列出。旧版「C盘清理模块」「清理历史模块」等已废弃，不再列入。
+| 层 | crate | 职责 | 关键约束 |
+| -- | ----- | ---- | -------- |
+| 核心层 | `sm-core` | 数据契约（`models/`）、采样与维护编排（`maintenance/`）、连接解析（`net.rs`）、偏好（`prefs.rs`）、窗口状态（`window_state*.rs`）、`CollectList` 三态（`list_result.rs`） | **零 UI / 零 windows-rs**，可无头单测；缺测返回 `None`，失败上抛 `Err` |
+| 系统层 | `sm-sys` | Windows 原生采集与写操作（`native` feature 门控）：清理、硬件、指标、连接、大文件、自启项、进程 | **禁止 shell 字符串拼接**；PID 越界拒绝；复核失败 fail-closed |
+| 用例门面 | `sm-app` | 对外用例封装与 `PlatformCall<T>`（`Ok` / `Fallback` / `Failed`）契约 | 破坏性操作强制 `expected_name` 身份复核 |
+| UI 层 | `sm-ui` | 10 屏 Elm 架构实现、导航与瞬态管理、三语 i18n、主题令牌 | 二次确认；切屏/切语言失效瞬态；专家屏钳制 |
+| 提权层 | `sm-elevate` | 5 类白名单 op、一次性 token 握手、参数与路径校验 | **当前未接线**（`runas` 拉起与 `--elevated` 分发待 M-12），UI 须如实提示 |
 
-## 3. 模块之间的关系
+## 4. 横向能力
 
-### 3.1 模块依赖关系
+- **偏好与持久化**：界面模式 / 主题 / 语言经 `sm-core/prefs.rs` 落 `sysmaster_prefs.json`，由 `sm-app` 用例统一写入（失败如实提示，不静默吞）。
+- **国际化**：三语（简体中文 → 繁体中文 → English）词条表见 `crates/sm-ui/src/i18n/table.rs`，新增文案**三语必须齐全**；静态文案经 `t()`、占位符文案经 `tf()`（单趟插值，插入值不参与二次替换）。
+- **不漂移守卫**：`crates/sm-core/tests/no_frontend_drift.rs` 在 CI 拦截 React/TS/Node/Flutter 回流。
 
-```
-┌────────────────────────────────────────────┐
-│                功能模块总览                  │
-│   ┌────────┐   ┌────────┐   ┌────────┐    │
-│   │进程管理 │──▶│性能监控 │──▶│系统优化 │    │
-│   └───┬────┘   └───┬────┘   └───┬────┘    │
-│       │            │            │          │
-│   ┌───▼────┐   ┌───▼────┐   ┌───▼────┐    │
-│   │网络监控 │   │内存清理 │   │ 设置   │    │
-│   └────────┘   └───┬────┘   └────────┘    │
-│                    │                        │
-│            ┌───────▼────────┐              │
-│            │  启动项管理     │              │
-│            ├────────────────┤              │
-│            │  日志管理       │              │
-│            └────────────────┘              │
-└────────────────────────────────────────────┘
-```
+## 5. 历史归档说明
 
-### 3.2 模块协作流程
+- 本目录下各 `<模块名>.md`（9 篇）与 `../openspec/specs/<feature>/spec.md`（R-13 前 Flutter 时代）**均为历史归档**，供回溯用；**现行实现以 `crates/` 为准**。
+- 归档文档中的 Dart 类名（如 `system_cleaner.dart`、`elevated_channel.dart`）与旧提权 op 名（`stopService` / `killProcess`）**已弃用**，现行提权模型见 [`technical/安全设计.md`](../technical/安全设计.md) §2.3。
 
-1. **系统性能监控流程**:
-   - 性能监控模块采集系统性能数据
-   - 性能监控模块生成性能报告
-   - 系统优化模块提供优化建议
+## 6. 模块开发与扩展
 
-2. **系统优化流程**:
-   - 系统优化模块分析系统状态
-   - 调用启动项管理模块优化启动项
-   - 调用内存清理模块清理内存
-   - 性能监控模块反馈优化效果
+1. **新增屏位**：
+   - `crates/sm-ui/src/screen.rs` 增加枚举变体并按需标记 `is_expert()`；
+   - `crates/sm-ui/src/nav.rs` 增加侧栏项（专家屏按分档隐藏）；
+   - `crates/sm-ui/src/app.rs`（或 `app/navigation.rs`）接入路由与瞬态清理；
+   - `crates/sm-ui/src/i18n/table.rs` 补齐**三语**词条；
+   - `crates/sm-sys/src/<domain>/` 提供原生实现，经 `crates/sm-app` 用例门面暴露；
+   - `docs/features/` 增加对应模块文档并更新本文映射表。
+2. **扩展现有模块**：在对应 crate 内扩展，更新模块文档与 `openspec` 规范入口，保持向后兼容。
+3. **通用约束**：源码单文件 **≤200 行**（`scripts/check_large_files.mjs` 门禁），超限按职责拆分；被改动文件头注释按 §11.3 同步版本。
 
-## 4. 模块使用场景
+## 7. 文档索引
 
-### 4.1 普通用户使用场景
+- [性能监控模块](性能监控模块.md)、[内存清理模块](内存清理模块.md)、[系统优化模块](系统优化模块.md)
+- [启动项管理模块](启动项管理模块.md)、[进程管理模块](进程管理模块.md)、[网络监控模块](网络监控模块.md)
+- [日志管理模块](日志管理模块.md)、[设置模块](设置模块.md)、[界面模式模块](界面模式模块.md)
+- [UI 组件设计规范](../standards/ui-component-spec.md)、[设计令牌目录](../design/)
+- [安全设计（现行 Rust 实现）](../technical/安全设计.md)
 
-1. **系统性能监控**: 用户打开性能监控模块，查看系统实时性能数据（CPU、内存、磁盘、网络），生成性能报告分析系统瓶颈。
-2. **系统优化**: 用户打开系统优化模块，点击"一键优化"，系统自动执行启动项优化、内存清理、系统清理等操作，完成后显示优化结果。
-3. **进程管理**: 用户打开进程管理模块，查看当前运行进程，结束不必要的进程释放资源，调整进程优先级优化响应速度。
-
-### 4.2 高级用户使用场景
-
-1. **自定义优化方案**: 高级用户可单独使用各功能模块（如只执行内存清理或只优化启动项），根据自身需求组合使用。
-2. **定时维护**: 高级用户可设置定时任务（如每天自动执行系统清理和优化），根据使用习惯配置不同的维护方案。
-3. **系统故障排查**: 当系统出现问题时，用户可查看系统日志、分析系统事件、排查故障原因，生成系统报告用于分析。
-4. **计划任务配置**: 高级用户可配置复杂的计划任务（触发器、条件、操作等），与系统维护任务集成实现自动化管理。
-
-## 5. 模块开发和扩展
-
-### 5.1 模块开发规范
-
-- 每个功能模块应有独立的目录和代码结构
-- 模块之间通过清晰的接口进行通信
-- 模块应具有良好的封装性，隐藏内部实现细节
-- 模块应提供完整的文档和测试用例
-
-### 5.2 模块扩展指南
-
-1. **添加新功能模块**:
-   - 在 `lib/modules/` 目录下创建新的模块目录，实现模块的核心功能和接口
-   - 在 `../openspec/specs/<feature>/spec.md` 创建对应的权威规范（OpenSpec 格式）
-   - 更新 `../openspec/README.md`，添加新模块的映射条目
-   - 在本文档（功能模块清单）中添加新模块的映射关系
-
-2. **扩展现有模块**:
-   - 在现有模块目录下添加新的功能类和方法
-   - 更新模块文档（`docs/features/<模块名>.md`）与 `../openspec/specs/<feature>/spec.md`，添加新功能的说明
-   - 确保向后兼容性，不破坏现有功能
-
-3. **模块间通信**:
-   - 使用事件总线或消息队列进行模块间通信
-   - 避免直接依赖，使用接口或抽象类进行解耦
-   - 确保通信的可靠性和安全性
-
-## 6. 模块文档索引
-
-- [内存清理模块](内存清理模块.md)
-- [启动项管理模块](启动项管理模块.md)
-- [性能监控模块](性能监控模块.md)
-- [日志管理模块](日志管理模块.md)
-- [系统优化模块](系统优化模块.md)
-- [进程管理模块](进程管理模块.md)
-- [网络监控模块](网络监控模块.md)
-- [设置模块](设置模块.md)
-- [Windows 应用构建规范](../development/windows_app_build_spec.md)（Flutter 时代，历史）
-
-## 7. 版本历史
+## 8. 版本历史
 
 | 版本号 | 更新日期   | 更新内容                                                             | 作者 |
 | ------ | ---------- | -------------------------------------------------------------------- | ---- |
-| 1.8.17 | 2026-08-21 | 对齐 v1.8.17 代码清理：移除系统信息/磁盘分析/系统清理/计划任务/维护任务等已删孤儿模块条目与关系图 | Sut  |
-| 1.8.0  | 2026-08-19 | 重构模块总览：转码 UTF-8、对齐 openspec 15 个 feature、修正废弃路径引用、清理旧模块 | Sut  |
-| 1.7.2  | 2026-08-19 | 同步文档版本至 v1.7.2                                                 | Sut  |
-| 1.1.0  | 2026-04-13 | 更新功能模块规范，添加计划任务模块，更新模块依赖关系图                | Sut  |
-| 1.0.13 | 2026-01-10 | 完善所有功能模块的代码实现，确保文档与代码同步                       | Sut  |
-| 1.0.6  | 2025-11-29 | 完善功能模块规范，添加模块关系图和协作流程                           | Sut  |
-| 1.0.0  | 2025-03-01 | 初始版本发布，包含核心功能模块                                       | Sut  |
+| 1.8.214 | 2026-11-12 | 文档同步轮：模块映射表改为 Rust 现行实现（10 屏 + crates 真实路径），补充分层职责、横向能力与扩展指引，标注 Dart 归档与弃用项 | Sut |
+| 1.8.17  | 2026-08-21 | 对齐 v1.8.17 代码清理：移除系统信息/磁盘分析/系统清理/计划任务/维护任务等已删孤儿模块条目与关系图 | Sut  |
+| 1.8.0   | 2026-08-19 | 重构模块总览：转码 UTF-8、对齐 openspec 15 个 feature、修正废弃路径引用、清理旧模块 | Sut  |
+| 1.7.2   | 2026-08-19 | 同步文档版本至 v1.7.2                                                 | Sut  |
+| 1.1.0   | 2026-04-13 | 更新功能模块规范，添加计划任务模块，更新模块依赖关系图                | Sut  |
+| 1.0.13  | 2026-01-10 | 完善所有功能模块的代码实现，确保文档与代码同步                       | Sut  |
+| 1.0.6   | 2025-11-29 | 完善功能模块规范，添加模块关系图和协作流程                           | Sut  |
+| 1.0.0   | 2025-03-01 | 初始版本发布，包含核心功能模块                                       | Sut  |

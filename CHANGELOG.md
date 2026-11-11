@@ -5,7 +5,49 @@
 ## [1.8.214] - 2026-11-09
 
 ### 修复
+
+#### UI 层（`crates/sm-ui`）
+- **编译阻断**：`crates/sm-ui/src/process.rs` 在 `view()` 中使用 `button` / `tooltip` / `tooltip::Position`，但 `use` 列表完全未导入（其余各屏均有），导致整个 `sm-ui` crate 无法编译。已补齐导入。
+- **编译阻断**：`crates/sm-ui/src/i18n/mod.rs` 的 `t()` 声明返回 `&'static str`，但缺键分支 `None => key` 返回的是参数生命周期，类型不匹配。已改为 `pub fn t<'a>(key: &'a str) -> &'a str`（命中项为 `'static` 可安全缩短，缺键仍回退 key 本身，行为不变）。
+- **`tf()` 多趟替换致文案被篡改**：原实现对每个占位符做一趟 `str::replace`，先插入的值若含后续占位符字面量（如启动项名恰为 `{action}`）会被二次替换。已改为**单趟扫描**写入独立输出缓冲，插入值不参与后续匹配。
+- **切屏残留瞬态**：`Message::Go` 只切换 `screen`，启动项二次确认、进程 PID 快照、网络测速结果、维护结果等瞬态跨屏残留，返回后确认会基于陈旧快照执行。已新增 `crates/sm-ui/src/app/navigation.rs` 统一在切屏时清理。
+- **简单版可绕过专家屏约束**：可达性校验原先只在 `SetMode(Simple)` 分支，非侧栏导航入口（测试注入 / 快捷键 / 深链）可显示专家屏且侧栏无高亮。已把校验下沉到屏位唯一写入点统一钳制回概览。
+- **切换语言后界面语言混杂**：各屏 `notice` 是操作时按旧语言格式化的成品字符串，静态文案随 `t()` 即时更新但缓存不会。已在切换语言时一并失效各屏缓存。
+- **网络屏展示过期测速结果**：`Refresh` / `TargetChanged` 未清 `latency`，列表已刷新或目标已改仍展示旧目标延迟与旧失败原因。
+- **英文启动项提示语法错误**：`"{name}" has been {action}` 产出 `has been enable`。已拆分 `startup.toggled_on` / `startup.toggled_off` 独立模板（英文用过去分词，中文沿用「已启用 / 已禁用」），按钮英文统一首字母大写。
+
+#### 核心层（`crates/sm-core`）
+- **NaN 读数误触发维护**：`NaN > th` 恒为 `false`，原判断把 NaN 当作「CPU 未超阈值」而错误触发内存整理 / 垃圾清理。已改为非有限值一律 fail-closed。
+- **脏采集值产出失真指标**：占用率未校验有限性且用量大于总量时产出 >100%，可用空间为负。已加有限性与非负守卫，结果统一 `clamp(0, 100)` / `max(0)`，NaN 与无穷一律返回 `None`。
+- **归档总容量 u64 溢出**：多条大尺寸条目相加在 debug 下 panic、release 下回绕。已改 `saturating_add`。
+- **脱敏改写非敏感文本**：路径脱敏硬编码输出 `Users`，把 `c:\users\...` 改写成 `c:\Users\...`。已改为保留原始大小写。
+- **base64 脱敏残留 padding**：`=` 未纳入 run，脱敏结果残留 `<REDACTED>==`。已一并消费 padding。
+- **部分失败被误报成功**：内存整理 `ok` 只由 `trimmed_count > 0` 推导，`failed_count` 被丢弃。已改为全部成功才 `ok`。
+- **TCP 关闭态命名口径混用**：`FIN_WAIT_1/2`、`LAST_ACK`、`DELETE_TCB` 走兜底分支产出无下划线词形，且与 `UNKNOWN` 混排。已补齐归一化映射与排序分档。
+- **超大窗口绕过尺寸钳制**：`5000×3000` 脏存档因左上角在工作区内被判「可见」，绕过回退分支的钳制。已增加 `w <= aw && h <= ah` 判定。
+
+#### 系统层（`crates/sm-sys`）
+- **原生调用越界读**：`GetDriveTypeW` 的 `PCWSTR` 宽字符串未补结尾 NUL，Win32 读到随机内存中的 0，导致盘符类型判定随机失败、大文件枚举静默返回空列表。已补 NUL 终止符。
+- **注册表自启项开关 100% 失败（关键）**：枚举侧生成的 id 形如 `reg:HKCU\AppName`，写侧 `split_run_id` 要求 hive 分隔符 `\` 存在，而 `toggle` 分支把 `\` 一律判为非法直接拒绝——三处契约互斥，所有注册表来源自启项的启用 / 禁用全部失败。已按 hive 与值名拆分校验。
+- **注册表缓冲区长度单位错误（4 处）**：`RegQueryValueExW` / `RegEnumValueW` 的 `lpcbData` 以**字节**计，代码却传 u16 元素个数（少一半），导致稍长的 CPU 名 / GPU 描述 / 安装路径读取失败；一个超长 Run 值触发 `ERROR_MORE_DATA` 被当作枚举结束，该 hive 后续自启项被静默跳过。已统一改为字节数。
+- **REG_SZ 尾部 NUL 未剥离（3 处）**：自启项 `path`、服务 `ImagePath`、CPU / GPU 描述带 `\0`，UI 显示垃圾字符且作为去重键 / 备份值比较时失配。
+- **PID 越界静默截断**：`i64 as u32` 是低位截断，`2^32+N` 会静默命中 PID `N`，使身份复核与终止一致地作用于错误进程。门面层与终止层均已按 `pid <= 0 || pid > u32::MAX` 拒绝。
+- **进程身份复核 fail-open**：复核查询失败（进程名取空）时旧实现跳过复核直接终止，PID 复用或枚举失败时会误杀无关进程。已改为 fail-closed——关闭句柄并如实回报「无法复核，已拒绝终止」。
+
+#### 提权层（`crates/sm-elevate`）
+- **空参数绕过校验**：空串使「字符全合法」的空迭代器 `.all()` 恒真、「`..` 不存在」恒假，空服务名 / 空 id 可进入提权路径。已统一前置校验。
+- **无长度上限、未过滤控制字符**：超长串放大日志与命令行，内嵌 NUL 在 Win32 宽字符 API 处截断值名。已加 1024 字节上限与控制字符过滤。
+- **可越权删除整个临时目录**：白名单前缀的分隔符边界 `None` 分支放行「目标恰等于白名单目录本身」，`DeleteFile("%TEMP%")` 通过校验并以管理员权限删除整个 Temp 目录。已改为拒绝，并要求目标为目录下具体项。
+- **宿主门面可绕过身份复核**：`expected_name` 为 `Option` 且允许 `None`，整个复核分支被跳过。已在 `sm-app` 用例门面强制要求非空名称。
+
+#### 结构合规
+- 本轮新增代码使 4 个文件越过 200 行硬上限，已按职责拆分：`crates/sm-ui/src/app/navigation.rs`（导航与瞬态策略）、`crates/sm-ui/src/i18n/tests.rs`、`crates/sm-core/src/maintenance/log/tests.rs`、`crates/sm-core/tests/window_state_bounds_test.rs`。
+
+#### CI 门禁
 - **CI clippy 门禁**：修复 `crates/sm-sys/src/metrics.rs` 两处 `clippy::redundant-closure`——`s.spawn(|| cpu::sample_cpu())` / `s.spawn(|| network::sample_network())` 改为直接传函数项（`thread::scope` 的 `Scope::spawn` 接受 `FnOnce() -> T`，行为与并发结构不变）。`sm-core` 修复后其依赖 crate 才被 clippy 覆盖，故本轮才暴露。
+
+### docs
+- **文档↔代码一致性同步**：`docs/technical/安全设计.md` 由 Flutter/Dart 旧实现（`elevated_channel.dart`、C++ `elevated_helper`、AES-256-GCM 硬编码密钥示例、旧提权 op 名）整篇重写为现行 Rust 安全模型（`sm-elevate` 5 类白名单 op + 一次性 token + 参数/路径边界校验 + 未接线标注、PID 越界与 fail-closed 复核、注册表 id 契约、`CollectList` 三态）；`docs/features/README.md` 模块映射表由 `lib/modules/*.dart` 改为 crates 真实路径并对齐当前 10 屏（含 2 个无独立模块文档的屏位）。
 
 ## [1.8.213] - 2026-11-09
 
