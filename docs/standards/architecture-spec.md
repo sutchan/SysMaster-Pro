@@ -26,7 +26,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 10/11（64 位）**的系统性能
 | crate | 层级 | 职责 | 依赖 |
 |-------|------|------|------|
 | `sm-core` | 核心层（底座） | 数据契约（`models`）、采样调度、维护编排（`IdleTrigger` / `MaintenanceExecutor` / `LogManager` / `LogArchive`）、网络解析（`net`）。**零 UI 依赖、零 windows-rs 依赖**，可无头单测 | serde / serde_json |
-| `sm-sys` | 系统交互层 | Windows 采集（指标 / 进程 / 连接 / 硬件 / 启动项 / 清理 / 大文件 / 维护探针）。优先 `windows-rs` 原生，无法原生化者保留 PowerShell 离散参数调用 | sm-core（+ `windows` 仅 `native` feature） |
+| `sm-sys` | 系统交互层 | Windows 采集（指标 / 进程 / 连接 / 硬件 / 启动项 / 清理 / 大文件 / 维护探针）。**已全部经 `windows-rs` 原生化**，不再有 PowerShell 调用；唯一外部进程是测速用的 `ping.exe`（参数经 `Command::arg` 独立传入，无注入面） | sm-core（+ `windows` 仅 `native` feature） |
 | `sm-elevate` | 提权代理层 | 最小权限提权：白名单 op + 参数校验 + 一次性 token 握手（CSPRNG，SEC-012） | serde / getrandom（+ `windows` 仅 `native`） |
 | `sm-app` | 业务编排层 | 应用用例组装、提权通道、`collection` IPC 门面，供宿主调用 | sm-core / sm-sys |
 | `sm-ui` | 桌面 UI 层 | Iced 原生窗口（Elm 架构）。已落 10 屏：6 个基础屏（仪表盘 / 启动项 / 内存 / C 盘清理 / 系统优化 / 设置）+ 4 个专家屏（进程 / 网络连接 / 日志 / 定时维护）；`i18n/` 提供三语文案 | sm-core / sm-app / sm-sys(`native`) |

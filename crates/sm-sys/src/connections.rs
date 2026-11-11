@@ -1,9 +1,10 @@
 //! crates/sm-sys/src/connections.rs v1.8.169
 //!
-//! M-07 · TCP/UDP 连接枚举：解析 PowerShell 采集的原始输出，构建「如实」列表结果。
+//! M-07 · TCP/UDP 连接**解析层**：把采集到的原始行归一化为「如实」列表结果。
 //!
-//! 真实采集（Get-NetTCPConnection / Get-NetUDPEndpoint + Get-Process 建名表）另行接线；
-//! 本模块为纯解析层，单测可喂样本验证归一化 / PID-0 过滤 / 排序 / 计数口径。
+//! 真实采集已由同目录 `connections_native.rs` 经 `windows-rs` 原生实现
+//! （`GetExtendedTcpTable` / `GetExtendedUdpTable`），**不再依赖 PowerShell**；本模块保留为
+//! 纯解析层，单测可喂样本验证归一化 / PID-0 过滤 / 排序 / 计数口径。
 
 use sm_core::list_result::CollectList;
 use sm_core::models::NetworkConnection;
