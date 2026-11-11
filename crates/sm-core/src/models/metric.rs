@@ -55,9 +55,7 @@ impl SystemMetric {
         match (used, total) {
             // 脏采集值（NaN/∞/负数/用量大于总量）不得产出 >100% 或 NaN，
             // 否则 UI 会渲染失真的占用率。有限值统一钳制到 [0, 100]。
-            (Some(u), Some(t))
-                if t > 0.0 && t.is_finite() && u.is_finite() && u >= 0.0 =>
-            {
+            (Some(u), Some(t)) if t > 0.0 && t.is_finite() && u.is_finite() && u >= 0.0 => {
                 Some((u / t * 100.0).clamp(0.0, 100.0))
             }
             _ => None,
@@ -66,9 +64,7 @@ impl SystemMetric {
 
     fn free(used: Option<f64>, total: Option<f64>) -> Option<f64> {
         match (used, total) {
-            (Some(u), Some(t))
-                if t > 0.0 && t.is_finite() && u.is_finite() && u >= 0.0 =>
-            {
+            (Some(u), Some(t)) if t > 0.0 && t.is_finite() && u.is_finite() && u >= 0.0 => {
                 Some((t - u).max(0.0))
             }
             _ => None,
@@ -95,6 +91,32 @@ impl SystemMetric {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dirty_samples_never_produce_invalid_derived_values() {
+        let oversized = SystemMetric {
+            ram_used_gb: Some(20.0),
+            ram_total_gb: Some(16.0),
+            ..SystemMetric::unavailable()
+        };
+        assert_eq!(oversized.ram_percent(), Some(100.0));
+        assert_eq!(oversized.ram_free_gb(), Some(0.0));
+
+        let nan = SystemMetric {
+            ram_used_gb: Some(f64::NAN),
+            ram_total_gb: Some(16.0),
+            ..SystemMetric::unavailable()
+        };
+        assert!(nan.ram_percent().is_none());
+        assert!(nan.ram_free_gb().is_none());
+
+        let inf = SystemMetric {
+            ram_used_gb: Some(1.0),
+            ram_total_gb: Some(f64::INFINITY),
+            ..SystemMetric::unavailable()
+        };
+        assert!(inf.ram_percent().is_none());
+    }
 
     #[test]
     fn unavailable_has_all_none_and_empty_cores() {

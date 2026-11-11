@@ -28,7 +28,7 @@ pub(super) fn end_process_native(
     pid: i64,
     expected_name: Option<&str>,
 ) -> Result<ProcessTerminateResult, String> {
-    if pid <= 0 {
+    if pid <= 0 || pid > u32::MAX as i64 {
         return Ok(ProcessTerminateResult {
             pid,
             ok: false,
@@ -49,7 +49,19 @@ pub(super) fn end_process_native(
     // 重新查询该 PID 当前进程名，与前端预期名比对。不一致 ⇒ PID 已被复用，拒绝终止。
     if let Some(exp) = expected_name {
         let live = super::super::query_process_name(pid).name;
-        if !live.is_empty() && !live.eq_ignore_ascii_case(exp) {
+        // 复核失败（空名）时必须 fail-closed：旧实现跳过复核直接终止，
+        // PID 复用或进程枚举失败时会误杀无关进程。
+        if live.is_empty() {
+            unsafe {
+                let _ = CloseHandle(handle);
+            }
+            return Ok(ProcessTerminateResult {
+                pid,
+                ok: false,
+                message: format!("无法复核 PID {pid} 当前进程名，已拒绝终止以避免误杀"),
+            });
+        }
+        if !live.eq_ignore_ascii_case(exp) {
             unsafe {
                 let _ = CloseHandle(handle);
             }

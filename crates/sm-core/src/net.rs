@@ -45,8 +45,7 @@ pub fn connection_sort_rank(state: &str) -> u8 {
         "LISTENING" => 1,
         "SYN_SENT" | "SYN_RECEIVED" => 2,
         "TIME_WAIT" => 3,
-        "CLOSE_WAIT" | "CLOSING" | "FIN_WAIT_1" | "FIN_WAIT_2" | "LAST_ACK"
-        | "DELETE_TCB" => 4,
+        "CLOSE_WAIT" | "CLOSING" | "FIN_WAIT_1" | "FIN_WAIT_2" | "LAST_ACK" | "DELETE_TCB" => 4,
         _ => 5,
     }
 }
@@ -82,6 +81,15 @@ pub fn parse_connection_line(line: &str) -> Option<NetworkConnection> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn closing_states_share_naming_convention_with_known_states() {
+        assert_eq!(normalize_connection_state("FinWait1"), "FIN_WAIT_1");
+        assert_eq!(normalize_connection_state("FinWait2"), "FIN_WAIT_2");
+        assert_eq!(normalize_connection_state("LastAck"), "LAST_ACK");
+        assert_eq!(normalize_connection_state("DeleteTCB"), "DELETE_TCB");
+        assert_eq!(connection_sort_rank("FIN_WAIT_1"), 4);
+    }
 
     #[test]
     fn normalize_variants_round_trip() {

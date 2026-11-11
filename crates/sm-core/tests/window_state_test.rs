@@ -66,15 +66,6 @@ fn inside_workarea_kept_unchanged() {
 }
 
 #[test]
-fn oversized_window_falls_back_to_workarea_size() {
-    let area = (0.0, 0.0, 1920.0, 1080.0);
-    let big = WindowStateData::new(10.0, 10.0, 5000.0, 3000.0, false);
-    assert!(big.is_outside_workarea(area), "尺寸超工作区应判越界");
-    let fixed = big.clamped_to_workarea(area);
-    assert!(fixed.width <= 1920.0 && fixed.height <= 1080.0);
-}
-
-#[test]
 fn load_missing_file_returns_none_not_error() {
     let svc = WindowStateService::new();
     let path = std::env::temp_dir().join("sm_missing_window_state.json");

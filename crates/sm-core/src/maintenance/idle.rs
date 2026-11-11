@@ -77,6 +77,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn non_finite_cpu_never_triggers() {
+        let t = IdleTrigger::new(1_000, Some(80.0), 0);
+        assert!(
+            !t.should_trigger(5_000, Some(f64::NAN), false),
+            "NaN 读数不得被当成「CPU 未超阈值」"
+        );
+        assert!(!t.should_trigger(5_000, Some(f64::INFINITY), false));
+        let bad_gate = IdleTrigger::new(1_000, Some(f64::NAN), 0);
+        assert!(!bad_gate.should_trigger(5_000, Some(5.0), false));
+    }
+
+    #[test]
     fn not_idle_before_threshold() {
         let t = IdleTrigger::new(10_000, Some(80.0), 0);
         assert!(!t.should_trigger(9_999, Some(5.0), false));

@@ -9,8 +9,18 @@ use crate::ops::WhitelistedOp;
 pub const ALLOWED_PATH_PREFIXES: &[&str] =
     &["%TEMP%", "%WINDIR%\\Temp", "%SYSTEMDRIVE%\\Windows\\Temp"];
 
+/// 单个参数字节上限（同时约束日志/命令行放大面）。
+const MAX_ARG_BYTES: usize = 1024;
+
 /// 严格校验提权参数：拒绝任意命令、越界路径、非法服务名（消除注入面，对齐 SEC-001~010）。
 pub fn validate_args(op: WhitelistedOp, args: &[String]) -> Result<(), String> {
+    // 空串会让「字符全合法」的空迭代器 `.all()` 恒真而穿过校验；
+    // NUL/控制字符会在 Win32 宽字符 API 处截断值名；超长串放大日志与命令行。
+    for a in args {
+        if a.is_empty() || a.len() > MAX_ARG_BYTES || a.chars().any(|c| c.is_control()) {
+            return Err("提权参数为空、过长或含控制字符，拒绝".into());
+        }
+    }
     match op {
         WhitelistedOp::CleanJunk | WhitelistedOp::TrimMemory => {
             if !args.is_empty() {
@@ -71,7 +81,9 @@ fn ensure_whitelisted_path(p: &str) -> Result<(), String> {
             return false;
         }
         match expanded.as_bytes().get(pre.len()) {
-            None => true,
+            // 目标恰等于白名单**目录本身**时不得放行：DeleteFile 会以管理员
+            // 权限删除整个 Temp 目录；必须是目录下的具体文件。
+            None => false,
             Some(&c) => c == b'\\' || c == b'/',
         }
     });

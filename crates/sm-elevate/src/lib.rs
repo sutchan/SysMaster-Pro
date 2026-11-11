@@ -145,17 +145,29 @@ mod tests {
         .is_err());
     }
 
-    /// 覆盖 ensure_whitelisted_path 的遍历拒绝与「恰等于白名单目录」的边界放行。
+    /// 覆盖 ensure_whitelisted_path 的遍历拒绝与「恰等于白名单目录」的拒绝。
     #[test]
-    fn whitelist_rejects_traversal_and_allows_exact_dir() {
+    fn whitelist_rejects_traversal_and_exact_dir() {
         let Ok(temp) = std::env::var("TEMP") else {
             eprintln!("跳过：TEMP 未设置");
             return;
         };
         // `..` 遍历片段一律拒（即使最终仍在前缀内也不信）。
         assert!(validate_args(WhitelistedOp::DeleteFile, &[format!("{temp}\\..\\x")]).is_err());
-        // 恰等于白名单目录本身（无尾部字符）应放行（覆盖分隔符边界的 None 分支）。
-        assert!(validate_args(WhitelistedOp::DeleteFile, std::slice::from_ref(&temp)).is_ok());
+        // 恰等于白名单目录本身必须拒绝：DeleteFile 会删掉整个 Temp 目录。
+        assert!(validate_args(WhitelistedOp::DeleteFile, std::slice::from_ref(&temp)).is_err());
+    }
+
+    #[test]
+    fn validate_rejects_empty_oversized_and_control_args() {
+        assert!(validate_args(WhitelistedOp::SetServiceStart, &["".into(), "1".into()]).is_err());
+        assert!(validate_args(WhitelistedOp::DisableStartupItem, &["".into()]).is_err());
+        assert!(validate_args(
+            WhitelistedOp::SetServiceStart,
+            &["svc\0evil".into(), "1".into()]
+        )
+        .is_err());
+        assert!(validate_args(WhitelistedOp::DisableStartupItem, &["x".repeat(1025)]).is_err());
     }
 
     #[test]

@@ -79,31 +79,37 @@ pub fn list_processes() -> CollectList<ProcessInfo> {
 
 /// PID → 进程名实时复核（command 调用，避免列表快照过期）。
 pub fn query_process_name(pid: i64) -> ProcessNameQuery {
-    let pid = pid.max(0) as u32;
+    // `i64 as u32` 是低位截断：2^32+N 会静默命中 PID N，令复核与终止都
+    // 作用于错误进程。越界一律返回空名（下游按 fail-closed 拒绝）。
+    if pid <= 0 || pid > u32::MAX as i64 {
+        return ProcessNameQuery {
+            pid,
+            name: String::new(),
+        };
+    }
     #[cfg(feature = "native")]
     {
         match enum_processes_native() {
-            Ok(items) => match items.into_iter().find(|p| p.pid == pid as i64) {
+            Ok(items) => match items.into_iter().find(|p| p.pid == pid) {
                 Some(p) => ProcessNameQuery {
                     pid: p.pid,
                     name: p.name,
                 },
                 None => ProcessNameQuery {
-                    pid: pid as i64,
+                    pid,
                     name: String::new(),
                 },
             },
             Err(_) => ProcessNameQuery {
-                pid: pid as i64,
+                pid,
                 name: String::new(),
             },
         }
     }
     #[cfg(not(feature = "native"))]
     {
-        let _ = pid;
         ProcessNameQuery {
-            pid: pid as i64,
+            pid,
             name: String::new(),
         }
     }
@@ -115,6 +121,15 @@ pub fn end_process(
     pid: i64,
     expected_name: Option<String>,
 ) -> Result<ProcessTerminateResult, String> {
+    // 拒绝越界 PID：`i64 as u32` 低位截断会让 2^32+N 命中 PID N，
+    // 身份复核、受保护判定与实际终止将一致地作用于错误进程。
+    if pid <= 0 || pid > u32::MAX as i64 {
+        return Ok(ProcessTerminateResult {
+            pid,
+            ok: false,
+            message: format!("非法 PID：{pid}"),
+        });
+    }
     #[cfg(feature = "native")]
     {
         end_process_native(pid, expected_name.as_deref())

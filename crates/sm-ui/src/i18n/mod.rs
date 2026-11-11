@@ -79,9 +79,10 @@ pub fn current() -> Lang {
 }
 
 /// 取当前语言的文案；缺键回退 key 本身（肉眼可见，便于发现漏配）。
-pub fn t(key: &str) -> &'static str {
+pub fn t<'a>(key: &'a str) -> &'a str {
     let idx = current() as usize;
     match lookup(key) {
+        // 命中项是 'static，可安全缩短到 'a；缺键回退返回调用方传入的 key 本身。
         Some(v) => v[idx],
         None => key,
     }
@@ -148,58 +149,4 @@ pub fn impact_label(raw: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use table::STRINGS;
-
-    #[test]
-    fn keys_are_unique() {
-        let mut keys: Vec<&str> = STRINGS.iter().map(|(k, _)| *k).collect();
-        keys.sort_unstable();
-        let n = keys.len();
-        keys.dedup();
-        assert_eq!(keys.len(), n, "存在重复 key");
-    }
-
-    #[test]
-    fn every_entry_has_three_langs() {
-        for (k, v) in STRINGS {
-            for (i, s) in v.iter().enumerate() {
-                assert!(!s.is_empty(), "key {k} 第 {i} 语言为空");
-            }
-        }
-    }
-
-    #[test]
-    fn lang_key_roundtrip_and_fallback() {
-        for l in Lang::ALL {
-            assert_eq!(Lang::from_key(l.key()), Some(l));
-        }
-        assert_eq!(Lang::from_key("xx-YY"), None);
-    }
-
-    #[test]
-    fn t_falls_back_to_key_when_missing() {
-        assert_eq!(t("no.such.key"), "no.such.key");
-        // 已知键：默认语言（简体中文）应返回非 key 文本。
-        assert_eq!(t("common.refresh"), "刷新");
-    }
-
-    #[test]
-    fn tf_replaces_named_placeholders() {
-        let s = tf(
-            "startup.toggled_ok",
-            &[("name", "X"), ("action", t("common.enable"))],
-        );
-        assert!(s.contains("X") && s.contains("启用"));
-        // 占位符未提供时保留原样（不 panic）。
-        assert!(tf("startup.toggled_ok", &[]).contains("{name}"));
-    }
-
-    #[test]
-    fn backend_labels_map_known_values_only() {
-        assert_eq!(startup_type_label("registry"), "注册表");
-        assert_eq!(impact_label("高"), "高");
-        assert_eq!(impact_label("未知等级"), "未知等级");
-    }
-}
+mod tests;

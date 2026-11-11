@@ -71,7 +71,11 @@ pub(super) fn reg_string_in(sub: &str, subsub: &str, value: &str) -> Option<Stri
         return None;
     }
     let chars = (len as usize / 2).min(buf.len());
-    Some(String::from_utf16_lossy(&buf[..chars]))
+    Some(
+        String::from_utf16_lossy(&buf[..chars])
+            .trim_end_matches('\0')
+            .to_string(),
+    )
 }
 
 /// 枚举 HKLM 子键名（如显示适配器类下的 0000/0001）。
