@@ -1,9 +1,9 @@
 # 代码审查体系（Code Review System · Rust 主线）
 
-**文档版本**: 1.8.210
+**文档版本**: 1.8.214
 **更新日期**: 2026-11-09
 **作者**: Sut
-**对应应用版本**: 1.8.210
+**对应应用版本**: 1.8.214
 
 > **当前主线：纯 Rust（Iced 0.14 桌面 UI + `crates/` 后端工作区 + windows-rs）**。本文取代 v1.8.x（Flutter/Dart）时代的审查体系说明。旧版中 `lib/**`、`Provider`、`analysis_options.yaml` 等 Flutter/Dart 表述已作废；行为契约（安全基线 / 不漂移守卫 / 反模式）不变，已落到 `sm-sys` / `sm-elevate` 真实模块。
 
@@ -13,7 +13,7 @@ SysMaster-Pro 的代码质量保障机制。把「代码质量参差」转为 **
 
 | 文件 | 作用 | 受众 |
 |------|------|------|
-| [`code-review-2026-11-09-round70.md`](code-review-2026-11-09-round70.md) | **最新审查报告**（第 70 轮）：静态审查 + 安全专项，0 严重/重要缺陷，0 高危/中危漏洞；cargo 不在沙箱 PATH ⇒ 无 Rust 改动落盘 | 全体 |
+| [`code-review-2026-11-11-round75.md`](code-review-2026-11-11-round75.md) | **最新审查报告**（第 75 轮）：静态审查 + 安全专项，0 严重/重要缺陷，0 高危/中危漏洞；cargo 不在沙箱 PATH ⇒ 无 Rust 改动落盘 | 全体 |
 | [`code_review_report.md`](code_review_report.md) | 审查总报告索引 | 全体 |
 | [`standard.md`](standard.md) | **审查标准**：按优先级 🔴🟡💭 列出审查要点，锚定本仓库真实约定（crates 分层 / SEC-001~013 / Iced / 不漂移） | 评审者 / 作者 |
 | [`process.md`](process.md) | **审查流程**：角色、触发、5 步流程、CI 门禁、合并规则、分歧处理、质量闭环 | 团队 / 负责人 |

@@ -1,8 +1,8 @@
 # SysMaster-Pro 未完成任务清单 (Tasks)
 
-**文档版本**: 1.8.210（与产品版本对齐）
-**更新日期**: 2026-11-09
-**最新轮次**: 第 74 轮（2026-11-09 · 全量文档↔代码一致性审查与订正）
+**文档版本**: 1.8.214（与产品版本对齐）
+**更新日期**: 2026-11-11
+**最新轮次**: 第 76 轮（2026-11-11 · code-reviewer 自动化第 16 次：全仓审查 + 安全专项 + §A 差距再核验）
 **发布准入**: 🔴 未达标（§A.1 的 8 项 Gate 全绿前不得发布）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -226,6 +226,46 @@
 ---
 
 ## 2. 轮次摘要（第 62 轮起就地累积）
+
+### 🆕 第 75 轮（2026-11-11）code-reviewer 自动化第 15 次：全仓审查 + 安全专项 + 文档同步
+
+**承接**：第 74 轮（全量文档↔代码一致性审查）后，权威版本已 bump 至 **v1.8.214**（HEAD 经门禁实跑确认），但 `docs/tasks.md` 头部仍停留在 v1.8.210/第 74 轮（跨越 4 次 bump 未同步）。
+
+**本机真实验证门禁（全绿）**：
+- `scripts/check_version_consistency.mjs` → **10/10 = v1.8.214**，exit 0
+- `scripts/check_large_files.mjs` → 扫描 82 文件 **0 超限**，exit 0
+- `code-reviewer` 技能扫 `site/` → 1 文件 / 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）
+
+**全仓静态审查 + 安全专项**：Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 0 分析（方法论局限，与历轮同口径）→ 改人工 sink 复核 `crates/`+`src-tauri/`：唯一 `Command::new("ping.exe")` 离散 `.args(["-n","1","-w","1000",&target])` 无 shell；`validate_ping_target` fail-closed 预拒非法目标；`terminate.rs` TOCTOU 进程身份复核 fail-closed；`token.rs` getrandom OS CSPRNG(SEC-012) fail-closed；`validate.rs::ensure_whitelisted_path`/`expand_env` 白名单+分隔符边界+env 缺失即 None(SEC-013)；`site/app.js:49` 唯一 `innerHTML` 取自硬编码 `ICONS` 字典（`if(!p)return` 守卫，无 XSS）；**0 命中** `shell:true`/`exec`/`eval`/`innerHTML(生产)`/`new Function`/`todo!`/`unimplemented!`/`unreachable!`/裸 `panic!`；`unsafe` 18 文件全为合法 FFI。**无新增严重/一般缺陷；0 高危/中危未修复漏洞**。
+
+**自动修复（已落盘并验证）**：文档层——`docs/tasks.md` 头部版本漂移订正 v1.8.210→v1.8.214 + 日期/轮次；`Cargo.toml:1` 头注释 v1.8.209→v1.8.214（纯注释，不触编译）；`docs/code_review/code_review_report.md` 本轮 `site/` 扫描重生成（0/0/57）；归档 `docs/code_review/review_results-2026-11-11-round75.json`。N-1/N-3/N-4/PR-18~24/08~11 因无 cargo + MSVC 验证未动（依「未验证不提交」）。
+
+**交付物**：[`docs/code_review/code-review-2026-11-11-round75.md`](./code_review/code-review-2026-11-11-round75.md) · [`code_review_report.md`](./code_review/code_review_report.md) · `review_results-2026-11-11-round75.json`。
+
+**未完成项不变**：§B 32/34 项 PR 模块 + §0 七项（5 项门控）+ §1 十项路线图均非代码缺陷、非本沙箱可独立完成；自动化如实标注，不伪称完成。
+
+---
+
+### 🆕 第 76 轮（2026-11-11）code-reviewer 自动化第 16 次：全仓审查 + 安全专项 + §A 差距再核验
+
+**承接**：第 75 轮后，权威版本仍 v1.8.214，文档头一致无漂移。
+
+**本机真实验证门禁（全绿）**：
+- `scripts/check_version_consistency.mjs` → **10/10 = v1.8.214**，exit 0
+- `scripts/check_large_files.mjs` → 扫描 82 文件 **0 超限**，exit 0
+- code-reviewer 技能扫 `site/` → 1 文件 / 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）
+
+**全仓静态审查 + 安全专项（针对当前代码，非复读）**：grep sink 复核 `crates/`+`src-tauri/src`——唯一 `Command::new("ping.exe")` 离散 `.args(["-n","1","-w","1000",&target])` 无 shell（L29-33，spawn 前 `validate_ping_target` fail-closed）；`sm-elevate` `run_elevated` 校验后占位 Err（无 `runas`）；`src-tauri` 仅 `std::thread::spawn` 防抖线程；**0 命中** `shell:true`/`exec`/`eval`/`innerHTML`/`todo!`/`unimplemented!`/`unreachable!`/裸 `panic!`；`unsafe` 全为合法 FFI。**无新增严重/一般缺陷；0 高危/中危未修复漏洞**。
+
+**§A 差距断言再核验（本轮新增价值）**：G-1（发布对象错配）确认成立——`release.yml` L120-138 与 `build.yml windows-app` L255-263 均构建/打包 `sysmaster-tauri.exe`，`sm-ui` job 仅编译+单测不产出分发二进制；G-3（提权占位）确认成立（`sm-elevate/src/lib.rs:36-64`）；**G-6 表述订正**——`prefs.rs:94 remove_file`→`L96 rename`，Windows `rename` 原子，真正缺口是冗余 `remove_file`+缺 `schema_version`/备份/锁；**G-8 已大部缓解**——`README.md` L28/L49/L77 已加显式免责，残留由 PR-25 收口。
+
+**自动修复评估**：无安全可落盘代码修复项（门禁全绿、无新缺陷、无版本漂移；cargo 不可用 ⇒ 依「未验证不提交」不落盘任何 Rust 改动）；已落盘文档层——本文件第 76 轮块 + 头部轮次 + `docs/code_review/` 本轮报告与归档 JSON。
+
+**交付物**：[`docs/code_review/code-review-2026-11-11-round76.md`](./code_review/code-review-2026-11-11-round76.md) · [`code_review_report.md`](./code_review/code_review_report.md) · `review_results-2026-11-11-round76.json`。
+
+**未完成项不变**：§B 32/34 项 PR 模块（PR-05/PR-12 ✅）+ §0 七项（5 门控）+ §1 十项路线图均非代码缺陷、非本沙箱可独立完成；自动化如实标注，不伪称完成。
+
+---
 
 ### 🆕 第 73 轮（2026-11-09）PR-05 落地与版本同步
 
