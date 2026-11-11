@@ -87,13 +87,35 @@ pub fn t(key: &str) -> &'static str {
     }
 }
 
-/// 带占位符的动态文案：把模板中的 `{name}` 依次替换为 `pairs` 中的值。
+/// 带占位符的动态文案：单趟扫描模板，把 `{name}` 替换为 `pairs` 中的值。
+///
+/// 不能用多趟 `str::replace`：先插入的值若含后续占位符字面量（例如启动项名
+/// 恰好叫 `{action}`），会被后续轮次二次替换，导致文案被用户输入篡改。
+/// 单趟扫描写入独立输出缓冲，插入值不参与后续匹配。
 pub fn tf(key: &str, pairs: &[(&str, &str)]) -> String {
-    let mut s = t(key).to_string();
-    for (k, v) in pairs {
-        s = s.replace(&format!("{{{k}}}"), v);
+    let template = t(key);
+    let mut out = String::with_capacity(template.len());
+    let mut rest = template;
+    while let Some(open) = rest.find('{') {
+        out.push_str(&rest[..open]);
+        let after = &rest[open + 1..];
+        let Some(close) = after.find('}') else {
+            out.push_str(&rest[open..]);
+            return out;
+        };
+        let name = &after[..close];
+        match pairs.iter().find(|(k, _)| *k == name) {
+            Some((_, v)) => out.push_str(v),
+            None => {
+                out.push('{');
+                out.push_str(name);
+                out.push('}');
+            }
+        }
+        rest = &after[close + 1..];
     }
-    s
+    out.push_str(rest);
+    out
 }
 
 /// 表内查找（线性扫描；约百级条目，UI 取文案频度下开销可忽略）。

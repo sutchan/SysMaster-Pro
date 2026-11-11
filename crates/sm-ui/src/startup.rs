@@ -51,6 +51,13 @@ impl State {
         }
     }
 
+    /// 清理瞬态（切屏 / 切换语言时由根 `App` 调用）：二次确认与已翻译提示
+    /// 均基于操作时快照，跨屏或跨语言保留会变成陈旧上下文。
+    pub fn clear_transient(&mut self) {
+        self.pending = None;
+        self.notice = None;
+    }
+
     pub fn update(&mut self, message: Message) {
         match message {
             Message::Refresh => {
@@ -69,17 +76,18 @@ impl State {
                 };
                 let target = p.enabled;
                 let res = collection::toggle_startup_item(p.id.clone(), target);
-                let action = if target {
-                    t("common.enable")
-                } else {
-                    t("common.disable")
-                };
                 self.notice = Some(match res.status {
                     PlatformCallStatus::Failed => tf("common.op_failed", &[("msg", &res.message)]),
                     _ => match &res.value {
+                        // 英文需过去分词（enabled/disabled），中文/繁中需动词（启用/禁用），
+                        // 共用 `{action}` 无法同时满足三语 ⇒ 按目标状态选独立模板。
                         Some(r) if r.ok => tf(
-                            "startup.toggled_ok",
-                            &[("name", &p.name), ("action", action)],
+                            if target {
+                                "startup.toggled_on"
+                            } else {
+                                "startup.toggled_off"
+                            },
+                            &[("name", &p.name)],
                         ),
                         Some(r) => tf(
                             "common.unchanged_msg",

@@ -33,6 +33,11 @@ impl State {
         Self { result: None }
     }
 
+    /// 清理瞬态（切屏 / 切换语言时由根 `App` 调用）：旧维护结果不再代表当前状态。
+    pub fn clear_transient(&mut self) {
+        self.result = None;
+    }
+
     pub fn update(&mut self, message: Message) {
         match message {
             Message::RunCleanJunk => {

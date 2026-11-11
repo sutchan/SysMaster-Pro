@@ -14,7 +14,7 @@
 
 mod rows;
 
-use iced::widget::{column, container, row, text, Space};
+use iced::widget::{button, column, container, row, text, tooltip, tooltip::Position, Space};
 use iced::{Alignment, Element, Length};
 
 use sm_app::{collection, PlatformCall, PlatformCallStatus};
@@ -55,6 +55,13 @@ impl State {
             pending: None,
             notice: None,
         }
+    }
+
+    /// 清理瞬态（切屏 / 切换语言时由根 `App` 调用）：避免陈旧 PID 快照
+    /// 的二次确认横幅在返回后被确认，也避免旧语言提示残留。
+    pub fn clear_transient(&mut self) {
+        self.pending = None;
+        self.notice = None;
     }
 
     pub fn update(&mut self, message: Message) {

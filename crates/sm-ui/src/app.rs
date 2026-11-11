@@ -95,7 +95,20 @@ impl App {
                 self.theme = self.theme.toggle();
                 self.persist_prefs();
             }
-            Message::Go(s) => self.screen = s,
+            Message::Go(s) => {
+                // 专家专属屏在简单版下不可达：把校验下沉到屏位的唯一写入点，
+                // 避免未来任何非侧栏导航入口绕过约束。
+                let next = if self.mode == AppMode::Simple && s.is_expert() {
+                    Screen::Dashboard
+                } else {
+                    s
+                };
+                if next != self.screen {
+                    // 离开当前屏即丢弃瞬态，防止陈旧二次确认/旧语言提示跨屏残留。
+                    self.clear_transient_states();
+                }
+                self.screen = next;
+            }
             Message::Settings(m) => match m {
                 SettingsMessage::SetMode(mode) => {
                     self.mode = mode;
@@ -112,6 +125,9 @@ impl App {
                 SettingsMessage::SetLanguage(l) => {
                     self.language = l;
                     i18n::set_lang(l);
+                    // 各屏提示是操作时按旧语言生成的成品字符串，静态文案会随
+                    // t() 即时更新但缓存不会 ⇒ 必须一并失效，否则界面语言混杂。
+                    self.clear_transient_states();
                     self.persist_prefs();
                 }
             },
@@ -165,6 +181,15 @@ impl App {
             .padding(16.0);
 
         row![sidebar, content].into()
+    }
+
+    /// 清理各屏缓存的瞬态（已翻译提示、二次确认、测速/维护结果）。
+    /// 切屏与切换语言时调用，保证状态不携带过期上下文。
+    fn clear_transient_states(&mut self) {
+        self.startup.clear_transient();
+        self.process.clear_transient();
+        self.network.clear_transient();
+        self.maintenance.clear_transient();
     }
 
     /// F-1/F-4：落盘当前偏好（含语言）；失败时如实提示（不静默吞）。

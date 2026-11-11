@@ -38,10 +38,23 @@ impl State {
         }
     }
 
+    /// 清理瞬态（切屏 / 切换语言时由根 `App` 调用）：旧测速结果不再代表当前目标。
+    pub fn clear_transient(&mut self) {
+        self.latency = None;
+    }
+
     pub fn update(&mut self, message: Message) {
         match message {
-            Message::Refresh => self.call = collection::list_connections(),
-            Message::TargetChanged(t) => self.target = t,
+            Message::Refresh => {
+                self.call = collection::list_connections();
+                // 列表已刷新，旧测速结果（含旧 target 与失败原因）不再代表当前状态。
+                self.latency = None;
+            }
+            Message::TargetChanged(t) => {
+                self.target = t;
+                // 目标已变，旧结果必须失效，避免误读为当前目标的延迟。
+                self.latency = None;
+            }
             Message::ProbeLatency => {
                 let target = self.target.trim().to_string();
                 if target.is_empty() {
