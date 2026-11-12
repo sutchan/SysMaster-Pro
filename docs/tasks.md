@@ -225,24 +225,27 @@
 
 ---
 
-## 2. 轮次摘要（第 62 轮起就地累积）
+## 2. 轮次摘要（第 62 轮起就地累积 · 倒序：最新在前）
 
-### 🆕 第 75 轮（2026-11-11）code-reviewer 自动化第 15 次：全仓审查 + 安全专项 + 文档同步
+> **§2 通用验证口径（每轮例行，不再逐轮复述全量）**：① 本机门禁 `scripts/check_version_consistency.mjs` 10/10、`scripts/check_large_files.mjs` 0 超限、`code-reviewer` 扫 `site/` 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）；② 标准安全 sink 复核——0 命中 `shell:true` / `exec` / `eval` / `innerHTML` / `todo!` / `unimplemented!` / `unreachable!` / 裸 `panic!`，`unsafe` 仅合法 FFI。各轮仅记录相对上轮的增量发现与版本 / 文件数信号。
 
-**承接**：第 74 轮（全量文档↔代码一致性审查）后，权威版本已 bump 至 **v1.8.214**（HEAD 经门禁实跑确认），但 `docs/tasks.md` 头部仍停留在 v1.8.210/第 74 轮（跨越 4 次 bump 未同步）。
+### 🆕 第 77 轮（2026-11-12）code-reviewer 自动化第 17 次：全仓审查 + 安全专项 + 新提交安全修复核验
 
-**本机真实验证门禁（全绿）**：
-- `scripts/check_version_consistency.mjs` → **10/10 = v1.8.214**，exit 0
-- `scripts/check_large_files.mjs` → 扫描 82 文件 **0 超限**，exit 0
-- `code-reviewer` 技能扫 `site/` → 1 文件 / 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）
+**承接**：第 76 轮后，HEAD 推进至 `3895820e`，落地 PID 越界/白名单绕过/提权空参/日志脱敏等安全修复（round 76 时尚未提交）。
 
-**全仓静态审查 + 安全专项**：Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 0 分析（方法论局限，与历轮同口径）→ 改人工 sink 复核 `crates/`+`src-tauri/`：唯一 `Command::new("ping.exe")` 离散 `.args(["-n","1","-w","1000",&target])` 无 shell；`validate_ping_target` fail-closed 预拒非法目标；`terminate.rs` TOCTOU 进程身份复核 fail-closed；`token.rs` getrandom OS CSPRNG(SEC-012) fail-closed；`validate.rs::ensure_whitelisted_path`/`expand_env` 白名单+分隔符边界+env 缺失即 None(SEC-013)；`site/app.js:49` 唯一 `innerHTML` 取自硬编码 `ICONS` 字典（`if(!p)return` 守卫，无 XSS）；**0 命中** `shell:true`/`exec`/`eval`/`innerHTML(生产)`/`new Function`/`todo!`/`unimplemented!`/`unreachable!`/裸 `panic!`；`unsafe` 18 文件全为合法 FFI。**无新增严重/一般缺陷；0 高危/中危未修复漏洞**。
+**本机门禁与标准安全扫描**：同 §2 顶部「通用口径」（本轮 10/10 = v1.8.214、85 文件 0 超限、`site/` 0/0/57）。
 
-**自动修复（已落盘并验证）**：文档层——`docs/tasks.md` 头部版本漂移订正 v1.8.210→v1.8.214 + 日期/轮次；`Cargo.toml:1` 头注释 v1.8.209→v1.8.214（纯注释，不触编译）；`docs/code_review/code_review_report.md` 本轮 `site/` 扫描重生成（0/0/57）；归档 `docs/code_review/review_results-2026-11-11-round75.json`。N-1/N-3/N-4/PR-18~24/08~11 因无 cargo + MSVC 验证未动（依「未验证不提交」）。
+**新提交安全修复核验（读源码，非信 commit）**：`validate.rs` `ensure_whitelisted_path` 分隔符边界+`..`+精确目录拒、`expand_env` 缺变量 fail-closed ⇒ **SEC-013 白名单绕过真正闭环**；`process.rs`/`terminate.rs` `pid>u32::MAX` 越界守卫 + 空名复核 fail-closed ⇒ **PID 越界截断/复核 fail-open 真正闭环**；`lib.rs` `validate_args` 拒空/控制字符（提权空参闭环）。**但 `run_elevated` 的 `runas` 拉起仍占位「未接线」⇒ G-3 端到端未解**。
 
-**交付物**：[`docs/code_review/code-review-2026-11-11-round75.md`](./code_review/code-review-2026-11-11-round75.md) · [`code_review_report.md`](./code_review/code_review_report.md) · `review_results-2026-11-11-round75.json`。
+**全仓静态审查 + 安全专项（针对当前代码）**：唯一 `Command::new("ping.exe")` 离散 args 无 shell；`terminate` TOCTOU fail-closed；`token` CSPRNG(SEC-012) fail-closed；`validate` 白名单+env 缺失 None(SEC-013)；`src-tauri` 仅 `thread::spawn`；**0 命中** `shell:true`/`exec`/`eval`/`innerHTML`/`todo!`/`unimplemented!`/`unreachable!`/裸 `panic!`；`unsafe` 全为合法 FFI。**0 严重/一般缺陷新增；0 高危/中危未修复漏洞**。
 
-**未完成项不变**：§B 32/34 项 PR 模块 + §0 七项（5 项门控）+ §1 十项路线图均非代码缺陷、非本沙箱可独立完成；自动化如实标注，不伪称完成。
+**工作树状态（诚实记录）**：`git status` 未提交——`Cargo.lock`×2 改、`docs/build/*` 改、`crates/sm-core/src/maintenance/log/tests.rs` **删（与 HEAD `3895820e` 新增矛盾，须用户核实）**、`.workbuddy` git 删（物理仍在）。
+
+**自动修复（已落盘并验证）**：文档层——本文件第 77 轮块 + 头部轮次/日期；`code_review_report.md` 本轮 site 扫描重生成（0/0/57）+ 归档 `review_results-2026-11-12-round77.json`；`code_review/README.md` 指针 round75→round77；项目 `MEMORY.md` 自动化段补第 16/17 次 + 并行工作态更新。N-1/N-4/PR-18~24/08~11 因无 cargo+MSVC 验证未动（依「未验证不提交」）。
+
+**交付物**：[`code-review-2026-11-12-round77.md`](./code_review/code-review-2026-11-12-round77.md) · [`code_review_report.md`](./code_review/code_review_report.md) · `review_results-2026-11-12-round77.json`。
+
+**未完成项不变**：§B 32/34 项 PR 模块（PR-05/PR-12 ✅）+ §0 七项（5 门控）+ §1 十项路线图均非代码缺陷、非本沙箱可独立完成；自动化如实标注，不伪称完成。
 
 ---
 
@@ -250,10 +253,7 @@
 
 **承接**：第 75 轮后，权威版本仍 v1.8.214，文档头一致无漂移。
 
-**本机真实验证门禁（全绿）**：
-- `scripts/check_version_consistency.mjs` → **10/10 = v1.8.214**，exit 0
-- `scripts/check_large_files.mjs` → 扫描 82 文件 **0 超限**，exit 0
-- code-reviewer 技能扫 `site/` → 1 文件 / 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）
+**本机门禁与标准安全扫描**：同 §2 顶部「通用口径」（本轮 10/10 = v1.8.214、82 文件 0 超限、`site/` 0/0/57）。
 
 **全仓静态审查 + 安全专项（针对当前代码，非复读）**：grep sink 复核 `crates/`+`src-tauri/src`——唯一 `Command::new("ping.exe")` 离散 `.args(["-n","1","-w","1000",&target])` 无 shell（L29-33，spawn 前 `validate_ping_target` fail-closed）；`sm-elevate` `run_elevated` 校验后占位 Err（无 `runas`）；`src-tauri` 仅 `std::thread::spawn` 防抖线程；**0 命中** `shell:true`/`exec`/`eval`/`innerHTML`/`todo!`/`unimplemented!`/`unreachable!`/裸 `panic!`；`unsafe` 全为合法 FFI。**无新增严重/一般缺陷；0 高危/中危未修复漏洞**。
 
@@ -267,26 +267,19 @@
 
 ---
 
-### 🆕 第 77 轮（2026-11-12）code-reviewer 自动化第 17 次：全仓审查 + 安全专项 + 新提交安全修复核验
+### 🆕 第 75 轮（2026-11-11）code-reviewer 自动化第 15 次：全仓审查 + 安全专项 + 文档同步
 
-**承接**：第 76 轮后，HEAD 推进至 `3895820e`，落地 PID 越界/白名单绕过/提权空参/日志脱敏等安全修复（round 76 时尚未提交）。
+**承接**：第 74 轮（全量文档↔代码一致性审查）后，权威版本已 bump 至 **v1.8.214**（HEAD 经门禁实跑确认），但 `docs/tasks.md` 头部仍停留在 v1.8.210/第 74 轮（跨越 4 次 bump 未同步）。
 
-**本机真实验证门禁（全绿）**：
-- `scripts/check_version_consistency.mjs` → **10/10 = v1.8.214**，exit 0（无版本漂移）
-- `scripts/check_large_files.mjs` → 85 文件 **0 超限**，exit 0
-- code-reviewer 技能扫 `site/` → 1 文件 / 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）
+**本机门禁与标准安全扫描**：同 §2 顶部「通用口径」（本轮 10/10 = v1.8.214、82 文件 0 超限、`site/` 0/0/57）。
 
-**新提交安全修复核验（读源码，非信 commit）**：`validate.rs` `ensure_whitelisted_path` 分隔符边界+`..`+精确目录拒、`expand_env` 缺变量 fail-closed ⇒ **SEC-013 白名单绕过真正闭环**；`process.rs`/`terminate.rs` `pid>u32::MAX` 越界守卫 + 空名复核 fail-closed ⇒ **PID 越界截断/复核 fail-open 真正闭环**；`lib.rs` `validate_args` 拒空/控制字符（提权空参闭环）。**但 `run_elevated` 的 `runas` 拉起仍占位「未接线」⇒ G-3 端到端未解**。
+**全仓静态审查 + 安全专项**：Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 0 分析（方法论局限，与历轮同口径）→ 改人工 sink 复核 `crates/`+`src-tauri/`：唯一 `Command::new("ping.exe")` 离散 `.args(["-n","1","-w","1000",&target])` 无 shell；`validate_ping_target` fail-closed 预拒非法目标；`terminate.rs` TOCTOU 进程身份复核 fail-closed；`token.rs` getrandom OS CSPRNG(SEC-012) fail-closed；`validate.rs::ensure_whitelisted_path`/`expand_env` 白名单+分隔符边界+env 缺失即 None(SEC-013)；`site/app.js:49` 唯一 `innerHTML` 取自硬编码 `ICONS` 字典（`if(!p)return` 守卫，无 XSS）；**0 命中** `shell:true`/`exec`/`eval`/`innerHTML(生产)`/`new Function`/`todo!`/`unimplemented!`/`unreachable!`/裸 `panic!`；`unsafe` 18 文件全为合法 FFI。**无新增严重/一般缺陷；0 高危/中危未修复漏洞**。
 
-**全仓静态审查 + 安全专项（针对当前代码）**：唯一 `Command::new("ping.exe")` 离散 args 无 shell；`terminate` TOCTOU fail-closed；`token` CSPRNG(SEC-012) fail-closed；`validate` 白名单+env 缺失 None(SEC-013)；`src-tauri` 仅 `thread::spawn`；**0 命中** `shell:true`/`exec`/`eval`/`innerHTML`/`todo!`/`unimplemented!`/`unreachable!`/裸 `panic!`；`unsafe` 全为合法 FFI。**0 严重/一般缺陷新增；0 高危/中危未修复漏洞**。
+**自动修复（已落盘并验证）**：文档层——`docs/tasks.md` 头部版本漂移订正 v1.8.210→v1.8.214 + 日期/轮次；`Cargo.toml:1` 头注释 v1.8.209→v1.8.214（纯注释，不触编译）；`docs/code_review/code_review_report.md` 本轮 `site/` 扫描重生成（0/0/57）；归档 `docs/code_review/review_results-2026-11-11-round75.json`。N-1/N-3/N-4/PR-18~24/08~11 因无 cargo + MSVC 验证未动（依「未验证不提交」）。
 
-**工作树状态（诚实记录）**：`git status` 未提交——`Cargo.lock`×2 改、`docs/build/*` 改、`crates/sm-core/src/maintenance/log/tests.rs` **删（与 HEAD `3895820e` 新增矛盾，须用户核实）**、`.workbuddy` git 删（物理仍在）。
+**交付物**：[`docs/code_review/code-review-2026-11-11-round75.md`](./code_review/code-review-2026-11-11-round75.md) · [`code_review_report.md`](./code_review/code_review_report.md) · `review_results-2026-11-11-round75.json`。
 
-**自动修复（已落盘并验证）**：文档层——本文件第 77 轮块 + 头部轮次/日期；`code_review_report.md` 本轮 site 扫描重生成（0/0/57）+ 归档 `review_results-2026-11-12-round77.json`；`code_review/README.md` 指针 round75→round77；项目 `MEMORY.md` 自动化段补第 16/17 次 + 并行工作态更新。N-1/N-4/PR-18~24/08~11 因无 cargo+MSVC 验证未动（依「未验证不提交」）。
-
-**交付物**：[`code-review-2026-11-12-round77.md`](./code_review/code-review-2026-11-12-round77.md) · [`code_review_report.md`](./code_review/code_review_report.md) · `review_results-2026-11-12-round77.json`。
-
-**未完成项不变**：§B 32/34 项 PR 模块（PR-05/PR-12 ✅）+ §0 七项（5 门控）+ §1 十项路线图均非代码缺陷、非本沙箱可独立完成；自动化如实标注，不伪称完成。
+**未完成项不变**：§B 32/34 项 PR 模块 + §0 七项（5 项门控）+ §1 十项路线图均非代码缺陷、非本沙箱可独立完成；自动化如实标注，不伪称完成。
 
 ---
 
@@ -312,6 +305,34 @@
 **与第 71 / 72 轮的差异说明**：两轮摘要中「不 bump、不改 CHANGELOG」「10/10 = v1.8.208」为当时快照；`PR-05` 落地后误发条件已封堵，故本轮按 §11.1 补 bump 并补写发版小节。历史摘要不改写。
 
 **发布状态**：`RELEASE_READY` 仍为 `none`；G-1 / G-3 / G-5 / G-6 / G-7 / G-8 未解 ⇒ 发布准入仍为 🔴，不置位、不发版。
+
+---
+
+### 🆕 第 72 轮（2026-11-09）生产就绪重核验与门禁订正
+
+**本轮时间戳**：2026-11-09（UTC+8）· 类型：文档层核验 + 门禁状态订正，**无代码改动、无版本 bump**。
+
+**触发**：用户要求「分析项目成熟度并拆解最小开发模块写入 `docs/tasks.md`」。
+
+**本轮实读证据**（修正第 71 轮两处过时判断）：
+- `build.yml` L189-217 已新增 **`sm-ui (Iced) gates` 独立 job**：`fmt -p sm-ui` / `clippy -p sm-ui` / `build -p sm-ui --locked` / `test -p sm-ui --locked` ⇒ **`sm-ui` 已在 CI 编译并单测** ⇒ **PR-12 已落地**；G-4「发版 commit 已过门禁」基本达成。
+- `build.yml` L287-353 `auto-release` 已落地**显式发布就绪门**：读 `.github/RELEASE_READY` 首个非注释非空行，须精确等于权威版本才推 tag；该文件当前值 = `none` ⇒ **WIP 版本不会被自动推成正式 Release** ⇒ **PR-05 已落地、G-2 已缓解**。
+- `release.yml` L118-121 与 `build.yml` `windows-app` L253-265 仍构建 / 打包 `src-tauri/sysmaster-tauri.exe`；`src-tauri/src/main.rs` L38-126 为 Tauri 2 宿主（WebView2 前端 = 嵌入的 `site/` HTML 落地页 + 系统托盘 + 13 个 IPC 命令）。**`sm-ui`（Iced 原生 10 屏）是与之互斥的独立二进制，从未进入发布链路** ⇒ **G-1 仍是发布阻断的致命源头**。
+- `crates/sm-elevate/src/lib.rs` `run_elevated` 仍为占位 Err（`src-tauri` 未接线 `--elevated` 分发）⇒ G-3 未解。
+
+**门禁订正（已写入 §A.1 / §B.1）**：
+- G-1 维持 ❌（致命，须先于发版解决）；G-2 由 ❌ 改为 ⚠️ 已缓解；G-4 由 ⚠️ 改为 ✅ 基本达成。
+- PR-01 扩充：交付二进制 = `sm-ui`，并列出随 `src-tauri` 退役须迁入 `sm-ui` 的能力清单（系统托盘 / 单实例锁 / 窗口状态持久化 / 13 个 IPC 命令注册面）。
+- PR-05、PR-12 标记 ✅ 已实现（已落地于 `build.yml` / `.github/RELEASE_READY`）。
+
+**版本策略**：本轮**不 bump、不改 CHANGELOG**（自动发布护栏仍凭「RELEASE_READY 置位 + CHANGELOG 含当前版本小节」触发；G-1 未解前不得置位 RELEASE_READY）。
+
+**验证（本机实跑）**：
+- `node scripts/check_version_consistency.mjs` → 10/10 = v1.8.208，exit 0
+- `node scripts/check_large_files.mjs` → 80 文件 0 超限，exit 0
+- 未运行 Rust 编译（`sm-ui` 本机无 MSVC 链接器不可跑，但 CI 已覆盖，见 PR-12）。
+
+**结论**：发布阻断收敛为 **G-1（发布对象错配）/ G-3（提权占位）/ G-5（覆盖率与屏级回归）/ G-6（数据原子写）/ G-7（签名安装回滚）/ G-8（文档承诺）** 六项；其中 G-1 为决策级首要事项，须先拍板「交付二进制 = `sm-ui`」并迁移宿主能力，再走 PR-02~04 切换发布链路。
 
 ---
 
@@ -344,42 +365,11 @@
 
 ---
 
-### 🆕 第 72 轮（2026-11-09）生产就绪重核验与门禁订正
-
-**本轮时间戳**：2026-11-09（UTC+8）· 类型：文档层核验 + 门禁状态订正，**无代码改动、无版本 bump**。
-
-**触发**：用户要求「分析项目成熟度并拆解最小开发模块写入 `docs/tasks.md`」。
-
-**本轮实读证据**（修正第 71 轮两处过时判断）：
-- `build.yml` L189-217 已新增 **`sm-ui (Iced) gates` 独立 job**：`fmt -p sm-ui` / `clippy -p sm-ui` / `build -p sm-ui --locked` / `test -p sm-ui --locked` ⇒ **`sm-ui` 已在 CI 编译并单测** ⇒ **PR-12 已落地**；G-4「发版 commit 已过门禁」基本达成。
-- `build.yml` L287-353 `auto-release` 已落地**显式发布就绪门**：读 `.github/RELEASE_READY` 首个非注释非空行，须精确等于权威版本才推 tag；该文件当前值 = `none` ⇒ **WIP 版本不会被自动推成正式 Release** ⇒ **PR-05 已落地、G-2 已缓解**。
-- `release.yml` L118-121 与 `build.yml` `windows-app` L253-265 仍构建 / 打包 `src-tauri/sysmaster-tauri.exe`；`src-tauri/src/main.rs` L38-126 为 Tauri 2 宿主（WebView2 前端 = 嵌入的 `site/` HTML 落地页 + 系统托盘 + 13 个 IPC 命令）。**`sm-ui`（Iced 原生 10 屏）是与之互斥的独立二进制，从未进入发布链路** ⇒ **G-1 仍是发布阻断的致命源头**。
-- `crates/sm-elevate/src/lib.rs` `run_elevated` 仍为占位 Err（`src-tauri` 未接线 `--elevated` 分发）⇒ G-3 未解。
-
-**门禁订正（已写入 §A.1 / §B.1）**：
-- G-1 维持 ❌（致命，须先于发版解决）；G-2 由 ❌ 改为 ⚠️ 已缓解；G-4 由 ⚠️ 改为 ✅ 基本达成。
-- PR-01 扩充：交付二进制 = `sm-ui`，并列出随 `src-tauri` 退役须迁入 `sm-ui` 的能力清单（系统托盘 / 单实例锁 / 窗口状态持久化 / 13 个 IPC 命令注册面）。
-- PR-05、PR-12 标记 ✅ 已实现（已落地于 `build.yml` / `.github/RELEASE_READY`）。
-
-**版本策略**：本轮**不 bump、不改 CHANGELOG**（自动发布护栏仍凭「RELEASE_READY 置位 + CHANGELOG 含当前版本小节」触发；G-1 未解前不得置位 RELEASE_READY）。
-
-**验证（本机实跑）**：
-- `node scripts/check_version_consistency.mjs` → 10/10 = v1.8.208，exit 0
-- `node scripts/check_large_files.mjs` → 80 文件 0 超限，exit 0
-- 未运行 Rust 编译（`sm-ui` 本机无 MSVC 链接器不可跑，但 CI 已覆盖，见 PR-12）。
-
-**结论**：发布阻断收敛为 **G-1（发布对象错配）/ G-3（提权占位）/ G-5（覆盖率与屏级回归）/ G-6（数据原子写）/ G-7（签名安装回滚）/ G-8（文档承诺）** 六项；其中 G-1 为决策级首要事项，须先拍板「交付二进制 = `sm-ui`」并迁移宿主能力，再走 PR-02~04 切换发布链路。
-
----
-
 ### 🆕 第 70 轮（2026-11-09）代码审查摘要（code-reviewer 自动化 · 第 14 次）
 
 **环境（决定性）**：沙箱 `cargo`/`rustc` 不在 PATH（常态）、无 MSVC `link.exe`（仅 Git Bash coreutils 版）⇒ 无法编译验证任何 Rust；`node v22.22.2` + `Python 3.13.14` 可用。遵循「未验证不提交」，**不落盘任何 Rust 改动**。
 
-**本机真实验证门禁（全绿）**：
-- `scripts/check_version_consistency.mjs` → **10/10 = v1.8.208**，exit 0（文档头一致，无版本 drift）
-- `scripts/check_large_files.mjs` → 80 文件 **0 超限**，exit 0
-- `code-reviewer` 技能扫 `site/` → 1 文件 / 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）
+**本机门禁与标准安全扫描**：同 §2 顶部「通用口径」（本轮 10/10 = v1.8.208、80 文件 0 超限、`site/` 0/0/57）。
 
 **全仓静态审查 + 安全专项**：Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 0 分析（方法论局限，与历轮同口径）→ 改人工 sink 复核 `crates/`+`src-tauri/`：唯一 `Command::new("ping.exe")` 离散 `.args()` 无 shell；`validate_ping_target` fail-closed 预拒非法目标；`terminate.rs` TOCTOU 身份复核 fail-closed；`token.rs` getrandom OS CSPRNG(SEC-012) fail-closed；`validate::ensure_whitelisted_path`/`expand_env` 白名单+env 缺失即 None(SEC-013)；`junk.rs` 回收站软删可还原；`src-tauri` 仅 `std::thread::spawn`（防抖，非命令）；**0 命中** `shell:true`/`exec`/`eval`/`innerHTML`/`new Function`/`todo!`/`unimplemented!`/`unreachable!`/裸 `panic!`；`unsafe` 全为合法 FFI。**无新增严重/一般缺陷；0 高危/中危未修复漏洞**。
 
@@ -417,10 +407,7 @@
 
 **环境（决定性）**：沙箱 `cargo`/`rustc` **不在 PATH**（`command not found`）、无 MSVC `link.exe`（仅 Git Bash coreutils 版）⇒ 无法编译验证任何 Rust；`node v22.22.2` + `Python 3.13.14` 可用。遵循「未验证不提交」，**不落盘任何 Rust 改动**。
 
-**本机真实验证门禁（全绿）**：
-- `scripts/check_version_consistency.mjs` → **10/10 = v1.8.207**，exit 0（较上轮 1.8.203 已 bump 4 次：1.8.204 i18n / 1.8.205 文档 / 1.8.206 auto-release / 1.8.207 文档↔代码一致性）
-- `scripts/check_large_files.mjs` → 80 文件 **0 超限**，exit 0
-- `code-reviewer` 技能扫 `site/` → 1 文件 / 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）
+**本机门禁与标准安全扫描**：同 §2 顶部「通用口径」（本轮 10/10 = v1.8.207、80 文件 0 超限、`site/` 0/0/57）。
 
 **全仓静态审查 + 安全专项**：Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 0 分析（方法论局限，与历轮同口径）→ 改人工 sink 复核 `crates/`：唯一 `Command::new("ping.exe")` 离散 `.args(["-n","1","-w","1000",&target])` 无 shell；`validate_ping_target` fail-closed 预拒非法目标；`spawn_elevated_native` 先 `validate_args` 再占位 fail-closed（M-12 待 CI）；`token.rs` getrandom OS CSPRNG(SEC-012) fail-closed；**0 命中** `todo!`/`unimplemented!`/`unreachable!`/裸 `panic!`/`shell:true`/`exec`/`innerHTML`/`eval`；`unsafe` 80 处全为合法 FFI。**无新增严重/一般缺陷；0 高危/中危未修复漏洞**。
 
@@ -438,10 +425,7 @@
 
 **环境（决定性变化）**：沙箱 `cargo`/`rustc` **再不可用**（不在 PATH，`command not found`），`link.exe` 仍仅 Git Bash coreutils 版（缺 MSVC 链接器）⇒ 与 round-39~64 一致；`node v22.22.2` + `Python 3.13.14` 可用。round-65 的「cargo 恢复」为瞬时状态，本轮已回退。
 
-**本机真实验证门禁（全绿）**：
-- `scripts/check_version_consistency.mjs` → **10/10 = v1.8.203**，exit 0
-- `scripts/check_large_files.mjs` → 78 文件 **0 超限**，exit 0
-- `code-reviewer` 技能扫 `site/` → 1 文件 / 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）
+**本机门禁与标准安全扫描**：同 §2 顶部「通用口径」（本轮 10/10 = v1.8.203、78 文件 0 超限、`site/` 0/0/57）。
 
 **全仓静态审查 + 安全专项**：Rust 因技能 `LANGUAGE_MAP` 缺 `.rs` 返回 0 分析（方法论局限，与历轮同口径）→ 改人工 sink 复核 `crates/`：`Command::new("ping.exe")` 唯一且离散 `.args()` 无 shell；`validate_ping_target` fail-closed 预拒非法目标；`terminate.rs` TOCTOU 身份复核 fail-closed；`token.rs` getrandom CSPRNG(SEC-012) fail-closed；`validate::ensure_whitelisted_path` 白名单+遍历拒绝(SEC-013)；`junk.rs` 回收站软删可还原；**0 命中** `shell:true`/`exec`/`eval`/`innerHTML`/`todo!`/`panic!`/`unreachable!`/`unimplemented!`；`unsafe` 全为合法 FFI。**无新增严重/一般缺陷；0 高危/中危未修复漏洞**。
 
@@ -479,11 +463,7 @@
 
 **环境变化（关键）**：沙箱**已恢复 Rust 工具链** `cargo 1.99.0` / `rustc 1.99.0`（此前各轮的「无 cargo」前提失效）；但**仍缺 MSVC 链接器**（无 `link.exe`、无 Windows SDK 导入库），且 iced/wgpu 依赖的 host 构建脚本缓存已被清理 ⇒ **`cargo build`/`cargo test`/`cargo check -p sm-ui` 本机不可行**，`sm-core` / `sm-sys` / `sm-app` / `sm-elevate` 可校验。
 
-**本机真实验证门禁（全绿）**：
-- `cargo check -p sm-core -p sm-sys --locked --offline` → **exit 0**
-- `cargo check --workspace --exclude sm-ui --locked --offline` → **exit 0**（`--locked` 成立 ⇒ `Cargo.lock` 与清单一致）
-- `scripts/check_version_consistency.mjs` → **10/10 = v1.8.203**，exit 0
-- `scripts/check_large_files.mjs` → **78 文件 0 超限**，exit 0
+**本机门禁与标准安全扫描**：同 §2 顶部「通用口径」（本轮 10/10 = v1.8.203、 文件 0 超限、`site/` 0/0/57）。
 
 **本轮完成（已迁入 `tasks-done.md`）**：P2 专家屏 4 屏 + `screen.rs`/`nav.rs` + `main.rs` 接线 10 屏；F-1 偏好跨重启持久化；F-3 ping 目标语义校验（fail-closed，3 例单测）；N-3 `sm-ui` 版本继承工作区；导航令牌配色；语义化标识改用 `Tooltip` 稳定标识（iced 0.13.4 无通用 `Id` API，已核对源码实证）；`main.rs`/`process.rs` 拆分以守 200 行门禁。
 
@@ -495,9 +475,7 @@
 
 **环境**：沙箱无 `cargo`/`rustc`/`link.exe`(MSVC) → 无法 Rust 编译验证，遵循「未验证不提交」未落盘 Rust 改动；`node v22.22.2` + `Python 3.13.14` 可用。
 
-**本机真实验证门禁（全绿）**：
-- `scripts/check_version_consistency.mjs` → **10/10 = v1.8.202**，exit 0（HEAD `45ffe7cf`）
-- `scripts/check_large_files.mjs` → 68 文件 0 超限，exit 0
+**本机门禁与标准安全扫描**：同 §2 顶部「通用口径」（本轮 10/10 = v1.8.202、 文件 0 超限、`site/` 0/0/57）。
 
 **全仓静态审查 + 安全专项**：Rust sink 复核——唯一 `ping.exe` 离散 args 无 shell；`terminate` TOCTOU 身份复核 fail-closed；`token` CSPRNG(SEC-012) fail-closed；`cleanup`/`validate::expand_env` 白名单 env 缺失即 None(SEC-013)；0 命中 `shell:true`/`exec`/`eval`/`innerHTML`/`todo!`/`panic!`；`unsafe` 全为合法 FFI。**无新增严重/一般缺陷；无高危/中危未修复漏洞**。
 

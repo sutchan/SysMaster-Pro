@@ -164,17 +164,24 @@ const MOCK_CPU_HEATMAP = [32, 45, 18, 72, 28, 50, 15, 60, 22, 35, 40, 8, 55, 25,
 
 // 命令面板条目：expertOnly=true 的条目在简单版（非专家模式）下不显示
 // 与导航栏 data-mode 及 Rust/Tauri 重写后的简单版/专家版 10 路由保持一致
+// 命令面板条目：expertOnly=true 的条目在简单版（非专家模式）下不显示
+// 覆盖全部可导航屏（10 落地屏 + 规划中/开发态屏），确保无一屏不可达
 const MOCK_CMDK_ITEMS = [
   { label: '系统概览', screen: 'dashboard', icon: 'layout-dashboard', expertOnly: false, keywords: 'home 首页 概览' },
-  { label: 'C盘瘦身与清理', screen: 'system-clean', icon: 'trash-2', expertOnly: false, keywords: '缓存 cache 垃圾 temp 临时 瘦身' },
+  { label: 'C盘清理', screen: 'system-clean', icon: 'trash-2', expertOnly: false, keywords: '缓存 cache 垃圾 temp 临时 瘦身' },
+  { label: '内存清理', screen: 'memory', icon: 'memory-stick', expertOnly: false, keywords: 'memory ram 内存 释放' },
+  { label: '磁盘分析', screen: 'disk', icon: 'hard-drive', expertOnly: false, keywords: 'disk 磁盘 占用 分析' },
   { label: '启动项管理', screen: 'startup', icon: 'rocket', expertOnly: false, keywords: '开机自启 boot startup 启动' },
   { label: '系统深度优化', screen: 'optimize', icon: 'zap', expertOnly: false, keywords: 'boost 优化 speed 提速' },
   { label: '系统设置', screen: 'settings', icon: 'settings', expertOnly: false, keywords: '偏好 选项 options 配置' },
   { label: '关于与架构', screen: 'system-info', icon: 'cpu', expertOnly: false, keywords: 'sysinfo hardware 硬件 设备 about 关于' },
   { label: '进程管理', screen: 'process', icon: 'binary', expertOnly: true, keywords: '任务 进程 task manager 结束' },
   { label: '网络监控', screen: 'network', icon: 'network', expertOnly: true, keywords: 'net 网络 bandwidth wifi 带宽' },
+  { label: '性能监控', screen: 'monitoring', icon: 'activity', expertOnly: true, keywords: 'performance 性能 趋势 监控' },
   { label: '审计日志', screen: 'logs', icon: 'scroll-text', expertOnly: true, keywords: 'log 日志 记录 audit 审计' },
   { label: '定时维护任务', screen: 'scheduled-tasks', icon: 'calendar-clock', expertOnly: true, keywords: '定时 schedule 任务 scheduler 维护' },
+  { label: '维护任务', screen: 'maintenance', icon: 'wrench', expertOnly: true, keywords: '维护 maintenance 检查 健康' },
+  { label: '组件库', screen: 'components', icon: 'box', expertOnly: true, keywords: '组件 component 设计系统 库' },
 ];
 
 // 通知中心数据（D4：铃铛展开通知列表，支持已读）
