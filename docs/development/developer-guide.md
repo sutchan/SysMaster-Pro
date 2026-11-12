@@ -1,181 +1,123 @@
 # SysMaster-Pro 开发指南
 
+> **本文档状态**：已于 **v1.8.214 文档同步轮** 重写为 **Rust 现行实现口径**——原 Flutter/Dart 时代的技术栈表（Provider / fl_chart / process_run / system_info2）、`.NET Framework` 要求与重复的环境搭建章节已删除或改为链接。头部「文档版本 / 对应应用版本」按项目约定（`docs/ARCHIVE.md` §5）冻结保留历史原貌，不回刷。
+> **当前版本以根 `Cargo.toml` `[workspace.package].version` 为准**（v1.8.214）。架构权威见 [`standards/architecture-spec.md`](../standards/architecture-spec.md)，任务追踪见 [`tasks.md`](../tasks.md)。
+
 **文档版本**: 1.8.205
 **更新日期**: 2026-11-07
 **作者**: Sut
 **对应应用版本**: 1.8.205
 
-> **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
-> `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。**本文正文若描述 Flutter/Dart 实现，属 R-13 前历史归档、仅供回溯**；现行规范见 [`standards/README.md`](../standards/README.md)，任务追踪见 [`tasks.md`](../tasks.md)。
-
-## 1. 项目概述
-
-SysMaster-Pro 是基于 Flutter 开发的、**仅适用于 Windows 平台（Windows 10/11，64 位）**的系统性能优化工具，提供实时系统资源监控（CPU、内存、磁盘、网络）与系统清理 / 优化（临时文件与缓存清理、启动项管理、内存优化、系统深度优化等）全面的系统维护功能。### 1.1 核心功能
-- **性能监控**: CPU、内存、磁盘、网络等系统资源实时监控
-- **系统清理**: 智能内存清理、深度磁盘清理、启动项管理
-- **系统优化**: 系统服务优化、网络优化、磁盘空间分析- **维护功能**: 定时任务、系统维护记录、日志管理### 1.2 技术栈
-| 分类 | 技术框架| 版本 |
-|------|-----------|------|
-| 开发语言 | Dart | 3.0+ |
-| UI 框架 | Flutter | 3.0+ |
-| 状态管理| Provider | 6.0+ |
-| 图表库| fl_chart | 1.1.1 |
-| 进程管理 | process_run | 1.2.4 |
-| 系统信息 | system_info2 | 4.0.0 |
-| 测试框架 | Flutter Test | 内置 |
-
-## 2. 开发环境搭建### 2.1 系统要求
-- **操作系统**: Windows 10/11（64位）
-- **.NET Framework**: 4.8 或更高版本- **内存**: 至少 8GB RAM
-- **磁盘空间**: 至少 10GB 可用空间
-
-### 2.2 安装步骤
-
-#### 2.2.1 安装 Flutter SDK
-1. 访问 [Flutter 官网](https://docs.flutter.dev/get-started/install/windows) 下载最新版本的 Flutter SDK
-2. 解压到合适的目录（例如：`C:\src\flutter`）3. 配置环境变量：将 Flutter bin 目录添加到 PATH 中 4. 验证安装：运行 `flutter doctor` 命令，确保所有依赖都已安装#### 2.2.2 安装开发工具1. **Visual Studio Code**: 安装 Flutter 和 Dart 扩展
-2. **Visual Studio 2022**: 安装 "使用 C++ 的桌面开发 工作负载（用于 Windows 开发）
-3. **Git**: 用于版本控制
-
-#### 2.2.3 配置项目
-1. 克隆代码仓库：   ```bash
-   git clone https://github.com/sutchan/SysMaster-Pro.git
-   cd SysMaster-Pro
-   ```
-
-2. 安装项目依赖：   ```bash
-   flutter pub get
-   ```
-
-3. 运行项目：   ```bash
-   flutter run -d windows
-   ```
-
-## 3. 代码结构
-
-### 3.1 目录结构
-```
-├─ assets/       # 资源目录（icons/images）
-├─ docs/         # 文档目录
-├─ lib/          # 主要源代码
-│  ├─ main.dart  # 应用入口
-│  ├─ models/    # 数据模型
-│  ├─ modules/   # 功能模块
-│  ├─ pages/     # 页面组件
-│  ├─ providers/ # 状态管理
-│  ├─ screens/   # 完整页面
-│  ├─ services/  # 服务层
-│  ├─ utils/     # 工具类
-│  └─ widgets/   # 通用组件
-├─ test/         # 测试代码
-│  ├─ integration/  # 集成测试
-│  └─ modules/      # 模块测试
-└─ web/          # Web 平台工程
-```
-
-### 3.2 核心目录说明
-
-#### 3.2.1 lib/models/
-存放数据模型类，用于定义应用中的数据结构。- 每个模型类对应一个功能模块- 使用 immutable 设计模式
-- 包含必要的序列化和反序列化方法#### 3.2.2 lib/modules/
-存放核心功能模块的实现代码。- 每个模块对应一个功能领域- 模块间通过接口通信，降低耦合度- 包含模块的核心业务逻辑
-
-#### 3.2.3 lib/providers/
-使用 Provider 进行状态管理。- 每个功能模块对应一个或多个 Provider
-- 遵循单一职责原则
-- 提供状态的读取和更新方法#### 3.2.4 lib/services/
-存放服务层代码，处理与外部系统的交互。- 封装底层 API 调用
-- 提供统一的服务接口- 处理异步操作和错误#### 3.2.5 lib/widgets/
-存放通用 UI 组件。- 可重用的 UI 元素
-- 遵循 Flutter 最佳实践- 支持主题定制
-
-## 4. 开发流程### 4.1 分支管理
-- **main**: 稳定版本代码
-- **develop**: 开发分支- **feature/xxx**: 功能分支
-- **fix/xxx**: 修复分支
-
-### 4.2 开发步骤1. **创建分支**：从 develop 分支创建新的功能分支或修复分支2. **编写代码**：按照编码规范编写代码，添加必要的注释3. **运行测试**：确保所有测试通过
-4. **代码审查**：提交 Pull Request，等待代码审查5. **合并分支**：代码审查通过后，合并到 develop 分支
-6. **发布版本**：从 develop 分支合并到 main 分支，打标签发布
-
-### 4.3 提交规范
-
-提交信息格式：`<类型>: <描述>`
-
-支持的类型：
-- `feat`: 新功能- `fix`: 修复bug
-- `docs`: 文档更新
-- `style`: 代码格式调整
-- `refactor`: 代码重构
-- `test`: 测试代码
-- `chore`: 构建/工具变更
-
-示例：```
-feat: 添加性能监控历史记录功能
-fix: 修复内存清理模块的空指针异常
-docs: 更新用户指南文档
-```
-
-## 5. 编码规范
-
-### 5.1 命名规范
-- **文件**: 小驼峰命名（如：`performanceMonitor.dart`）- **类名**: 大驼峰命名（如：`PerformanceMonitor`）- **函数/方法**: 小驼峰命名，私有方法以下划线开头- **变量**: 小驼峰命名，常量全大写加下划线（如：`MAX_RETRY_COUNT`）- **布尔变量**: `is` 或 `has` 开头（如：`isEnabled`）### 5.2 代码风格
-- 2 空格缩进，每行不超过 80 个字符- 大括号 `{` 不单独换行- 类和方法必须添加 Dartdoc 注释
-- 注释语言使用中文，简洁明了- 导入顺序：标准库、第三方库、本地库，按字母排序### 5.3 Flutter 特有规范
-- 优先使用 StatelessWidget，单个 Widget 不超过 200 行- 使用 `const` 构造函数优化性能
-- 优先使用 Provider 进行状态管理- 使用命名路由，页面跳转使用 `Navigator.pushNamed()`
-
-## 6. 测试规范
-
-### 6.1 测试类型
-- **单元测试**: 测试单个函数、类或组件- **集成测试**: 测试多个模块之间的交互- **端到端测试**: 测试完整的用户流程### 6.2 测试覆盖率- 核心功能模块测试覆盖率不低于 85%
-- 新增功能和修复 bug 必须添加对应测试用例
-
-### 6.3 测试执行
-- 运行所有测试：`flutter test`
-- 运行特定测试文件：`flutter test test/modules/system_cleaner_test.dart`
-- 生成测试覆盖率报告：`flutter test --coverage`
-
-## 7. 构建和发布流程### 7.1 开发构建```bash
-# 运行开发版本flutter run -d windows
-
-# 构建开发版本flutter build windows --debug
-```
-
-### 7.2 发布构建
-```bash
-# 构建发布版本
-flutter build windows --release
-
-# 构建配置文件版本（用于性能分析）flutter build windows --profile
-```
-
-### 7.3 发布步骤
-1. 更新版本号：修改 `pubspec.yaml` 中的 version 字段
-2. 更新 CHANGELOG.md：记录版本变更内容3. 构建发布版本：`flutter build windows --release`
-4. 打包安装程序：使用 Inno Setup 或其他打包工具5. 发布到 GitHub Releases
-
-## 8. 常见问题解答
-
-### 8.1 Flutter 开发环境搭建问题**问题**: 运行 `flutter doctor` 时出现Visual Studio not installed" 错误
-**解决方案**: 安装 Visual Studio 2022，并确保安装了 "使用 C++ 的桌面开发 工作负载
-
-### 8.2 Windows 构建问题
-**问题**: 构建 Windows 版本时出现链接错误**解决方案**: 确保 Visual Studio 安装了正确的 Windows SDK 版本，并与 Flutter SDK 版本兼容
-
-### 8.3 性能问题
-**问题**: 应用运行时占用过多内存**解决方案**:
-1. 避免在 build 方法中创建新对象
-2. 及时释放资源，使用 `dispose()` 清理 Stream 与 Timer
-3. 使用 `ListView.builder()` 代替 `ListView()` 处理长列表### 8.4 测试问题
-**问题**: 测试用例执行超时
-**解决方案**:
-1. 优化测试逻辑，减少测试执行时间2. 为测试用例添加超时设置3. 避免在测试中访问真实的系统资源## 9. 联系方式
-
-如果您在开发过程中遇到任何问题或有任何建议，欢迎通过以下方式联系我们：- GitHub: [https://github.com/Tanox](https://github.com/Tanox)
-- 电子邮箱: dev@sysmaster-pro.com
+> **🟢 纯 Rust 主线（已切换）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
 
 ---
 
-© 2025 Sut. All rights reserved.
-SysMaster-Pro - Professional Windows System Optimization Tool
+## 1. 项目概述
+
+SysMaster-Pro 是 **Windows 10/11 64 位专属**的系统性能优化工具，提供 CPU / 内存 / 磁盘 / 网络 / 进程 / 启动项等资源监控，以及临时文件清理、启动项管理、内存整理与系统优化等操作。当前唯一实现是 **纯 Rust 工作区**（无 Web 前端、无 Flutter/Dart）。
+
+| 分类 | 技术 |
+| ---- | ---- |
+| 语言 / 工具链 | Rust 2021（MSRV 1.99，工具链 `stable` + clippy + rustfmt） |
+| UI | Iced 0.14（`crates/sm-ui`，10 屏：6 基础 + 4 专家） |
+| 系统交互 | `windows-rs`（`native` feature 门控） |
+| 序列化 | serde + serde_json |
+| 宿主 | Tauri 2（`src-tauri/`，独立 workspace，过渡宿主） |
+
+> 依赖矩阵详见 [`architecture/tech-stack.md`](../architecture/tech-stack.md)；分层与依赖方向详见 [`standards/architecture-spec.md`](../standards/architecture-spec.md)。
+
+## 2. 环境准备
+
+**详见 [`technical/开发环境搭建.md`](../technical/开发环境搭建.md)**（不在此重复）。必需项摘要：
+
+- Rust `stable`（`rustup` 安装；`rust-toolchain.toml` 固定组件 clippy / rustfmt）；
+- **Visual Studio 2022「使用 C++ 的桌面开发」工作负载 + Windows SDK**（缺 SDK 会在链接阶段报 `kernel32.lib` 缺失——环境问题，非代码问题）；
+- Git；Node.js 仅用于运行 `scripts/` 下的纯标准库门禁脚本（**无** `npm install` 步骤）。
+
+## 3. 代码库导航
+
+```
+crates/
+├── sm-core/    # 底座：数据契约 models/、维护编排 maintenance/、连接解析 net.rs、偏好 prefs.rs、窗口状态
+├── sm-sys/     # 系统层：windows-rs 原生采集与写操作（cleanup/ hardware/ metrics/ process/ startup/ + 门面）
+├── sm-app/     # 用例门面：PlatformCall<T>（Ok / Fallback / Failed）契约
+├── sm-elevate/ # 提权层：白名单 op + 参数校验 + 一次性 token（当前未接线）
+└── sm-ui/      # 桌面 UI：app/（根 Model + 导航）、各屏 <screen>.rs、i18n/（三语）、theme.rs
+src-tauri/      # Tauri 2 过渡宿主（独立 workspace）
+site/           # 纯静态介绍页（无构建链，非应用前端）
+scripts/        # CI 门禁脚本（版本一致性、200 行上限）
+docs/           # 规范与指南（现行规范见 standards/README.md）
+```
+
+## 4. 新增功能的标准流程
+
+1. **对齐范围**：在 `docs/tasks.md` 确认需求与验收口径（不凭记忆开工）。
+2. **判定落点层**（依赖方向单向向下，禁止反向）：
+
+   | 变更类型 | 落点 |
+   | -------- | ---- |
+   | 新的数据契约 / 纯逻辑 | `crates/sm-core/src/`（零 UI、零 windows-rs，可无头单测） |
+   | 新的 Win32 采集 / 写操作 | `crates/sm-sys/src/<domain>/` |
+   | 对外用例与错误语义 | `crates/sm-app/src/` |
+   | 界面与交互 | `crates/sm-ui/src/` |
+   | 需管理员权限的动作 | `crates/sm-elevate/src/`（白名单 op + 校验，**接线前须如实标注不可用**） |
+
+3. **新增屏位**（以当前 10 屏为参照）：`screen.rs` 增枚举（按需标记 `is_expert()`）→ `nav.rs` 增侧栏项（专家屏按分档隐藏）→ 根 `App` / `app/navigation.rs` 接入路由与瞬态清理 → `i18n/table.rs` 补齐**三语**词条 → `docs/features/` 增模块文档并更新映射表。
+4. **补测试**：同 crate 内 `#[cfg(test)] mod tests` 写单元测试；跨 crate 契约写 `crates/*/tests/` 集成测试；边界与失败路径优先（详见 [`technical/测试策略与方法.md`](../technical/测试策略与方法.md)）。
+5. **自检门禁**：`cargo fmt --all --check` → `cargo clippy --workspace --all-targets --locked -- -D warnings` → `cargo test --workspace --locked --exclude sm-ui`（涉及 UI 另跑 `cargo test -p sm-ui --locked`）→ `node scripts/check_version_consistency.mjs` → `node scripts/check_large_files.mjs`。
+6. **同步文档与版本**：见 §9。
+
+## 5. 编码约定
+
+| 项 | 约定 |
+| -- | ---- |
+| 格式 / 静态检查 | `rustfmt` 排版（`cargo fmt`）；`clippy -D warnings` **零告警** |
+| 命名 | crate / 模块 `snake_case`；类型 `PascalCase`；常量 `SCREAMING_SNAKE_CASE`；函数与变量 `snake_case` |
+| 注释 | **中文**注释；关键逻辑说明「为什么」而非「做了什么」；`unsafe` 块必须附安全说明 |
+| 文件体积 | **单文件 ≤200 行**（`scripts/check_large_files.mjs` 门禁）；超限按职责拆分（UI 组件 / 纯函数 / 常量 / 测试各自成文件） |
+| 错误处理 | 门面层 `Result<T, String>`（携带可展示文案）；缺测用 `Option::None`；**不 `unwrap` / `expect`**（测试与启动必败路径除外）；失败不静默吞 |
+| 三态契约 | 列表类返回 `CollectList`（`Ok` / `Fallback` / `Failed`），如实反映采集完整性 |
+| i18n | 文案一律入 `i18n/table.rs`；**三语齐全**；占位符用 `tf()`（单趟插值） |
+| 版本头注释 | **仅被改动的文件**更新头注释版本；不批量回刷未改动文件 |
+
+## 6. 原生层（`sm-sys`）开发注意
+
+- **禁止 shell 字符串拼接**：一律 `windows-rs` 传参；唯一外部进程是测速用的 `ping.exe`（`Command::arg` 独立传参）。
+- **长度单位**：`RegQueryValueExW` / `RegEnumValueW` 的 `lpcbData` 以**字节**计（u16 缓冲须 ×2），`lpcchValueName` 才是字符数。
+- **宽字符串必须 NUL 结尾**（`PCWSTR`），否则 Win32 越界读取。
+- **句柄显式释放**：所有提前返回路径（含失败分支）都要 `CloseHandle`。
+- **数值边界**：PID 等须校验范围，**不得用 `as` 截断**（`i64 as u32` 会低位回绕命中错误进程）。
+- **枚举错误不得当结束**：`ERROR_MORE_DATA` / 访问拒绝须与「枚举完成」区分，否则列表被静默截断却报成功。
+- `native` feature 未开启时不编译 Win32 调用，可在无 SDK 环境做 `clippy` / `fmt` 验证。
+
+## 7. UI 层（`sm-ui`）开发注意
+
+- **Elm 架构**：每屏 `State` + `Message` + `update` + `view`；根 Model 在 `app.rs`（消息枚举拆到 `app/message.rs`，导航策略在 `app/navigation.rs`）。
+- **瞬态管理**：二次确认、已翻译提示、测速 / 维护结果等瞬态须在**切屏与切换语言时失效**（各屏实现 `clear_transient()`，由 `navigation` 统一调用），否则会出现陈旧快照与语言混杂。
+- **可达性**：专家屏在简单版下不可达——校验必须落在**屏位的唯一写入点**，不要只放在模式切换分支。
+- **主题**：颜色 / 间距取自 `theme.rs` 令牌，**不硬编码**色值。
+- **性能**：当前采集与测速在 `update` 中**同步执行**，长耗时操作会冻结界面——新增耗时能力时应优先考虑 `Task` 异步化，并加请求序号防旧结果覆盖新状态。
+
+## 8. 测试要求
+
+新增 / 修改功能时，最低要求：①核心纯逻辑有单元测试；②边界与失败路径有断言；③不引入 `unwrap`  panic 路径。完整策略、示例与 CI 门禁见 [`technical/测试策略与方法.md`](../technical/测试策略与方法.md) 与 [`standards/testing-standard.md`](../standards/testing-standard.md)。
+
+## 9. 提交与版本同步
+
+1. 提交前跑完 §4.5 的全部门禁；
+2. **版本展示位同步**（10 处，权威源为根 `Cargo.toml`）：以 `node scripts/check_version_consistency.mjs` 为准，详见 `CONTRIBUTING.md` §11；
+3. 更新 `CHANGELOG.md` 对应版本小节（新增小节或补齐既有小节，格式遵循语义化版本）；
+4. 受影响文档同步（含 `docs/` 现行规范）；历史归档文档**只标注不重写**；
+5. 提交信息遵循项目规范（类型前缀 + 简明主题 + 必要的影响说明）；
+6. PR 描述含**变更总结 + 动机 + 测试说明**；本机因缺 Windows SDK 无法编译时，**如实标注「待 CI 验证」**，不把计划验证当作已验证。
+
+## 10. 常见扩展场景速查
+
+| 场景 | 主要涉及位置 |
+| ---- | ------------ |
+| 新增系统指标 | `sm-core/src/models/metric.rs`（契约）+ `sm-sys/src/metrics.rs`（采集）+ 对应屏 `view` |
+| 新增屏位 | `sm-ui/src/screen.rs`、`nav.rs`、`app.rs`/`app/navigation.rs`、`i18n/table.rs`、`docs/features/` |
+| 新增自启项来源 | `sm-sys/src/startup/`（枚举 + 写回）+ `sm-ui/src/startup.rs` |
+| 新增白名单提权 op | `sm-elevate/src/ops.rs`（枚举与解析）、`validate.rs`（参数校验）、`token.rs`（握手） |
+| 新增 i18n 词条 | `sm-ui/src/i18n/table.rs`（**三语齐全**） |
+| 调整门禁阈值 | `scripts/check_*.mjs` + `.github/workflows/build.yml` 同步 |
