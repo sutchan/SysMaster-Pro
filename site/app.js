@@ -130,7 +130,7 @@
       'foot.issue': '问题反馈',
       'foot.copyright': '© 2026 SysMaster-Pro · 基于 GPL-2.0 许可证开源',
       'foot.star': 'Star on GitHub',
-      'lang.toggle': 'EN'
+      'lang.toggle': '繁體'
     },
     en: {
       'nav.features': 'Features',
@@ -210,7 +210,87 @@
       'foot.issue': 'Feedback',
       'foot.copyright': '© 2026 SysMaster-Pro · GPL-2.0 Licensed',
       'foot.star': 'Star on GitHub',
-      'lang.toggle': '中'
+      'lang.toggle': '簡'
+    },
+    'zh-TW': {
+      'nav.features': '功能',
+      'nav.highlights': '特色',
+      'nav.requirements': '系統需求',
+      'nav.faq': '常見問題',
+      'hero.title.1': '讓 Windows 系統',
+      'hero.title.2': '更高效、更穩定',
+      'hero.sub': 'SysMaster-Pro 是以純 Rust（Iced）開發的 Windows 系統最佳化工具，即時概覽 CPU、記憶體、磁碟、網路等資源，並提供記憶體釋放、暫存檔與快取清理、啟動項管理與最佳化快捷動作，支援簡易版 / 專家版雙介面；目前處於重構開發階段。',
+      'hero.cta.download': '檢視原始碼',
+      'hero.devnote': '目前為主線開發版本（v1.8.214-dev），尚未提供安裝檔；可依照 README 從原始碼建置執行（cargo run -p sm-ui）。',
+      'badge.win': 'Windows 10 / 11',
+      'badge.mit': 'GPL-2.0 開源',
+      'badge.wip': '開發中 WIP',
+      'tag.live': '已支援',
+      'tag.partial': '部分可用',
+      'tag.planned': '規劃中',
+      'features.head.eyebrow': '功能全景',
+      'features.head.title': '能力現狀與規劃方向',
+      'features.head.desc': '綠色為已支援、藍色為部分可用、橙色為規劃中；功能清單以原始碼與 docs/tasks.md 為準。',
+      'f.perf.title': '效能監控',
+      'f.perf.desc': '即時概覽 CPU、記憶體、磁碟與網路佔用；趨勢圖表、閾值告警與分析報告為規劃方向。',
+      'f.clean.title': '系統清理',
+      'f.clean.desc': '一鍵釋放記憶體，清理暫存檔、快取與垃圾檔案（資源回收筒軟刪除）；自訂規則與排程自動清理規劃中。',
+      'f.proc.title': '啟動項管理',
+      'f.proc.desc': '管理開機自啟程式（啟用 / 停用三態 + 二次確認），加快啟動；進階程序管理可在專家版使用。',
+      'f.disk.title': '磁碟管理',
+      'f.disk.desc': '掃描並清理 C 槽暫存垃圾、展示磁碟佔用（軟刪除可復原）；重複檔案查找規劃中。',
+      'f.net.title': '網路監控',
+      'f.net.desc': '概覽即時上下行網速；連線明細、依程序流量分佈與網路診斷規劃中。',
+      'f.opt.title': '系統最佳化',
+      'f.opt.desc': '提供記憶體釋放、C 槽清理等一鍵快捷動作與狀態快照；服務 / 虛擬記憶體深度調校規劃中。',
+      'f.log.title': '日誌管理',
+      'f.log.desc': '檢視、篩選與匯出系統操作日誌（日誌檔讀取部分接入），便於排查問題。',
+      'f.dual.title': '雙介面模式',
+      'f.dual.desc': '簡易版 / 專家版可在頂欄切換，介面偏好跨重啟持久化保存。',
+      'f.sched.title': '排程維護',
+      'f.sched.desc': '週期性自動掃描、清理與健康檢查（維護動作已落地，閒置排程規劃中）。',
+      'highlights.head.eyebrow': '為何選擇',
+      'highlights.head.title': '為效率而設計的細節',
+      'highlights.head.desc': '既要強大的最佳化能力，也要安全與好用。',
+      'h.one.title': '一鍵最佳化',
+      'h.one.desc': '彙整記憶體釋放、C 槽清理等高頻最佳化動作，一鍵執行，無須逐項操作。',
+      'h.smart.title': '安全清理',
+      'h.smart.desc': '自動識別可清理的暫存與快取檔案，安全釋放磁碟空間，軟刪除可從資源回收筒復原。',
+      'h.monitor.title': '即時監控',
+      'h.monitor.desc': '持續監控系統狀態，及時發現並處理異常與瓶頸。',
+      'h.safe.title': '刪除安全',
+      'h.safe.desc': '清理檔案先移入資源回收筒（軟刪除），誤刪可從資源回收筒復原。',
+      'req.head.eyebrow': '系統需求',
+      'req.head.title': '執行環境',
+      'req.head.desc': '輕量、無負擔，主流 Windows 裝置皆可流暢執行。',
+      'r.os.k': '作業系統',
+      'r.os.v': 'Windows 10 / 11 (64 位元)',
+      'r.ram.k': '記憶體',
+      'r.ram.v': '至少 4 GB RAM',
+      'r.disk.k': '磁碟空間',
+      'r.disk.v': '至少 100 MB 可用',
+      'r.cpu.k': '處理器',
+      'r.cpu.v': '支援 SSE2 指令集',
+      'faq.head.eyebrow': '常見問題',
+      'faq.head.title': '你可能想知道',
+      'faq.q1': '記憶體清理安全嗎？',
+      'faq.a1': '是的。記憶體清理僅釋放已配置但可回收的記憶體，不會影響正在執行的程式。',
+      'faq.q2': '現在可以直接下載安裝嗎？',
+      'faq.a2': '尚無穩定安裝檔：目前為主線開發版本 v1.8.214-dev，歷史 Releases 為舊 Flutter 產物、與當前 Rust 主線不相容。請從原始碼建置執行（cargo run -p sm-ui），穩定版將在功能與 CI 達標後釋出。',
+      'faq.q3': '如何停用開機自啟？',
+      'faq.a3': '在「啟動項管理」頁面找到要停用的程式，將開關關閉即可，可顯著加快啟動速度。',
+      'faq.q4': '誤刪了檔案怎麼辦？',
+      'faq.a4': '清理功能刪除的檔案會先移入 Windows 資源回收筒（軟刪除），可從資源回收筒復原；也可在「C 槽清理」中主動清空資源回收筒。',
+      'foot.tagline': 'Windows 系統效能最佳化工具，讓系統更高效、更穩定。',
+      'foot.col1': '倉庫',
+      'foot.col2': '協助',
+      'foot.download': '瀏覽原始碼',
+      'foot.req': '系統需求',
+      'foot.faq': '常見問題',
+      'foot.issue': '問題回報',
+      'foot.copyright': '© 2026 SysMaster-Pro · 基於 GPL-2.0 授權開源',
+      'foot.star': '在 GitHub 上 Star',
+      'lang.toggle': 'EN'
     }
   };
 
@@ -227,7 +307,7 @@
     // 版本号徽章（独立注入）
     var vEl = doc.getElementById('versionBadge');
     if (vEl) vEl.textContent = 'v' + APP_VERSION;
-    root.setAttribute('lang', lang === 'en' ? 'en' : 'zh-CN');
+    root.setAttribute('lang', lang === 'en' ? 'en' : (lang === 'zh-TW' ? 'zh-Hant' : 'zh-CN'));
     var lt = doc.getElementById('langToggle');
     if (lt) lt.textContent = dict['lang.toggle'];
     try { localStorage.setItem('smp-lang', lang); } catch (e) {}
@@ -294,9 +374,14 @@
   function setupLang() {
     var lt = doc.getElementById('langToggle');
     if (!lt) return;
+    // 三语循环：简体中文 → 繁體中文 → English（全局语言优先级规范）
+    var ORDER = ['zh', 'zh-TW', 'en'];
     lt.addEventListener('click', function () {
-      var cur = root.getAttribute('lang') === 'en' ? 'en' : 'zh-CN';
-      applyLang(cur === 'en' ? 'zh' : 'en');
+      var curAttr = root.getAttribute('lang');
+      var cur = curAttr === 'zh-Hant' ? 'zh-TW' : (curAttr === 'en' ? 'en' : 'zh');
+      var idx = ORDER.indexOf(cur);
+      if (idx < 0) idx = 0;
+      applyLang(ORDER[(idx + 1) % ORDER.length]);
     });
   }
 
