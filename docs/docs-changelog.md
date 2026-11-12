@@ -1,6 +1,32 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.214**（对应应用版本 v1.8.214，更新日期 2026-11-09）
+> 当前文档版本：**1.8.214**（对应应用版本 v1.8.214，更新日期 2026-11-12）
+
+## 1.8.214 (2026-11-12 · 文档同步轮)
+**全量文档↔代码一致性订正（Rust 现行实现口径）· 逐文件明细**：
+- `docs/technical/安全设计.md`：**整篇重写**。原 Flutter/Dart 时代实现（`elevated_channel.dart`、C++ `elevated_helper`、AES-256-GCM 硬编码密钥示例、旧提权 op `stopService`/`killProcess`）→ 当前 Rust 安全模型：`sm-elevate` 5 类白名单 op + 一次性 token + 参数/路径边界校验（含「恰等于白名单目录」拒绝）+ **runas 拉起与 `--elevated` 分发未接线**显式标注；补 PID 越界与 fail-closed 复核、注册表 id 契约、`CollectList` 三态、缺测 `None`、日志脱敏。
+- `docs/technical/数据存储与访问.md`：**整篇重写**。SharedPreferences / SQLite / 加密 JSON / 二进制性能数据 → 现行两类明文 JSON 落盘（`sysmaster_prefs.json`、`window_state.json`）、原子写与宽容解析语义、已弃用方案对照表。
+- `docs/technical/开发环境搭建.md`：**整篇重写**。Flutter SDK 安装 / `flutter pub get` / `flutter build` / Flutter DevTools / Dart 规范 → rustup + MSVC 2022（含 Windows SDK 必要性说明）+ 与 CI 对齐的门禁命令表 + 常见问题（`kernel32.lib` 缺失、版本门禁、200 行门禁、`native` feature、Windows 覆盖式改名）。
+- `docs/technical/测试策略与方法.md`：**整篇重写**。Flutter Test / Integration Test / Driver / Selenium / TestRail / Dart 示例 → `cargo test` 单测与 `tests/` 集成测试分层、`no_frontend_drift` 守卫、`cargo deny`、两道 Node 门禁、CI 门禁对照表；**明确「当前无覆盖率门禁」**，旧「≥75% / ≥80%」标为目标态。
+- `docs/technical/README.md`：重写为 Rust 现行技术栈索引（Rust 2021 / Iced 0.14 / windows-rs / serde / getrandom / Tauri 2 / 纯静态 `site/`），**删除与子文档重复的章节**与占位联系方式（原 `sut@example.com`、`github.com/Tanox`），反馈渠道改为真实仓库地址。
+- `docs/development/developer-guide.md`：**整篇重写**。「基于 Flutter 开发」、Dart/Provider/fl_chart 技术栈、`.NET Framework 4.8` 要求 → Rust 现行口径；环境搭建细节改为链接（去重）；新增代码库导航、新增功能标准流程（含新增屏位 5 步）、编码约定、原生层 6 条注意（字节单位 / NUL 终止 / 句柄释放 / 禁 `as` 截断 / 枚举错误 / `native` 门控）、UI 层 5 条注意（瞬态失效 / 可达性下沉到唯一写入点 / 主题令牌 / 同步阻塞如实标注）、提交与版本同步、10 类扩展场景速查。
+- `docs/features/README.md`：模块映射表由 `lib/modules/*.dart` + openspec feature 改为 **crates 真实路径**并对齐当前 **10 屏**（含 2 个无独立模块文档的屏位标注）；新增跨层职责表、横向能力（偏好 / i18n / 不漂移守卫）、扩展指引。
+- `docs/standards/architecture-spec.md`：订正 `sm-sys` 行「无法原生化者保留 PowerShell 离散参数调用」→ **已全部 windows-rs 原生化**，唯一外部进程为 `ping.exe`（`Command::arg` 独立传参）。
+- `docs/standards/module-design-spec.md`、`docs/architecture/project.md`：「覆盖率 ≥80%」硬要求 → **目标态**标注（当前无覆盖率门禁，落地任务见 `tasks.md` PR-13）。
+- `CHANGELOG.md`：`1.8.214` 小节补齐**上一轮 28 项代码缺陷修复**（UI 编译阻断 ×2 / `tf` 二次替换 / 瞬态残留 / 专家屏绕过 / 语言混杂 / 过期测速 / 英文语法；核心层 NaN 与脏数据 / 溢出 / 脱敏 / fail-closed / TCP 状态 / 超大窗口；系统层 NUL 越界 / 注册表 id 契约 / 长度单位 / REG_SZ NUL / PID 截断 / 复核 fail-open；提权空参与目录边界；200 行拆分），并新增 `docs` 小节。
+- `crates/sm-sys/src/connections.rs`（代码注释）：头注释「解析 PowerShell 采集的原始输出」→ 真实采集已由 `connections_native.rs` 原生实现，本模块为纯解析层。
+
+**已抽样核对、与代码一致故未改动**：`README.md`（10 屏 / Iced 0.14 / 4 CI job / 提权未接线 / 13 个系统层门面）、`docs/architecture/{README,project,tech-stack}.md`、`docs/build/ci-cd.md`（4 job 与 `build.yml` 一致）、`docs/standards/architecture-spec.md`（除上述 1 处）、`docs/development/{UPGRADE_FLUTTER_VS2026,VS2026_SUPPORT,windows_app_build_spec}.md` 与 `docs/architecture/architecture.md`（已正确标注「历史归档」并指向现行规范）、`docs/features/` 下 9 篇模块文档、`docs/openspec/specs/*`（R-13 前 Flutter 规范归档）。
+
+**仍需人工确认 / 待分批处理**：
+1. **头部版本冻结 vs 全局一致**：`docs/ARCHIVE.md` §5 规定「文档头部版本冻结保留历史原貌、禁止批量回刷」，故 50+ 现行文档头仍停在 1.8.205 / 209 / 210。若要求「所有文档头显示当前版本」，须先修订该约定（牵动面大）。
+2. **未逐篇订正的归档型文档**（仍含 Flutter/Dart 内容但已带归档横幅）：`docs/testing/`（8 篇）、`docs/operations/`（5 篇）、`docs/user-guide/`（5 篇）、`docs/installation/`（3 篇）、`docs/design/`（`component_library.md` 29 处 / `interaction_standards.md` 27 处 / `design_system.md` 9 处）、`docs/development/`（`开发规范.md` / `架构设计.md` / `ui_specification.md`）、`docs/features/` 9 篇模块文档。建议每批 3~5 篇推进。
+3. **安装与使用指南**：`docs/installation/` 3 篇未纳入本轮，是否以本轮重写内容为骨架改为 Rust 版，需确认目标读者。
+4. **API 说明**：项目无独立 API 文档；API 事实分散于 `standards/architecture-spec.md`（`sm-sys` 13 个门面）、`technical/安全设计.md`（`sm-elevate` 5 op + token）、`features/README.md`（10 屏映射）。是否新建 `docs/api/` 待定。
+5. **代码注释**：本轮仅修 `connections.rs` 一处；建议按关键词（`PowerShell` / `Dart` / `Flutter` / `.dart` / `lib/`）对全仓注释做专项核查。
+6. **编译与单测结论**：本机缺 Windows SDK（`kernel32.lib`），`cargo build/test` 无法链接；上一轮 28 项修复的验证结论**以 CI 为准**（`sm-ui` job 此前疑似长期为红，本轮已修两处编译阻断，请确认 Actions 结果）。
+7. **提权未接线（M-12）**：文档已标注「需管理员权限的动作当前不可用」；是否在 UI 侧显式禁用相关入口（而非点击后仅见失败提示）需产品决策。
+8. **覆盖率门禁落地**（`tasks.md` PR-13）：引入 `cargo llvm-cov` 时须明确统计口径（是否计入未引用文件），并同步本轮标注为「目标态」的 3 处文档。
 
 ## 1.8.214 (2026-11-09)
 **CI clippy 门禁修复**：
