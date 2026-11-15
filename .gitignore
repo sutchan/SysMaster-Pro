@@ -11,7 +11,8 @@
 *.user
 *.userosscache
 
-# 会话级临时产物：统一放根目录 .tmp/（见 CONTRIBUTING §2「临时文件统一存放」），用完即删
+# 会话级临时产物：唯一固定子目录 = 根目录 .tmp/（见 CONTRIBUTING §2「临时文件统一存放」）
+# 目录常驻：用完只清内容、不删目录本身；优先内联命令或复用固定文件名，避免堆积大量一次性脚本
 /.tmp/
 # 历史散落命名仍忽略，但不应再使用（勿在根目录或子目录散落临时文件）
 .tmp-*
@@ -22,6 +23,8 @@
 /coverage/
 /playwright-report/
 /test-results/
+# 工具自建的截图 / 抓取缓存（其内 .tmp/ 由工具生成，原 /.tmp/ 规则未覆盖），同样不入库
+/.screenshots/
 audit-*.json
 *-result.json
 

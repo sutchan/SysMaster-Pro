@@ -1,9 +1,9 @@
 # SysMaster-Pro 开发规范（唯一权威 / SSOT）
 
-**文档版本**: 1.8.215
-**更新日期**: 2026-11-12
+**文档版本**: 1.8.216
+**更新日期**: 2026-11-15
 **作者**: Sut
-**对应应用版本**: 1.8.215
+**对应应用版本**: 1.8.216
 
 > **本文是开发规范的唯一权威源（SSOT）**，覆盖术语、编码风格、命名、目录、提交信息、分支、代码审查、CI 门禁、版本策略、文档治理与安全红线。`docs/standards/`、`docs/code_review/`、`.github/CONTRIBUTING.md`、`PULL_REQUEST_TEMPLATE.md` 只提供细则、索引或模板，不得另行定义本文已规定内容；**冲突一律以本文为准**。
 > 所有技术栈与命令以仓库代码（`Cargo.toml` / `crates/` / `.github/workflows/build.yml`）为真源。归档口径见 [`docs/ARCHIVE.md`](docs/ARCHIVE.md)。
@@ -77,14 +77,14 @@ SysMaster-Pro/
 ├── scripts/              # CI 门禁：check_version_consistency.mjs · check_large_files.mjs
 ├── docs/                 # INDEX.md / ROADMAP.md / standards/ / ARCHIVE.md
 ├── .github/              # workflows/ · CODEOWNERS · CONTRIBUTING.md(指针) · PR 模板
-└── .tmp/                 # 临时文件唯一存放目录（一次性脚本 / 取证输出 / 中间产物，用完即删，不入库）
+└── .tmp/                 # 临时文件唯一固定目录（常驻；一次性脚本 / 取证输出 / 中间产物，只清内容，不入库）
 ```
 
 - 每个 crate 以 `src/lib.rs` 为公开 API 边界；子域用单文件或子目录（`cleanup/`、`metrics/`、`startup/`），按内聚度取舍。
 - 目录 / 文件名一律 `snake_case`；单测 `#[cfg(test)]` 内联，集成测试 `crates/<crate>/tests/*.rs`。
 - **`src-tauri/` 与 `site/` 不属于根 workspace**，CI 单独门禁，不参与 `cargo --workspace`。
 - 文档分层：现行规范 = `docs/standards/`（细则）+ 根 `CONTRIBUTING.md`（本文 SSOT）；任务 SSOT = `docs/tasks.md`；历史归档清单与冻结规则 = [`docs/ARCHIVE.md`](docs/ARCHIVE.md)。新增文档须在 `docs/INDEX.md` 与 `docs/standards/README.md` 登记。
-- **临时文件统一存放**：一次性脚本、中间产物、日志、抓取输出等**一律放根目录 `.tmp/`**（用完即删，目录本身不入库、已在 `.gitignore` 中）；**禁止在根目录或任何子目录散落临时文件**（不使用 `.tmp-xxx`、`*_tmp*` 这类散落命名）。需长期留存的审查/审计产物放 `/reports/`（同样不入库），二者不可混用：`.tmp/` 用完即清，`/reports/` 保留备查。
+- **临时文件统一存放**：一次性脚本、中间产物、日志、截图 / 抓取输出等**一律放根目录 `.tmp/` 这个唯一固定子目录**（目录常驻，用完只清内容、不删目录本身，不入库且已在 `.gitignore` 中）；优先内联命令（如 `node -e`）或复用固定文件名，避免在目录内堆积大量一次性脚本。**禁止在根目录或任何子目录散落临时文件**（不使用 `.tmp-xxx`、`*_tmp*` 这类散落命名；工具自建的缓存目录如 `.screenshots/` 同样忽略不入库）。需长期留存的审查/审计产物放 `/reports/`（同样不入库），二者不可混用：`.tmp/` 用完清内容，`/reports/` 保留备查。
 
 ---
 
