@@ -1,8 +1,8 @@
 # SysMaster-Pro 未完成任务清单 (Tasks)
 
 **文档版本**: 1.8.215（与产品版本对齐）
-**更新日期**: 2026-11-14
-**最新轮次**: 第 79 轮（2026-11-14 · code-reviewer 自动化第 19 次：全仓静态审查 + 安全专项 + 版本一致性确认）
+**更新日期**: 2026-11-15
+**最新轮次**: 第 80 轮（2026-11-15 · code-reviewer 自动化第 20 次：全仓静态审查 + 安全专项 + 版本一致性确认）
 **发布准入**: 🔴 未达标（§A.1 的 8 项 Gate 全绿前不得发布）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -228,6 +228,28 @@
 ## 2. 轮次摘要（第 62 轮起就地累积 · 倒序：最新在前）
 
 > **§2 通用验证口径（每轮例行，不再逐轮复述全量）**：① 本机门禁 `scripts/check_version_consistency.mjs` 10/10、`scripts/check_large_files.mjs` 0 超限、`code-reviewer` 扫 `site/` 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）；② 标准安全 sink 复核——0 命中 `shell:true` / `exec` / `eval` / `innerHTML` / `todo!` / `unimplemented!` / `unreachable!` / 裸 `panic!`，`unsafe` 仅合法 FFI。各轮仅记录相对上轮的增量发现与版本 / 文件数信号。
+
+### 🆕 第 80 轮（2026-11-15）code-reviewer 自动化第 20 次：全仓静态审查 + 安全专项 + 版本一致性确认
+
+**承接**：第 79 轮（HEAD `e474f2b3`，v1.8.215）后无新提交；权威版本仍为 v1.8.215。
+
+**本机门禁（全绿，与 round79 一致）**：`scripts/check_version_consistency.mjs` **10/10 = v1.8.215** exit 0（无版本漂移）；`scripts/check_large_files.mjs` 扫描 85 文件 **0 超限** exit 0；`code-reviewer` 技能扫 `site/` → 1 文件 / 0 严重 / 0 一般 / **62** 优化（长行·零依赖落地页设计例外，不 churn）。
+
+**全仓静态审查 + 安全专项（针对当前代码，人工 sink 复核 + 逐文件实证）**：唯一 `Command::new("ping.exe")`（`ping.rs:29`）离散 `.args(["-n","1","-w","1000",&target])` 无 shell，spawn 前 `validate_ping_target` fail-closed（L28/67-84）；`sm-elevate::run_elevated`（`lib.rs:36-64`）先 `validate_args` 再分发，native 分支仍占位 `Err("宿主尚未实现 --elevated 分发模式")`（`runas` 仍未接线 ⇒ G-3 未解）；`token.rs` getrandom OS CSPRNG(SEC-012) fail-closed（空 token `verify` 恒 false）；`validate.rs::ensure_whitelisted_path` 分隔符边界+`..`拒、`expand_env` 缺变量 `None`(SEC-013)；`junk.rs` 回收站软删可还原（FOF_ALLOWUNDO）；`src-tauri` 仅 `window_state_io.rs:119` `std::thread::spawn` 防抖线程；**0 命中** `shell:true`/`exec`/`eval`/`innerHTML`/`new Function`/`todo!`/`unimplemented!`/`unreachable!`/裸 `panic!`；`unsafe` 全为合法 FFI。**无新增严重/一般缺陷；0 高危/中危未修复漏洞**。
+
+**本轮新发现（F-9 · 低危/一致性）**：`crates/sm-sys/src/cleanup/junk.rs:74` `expand_env` 仍用 SEC-013 硬化前的「回退字面量」写法（变量缺失返 `raw.to_string()` 而非 `None`→拒），与 `sm-elevate/src/validate.rs:113` 已落地硬化不一致；当前受固定 `JUNK_DIRS` 白名单 + `dir.exists()` 短路保护，无删除面利用，属纵深防御缺口。修复=改 `Option`+缺失跳过（行为等价），因无 cargo 验证 + 须 CI/用户决策**未落盘**。
+
+**新提交核验**：HEAD 仍为 `e474f2b3`，自 round79 起无 `.rs`/`.ts` 运行时改动 ⇒ 安全契约（SEC-012/013/PID 越界/提权空参）无回归。
+
+**工作树状态（诚实记录）**：同 round78/79——`D .workbuddy`、`M Cargo.lock`、`D crates/sm-core/src/maintenance/log/tests.rs`（与 HEAD 含该文件矛盾，须用户核实）、`M docs/build/{BUILD_INSTRUCTIONS,ci-cd}.md`、`M src-tauri/Cargo.lock`。自动化不代提交、不代还原。
+
+**自动修复（已落盘并验证）**：文档层——本文件头部日期/轮次 → 2026-11-15/第 80 轮；`docs/code_review/README.md` 指针 round79→round80 + 日期；`code_review_report.md` 本轮 `site/` 扫描重生成（0/0/62）；归档 `review_results-2026-11-15-round80.json`；项目 `MEMORY.md` 第 20 次条目；自动化记忆第 20 次块。Rust 改动依「未验证不提交」不落盘（无 cargo/MSVC）。
+
+**交付物**：[`code-review-2026-11-15-round80.md`](./code_review/code-review-2026-11-15-round80.md) · [`code_review_report.md`](./code_review/code_review_report.md) · `review_results-2026-11-15-round80.json`。
+
+**未完成项不变**：§B 32/34 项 PR 模块（PR-05/PR-12 ✅，其余 32 项未完成）+ §0 七项（5 门控）+ §1 十项路线图；均非代码缺陷、非本沙箱可独立完成（决策级 G-1 / 缺 MSVC / 待 CI 回传 / 待用户拍板 v2.0.0）；自动化如实标注，不伪称完成、不代提交、不代发声。
+
+---
 
 ### 🆕 第 79 轮（2026-11-14）code-reviewer 自动化第 19 次：全仓静态审查 + 安全专项 + 版本一致性确认
 
