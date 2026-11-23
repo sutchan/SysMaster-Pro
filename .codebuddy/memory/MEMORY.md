@@ -1,59 +1,144 @@
 # SysMaster-Pro 长期记忆（MEMORY.md）
 
-> 跨会话稳定事实与用户偏好。短期细节见 `YYYY-MM-DD.md`。
-> ⚠️ 2026-10-17 第 16 轮重大更新：项目已完成 M-24（Flutter/Dart 栈整体移除），迁移到 Rust + Tauri 2 + React/TS；版本权威源由 pubspec 改为 Cargo.toml；src-tauri native 代码已编译通过。
+> **定位**：跨会话稳定事实、用户偏好与核心决策；短期过程见 `YYYY-MM-DD.md` 历史档案（§6 索引）。
+> **更新**：2026-11-22 ｜ **权威版本**：v1.8.216（以根 `Cargo.toml [workspace.package].version` 为准，实查）
+>
+> **标记图例**（每条结论均标注，便于判断可否直接采用）：
+> - 时效：`[现行]` 当前有效 ｜ `[规划]` 已决策未执行 ｜ `[历史]` 仅回溯 ｜ `[失效]` 已被推翻，勿引用
+> - 可信：`[实测]` 本会话工具输出证实 ｜ `[代码核实]` 读取源码确认 ｜ `[用户决策]` 用户明确指示 ｜ `[推断]` 需复核
+>
+> 与规范文档保持引用一致：[`.codebuddy/rules/project_rules.md`](../rules/project_rules.md) · [`docs/standards/README.md`](../../docs/standards/README.md)。
 
-## 用户偏好（全局规则）
-- 文档（.md）不拆分，即使 >200 行；仅代码文件（.ts/.tsx/.rs 等）>200 行须按职责拆分。
-- 始终中文、精简直奔要点；源文件加语义化 id；每次改动 bump 最小版本且仅更新被改文件头注释。
-- 提交信息 UTF-8 防乱码：用 write_to_file 写消息文件 + `git commit -F`（禁 node -e/echo 传中文）。远程 `sutchan/SysMaster-Pro`；提交显式 `-c user.name='Sut' -c user.email='xepinchan@qq.com'`。
-- 如实红线：禁止「未经工具链验证 / 虚假成功」的完成声明（第 7/10 轮审查教训）。
-- **会话间隙项目常被用户/并行 agent 大改**：每轮开始先 list_dir + git log + 实查版本/文件是否存在，快照与旧记忆不可信（第 16 轮亲历：用户并行执行 M-24 删 Dart 栈、重生成 lock、编译 src-tauri）。
-- **replace_in_file 同文件并行会竞争漏编辑**：同文件多编辑须串行；大批编辑后必重读或用校验脚本核对真实落盘。cargo/npm 命令本机常审批超时跑不了。
+---
 
-## 项目事实（Rust/Tauri 时代）
-- **Rust + Tauri 2 桌面应用**（仅 Windows 10/11 x64）。结构：`crates/`（sm-core 业务内核 / sm-sys 系统交互 windows-rs / sm-elevate 提权 / sm-app 用例门面）+ `src-tauri/`（Tauri 宿主，独立 workspace）+ `src/`（React 18 + TS + Vite 前端）+ `site/` 零依赖落地页 + `docs/design/prototype/`（原型归档，不参与构建）。**`server/`、`prototype/` 根目录、`lib/`、`windows/`、`web/`、`pubspec.yaml` 等均已随 M-24（2026-10-17）+ v1.8.177 清理删除**。
-- **Flutter/Dart 栈已移除（M-24，2026-10-17）**：`lib/`、`test/`、`windows/`、`web/`、`pubspec.yaml`、`analysis_options.yaml` 已删除，不再需要 flutter 工具链。
-- **版本门禁 `scripts/check_version_consistency.mjs`**（表驱动，当前 15 项）：**唯一权威源 = `Cargo.toml [workspace.package].version`**（pubspec 删除后不再是权威源）。检查位：README 徽章(`Version-v`)/页脚、CHANGELOG 顶部小节、prototype `js/app.js` + `prototype.html` + `wireframes.html`、`site/index.html`(softwareVersion+versionBadge) + `site/app.js`、package.json、package-lock 根包、Cargo.toml、src-tauri/Cargo.toml、tauri.conf.json(version+title)。CHANGELOG 历史小节 / docs 文档版本 / site/DEPLOY.md 示例不校验。**src-tauri 是独立 workspace，版本须单独校验**。改版本号前必重读该脚本。
-- 大文件门禁阈值 200（`check_large_files.mjs`，代码文件 >200 行阻断；`windows/` 排除项已随删除失效）。
-- 前端 store：**Zustand 已弃用**，`src/stores/system.ts` 改用 React `useSyncExternalStore` 零依赖外部存储（避免新增未锁定依赖导致 CI `npm ci` 失败）。react-router-dom 用 v7（`createBrowserRouter`/`RouterProvider`）。
+## 0. 快速入口
 
-## CI 与构建
-- 流水线：`build.yml`（push 仅 main + PR→main 门禁；**单 job** 覆盖 Rust `fmt --check`/`clippy -D warnings`/`build --locked`/`test --locked`/`cargo-deny` + `src-tauri` 宿主门禁（fmt/clippy/build + cargo-deny，未 `--locked` 因宿主锁曾未入库）+ 前端 `npm ci`/`tsc`/`eslint`/`vitest` + node 护栏 `check_workflows`/`check_version_consistency`/`check_large_files`）；`release.yml`（tag `v*.*.*` 强校验 tag≡Cargo.toml→zip+SHA256→Release）；`pages.yml`（`site/**`→Pages）。Flutter job 已随 M-24 移除。
-- concurrency.group 用提交 SHA；release.yml 分组键 `inputs.tag || github.ref_name`。
-- 分支实况：`origin/dev` 陈旧，main 是事实活跃分支。私有仓库 GitHub API 查 Actions runs 返回 404，CI 结论须靠用户回传。
+| 要查什么 | 去哪里 |
+| -------- | ------ |
+| 项目现状 / 架构 / 版本 | §1 |
+| 协作纪律 / 用户偏好 | §2 |
+| 安全红线 / 不可违背约束 | §3 |
+| 门禁命令 / CI / 工具链 | §4 |
+| 关键决策来龙去脉 | §5 |
+| 某天发生了什么 | §6 历史档案索引 |
+| 某条旧结论是否还能用 | §7 已失效信息清单 |
 
-## 工具链（⚠️ 第 27 轮 2026-10-19 重大订正：历史「无工具链」记载被实测推翻）
-- **✅ Rust 工具链实际可用（第 27 轮实测铁证）**：`/c/Users/Admin/.cargo/bin` 下 cargo/rustc **1.99.0** 存在（`rustup show` 确认 stable-x86_64-pc-windows-msvc active，rust-toolchain.toml 覆盖生效）。**铁证**：本轮 `cargo clippy` 实跑 27s/1m55s 并产出真实错误清单（根 workspace 2 处 doc_lazy_continuation；宿主 sm-sys native **56 处编译错误**）——「无工具链」系此前 9 轮误判（疑为并行 agent/用户间隙安装或探测方式错误）。⇒ **Rust 改动本机可编译验证，首次实跑判定点已从 CI 提前到本地**。
-- **⚠️ native（sm-sys，feature=native）从未通过一次编译**：第 22 轮修 3 处只是冰山一角，第 27 轮宿主 clippy 实测 56 处（windows-rs 0.62.2 API 路径/缺失导入/签名，startup.rs/process.rs/network.rs 为主）。判定命令：`export PATH="/c/Users/Admin/.cargo/bin:$PATH" && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`。
-- **前端链本机可跑（第 27 轮）**：`tsc --noEmit` 实跑输出真实错误（host.ts 隐式 any、main.tsx null Container；exit 2 真实失败码）；`npm ci` 实测失败（package.json 与 lock 不同步，缺 @rolldown/pluginutils/esbuild 0.28.2）——CI 前端门禁此前也会红。vitest 尚待 npm install 后重试（UNC 回退扫 C:\Windows 的老问题仍在）。
-- 新纪律（第 22 轮，仍有效）：**「命令退出码 0」≠「验证通过」**；经管道取 `$?` 得管道末端码；验证须不经管道直接取码 + 看到实干证据 + 不含帮助文本/回退横幅。升版/改写脚本的「成功」输出不可信，须由独立门禁（`check_version_consistency.mjs`）复核（`_bump_178.cjs` 曾把 7 文件写成 `1.8.178427`，靠门禁抓出）。
-- 前端依赖新增必须同步进 package-lock，否则 `npm ci` 失败；`zustand` 已弃用（改用零依赖 store）。单测严禁直接调真实平台实现（须注入探针）。
+## 1. 项目现状 `[现行]`
 
-## Windows 平台（强约束，历史 Dart 采集经验仍适用）
-- Win11 22H2+ 无 wmic，统一 PowerShell Get-CimInstance/Get-Counter/typeperf，参数不带外层引号。
-- 内嵌 PS：`@"`/`@'` 后紧跟换行；`$pid` 是 PS 自身变量，业务 PID 须注入。用临时 .mjs spawnSync 实跑验证。
-- CIM 单位：容量 KB、MaxClockSpeed MHz；typeperf -sc 1 仅 2 行用 `lines[1]`。
-- 「已安装程序」用注册表 `Uninstall\*`+`Wow6432Node`，绝不用 Win32_Product（82s 撞 30s 超时）。
+- **定位**：Windows 10/11 64 位专属系统性能优化工具。
+- **实现**：纯 Rust 工作区——Iced 0.14 UI（`crates/sm-ui`，10 屏：6 基础 + 4 专家）+ `crates/{sm-core,sm-sys,sm-app,sm-elevate}` + `windows-rs` 原生 API。`[代码核实]`
+- **宿主**：`src-tauri/`（Tauri 2，独立 workspace，过渡宿主，CI 仍构建交付，待 P3 移植后弃用）；`site/` 纯 HTML 介绍页（非应用前端）。`[代码核实]`
+- **已移除**：React/TS/Node/Vite/Zustand 前端、`src/`、根 `package.json`、Flutter/Dart/`lib/`/`pubspec.yaml`、`windows/`、`web/`——根 `package.json`/`src`/`lib`/`pubspec.yaml` 实测均不存在；`no_frontend_drift.rs` 守卫防回流。`[实测]`
+- **版本**：权威源 = 根 `Cargo.toml [workspace.package].version`（当前 **1.8.216**）；10 展示位由 `scripts/check_version_consistency.mjs` 校验；MSRV 1.99。`[实测]`
+- **许可证**：**GPL-2.0-only**（旧记载 MIT 已作废）。`[代码核实]`
+- **仓库**：`https://github.com/sutchan/SysMaster-Pro.git`，`main` 为唯一活跃主干。`[实测]`
+- **CI**：`build.yml` 四 job（`rust` / `sm-ui` / `windows-app` / `auto-release`）+ `release.yml`；前一轮 28 项修复的编译结论以 CI 为准。`[代码核实]`
 
-## 编码纪律（Dart 历史 bug 根因，Dart 已删，留作迁移/审查参考）
-- Dart 3.x：`catch (e, StackTrace st)` HARD ERROR→`catch (e, st)`；CastError/TypeError 继承 Error，外部解析统一 `on Object catch`。
-- 空串首字符访问须 isNotEmpty 守卫；RangeError.index 陷阱→RangeError.range(index,0,max)。
-- PowerShell→cmd /c 嵌套引号易被破坏⇒写临时 .bat 再 cmd /c；.bat 中文注释用 REM。子代理/搜索结论须亲核。
+## 2. 用户偏好与协作纪律（长期有效）
 
-## 落地页与统计
-- 无历史 GA/分析代码；GA4 ID 走 scripts/site-analytics-config.mjs+build-site.mjs 环境变量（正则 `^G-[A-Z0-9]{4,20}$`，缺失/非法/GA_ENABLED=0→移除整块）。占位符 `G-XXXXXXXXXX` 必命中→已加 GA_ID_PLACEHOLDER_PATTERN 过滤。`.env.example` 跟踪，`.env` ignore。
+- **语言与风格**：始终中文、精简直奔要点，避免冗余铺垫。`[用户决策]`
+- **文档**：`.md` 不拆分（即使 >200 行）；仅代码文件 >200 行按职责拆分。`[用户决策]`
+- **版本**：每次改动 bump 最小版本；**仅被改动文件**更新头注释，禁止全仓批量刷写。`[用户决策]`
+- **提交**：UTF-8 中文提交用 `write_to_file` 写消息文件 + `git commit -F`，禁 `node -e`/`echo` 传中文；格式 `<type>: <description>`。`[用户决策]`
+- **语义化 id**：前端/HTML 元素加 kebab-case 语义化 id（本项目前端已删，规则保留给 `site/` 与原型）。`[用户决策]`
+- **如实红线**：禁止「未经工具链验证 / 虚假成功」的完成声明；「退出码 0」≠「验证通过」，须见实干证据；本机无法验证时明确标「待 CI 验证」。源于第 7/10 轮审查教训。`[用户决策]`
+- **会话纪律**：会话间隙项目常被并行流程改动——每轮开始先 `git log` + `list_dir` + 实查版本，旧快照不可信。`[用户决策]`
+- **编辑纪律**：同文件多处 `replace_in_file` 必须串行；批量编辑后重读或脚本核对真实落盘。`[用户决策]`
+- **临时文件**：一律写 `.tmp/`（gitignore），会话结束清理本轮产物；正式脚本放 `scripts/`，产物放 `reports/` 等约定目录。`[用户决策]`
 
-## Rust 迁移（任务来源 = `docs/tasks.md §0`，M-01~M-24，里程碑 MS-1~MS-4）
-- 技术栈 Tauri 2 + React 18/TS/Vite（Zustand 已弃用→零依赖 store）+ Rust crates。
-- **迁移进度（订正）**：M-01~M-24 **代码全部完成（24/24）**，但**未经编译验证**（第 22 轮第 9 次确认本机无 Rust 工具链；vitest/tsc 亦不可用）。第 22 轮（v1.8.178）修 9 项（含 3 处编译期错误、SEC-011 提权越界、结束进程虚假成功第 8 形态、大文件门禁没扫 Rust）；M-24 已完成（Dart 栈删除 + 版本权威源切 Cargo.toml + v1.8.179 文档重组）。
-- 剩余（均 CI 门控）：第 22 轮修复的 3 处编译验证、check_large_files 对 crates/ 生效确认、各门禁 CI 实跑绿灯、Dependabot 漏洞修复、M-21 覆盖 ≥85%、切 v2.0.0 + release 打包（未签名）、SEC-012 token 换 CSPRNG（runas 接线前）、6 个 Rust 存量超限文件拆分、快捷键契约扫描等价重建。
-- 红线不变：指标缺测 = null（前端渲染「未接入」，不编 0）；三态 PlatformCall 如实透传；回收站/清理禁命令拼接；ping 目标独立传参。
+## 3. 架构硬约束与安全红线（长期有效）
 
-### 发布/收尾决策（第 19 轮 grilling 定案，2026-10-18）
-- **进度**：M-01~M-24 代码 24/24 完成但**未经编译验证**（第 22 轮查 3 处编译期错误+9 项修复，v1.8.178）；已推送 main 至 **v1.8.179**（含 1.8.178 修复 + 1.8.179 文档重组），CI 已触发但**结论须用户回传**（私有仓库 Actions 读不到；本机无工具链无法自跑）。
-- **版本策略**：维持 1.8.x 补丁线直到 CI 全绿，**发布日切 v2.0.0**（重写 = SemVer MAJOR）。
-- **签名**：无代码签名证书则**先出未签名包**，签名后补，不阻塞发布。
-- **Dependabot**：默认分支 5 个依赖漏洞（1 high / 4 moderate）——**等 CI `cargo-deny` + Dependabot PR 精准定位后再逐条修**，禁止盲目 `cargo update`/`npm audit fix --force`（防破坏 `--locked` 与已编译 native）。
-- **快捷键契约扫描（M-22 遗留）**：暂缓，待用户给出确切快捷键契约后再在 TS/Rust 目标等价重建（不凭猜写护栏）。
-- **收尾待办**：CI 全绿 → 修 Dependabot 漏洞 → 切 v2.0.0 → release.yml 打包（未签名）→ README/CONTRIBUTING 全量 Rust 化复核。
+> 权威定义见 [`AGENTS.md §0`](../../docs/openspec/AGENTS.md) 与 [`project_rules.md §4`](../rules/project_rules.md)；以下为跨会话高频使用的浓缩版。
+
+- **依赖方向**：`sm-ui → sm-app → sm-sys → sm-core` 单向向下；`sm-elevate` 独立叶子；禁止反向依赖。`[代码核实]`
+- **不漂移**：UI 仅 Rust/Iced；`crates/sm-core/tests/no_frontend_drift.rs` 由 CI 自动拦截前端回流。`[代码核实]`
+- **i18n**：简中（默认）→ 繁中 → 英文三语齐全，文案集中 `sm-ui/src/i18n/table.rs`，占位符用 `tf()` 单趟插值。`[代码核实]`
+- **三态如实**：`PlatformCall<T>`（`Ok`/`Fallback`/`Failed`）如实透传；指标缺测返回 `None`、UI 标「无数据」，禁止编 0。`[用户决策]`
+- **执行安全**：结束进程须 `expected_name` 身份复核 + 失败 fail-closed；PID 越界（≤0 或 >u32::MAX）拒绝；核心进程白名单按**完整进程名常量判定，禁前缀/子串匹配**（防 `lsass2.exe` 伪装）；回收站软删/清理禁 shell 拼接；`ping` 目标独立传参。`[用户决策 + 代码核实]`
+- **提权**：白名单 op + CSPRNG 一次性 token + 参数空串/超长/控制字符校验 + 路径前缀**边界校验**（禁删整个 Temp）；`runas` 拉起与 `--elevated` 分发**当前未接线（M-12）**，UI 须如实提示不可用。`[代码核实]`
+- **验证纪律**：未评估 ≠ 未测得；枚举/状态判断须有 else 兜底；验证护栏有级别缺口（语法级抓不住语义级缺陷）。源于第 5/9 轮审查。`[用户决策]`
+
+## 4. 工程事实与门禁 `[现行]`
+
+- **门禁命令**：`cargo fmt --all --check` → `cargo clippy --workspace --all-targets --locked -- -D warnings` → `cargo test --workspace --locked --exclude sm-ui`（UI 另测 `-p sm-ui`）→ `cargo deny check` → `node scripts/check_version_consistency.mjs` → `node scripts/check_large_files.mjs`（≤200 行）。`[实测]`
+- **本机环境（2026-11-22 实测）**：`cargo`/`rustc`/`git`/`node` 可执行，`cargo fmt --all --check` 实跑通过；**缺 Windows SDK（`kernel32.lib`）**，链接类编译/单测结论须以 CI 为准。历史日志中「有/无工具链」反复翻转的结论**一律以此条为准**。`[实测]`
+- **`.codebuddy` 与 `.workbuddy`**：`.codebuddy` 为真实目录，`.workbuddy` 是指向它的符号链接；只写 `.codebuddy/`，勿双写。`[实测]`
+- **大文件门禁**：`scripts/check_large_files.mjs` 扫描 `crates/` + `src-tauri/src/` + `src/`，阈值 200 行；`site/app.js` 等零依赖静态页豁免。`[代码核实]`
+- **临时文件约定**：`.tmp/` 常驻（已固化于 HEAD `e0aae15a`）；一次性脚本用完即删或移入 `scripts/` 规范化。`[代码核实]`
+
+## 5. 核心决策时间线（精简）
+
+| 时间 | 决策 | 时效 / 可信 |
+| ---- | ---- | ----------- |
+| 2026-09-14 | 首次引入版本一致性与大文件门禁脚本（当时权威源 = pubspec） | `[历史]` 思想延续，权威源已改 Cargo.toml |
+| 2026-10-13 | `release.yml` 分组键 `inputs.tag || github.ref_name`（防重复发布） | `[现行]` `[代码核实]` |
+| 2026-10-15 | Rust 立项，egui→Tauri 2 定案；`tasks.md §0` 为唯一任务源 | `[现行]` `[用户决策]`（其中「React/TS 前端」部分已失效） |
+| 2026-10-17 | M-24 删除 Flutter/Dart 全栈（139 文件）；版本权威源 pubspec→Cargo.toml | `[现行]` `[用户决策]` |
+| 2026-10-18 | 发布策略：维持 1.8.x 至 CI 全绿，发布日切 v2.0.0；无证书先出未签名包 | `[规划]` **未执行**，当前仍 1.8.216 |
+| 2026-10-23/24 | 实证 `src/` 为空（0 文件）→ 前端从未落地，改为纯 Rust Iced；code-reviewer 技能对 Rust 假阴性 | `[现行]` `[实测]` |
+| 2026-10-28 | 大文件门禁等价重建并接入 `build.yml`；Dependabot 最新 2 漏洞（1 moderate / 1 low） | `[历史]` 漏洞数随时间变化，须实时查 |
+| 2026-11-09~12 | v1.8.210~214 多轮文档↔代码一致性订正；28 项代码缺陷修复入库 | `[历史]` 见根 CHANGELOG |
+| 2026-11-22 | 规范与记忆文档体系化整理（本次）：三处互引、时效性/可信度标注、失效信息清单 | `[现行]` `[实测]` |
+
+## 6. 历史档案索引（按时间线，可检索）
+
+> 这些文件是**时间线档案**，保留原貌不改；结论以 §1~§4 为准。时效列仅供回溯时判断。
+
+| 档案 | 主题 | 时效 |
+| ---- | ---- | ---- |
+| [2026-09-08](2026-09-08.md) | CI strict-inference、架构 grilling Q1–Q15、闪退根因、BaseService 契约 | `[历史]` Flutter |
+| [2026-09-09](2026-09-09.md) | 闪退重入锁、跨文件重名类型收敛 | `[历史]` Flutter |
+| [2026-09-10](2026-09-10.md) | model 值相等、冗余清理、CI --fatal-infos | `[历史]` Flutter |
+| [2026-09-11](2026-09-11.md) | wmic 残留、空串首字符陷阱 | `[历史]` 纪律部分沿用 |
+| [2026-09-12](2026-09-12.md) | gen-l10n 前置校验 | `[历史]` Flutter job 已删 |
+| [2026-09-13](2026-09-13.md) | 原型 Fluent 重构、i18n 首批 | `[历史]` |
+| [2026-09-14](2026-09-14.md) | 门禁脚本引入、SEC-001~010 安全回归 | `[历史]` 门禁思想沿用 |
+| [2026-09-15](2026-09-15.md) | release/pages 工作流建立、分组键语义 | `[历史]` 框架沿用 |
+| [2026-10-01](2026-10-01.md) | docs 归位、`docs/standards/` 建立 | `[历史]` 结构沿用 |
+| [2026-10-04](2026-10-04.md) | GA4 环境变量化、伪 i18n 删除 | `[历史]` GA 方案有效 |
+| [2026-10-05](2026-10-05.md) | 规范对齐、main.dart God object 首拆 | `[历史]` Flutter |
+| [2026-10-07](2026-10-07.md) | **虚假成功反模式、三态契约、安全红线源头** | `[历史]` 原则仍有效（§3） |
+| [2026-10-09](2026-10-09.md) | 进程白名单按完整名判定（防伪装） | `[历史]` 红线仍有效（§3） |
+| [2026-10-10](2026-10-10.md) | 静默错误方向比错误数值更危险 | `[历史]` 纪律仍有效 |
+| [2026-10-12](2026-10-12.md) | 验证护栏级别缺口、未评估≠未测得 | `[历史]` 纪律仍有效 |
+| [2026-10-13](2026-10-13.md) | release 分组键订正、推送受阻 | `[历史]` 分组键现行 |
+| [2026-10-14](2026-10-14.md) | v1.8.x 任务 24/24 完成 | `[历史]` Flutter |
+| [2026-10-15](2026-10-15.md) | Rust 立项、Tauri 2 定案、双栈 CI | `[历史]` 部分决策现行（§5） |
+| [2026-10-16](2026-10-16.md) | M-01 验证阻塞记录 | `[历史]` |
+| [2026-10-17](2026-10-17.md) | M-06~M-24 实现、M-24 删 Flutter 栈 | `[历史]` 架构决策现行 |
+| [2026-10-18](2026-10-18.md) | 发布策略定案、高频 bump 观察 | `[规划]` 发布未执行 |
+| [2026-10-19](2026-10-19.md) | 第 27 轮「cargo 1.99 存在」 | `[失效]` 被后续多轮推翻 |
+| [2026-10-20](2026-10-20.md) | 推翻第 27 轮；C-1 自启项跨 hive 误删 | `[历史]` 缺陷修复有效 |
+| [2026-10-22](2026-10-22.md) | PID 复用 TOCTOU 误杀修复 | `[历史]` 修复模式沿用 |
+| [2026-10-23](2026-10-23.md) | code-reviewer 技能 Rust 假阴性；cargo 全门禁曾绿 | `[历史]` 假阴性结论有效 |
+| [2026-10-27](2026-10-27.md) | 缺 Win10 SDK 致 LNK1181 | `[历史]` 以 §4 当前环境为准 |
+| [2026-10-28](2026-10-28.md) | 大文件门禁重建、漏洞数 2 | `[历史]` 漏洞数须实时查 |
+
+**automations 记忆（按相关性排序）**
+
+| 档案 | 覆盖轮次 / 任务 | 相关性 |
+| ---- | --------------- | ------ |
+| [24dd82d5…/memory.md](automations/24dd82d5-e396-493b-a110-7248b4b21835/memory.md) | code-reviewer 自动化主力实例，最新第 58 轮（10-31） | `[现行]` 最相关 |
+| [d1fe77b2…/memory.md](automations/d1fe77b2-ad30-40ef-a090-0240f88ccf31/memory.md) | 并行实例，最新第 56 轮（10-30）；**记录 `src/` 为空、前端未落地的关键订正** | `[现行]` 重要事实源 |
+| [0a139461…/memory.md](automations/0a139461-9c0b-4836-a8ed-ff5166eb071c/memory.md) | 早期实例，止于第 28 轮（10-20） | `[历史]` 轮次已被接管 |
+
+## 7. 已失效信息清单（勿再引用）
+
+| 失效结论 | 现行事实 |
+| -------- | -------- |
+| Rust + Tauri 2 + **React/TS 前端**，`src/` 有 React 18/TS/Vite | 前端从未落地（10-24 实证 `src/` 空），纯 Rust Iced `crates/sm-ui` |
+| 版本已推送至 **v1.8.179**、发布日切 **v2.0.0** | 当前 v1.8.216；v2.0.0 仍为 `[规划]` 未执行 |
+| CI **单 job** 含前端 `npm ci`/`tsc`/`eslint`/`vitest` | `build.yml` 四 job，纯 Rust 门禁 + 宿主 + Node 门禁脚本 |
+| 本机「有 cargo / 无工具链 / cargo 全绿」等反复声明 | 以 §4 当前实测为准：cargo 可用、**缺 Windows SDK、链接结论归 CI** |
+| Zustand 弃用改 `useSyncExternalStore`、react-router-dom v7 | 前端整体删除，规则无意义 |
+| Dependabot **5 个漏洞**（1 high / 4 moderate） | 曾报 2 个（1 moderate / 1 low）；须实时查，不引用历史数字 |
+| 覆盖率 ≥85% / ≥80% 为已生效门禁 | 当前**无覆盖率门禁**（目标态，`tasks.md` PR-13） |
+| MIT 许可证 | GPL-2.0-only |
+| 版本权威源 `pubspec.yaml` | 根 `Cargo.toml [workspace.package].version` |
+| `develop` 分支为开发主干 | `main` 唯一主干 |
+
+## 8. 与规范文档的引用关系
+
+- **本文件 → 规范**：§3 引用 [`AGENTS.md §0`](../../docs/openspec/AGENTS.md) 与 [`project_rules.md §4`](../rules/project_rules.md)；§4 引用 [`standards/README.md`](../../docs/standards/README.md) §6 门禁约定。
+- **规范 → 本文件**：[`project_rules.md`](../rules/project_rules.md) 头部与 §7、[`standards/README.md`](../../docs/standards/README.md) §1 均链接回本文件。
+- **一致性维护**：三处任一修订，须校验对侧链接可达、术语一致（纯 Rust / Iced 0.14 / 四 job CI / 三语 i18n / 权威版本）与失效清单同步。
