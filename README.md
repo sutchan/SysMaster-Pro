@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?logo=windows" alt="Platform: Windows 10/11 x64">
   <img src="https://img.shields.io/badge/Language-Rust-orange?logo=rust" alt="Rust">
   <img src="https://img.shields.io/badge/UI-Iced%200.14-63A9D4?logo=rust" alt="UI: Iced 0.14 (pure Rust)">
-  <img src="https://img.shields.io/badge/Version-v1.8.216--dev-F59E0B" alt="Version: v1.8.216-dev">
+  <img src="https://img.shields.io/badge/Version-v1.8.217--dev-F59E0B" alt="Version: v1.8.217-dev">
   <img src="https://img.shields.io/badge/License-GPL--2.0-blue" alt="License: GPL-2.0-only">
   <img src="https://img.shields.io/badge/Status-WIP%20%E9%87%8D%E6%9E%84%E4%B8%AD-EF4444" alt="Status: WIP rewrite in progress">
 </p>
@@ -17,7 +17,7 @@
 > **原 React/TS/Node 前端已彻底移除**，并由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防止回流（架构硬约束见 `docs/openspec/AGENTS.md §0`）。
 > `src-tauri/`（Tauri 2 宿主）为**过渡宿主**：UI 主线已切至 `sm-ui`，但 CI `windows-app` job 与 `release.yml` 当前仍构建并交付 `sysmaster-tauri.exe`，待 P3 能力移植完成后弃用；`site/` 仅为纯 HTML 项目介绍页。
 > 任务拆分与里程碑见 **[docs/tasks.md §0](docs/tasks.md)**，路线图见 [docs/ROADMAP.md](docs/ROADMAP.md)。
-> 当前版本号 v1.8.216 为**开发中版本**（10 屏已落地；CI 全绿且正式发版准备完成后切 v2.0.0），下方功能清单已标注「已落地 / 后续增强」。
+> 当前版本号 v1.8.217 为**开发中版本**（10 屏已落地；CI 全绿且正式发版准备完成后切 v2.0.0），下方功能清单已标注「已落地 / 后续增强」。
 
 ---
 
@@ -112,7 +112,7 @@
 
 ### 获取与运行（当前为开发版）
 
-> ⚠️ **当前 v1.8.216 处于开发 WIP 阶段，尚未发布可用桌面安装包。**
+> ⚠️ **当前 v1.8.217 处于开发 WIP 阶段，尚未发布可用桌面安装包。**
 > [GitHub Releases](https://github.com/sutchan/SysMaster-Pro/releases) 中的历史 tag（如 v1.8.11）属于**旧 Flutter 时代构建**，与当前 Rust 主线不兼容，请勿用于当前源码。CI 全绿且正式发版准备完成后将切 **v2.0.0** 并由 `release.yml` 发布正式产物（版本政策见 [docs/tasks.md §0.3](docs/tasks.md)）。
 
 **从源码体验 Iced 桌面 UI**（推荐路径；需 Rust stable-msvc 工具链，无需 Node / WebView2）：
@@ -265,7 +265,7 @@ A: 清理功能删除的文件和目录会先移入 Windows 回收站（软删�
 
 ---
 
-**版本**: v1.8.216-dev（开发中 WIP；正式发布待切 v2.0.0）
+**版本**: v1.8.217-dev（开发中 WIP；正式发布待切 v2.0.0）
 **状态**: 纯 Rust 主线（Iced，10 屏已落地；尚未发布安装包）
 **许可证**: GPL-2.0-only（见 [LICENSE](LICENSE)）
 **界面语言**: 简体中文（默认）→ 繁体中文 → English（`crates/sm-ui/src/i18n/` 三语表，设置屏可切换）

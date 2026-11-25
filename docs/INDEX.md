@@ -1,9 +1,9 @@
 # SysMaster-Pro 文档导航
 
-**文档版本**: 1.8.210
-**更新日期**: 2026-11-09
+**文档版本**: 1.8.217
+**更新日期**: 2026-11-25
 **作者**: Sut
-**对应应用版本**: 1.8.210
+**对应应用版本**: 1.8.217
 
 > **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为**过渡宿主**（独立 workspace）：UI 主线已切至 `sm-ui`，但 **CI `windows-app` job 与 `release.yml` 当前仍构建并上传 `sysmaster-tauri.exe`**，待 P3 移植完成后才弃用；`site/` 仅为纯 HTML 项目介绍页。**本文正文若描述 Flutter/Dart 实现，属 R-13 前历史归档、仅供回溯**；现行规范见根 [`CONTRIBUTING.md`](../CONTRIBUTING.md) 与 [`standards/README.md`](standards/README.md)，归档清单见 [`ARCHIVE.md`](ARCHIVE.md)，任务追踪见 [`tasks.md`](tasks.md)。
@@ -35,6 +35,21 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 ---
 
 ## 2. 文档目录
+
+### 2.0 现行文档集（L2 · 用户与接口文档，优先阅读）
+
+> 本组为**描述当前代码实现的现行文档**，权威链：`CONTRIBUTING.md`（SSOT）→ `ARCHIVE.md`（归档治理）→ 本文件（总导航）。历史 Flutter / React 文档见 §2.3 / §2.4（L3 冻结档案，**不得作为现行实现依据**）。
+
+| 文档 | 说明 |
+|------|------|
+| [**现行文档集索引**](current/README.md) | L2 入口、版本控制信息、使用约定 |
+| [项目概述](current/01-overview.md) | 背景、目标 / 非目标、技术栈选型、架构设计、实现边界 |
+| [安装部署](current/02-installation.md) | 环境依赖、配置步骤、多环境方案、验证方法 |
+| [功能模块](current/03-features.md) | 10 屏、13 个 IPC 命令、业务流程图、关键逻辑 |
+| [API 接口](current/04-api.md) / [OpenAPI 3.1](current/openapi.yaml) | 调用约定、返回封装、错误码、13 个命令、事件契约 |
+| [用户操作指南](current/05-user-guide.md) | 角色权限、操作流程图、逐屏步骤、结果判读 |
+| [FAQ 与故障排除](current/06-faq.md) | 症状索引、常见问题、排查工作流 |
+| [优化建议 / 未来展望](current/07-optimization.md) | 背景 / 方案 / 预期效果 / 优先级标准化建议 |
 
 ### 2.1 项目总览
 

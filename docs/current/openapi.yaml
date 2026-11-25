@@ -1,0 +1,643 @@
+openapi: 3.1.0
+info:
+  title: SysMaster-Pro IPC API
+  version: 1.8.217
+  summary: 本地 Tauri IPC 命令契约（非网络服务）
+  description: |
+    本项目不提供 HTTP 服务。本文件以 OpenAPI 3.1 结构描述 src-tauri 注册的 13 个
+    Tauri 命令与统一返回封装 PlatformCall<T>。servers.url 为概念标识，不可网络访问。
+    事实来源：src-tauri/src/commands.rs、crates/sm-app/src/{ipc,collection}.rs、crates/sm-core/src/models/*。
+    三态语义：ok=真实读到数据；fallback=部分字段退化（degradedFields 非空）；failed=完全失败（value=null）。
+    CollectList.ok=false 且 items=[] 表示采集失败，不得解释为「本机无数据」。
+  contact:
+    name: SysMaster-Pro 支持渠道
+    url: https://github.com/sutchan/SysMaster-Pro/issues
+  license:
+    name: 见仓库 LICENSE
+servers:
+  - url: ipc://tauri
+    description: Tauri IPC 本地进程内通道（概念 URL，非网络端点）
+tags:
+  - name: 指标
+    description: 系统实时指标与硬件透视
+  - name: 进程
+    description: 进程列表、身份复核与终止
+  - name: 网络
+    description: 连接表与延迟测速
+  - name: 启动项
+    description: 自启项枚举与开关
+  - name: 清理
+    description: 垃圾清理、内存整理与大文件枚举
+  - name: 维护
+    description: 维护动作编排
+paths:
+  /commands/collect_metrics:
+    post:
+      operationId: collectMetrics
+      tags: [指标]
+      summary: 采集实时系统指标
+      x-tauri-command: collect_metrics
+      description: 无参数。未测得字段返回 null，禁止以 0 代替。
+      responses:
+        '200':
+          description: 指标快照封装
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        allOf:
+                          - $ref: '#/components/schemas/SystemMetric'
+                        type: [object, 'null']
+              examples:
+                ok:
+                  value:
+                    status: ok
+                    value:
+                      cpuPercent: 12.5
+                      cpuTemp: null
+                      cpuFreqGHz: 3.4
+                      cpuCoreUsages: [9.1, 14.2]
+                      ramUsedGB: 8.0
+                      ramTotalGB: 16.0
+                      gpuPercent: null
+                      pingMs: null
+                      healthScore: 88
+                    message: ''
+                    degradedFields: []
+        default:
+          $ref: '#/components/responses/FailedCall'
+  /commands/list_processes:
+    post:
+      operationId: listProcesses
+      tags: [进程]
+      summary: 枚举进程列表
+      x-tauri-command: list_processes
+      responses:
+        '200':
+          description: 进程列表封装；ok=false 表示采集失败
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        type: [object, 'null']
+                        allOf:
+                          - $ref: '#/components/schemas/CollectListProcessInfo'
+        default:
+          $ref: '#/components/responses/FailedCall'
+  /commands/query_process_name:
+    post:
+      operationId: queryProcessName
+      tags: [进程]
+      summary: 按 PID 复核进程名
+      x-tauri-command: query_process_name
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueryProcessNameArgs'
+      responses:
+        '200':
+          description: PID 与当前进程名
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        type: [object, 'null']
+                        allOf:
+                          - $ref: '#/components/schemas/ProcessNameQuery'
+        default:
+          $ref: '#/components/responses/FailedCall'
+  /commands/end_process:
+    post:
+      operationId: endProcess
+      tags: [进程]
+      summary: 结束进程（受保护名单 + PID 身份复核）
+      x-tauri-command: end_process
+      description: |
+        expected_name 在类型上可选，但事实必填：缺失或空白返回 failed（E-ARG-001）。
+        受保护进程返回 ok=false，不谎报成功。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndProcessArgs'
+      responses:
+        '200':
+          description: 终止结果；载荷 ok=false 表示业务拒绝
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        type: [object, 'null']
+                        allOf:
+                          - $ref: '#/components/schemas/ProcessTerminateResult'
+        default:
+          $ref: '#/components/responses/FailedCall'
+  /commands/list_connections:
+    post:
+      operationId: listConnections
+      tags: [网络]
+      summary: 枚举活动网络连接
+      x-tauri-command: list_connections
+      responses:
+        '200':
+          description: 连接表封装
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        type: [object, 'null']
+                        allOf:
+                          - $ref: '#/components/schemas/CollectListNetworkConnection'
+        default:
+          $ref: '#/components/responses/FailedCall'
+  /commands/probe_network_latency:
+    post:
+      operationId: probeNetworkLatency
+      tags: [网络]
+      summary: 探测目标延迟
+      x-tauri-command: probe_network_latency
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProbeNetworkLatencyArgs'
+      responses:
+        '200':
+          description: 延迟结果；pingMs=null 表示未测得
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        type: [object, 'null']
+                        allOf:
+                          - $ref: '#/components/schemas/LatencyResult'
+        default:
+          $ref: '#/components/responses/FailedCall'
+  /commands/list_startup_items:
+    post:
+      operationId: listStartupItems
+      tags: [启动项]
+      summary: 枚举开机自启项
+      x-tauri-command: list_startup_items
+      responses:
+        '200':
+          description: 自启项列表封装
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        type: [object, 'null']
+                        allOf:
+                          - $ref: '#/components/schemas/CollectListStartupItem'
+        default:
+          $ref: '#/components/responses/FailedCall'
+  /commands/toggle_startup_item:
+    post:
+      operationId: toggleStartupItem
+      tags: [启动项]
+      summary: 切换自启项开关
+      x-tauri-command: toggle_startup_item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ToggleStartupItemArgs'
+      responses:
+        '200':
+          description: 切换结果；载荷 ok=false 表示系统拒绝
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        type: [object, 'null']
+                        allOf:
+                          - $ref: '#/components/schemas/StartupToggleResult'
+        default:
+          $ref: '#/components/responses/FailedCall'
+  /commands/clean_junk:
+    post:
+      operationId: cleanJunk
+      tags: [清理]
+      summary: 白名单垃圾清理（回收站软删）
+      x-tauri-command: clean_junk
+      description: 完成后推送 clean:progress 事件（phase=done）。
+      responses:
+        '200':
+          description: 实际清理结果
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        type: [object, 'null']
+                        allOf:
+                          - $ref: '#/components/schemas/CleanResult'
+        default:
+          $ref: '#/components/responses/FailedCall'
+  /commands/trim_memory:
+    post:
+      operationId: trimMemory
+      tags: [清理]
+      summary: 工作集内存整理
+      x-tauri-command: trim_memory
+      responses:
+        '200':
+          description: 整理结果
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        type: [object, 'null']
+                        allOf:
+                          - $ref: '#/components/schemas/TrimResult'
+        default:
+          $ref: '#/components/responses/FailedCall'
+  /commands/list_large_files:
+    post:
+      operationId: listLargeFiles
+      tags: [清理]
+      summary: 枚举大于 1GB 的文件
+      x-tauri-command: list_large_files
+      description: 扫描期间推送 largefile:progress 事件（phase=scanning，scanned 为实测计数）。
+      responses:
+        '200':
+          description: 大文件列表封装
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        type: [object, 'null']
+                        allOf:
+                          - $ref: '#/components/schemas/CollectListLargeFileItem'
+        default:
+          $ref: '#/components/responses/FailedCall'
+  /commands/collect_hardware:
+    post:
+      operationId: collectHardware
+      tags: [指标]
+      summary: 硬件透视（S.M.A.R.T. 未接入）
+      x-tauri-command: collect_hardware
+      description: 当前 disks 为空数组，smart.status 恒为「未接入」，不得据此宣称健康状态可读。
+      responses:
+        '200':
+          description: 硬件信息封装
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        type: [object, 'null']
+                        allOf:
+                          - $ref: '#/components/schemas/HardwareInfo'
+        default:
+          $ref: '#/components/responses/FailedCall'
+  /commands/run_maintenance:
+    post:
+      operationId: runMaintenance
+      tags: [维护]
+      summary: 执行维护动作
+      x-tauri-command: run_maintenance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunMaintenanceArgs'
+      responses:
+        '200':
+          description: 维护结果；未知 action 返回 ok=false
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PlatformCall'
+                  - type: object
+                    properties:
+                      value:
+                        type: [object, 'null']
+                        allOf:
+                          - $ref: '#/components/schemas/MaintenanceResult'
+        default:
+          $ref: '#/components/responses/FailedCall'
+components:
+  responses:
+    FailedCall:
+      description: |
+        status=failed，value=null，message 为中文可展示原因。
+        文档侧分类：E-ARG-001（缺少预期进程名）、E-ARG-002（未知维护动作）、
+        E-PERM-001（权限不足）、E-ENV-001（环境变量缺失）、E-COLLECT-001（采集失败）、E-UNKNOWN。
+        运行时不返回数字错误码，以 status/message 为准。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PlatformCall'
+          example:
+            status: failed
+            value: null
+            message: 结束进程必须提供预期进程名（PID 身份复核）
+            degradedFields: []
+  schemas:
+    PlatformCall:
+      type: object
+      required: [status, value, message, degradedFields]
+      properties:
+        status:
+          type: string
+          enum: [ok, fallback, failed]
+          description: neutral() 亦序列化为 ok 但 value=null，语义为「未执行」
+        value:
+          type: [object, 'null']
+          description: 载荷；failed 必为 null
+        message:
+          type: string
+          description: failed 时的中文原因；其余为空串
+        degradedFields:
+          type: array
+          items:
+            type: string
+          description: fallback 时非空的退化字段清单
+    CollectListProcessInfo:
+      type: object
+      required: [items, ok, message]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcessInfo'
+        ok:
+          type: boolean
+          description: false 表示采集失败，空列表不得解释为「本机无数据」
+        message:
+          type: string
+    CollectListNetworkConnection:
+      type: object
+      required: [items, ok, message]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NetworkConnection'
+        ok:
+          type: boolean
+        message:
+          type: string
+    CollectListStartupItem:
+      type: object
+      required: [items, ok, message]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StartupItem'
+        ok:
+          type: boolean
+        message:
+          type: string
+    CollectListLargeFileItem:
+      type: object
+      required: [items, ok, message]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LargeFileItem'
+        ok:
+          type: boolean
+        message:
+          type: string
+    SystemMetric:
+      type: object
+      description: 全部数值字段可空；null=未测得，禁止以 0 兜底
+      properties:
+        cpuPercent: {type: [number, 'null']}
+        cpuTemp: {type: [number, 'null'], description: 恒为 null（未接入）}
+        cpuFreqGHz: {type: [number, 'null']}
+        cpuCoreUsages: {type: array, items: {type: number}}
+        ramUsedGB: {type: [number, 'null']}
+        ramTotalGB: {type: [number, 'null']}
+        gpuPercent: {type: [number, 'null'], description: 恒为 null（未接入）}
+        gpuTemp: {type: [number, 'null']}
+        vramUsedGB: {type: [number, 'null']}
+        vramTotalGB: {type: [number, 'null']}
+        diskUsedGB: {type: [number, 'null']}
+        diskTotalGB: {type: [number, 'null']}
+        netDownloadMBs: {type: [number, 'null']}
+        netUploadMBs: {type: [number, 'null']}
+        pingMs: {type: [integer, 'null'], description: 恒为 null（独立测速路径）}
+        healthScore: {type: [integer, 'null'], description: CPU 与内存均测得时才计算}
+    ProcessInfo:
+      type: object
+      required: [pid, name]
+      properties:
+        pid: {type: integer, format: int64}
+        name: {type: string}
+        cpuPercent: {type: [number, 'null']}
+        workingSetMB: {type: [number, 'null']}
+        isSystem: {type: boolean}
+    ProcessNameQuery:
+      type: object
+      required: [pid, name]
+      properties:
+        pid: {type: integer, format: int64}
+        name: {type: string}
+    ProcessTerminateResult:
+      type: object
+      required: [pid, ok, message]
+      properties:
+        pid: {type: integer, format: int64}
+        ok: {type: boolean, description: false 表示业务拒绝（如受保护进程）}
+        message: {type: string}
+    NetworkConnection:
+      type: object
+      required: [protocol, localAddress, remoteAddress, state, processName, pid]
+      properties:
+        protocol: {type: string, description: TCP / UDP}
+        localAddress: {type: string}
+        remoteAddress: {type: string}
+        state: {type: string, description: ESTABLISHED / LISTENING / TIME_WAIT}
+        processName: {type: string}
+        pid: {type: integer, format: int64}
+    LatencyResult:
+      type: object
+      required: [target, message]
+      properties:
+        target: {type: string}
+        pingMs: {type: [integer, 'null']}
+        message: {type: string}
+    StartupItem:
+      type: object
+      required: [id, name, publisher, path, type, impact, bootDelaySeconds, isEnabled]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        publisher: {type: string}
+        path: {type: string}
+        type: {type: string, description: 注册表启动项 / 服务 / 计划任务}
+        impact: {type: string, description: 高 / 中 / 低}
+        bootDelaySeconds: {type: number}
+        isEnabled: {type: boolean}
+    StartupToggleResult:
+      type: object
+      required: [id, enabled, ok, message]
+      properties:
+        id: {type: string}
+        enabled: {type: boolean}
+        ok: {type: boolean}
+        message: {type: string}
+    CleanResult:
+      type: object
+      required: [fileCount, cleanedBytes, categories, message]
+      properties:
+        fileCount: {type: integer, format: int64}
+        cleanedBytes: {type: integer, format: int64}
+        categories: {type: array, items: {type: string}}
+        message: {type: string}
+    TrimResult:
+      type: object
+      required: [trimmedCount, failedCount, freedMB, message]
+      properties:
+        trimmedCount: {type: integer, format: int64}
+        failedCount: {type: integer, format: int64}
+        freedMB: {type: number}
+        message: {type: string}
+    LargeFileItem:
+      type: object
+      required: [name, path, sizeGB, category, lastModified, isSelected]
+      properties:
+        name: {type: string}
+        path: {type: string}
+        sizeGB: {type: number}
+        category: {type: string}
+        lastModified: {type: string, description: ISO-8601 时间串}
+        isSelected: {type: boolean}
+    DiskInfo:
+      type: object
+      properties:
+        model: {type: string}
+        mount: {type: string}
+        totalGB: {type: number}
+        usedGB: {type: number}
+        health:
+          type: [object, 'null']
+          properties:
+            lifeLeftPercent: {type: [number, 'null']}
+            temperatureC: {type: [number, 'null']}
+            status: {type: string}
+    SmartInfo:
+      type: object
+      description: 当前未接入，status 恒为「未接入」
+      properties:
+        nvmeHealthPercent: {type: [number, 'null']}
+        temperatureC: {type: [number, 'null']}
+        status: {type: string}
+    HardwareInfo:
+      type: object
+      required: [cpuName, cpuPhysicalCores, cpuLogicalCores, ramTotalGB, gpuName, motherboard, disks]
+      properties:
+        cpuName: {type: string}
+        cpuPhysicalCores: {type: integer}
+        cpuLogicalCores: {type: integer}
+        ramTotalGB: {type: number}
+        gpuName: {type: string}
+        motherboard: {type: string}
+        disks:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiskInfo'
+          description: 当前恒为空数组
+        smart:
+          type: [object, 'null']
+          allOf:
+            - $ref: '#/components/schemas/SmartInfo'
+    MaintenanceResult:
+      type: object
+      required: [action, ok, detail, freedRamGB, freedDiskGB]
+      properties:
+        action: {type: string}
+        ok: {type: boolean}
+        detail: {type: string}
+        freedRamGB: {type: number}
+        freedDiskGB: {type: number}
+    QueryProcessNameArgs:
+      type: object
+      required: [pid]
+      properties:
+        pid: {type: integer, format: int64}
+    EndProcessArgs:
+      type: object
+      required: [pid]
+      properties:
+        pid: {type: integer, format: int64}
+        expected_name:
+          type: [string, 'null']
+          description: 类型可选但事实必填；空白直接返回 failed
+    ProbeNetworkLatencyArgs:
+      type: object
+      required: [target]
+      properties:
+        target: {type: string, description: 主机名或 IP}
+    ToggleStartupItemArgs:
+      type: object
+      required: [id, enabled]
+      properties:
+        id: {type: string}
+        enabled: {type: boolean}
+    RunMaintenanceArgs:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [clean_junk, trim_memory]
+          description: 其他值返回 ok=false 并在 detail 列出允许值

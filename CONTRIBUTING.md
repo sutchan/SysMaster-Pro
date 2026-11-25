@@ -1,9 +1,9 @@
 # SysMaster-Pro 开发规范（唯一权威 / SSOT）
 
-**文档版本**: 1.8.216
-**更新日期**: 2026-11-15
+**文档版本**: 1.8.217
+**更新日期**: 2026-11-25
 **作者**: Sut
-**对应应用版本**: 1.8.216
+**对应应用版本**: 1.8.217
 
 > **本文是开发规范的唯一权威源（SSOT）**，覆盖术语、编码风格、命名、目录、提交信息、分支、代码审查、CI 门禁、版本策略、文档治理与安全红线。`docs/standards/`、`docs/code_review/`、`.github/CONTRIBUTING.md`、`PULL_REQUEST_TEMPLATE.md` 只提供细则、索引或模板，不得另行定义本文已规定内容；**冲突一律以本文为准**。
 > 所有技术栈与命令以仓库代码（`Cargo.toml` / `crates/` / `.github/workflows/build.yml`）为真源。归档口径见 [`docs/ARCHIVE.md`](docs/ARCHIVE.md)。

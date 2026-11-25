@@ -1,9 +1,9 @@
 # 规范文档总览（Standards Index）
 
-**文档版本**: 1.8.216
-**更新日期**: 2026-11-22
+**文档版本**: 1.8.217
+**更新日期**: 2026-11-25
 **作者**: Sut
-**对应应用版本**: 1.8.216
+**对应应用版本**: 1.8.217
 
 > **当前主线：纯 Rust（Iced 0.14 桌面 UI + `crates/` 后端工作区 + windows-rs）**。本目录集中收纳全局编码、架构、目录、文档格式、测试、错误处理、状态、UI、i18n 规范，正文一律中文、文件名英文。
 >
@@ -47,7 +47,8 @@
 | [根 `CONTRIBUTING.md`](../../CONTRIBUTING.md) | **唯一权威 SSOT**：术语基线 / 编码风格 / 命名 / 目录 / 提交 / 分支 / 审查 / 版本 / CI / 安全红线 |
 | [`.codebuddy/rules/project_rules.md`](../../.codebuddy/rules/project_rules.md) | 项目级规则入口（优先级、硬约束、规范地图、废止约定） |
 | [`docs/ARCHIVE.md`](../ARCHIVE.md) | 三层文档模型、L3 归档清单、冻结规则、统一横幅模板 |
-| [`docs/INDEX.md`](../INDEX.md) | 文档总导航 |
+| [`docs/INDEX.md`](../INDEX.md) | 文档总导航（§2.0 登记 L2 现行文档集） |
+| [`docs/current/README.md`](../current/README.md) | **L2 现行用户与接口文档集**：概述 / 安装 / 功能 / API + OpenAPI / 用户指南 / FAQ / 优化建议；以代码与 CI 为事实来源 |
 | [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md) | PR 自查模板（仅复述 SSOT 要求） |
 
 ## 3. 按问题检索（快速入口）
