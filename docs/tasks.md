@@ -2,8 +2,8 @@
 
 **文档版本**: 1.8.217（与产品版本对齐）
 **更新日期**: 2026-11-28
-**最新轮次**: 第 84 轮（2026-11-28 · 已完成项迁移归档 + 剩余任务优先级重评 + 文档契约 / 三语 parity 门禁落地）
-**本次评估时间戳**: 2026-11-28 23:46（UTC+8）
+**最新轮次**: 第 85 轮（2026-11-29 · 完成性全量复核 + 本机工具链取证；无新增可闭合项）
+**本次评估时间戳**: 2026-11-29 22:11（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-6 / G-7 未达标；G-8 已于第 84 轮转 ✅）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -18,7 +18,7 @@
 
 ### A.1 结论与发布准入
 
-**成熟度判定：不可投入生产（内部验证 / Pre-release 阶段）**。纯 Rust 主线（`crates/` workspace + Iced 0.14 的 10 屏 UI + 三语 i18n）已成形，但发布准入八项中仍有 **5 项未达标（G-1 / G-3 / G-5 / G-6 / G-7）**；其中 G-2（WIP 误发）已缓解、G-4（发版 commit 过门禁）已基本达成、**G-8（文档承诺）已于第 84 轮核实转 ✅**。本轮（第 84 轮，2026-11-28）实读 `Cargo.toml` / `build.yml` / `release.yml` / `README.md` / `.github/RELEASE_READY` 后确认：权威版本 `1.8.217`、`RELEASE_READY=none`、发布产物仍为 `src-tauri` 过渡宿主。
+**成熟度判定：不可投入生产（内部验证 / Pre-release 阶段）**。纯 Rust 主线（`crates/` workspace + Iced 0.14 的 10 屏 UI + 三语 i18n）已成形，但发布准入八项中仍有 **5 项未达标（G-1 / G-3 / G-5 / G-6 / G-7）**；其中 G-2（WIP 误发）已缓解、G-4（发版 commit 过门禁）已基本达成、**G-8（文档承诺）已于第 84 轮核实转 ✅**。本轮（第 84 轮，2026-11-28）实读 `Cargo.toml` / `build.yml` / `release.yml` / `README.md` / `.github/RELEASE_READY` 后确认：权威版本 `1.8.217`、`RELEASE_READY=none`、发布产物仍为 `src-tauri` 过渡宿主。第 85 轮（2026-11-29）复核实读：本机已装 VS 2026 Community 且 `link.exe` 可用，但 Windows SDK 仅有 `arm64` 导入库、缺 `x64/kernel32.lib`（链接报 `LNK1181`）⇒ `sm-ui` / `sm-app` 本机仍不可编译，V-01/V-02 维持门控。
 
 **最致命的错配（G-1，仍未解决）**：`release.yml` L118-121 与 `build.yml` `windows-app` job L253-265 构建 / 打包的始终是过渡宿主 `src-tauri/sysmaster-tauri.exe`——一个 Tauri 2 宿主，其 WebView2 前端是静态 `site/` HTML 落地页（`src-tauri/src/main.rs` L109-124 注册的 13 个 IPC 命令 + L59-89 系统托盘）。而真正的产品 UI（`crates/sm-ui`，Iced 原生 10 屏）是**与之互斥的另一套独立二进制**，从未进入发布链路 ⇒ **用户拿到的永远是过渡宿主的 HTML 落地页，而非 10 屏主线**。这是发布阻断的源头，须先于任何发版解决。
 
@@ -177,7 +177,7 @@
 | 编号 | 待验证项 | 优先级 | 状态 | 责任人 | 计划完成 | 验证方式与证据要求 |
 |------|----------|--------|------|--------|----------|--------------------|
 | V-01 | v1.8.214 后 `sm-app` clippy 与 `cargo test` 最终 CI 结论 | P0 | ⬜ 门控 | Sut + CI | 2026-11-30 | 贴回 Actions 原始结论；未取得前不得声称全绿 |
-| V-02 | MSVC 环境下 `sm-ui` 编译与启动冒烟 | P0 | ⬜ 门控 | Sut + CI | 2026-11-30 | `cargo build -p sm-ui --release --locked` + 10 屏导航冒烟；本机缺 `link.exe` 不可代跑 |
+| V-02 | MSVC 环境下 `sm-ui` 编译与启动冒烟 | P0 | ⬜ 门控 | Sut + CI | 2026-11-30 | `cargo build -p sm-ui --release --locked` + 10 屏导航冒烟；本机 VS 2026 有 `link.exe`，但 SDK 仅 arm64 库（缺 x64 `kernel32.lib`，`LNK1181`），不可代跑 |
 | V-03 | `openapi.yaml` 标准校验器验证 | P2 | 🔵 部分完成 | Sut | 2026-11-30 | 结构自检已脚本化并入 CI：13/13 路径 ≡ `INVOKE_COMMANDS`、7/7 索引登记；标准 YAML/OpenAPI 校验器本机无工具链，仍待跑 |
 | V-04 | 行覆盖率与性能基线实测值 | P1 | 🟢 规划中 | Sut + CI | 2026-12-14 | `cargo llvm-cov` 输出；冷启动 / 采样 / 1000 文件扫描耗时写 `reports/`，不编造数值 |
 | V-05 | 双实例并发配置写入行为 | P1 | 🟢 规划中 | Sut | 2026-12-14 | 两实例同时改偏好，验证无半截 JSON / 不丢数据；关联 PR-21/22 |
@@ -222,7 +222,7 @@
 | 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **代码已全落盘**：P0 骨架 + P1 6 屏 + P2 4 屏 + F-1 偏好 + F-4 三语 i18n，全部接真实后端；⏳ 待 CI `sm-ui` job 编译验证 |
 | 空闲触发调度接入宿主（`IdleTrigger` → 定时维护屏） | P2 | 🟢 **规划中**：核心层已就绪，宿主侧尚无调度器接线 |
 | 日志写入方与日志文件读取（Rust 侧） | P2 | 🟢 **规划中**：仅有脱敏与归档索引结构，无写入方 ⇒ 无可读日志 |
-| CI 实跑结论回传 | P0 | ⬜ **门控**：本机无 `gh` CLI、私有仓 REST 返回 404；CI 结论需 push 后由 Actions 页面回传（第 84 轮仍未取得） |
+| CI 实跑结论回传 | P0 | ⬜ **门控**：本机无 `gh` CLI、私有仓 REST 返回 404；CI 结论需 push 后由 Actions 页面回传（第 84 / 85 轮均未取得；第 85 轮新证：本机 VS 2026 的 SDK 仅有 arm64 库，x64 链接不可用，也无法以本机编译替代 CI 结论） |
 | 切 v2.0.0 + 打包 MSI/NSIS（未签名） | P1 | ⬜ **门控**：SemVer MAJOR 已拍板，执行待 CI 全绿 |
 | N-1 `src-tauri` 死代码清理 | P3 | ⬜ **门控**：需该 workspace 可编译方可安全识别死代码 |
 | N-4 `sm-sys` 的 `native` feature 默认化 | P3 | ⬜ **门控**：改默认值触发全量重编，需具备 MSVC 链接器 |
@@ -236,7 +236,7 @@
 - N-3：`crates/sm-ui/Cargo.toml` 改 `version.workspace = true`，消除 `0.1.0` 硬编码；`Cargo.lock` 5 个成员版本自该轮起随权威版本 bump 自动同步（现与工作区一致）。
 - 令牌配色：导航当前屏由 `> ` 文本前缀改为 `theme.rs` 语义令牌，亮暗双主题一致。
 - 语义化标识：**iced 0.13.4 无通用 `Id`/`id()` API**（仅 `container`/`scrollable`/`text_input` 具备），Rust 侧改用 `Tooltip` 稳定标识（`nav:*` / `btn:*` / `screen:*`），文本进入无障碍树可被 UI 测试定位，与原型侧标识一致。
-- **⏳ 未验证**：沙箱无 `link.exe` 与 Windows SDK 导入库，iced/wgpu 依赖的 host 构建脚本已清理 ⇒ `sm-ui` **本机不可编译**；`sm-core` / `sm-sys` / `sm-app` / `sm-elevate` 已 `cargo check --locked --offline` 实编译通过。P2 四屏在 CI 绿灯前按「已落盘未验证」计，**不宣称可用**。
+- **⏳ 未验证**：本机已装 VS 2026 Community（`VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\link.exe` 存在），但 Windows SDK 安装在 `E:\Windows Kits\10` 且**仅含 `arm64` 导入库**，`Lib\10.0.26100.0\um\x64\kernel32.lib` 缺失 ⇒ 链接报 `LNK1181`，`sm-ui` **本机不可编译**。`sm-core` / `sm-sys` / `sm-app` / `sm-elevate` 此前已 `cargo check --locked --offline` 实编译通过。P2 四屏在 CI 绿灯前按「已落盘未验证」计，**不宣称可用**。
 
 **② 空闲触发调度接入宿主（P2 · 🟢）**：核心层 `IdleTrigger` / `MaintenanceExecutor` 已就绪，宿主侧尚无调度器接线（故定时维护屏如实标注「未接入」）；待 `sm-ui` 编译验证通过后接入。
 
@@ -271,11 +271,30 @@
 
 ---
 
-## 2. 轮次摘要（仅保留最近一轮 · 倒序：最新在前）
+## 2. 轮次摘要（仅保留最近三轮 · 倒序：最新在前）
 
-> **归档说明（第 84 轮）**：第 62~82 轮审查与推进史已整体迁入 [`tasks-done.md`](./tasks-done.md)「第 62~82 轮审查与推进史」；本区只保留最近一轮摘要，避免活跃视图与归档重复。
+> **归档说明（第 84 轮）**：第 62~82 轮审查与推进史已整体迁入 [`tasks-done.md`](./tasks-done.md)「第 62~82 轮审查与推进史」；本区只保留最近三轮摘要，避免活跃视图与归档重复。
 
 > **§2 通用验证口径（每轮例行，不再逐轮复述全量）**：① 本机门禁 `scripts/check_version_consistency.mjs` 10/10、`scripts/check_large_files.mjs` 0 超限、`code-reviewer` 扫 `site/` 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）；② 标准安全 sink 复核——0 命中 `shell:true` / `exec` / `eval` / `innerHTML` / `todo!` / `unimplemented!` / `unreachable!` / 裸 `panic!`，`unsafe` 仅合法 FFI。各轮仅记录相对上轮的增量发现与版本 / 文件数信号。
+
+### 🆕 第 85 轮（2026-11-29）完成性复核：无新增可闭合项 + 本机工具链取证
+
+**本轮范围**：仅读源码 / 文档、跑本机门禁与一次编译探测；**未改动 `.rs`、未 bump、未 push**。
+
+**逐模块对 DoD 取证（结论：均未达 DoD，不归档）**：
+
+- **PR-23（ping 超时 / 前缀注入）**：`validate_ping_target` 已 fail-closed（空、>255 字节、首尾空白、非 `[A-Za-z0-9._:-]` 均拒，L67-84），`Command::new("ping.exe").args([...])` 无 shell；但 `child.wait()` 与 `stdout.read_to_end` **均无超时**，且字符集允许 `-`、**未拒绝 `-` 开头目标**。DoD「`-` 开头拒绝 + 显式超时终止子进程」未满足。
+- **PR-24（终止 fail-open）**：空名复核已 fail-closed（L52-61），PID 越界 / 受保护守卫已在；但 `#[cfg(test)]` 仅 1 例（非法 / 受保护 PID），**缺空名与 PID 复用不符用例**。DoD「用例补齐」未满足。
+- **PR-21 / PR-22（配置原子写）**：`prefs.rs` 仍为 `fs::write(tmp)` → `remove_file(path)` → `fs::rename`（L90-96），**无 `schema_version` / 备份 / 锁**。G-6 未解。
+- **PR-18 / PR-19（日志闭环）**：`log.rs` 只有 `sanitize_line` 与 `LogArchive` 结构，**无写入方**；`logs.rs` 明确标注「未接入」。未解。
+- **PR-14（屏级单测）**：`crates/sm-ui/src/*.rs` 中仅 `prefs.rs` 有 `#[cfg(test)]`，**10 屏全部 0 测试模块**。未解。
+- **PR-27（崩溃兜底）/ PR-08 前置（提权参数）**：`sm-ui/src/main.rs` 对 `panic` / `set_hook` **0 命中**（无 panic hook、无诊断导出）；对 `elevated` / `args` 亦 **0 命中**（`--elevated` 未解析）。两项均未解。
+
+**工具链取证（决定性）**：本机已装 VS 2026 Community，`VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\link.exe` 存在；但 Windows SDK 位于 `E:\Windows Kits\10`，**仅安装 `arm64` 导入库**，`Lib\10.0.26100.0\um\x64\kernel32.lib` 缺失 ⇒ `cargo check -p sm-ui` 链接报 `LNK1181`。build script 需链接 ⇒ `sm-ui` / `sm-app` 本机既不能编译也不能 `cargo test`。
+
+**结论**：剩余 30 个 PR 与 §C 门控项均需 **x64 Windows SDK / CI 实跑 / 代码签名证书 / 产品决策** 之一；本轮无新增完成项可归档。已核对两份任务表：`tasks.md` 活跃条目与 `tasks-done.md` 归档条目无重复、无遗漏，格式口径一致。
+
+
 
 ### 🆕 第 84 轮（2026-11-28）任务治理：完成项迁移 + 优先级重评 + 两项门禁落地
 
