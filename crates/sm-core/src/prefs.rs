@@ -1,4 +1,4 @@
-//! crates/sm-core/src/prefs.rs v1.8.211 — 界面偏好持久化（JSON / 原子写 / fail-closed）
+//! crates/sm-core/src/prefs.rs v1.8.218 — 界面偏好持久化（JSON / 原子写 / fail-closed）
 //!
 //! F-1（v1.8.203）：界面偏好（模式 / 主题）此前仅存于内存，重启即丢失。
 //! F-4（v1.8.204）：新增 `language` 键（宿主取值域 `zh-CN` / `zh-TW` / `en`）。
@@ -12,7 +12,6 @@
 //! 值域（`mode` / `theme` 的合法取值）由**宿主层**（sm-ui）校验：本层只负责
 //! 读写与结构完整性，不做语义假设（核心层零 UI 依赖）。
 
-use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -72,35 +71,28 @@ impl PrefsStore {
     /// 从指定路径加载偏好；文件不存在或数据非法返回 `Ok(None)`，
     /// 其他 I/O 失败返回 `Err`（**如实上抛**，不静默吞）。
     pub fn load_from(&self, path: &Path) -> Result<Option<UiPrefs>, io::Error> {
-        match fs::read_to_string(path) {
+        match std::fs::read_to_string(path) {
             Ok(text) => Ok(serde_json::from_str::<UiPrefs>(&text).ok()),
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
             Err(e) => Err(e),
         }
     }
 
-    /// 保存偏好到指定路径（原子写：先写临时文件再替换，防半截文件）。
+    /// 保存偏好到指定路径（原子替换：临时文件 → 旧文件转 `.bak` → 新文件就位）。
+    ///
+    /// v1.8.218：替换为 `fs_atomic::write_replacing`，失败时保留/还原旧文件，
+    /// 不再出现「旧文件已删、新文件未就位」的丢配置窗口。
     pub fn save_to(&self, path: &Path, prefs: &UiPrefs) -> Result<(), io::Error> {
-        if let Some(dir) = path.parent() {
-            fs::create_dir_all(dir)?;
-        }
         let body = serde_json::to_string_pretty(prefs)
             .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
-        let tmp = path.with_extension("json.tmp");
-        fs::write(&tmp, body)?;
-        // ⚠️ Windows 上覆盖式改名在目标已存在时失败（与 window_state_io 同源）：
-        // 先删旧文件再改名，保证「重复保存」这一常态路径可用。
-        if path.exists() {
-            let _ = fs::remove_file(path);
-        }
-        fs::rename(&tmp, path)?;
-        Ok(())
+        crate::fs_atomic::write_replacing(path, &body)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     fn scratch(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("sm_core_prefs_{name}"));

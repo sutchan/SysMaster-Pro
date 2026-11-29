@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/metrics/ping/tests.rs v1.8.203
+//! crates/sm-sys/src/metrics/ping/tests.rs v1.8.218
 //!
 //! `ping.rs` 的单元测试（200 行门禁外移：GBK 修复后 ping.rs 达 208 行触发
 //! `check_large_files` 阻断，按项目既有模式 maintenance/mod.rs → maintenance/tests.rs
@@ -118,6 +118,10 @@ fn validate_target_rejects_illegal_forms_fail_closed() {
     assert!(validate_ping_target("../../etc/passwd").is_err());
     assert!(validate_ping_target("a\nb").is_err());
     assert!(validate_ping_target(&"a".repeat(256)).is_err());
+    // PR-23：`-` 开头目标会被 ping.exe 当作选项，必须拒绝。
+    assert!(validate_ping_target("-n").is_err());
+    assert!(validate_ping_target("-w").is_err());
+    assert!(validate_ping_target("-").is_err());
 }
 
 #[test]

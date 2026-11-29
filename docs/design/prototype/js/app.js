@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    SysMaster-Pro 原型 — 应用外壳 (App Shell)
    path: docs/design/prototype/js/app.js  v1.8.207
    Windows 桌面应用外壳：标题栏 / 主题切换 / 界面模式(简单/专家) /
@@ -7,7 +7,7 @@
 'use strict';
 
 // 单一版本源（E1）：所有界面版本号由此注入，避免各文件头版本漂移
-const APP_VERSION = '1.8.217';
+const APP_VERSION = '1.8.218';
 
 // --------- Lucide icons (fallback safe) ---------
 try { window.addEventListener('load', () => { if (window.lucide && lucide.createIcons) lucide.createIcons(); }); } catch (e) {}

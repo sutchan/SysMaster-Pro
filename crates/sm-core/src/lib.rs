@@ -1,4 +1,4 @@
-//! crates/sm-core/src/lib.rs v1.8.203
+//! crates/sm-core/src/lib.rs v1.8.218
 //!
 //! SysMaster-Pro **核心层**：数据契约（models）、`AppState`、采样调度、维护编排、
 //! 空闲触发器（IdleTrigger）、维护执行器（MaintenanceExecutor，注入式探针）。
@@ -13,6 +13,7 @@
 /// crate 名占位常量（M-01 骨架锚点）。
 pub const CRATE_NAME: &str = "sm-core";
 
+mod fs_atomic;
 pub mod list_result;
 pub mod maintenance;
 pub mod models;

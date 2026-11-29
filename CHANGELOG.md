@@ -2,6 +2,24 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.218] - 2026-11-30
+
+### 修复
+- **ping 探测（PR-23）**：stdout 改由独立线程读取，主线程以 `try_wait` + 1.5s 截止等待；超时即 `kill` 并回收子进程，异常挂起不再拖住调用方；同时拒绝 `-` 开头目标，避免被 ping.exe 解析为选项。
+- **进程终止**：PID 取值收敛为 `4..=65535`，与 `docs/standards/architecture-spec.md` 的输入校验口径一致（0~3 为 Idle/System 保留）。
+- **配置持久化（PR-21 部分）**：偏好与窗口状态改用「临时文件 → 旧文件转 `.bak` → 新文件就位」，任一步失败即还原旧文件，消除「先删旧、改名失败」的丢配置窗口。
+- **日志脱敏**：移除生产路径唯一的 `unwrap()`，异常状态改为停止扫描，不在脱敏路径 panic。
+
+### 新增
+- **语义化标识**：根视图新增 `screen-root:<id>` 容器覆盖全部 10 屏；新增 `scripts/check_semantic_ids.mjs`，校验原型与站点 HTML id 唯一、导航 `data-screen` ↔ `section#screen-*`、Rust `Screen::id()` 10 项唯一，并接入 CI `rust` job。
+- `crates/sm-core/src/fs_atomic.rs`：偏好 / 窗口状态共用的替换写工具。
+
+### 重构
+- `crates/sm-sys/src/metrics/ping.rs` 由 209 行按 200 行门禁拆为 `ping.rs`（回显解析）+ `ping/probe.rs`（进程派生 / 超时 / 目标校验）；`probe_network_latency`、`validate_ping_target` 公开路径不变。
+
+### 文档
+- 权威版本 bump 至 **1.8.218**：10 个展示位与双 `Cargo.lock` 同步；`docs/current/` 与 `docs/standards/README.md` 版本头同步；`docs/tasks.md`、`docs/docs-changelog.md`、`.codebuddy/memory/MEMORY.md` 留痕。
+
 ## [1.8.217] - 2026-11-25
 
 ### 新增

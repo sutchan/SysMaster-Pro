@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/process/terminate.rs v1.8.188
+//! crates/sm-sys/src/process/terminate.rs v1.8.218
 //!
 //! 结束进程 native 细节（v1.8.188 从 `process.rs` 按 200 行门禁拆出，行为不变）：
 //! 受保护/非法目标在触达终止调用前即拒绝，再 OpenProcess + TerminateProcess。
@@ -28,11 +28,12 @@ pub(super) fn end_process_native(
     pid: i64,
     expected_name: Option<&str>,
 ) -> Result<ProcessTerminateResult, String> {
-    if pid <= 0 || pid > u32::MAX as i64 {
+    // 对齐 architecture-spec.md：PID 取值域 4..=65535（0~3 为 Idle/System 保留）。
+    if !(4..=65535).contains(&pid) {
         return Ok(ProcessTerminateResult {
             pid,
             ok: false,
-            message: format!("非法 PID：{pid}"),
+            message: format!("非法 PID：{pid}（允许范围 4~65535）"),
         });
     }
     // 受保护进程在触达终止调用前即拒绝（绝不 OpenProcess/TerminateProcess）。

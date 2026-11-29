@@ -1,4 +1,4 @@
-//! crates/sm-core/src/maintenance/log.rs v1.8.172
+//! crates/sm-core/src/maintenance/log.rs v1.8.218
 //!
 //! 日志脱敏（LogManager, SEC-009）与归档只读索引（LogArchive）。纯逻辑、无 IO。
 
@@ -43,7 +43,11 @@ fn redact_users(s: &str) -> String {
             }
             i = j;
         } else {
-            let ch = s[i..].chars().next().unwrap();
+            // 防御性写法：`i` 始终落在 char 边界，理论上必有字符；
+            // 万一状态异常则停止扫描，绝不在日志脱敏路径 panic。
+            let Some(ch) = s[i..].chars().next() else {
+                break;
+            };
             out.push(ch);
             i += ch.len_utf8();
         }

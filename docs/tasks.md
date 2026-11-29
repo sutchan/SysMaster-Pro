@@ -1,9 +1,9 @@
 # SysMaster-Pro 未完成任务清单 (Tasks)
 
-**文档版本**: 1.8.217（与产品版本对齐）
-**更新日期**: 2026-11-28
-**最新轮次**: 第 85 轮（2026-11-29 · 完成性全量复核 + 本机工具链取证；无新增可闭合项）
-**本次评估时间戳**: 2026-11-29 22:11（UTC+8）
+**文档版本**: 1.8.218（与产品版本对齐）
+**更新日期**: 2026-11-30
+**最新轮次**: 第 86 轮（2026-11-30 · 代码审查整改：ping 超时/前缀注入、PID 范围、可回滚替换写、语义化标识门禁）
+**本次评估时间戳**: 2026-11-30 22:20（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-6 / G-7 未达标；G-8 已于第 84 轮转 ✅）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -74,6 +74,7 @@
 - 编号 `PR-01`~`PR-34`（Production Readiness），与既有 `M-xx`（迁移）/ `R-xx`（路线图）/ `N-x` / `F-x` / `SEC-xxx` 命名空间互不冲突。
 - `依赖` 列为空表示可立即启动；其余须待依赖模块 DoD 达成。状态沿用 §0 图例，初始均为 🟢 规划中 / ⬜ 门控。
 - 模块名前冠 `✅` 表示 DoD 已达成（如 `PR-05` / `PR-12`），完成证据与验证结果见 §2 对应轮次摘要；未冠 ✅ 者一律视为未完成。
+- 模块名前冠 `🟡` 表示**代码已落盘、待 CI 验证**（本机无 x64 Windows SDK，不能本地编译 / 跑 `cargo test`）；CI 绿灯并回读后才可转 ✅ 并归档。
 - `来源` 列：`G-x` = §A.1 发布准入、`§0`/`§1` = 既有看板、`R-xx`/`F-x` = 路线图 / 功能项、`新增` = 本轮差距分析新识别。
 - **所有 §0 七项与 §1 开放项均已映射**（见 B.5），不得在 §B 之外新增活跃任务记录。
 
@@ -106,7 +107,7 @@
 | PR-18 | 日志写入方与落盘 | — | `crates/sm-core/src/maintenance/log.rs`、`sm-app` | 统一写入 API + 目录权限 / 轮转 / 脱敏，重启后可读取历史日志 | §0 ③ |
 | PR-19 | 日志查看屏接线 | PR-18 | `crates/sm-ui/src/logs.rs` | 读取真实日志文件、分页 / 筛选可用；无文件时显示空态而非假数据 | §0 ③ |
 | PR-20 | 空闲触发调度接线 | PR-12 | `sm-app`、`crates/sm-ui/src/maintenance.rs` | `IdleTrigger` → 维护执行器接通，触发 / 取消 / 节流可测，屏上撤下「未接入」标注 | §0 ② |
-| PR-21 | 偏好真原子写 + schema | — | `crates/sm-core/src/{prefs,window_state_io}.rs` | flush 后原子替换（Windows `MoveFileEx` REPLACE），带 `schema_version`、备份与损坏回退，含迁移单测 | R-02 |
+| 🟡 PR-21 | 偏好真原子写 + schema | — | `crates/sm-core/src/{fs_atomic,prefs,window_state_io}.rs` | flush 后原子替换（Windows `MoveFileEx` REPLACE），带 `schema_version`、备份与损坏回退，含迁移单测 | R-02 |
 | PR-22 | 多实例并发与写锁 | PR-21 | `crates/sm-core/src/prefs.rs`、宿主入口 | 双实例同时写不丢数据、不产生半截 JSON；锁超时返回明确错误 | 新增 |
 
 ### B.3 P2 · 中（PR-23~PR-30）
@@ -115,7 +116,7 @@
 
 | 编号 | 最小模块 | 依赖 | 涉及文件 / 模块 | 验收口径（DoD） | 来源 |
 |------|----------|------|-----------------|-----------------|------|
-| PR-23 | ping 超时与选项注入防御 | — | `crates/sm-sys/src/metrics/ping.rs` L28-42 | 拒绝 `-` 开头目标；`wait` 显式超时并终止子进程；挂起与前缀注入各有单测 | 新增 |
+| 🟡 PR-23 | ping 超时与选项注入防御 | — | `crates/sm-sys/src/metrics/ping.rs` + `ping/probe.rs` | 拒绝 `-` 开头目标；`wait` 显式超时并终止子进程；挂起与前缀注入各有单测 | 新增 |
 | PR-24 | 进程终止 fail-open 复核 | — | `crates/sm-sys/src/process/terminate.rs` | 进程名取不到 / 为空时拒绝终止；PID 复用与竞态用例补齐 | 新增 |
 | PR-27 | 崩溃捕获与诊断导出 | PR-18 | `crates/sm-ui/src/main.rs`、`sm-core` | panic hook 写崩溃摘要（可选 minidump），用户可一键导出诊断包 | 新增 |
 | PR-28 | 自动更新通道 | PR-16 | `docs/build/ci-cd.md`、更新器 | 增量包 + 签名 / 哈希校验 + 失败回滚，更新失败不破坏现有安装 | R-09 |
@@ -198,7 +199,7 @@
 | O-05 | 长任务与采样性能约束（含 ping 超时） | P1 | 🟢 规划中 | Sut | 2026-12-21 | PR-23、PR-29 |
 | O-06 | 事件面契约收敛 | P2 | ⬜ 门控 | Sut | 2026-12-26 | 新增工程项；D-05 |
 | O-09 | 专家屏可发现性与空态引导 | P2 | 🟢 规划中 | Sut | 2026-12-26 | PR-14、PR-30 |
-| O-12 | 门禁覆盖面补强（头注释 / L2 索引 / 语义化标识） | P2 | 🔵 部分完成 | Sut | 2027-01-09 | 头注释已收口（PR-26）、L2 索引已收口（D-04 / `check_docs_contracts.mjs`）；语义化标识与无障碍扫描未落地（PR-30） |
+| O-12 | 门禁覆盖面补强（头注释 / L2 索引 / 语义化标识） | P2 | 🔵 部分完成 | Sut | 2027-01-09 | 头注释已收口（PR-26）、L2 索引已收口（D-04 / `check_docs_contracts.mjs`）、语义化标识扫描已落地（第 86 轮 `check_semantic_ids.mjs`）；无障碍扫描与键盘导航冒烟未落地（PR-30） |
 
 > 背景 / 实施方案 / 预期效果 / 优先级的标准化卡片见 [`current/07-optimization.md`](current/07-optimization.md) §2；阶段出口判据见本文 §A.4。所有优化项在未取得 CI / 实测证据前保持「规划中」。
 
@@ -276,6 +277,28 @@
 > **归档说明（第 84 轮）**：第 62~82 轮审查与推进史已整体迁入 [`tasks-done.md`](./tasks-done.md)「第 62~82 轮审查与推进史」；本区只保留最近三轮摘要，避免活跃视图与归档重复。
 
 > **§2 通用验证口径（每轮例行，不再逐轮复述全量）**：① 本机门禁 `scripts/check_version_consistency.mjs` 10/10、`scripts/check_large_files.mjs` 0 超限、`code-reviewer` 扫 `site/` 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）；② 标准安全 sink 复核——0 命中 `shell:true` / `exec` / `eval` / `innerHTML` / `todo!` / `unimplemented!` / `unreachable!` / 裸 `panic!`，`unsafe` 仅合法 FFI。各轮仅记录相对上轮的增量发现与版本 / 文件数信号。
+
+### 🆕 第 86 轮（2026-11-30）代码审查整改：安全/健壮性修复 + 语义化标识门禁 + 版本 1.8.218
+
+**范围**：`crates/` workspace（88 个源码文件）、`docs/design/prototype`、`site/`、`scripts/` 门禁、CI workflow。逐文件静态审查 + 规范/原型比对，本机无法编译（缺 x64 Windows SDK 导入库），故全部代码改动标记为「已落盘待 CI」。
+
+**已落盘修复**：
+1. **PR-23 ping 探测**：`ping.rs` 拆为 `ping.rs`（回显解析）+ `ping/probe.rs`（进程派生）。stdout 独立线程读取（64KB 上限），主线程 `try_wait` 轮询 + **1.5s 硬截止**，超时 `kill`+`wait` 回收；`stderr` 置 `Stdio::null()` 防管道写满阻塞；`validate_ping_target` 拒绝 `-` 开头目标，防被解析为 ping 选项；新增 3 条拒绝单测。
+2. **进程终止**：`terminate.rs` PID 判定由「>0 且 ≤u32::MAX」收敛为 `4..=65535`，与 `architecture-spec.md` L95 对齐。
+3. **配置持久化（PR-21 部分）**：新增 `sm-core/src/fs_atomic.rs`，`write_replacing` = 写 `.tmp` → 旧文件转 `.bak` → 新文件就位，失败还原旧文件、清 `.tmp`；`prefs.rs` / `window_state_io.rs` 改用该 helper，消除「先删旧、rename 失败即丢配置」窗口。
+4. **日志脱敏**：`maintenance/log.rs` 去掉生产路径唯一 `unwrap()`，改 `let Some(ch) = ... else { break }`。
+5. **语义化标识**：`app.rs` 根视图统一 `container(...).id("screen-root:<screen>")` 覆盖 10 屏（与屏内 `screen:<id>` 不重复）；新增 `scripts/check_semantic_ids.mjs`：原型 113 id 唯一、站点 id 唯一、导航 11 项均有 `section#screen-*`、Rust `Screen::id()` 10 分支唯一；接入 `build.yml` rust job。
+6. **版本**：权威版本 `1.8.217` → **`1.8.218`**，10 展示位 + 双 `Cargo.lock` 同步；`CHANGELOG.md` / `docs/docs-changelog.md` 追加 1.8.218 条目。
+
+**门禁结果（本机）**：版本一致性 10/10 ✅；200 行门禁 88 文件 0 超限 ✅；文档契约 ✅；i18n 120 词条 ✅；语义 id 门禁 ✅；`cargo fmt --all` ✅（仅证明语法可解析）。
+
+**未完成 / 限制**：
+- 本机 Windows SDK 仅 `arm64` 导入库，`cargo check` 报 `LNK1181: kernel32.lib`，`cargo test` / `clippy` / GUI 冒烟均未执行（V-01/V-02 维持门控）。
+- PR-21 仍缺 `schema_version` 与迁移单测；PR-24 仍仅 1 条测试（空名 / PID 复用未覆盖）。
+- 大文件扫描 `list_large_files` 预算 420s，仍在 Iced `update` 同步调用，长扫描会冻结 UI（属 PR-19 架构级改动，本轮未动）。
+- 日志写入 / 读取闭环、panic hook、`--elevated` 解析、`run_elevated` 仍为占位（PR-18~20、PR-27、PR-08~11）。
+- Dependabot moderate 告警（`/security/dependabot/12`）未处置。
+- 原型 11 屏（含 monitoring / system-info / disk）与 Rust 固定 10 屏为产品口径差异，未强改原型。
 
 ### 🆕 第 85 轮（2026-11-29）完成性复核：无新增可闭合项 + 本机工具链取证
 

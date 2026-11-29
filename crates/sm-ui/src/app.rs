@@ -1,4 +1,4 @@
-//! crates/sm-ui/src/app.rs v1.8.211 — 应用根 Model（Elm 架构）：根状态、消息枚举、update / view
+//! crates/sm-ui/src/app.rs v1.8.218 — 应用根 Model（Elm 架构）：根状态、消息枚举、update / view
 //!
 //! 从 `main.rs` 拆分而来（保持单文件 ≤200 行）。偏好（模式 / 主题 / 语言）在此持有、
 //! 屏内不自持：F-1 经 `prefs.rs` 落盘，F-4 语言载入后即设全局并随偏好持久化；
@@ -158,6 +158,13 @@ impl App {
             Screen::Logs => scrollable(self.logs.view().map(Message::Logs)),
             Screen::Maintenance => scrollable(self.maintenance.view().map(Message::Maintenance)),
         };
+
+        // 语义化屏根：`screen-root:<id>`（与屏内 `screen:<id>` 区分，避免重复 Id）。
+        // 供 UI 自动化 / 截图定位使用，覆盖全部 10 屏（含尚未单独声明 Id 的屏）。
+        let body = container(body).id(container::Id::new(format!(
+            "screen-root:{}",
+            self.screen.id()
+        )));
 
         let mut content_col = column![topbar];
         if let Some(n) = &self.prefs_notice {
