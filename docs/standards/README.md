@@ -49,6 +49,13 @@
 | [`docs/ARCHIVE.md`](../ARCHIVE.md) | 三层文档模型、L3 归档清单、冻结规则、统一横幅模板 |
 | [`docs/INDEX.md`](../INDEX.md) | 文档总导航（§2.0 登记 L2 现行文档集） |
 | [`docs/current/README.md`](../current/README.md) | **L2 现行用户与接口文档集**：概述 / 安装 / 功能 / API + OpenAPI / 用户指南 / FAQ / 优化建议；以代码与 CI 为事实来源 |
+| [`docs/current/01-overview.md`](../current/01-overview.md) | L2 概述：背景、目标 / 非目标、技术栈选型、架构设计 |
+| [`docs/current/02-installation.md`](../current/02-installation.md) | L2 安装部署：依赖、配置、多环境、验证 |
+| [`docs/current/03-features.md`](../current/03-features.md) | L2 功能模块：10 屏、13 个 IPC 命令、关键逻辑 |
+| [`docs/current/04-api.md`](../current/04-api.md) | L2 API：调用约定、返回封装、错误码、事件契约 |
+| [`docs/current/05-user-guide.md`](../current/05-user-guide.md) | L2 用户指南：角色权限、逐屏操作、结果判读 |
+| [`docs/current/06-faq.md`](../current/06-faq.md) | L2 FAQ 与故障排除：症状索引、排查工作流 |
+| [`docs/current/07-optimization.md`](../current/07-optimization.md) | L2 优化建议与未来展望：背景 / 方案 / 优先级 |
 | [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md) | PR 自查模板（仅复述 SSOT 要求） |
 
 ## 3. 按问题检索（快速入口）
