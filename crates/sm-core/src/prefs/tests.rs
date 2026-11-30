@@ -1,0 +1,131 @@
+//! crates/sm-core/src/prefs/tests.rs v1.8.219
+//!
+//! `prefs.rs` 的单元测试（200 行门禁外移，模式同 `ping/tests.rs`）。
+//! 覆盖：缺失 / 损坏回退、保存加载往返、默认路径，以及 PR-21 的
+//! schema_version 迁移、未来版本 fail-closed、损坏回退备份。
+
+use super::*;
+use std::fs;
+
+fn scratch(name: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("sm_core_prefs_{name}"));
+    let _ = fs::remove_dir_all(&d);
+    d
+}
+
+#[test]
+fn missing_file_yields_none() {
+    let store = PrefsStore::new();
+    let dir = scratch("missing");
+    let r = store
+        .load_from(&dir.join(FILE_NAME))
+        .expect("读取失败应 Err");
+    assert_eq!(r, None);
+}
+
+#[test]
+fn corrupt_file_yields_none_not_error() {
+    let store = PrefsStore::new();
+    let dir = scratch("corrupt");
+    fs::create_dir_all(&dir).unwrap();
+    let p = dir.join(FILE_NAME);
+    fs::write(&p, "{ not json").unwrap();
+    assert_eq!(store.load_from(&p).unwrap(), None);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn save_load_roundtrip_and_overwrite() {
+    let store = PrefsStore::new();
+    let dir = scratch("roundtrip");
+    fs::create_dir_all(&dir).unwrap();
+    let p = dir.join(FILE_NAME);
+    let a = UiPrefs {
+        mode: "expert".into(),
+        theme: "light".into(),
+        language: "zh-CN".into(),
+    };
+    store.save_to(&p, &a).unwrap();
+    assert_eq!(store.load_from(&p).unwrap(), Some(a));
+    let b = UiPrefs {
+        mode: "simple".into(),
+        theme: "dark".into(),
+        language: "zh-TW".into(),
+    };
+    store.save_to(&p, &b).unwrap();
+    assert_eq!(store.load_from(&p).unwrap(), Some(b));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn default_path_ends_with_prefs_file() {
+    let store = PrefsStore::new();
+    if let Some(p) = store.default_path() {
+        assert!(p.ends_with(FILE_NAME));
+        assert!(p.parent().is_some_and(|d| d.ends_with("Documents")));
+    }
+}
+
+#[test]
+fn legacy_file_without_schema_version_migrates() {
+    // PR-21 迁移单测：v0 历史文件（≤ v1.8.218，无 schema_version）无损加载，
+    // 保存后补齐 schema_version 字段，再加载回读一致。
+    let store = PrefsStore::new();
+    let dir = scratch("legacy");
+    fs::create_dir_all(&dir).unwrap();
+    let p = dir.join(FILE_NAME);
+    fs::write(
+        &p,
+        r#"{"mode":"expert","theme":"light","language":"zh-TW"}"#,
+    )
+    .unwrap();
+    let loaded = store
+        .load_from(&p)
+        .unwrap()
+        .expect("历史文件（无 schema_version）应可迁移加载");
+    assert_eq!(loaded.mode, "expert");
+    assert_eq!(loaded.language, "zh-TW");
+    store.save_to(&p, &loaded).unwrap();
+    let raw = fs::read_to_string(&p).unwrap();
+    assert!(
+        raw.contains("schema_version"),
+        "保存后应补齐 schema_version：{raw}"
+    );
+    assert_eq!(store.load_from(&p).unwrap(), Some(loaded));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn future_schema_version_fails_closed() {
+    // PR-21：高于当前 schema 版本的文件不猜测语义；无备份时回退默认偏好。
+    let store = PrefsStore::new();
+    let dir = scratch("future");
+    fs::create_dir_all(&dir).unwrap();
+    let p = dir.join(FILE_NAME);
+    fs::write(
+        &p,
+        r#"{"schema_version":99,"mode":"simple","theme":"dark","language":"en"}"#,
+    )
+    .unwrap();
+    assert_eq!(store.load_from(&p).unwrap(), None);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn corrupt_file_falls_back_to_backup() {
+    // PR-21 损坏回退：主文件损坏 ⇒ 回退上一份可用备份 `.bak`，不丢用户偏好。
+    let store = PrefsStore::new();
+    let dir = scratch("bak");
+    fs::create_dir_all(&dir).unwrap();
+    let p = dir.join(FILE_NAME);
+    let bak = p.with_extension("bak");
+    let good = UiPrefs {
+        mode: "expert".into(),
+        theme: "light".into(),
+        language: "en".into(),
+    };
+    store.save_to(&bak, &good).unwrap();
+    fs::write(&p, "{ not json").unwrap();
+    assert_eq!(store.load_from(&p).unwrap(), Some(good));
+    let _ = fs::remove_dir_all(&dir);
+}

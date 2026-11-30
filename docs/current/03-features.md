@@ -1,9 +1,9 @@
 # 功能模块说明
 
-**文档版本**: 1.8.218
+**文档版本**: 1.8.219
 **更新日期**: 2026-11-30
 **作者**: Sut
-**对应应用版本**: 1.8.218
+**对应应用版本**: 1.8.219
 
 > 本文描述**当前代码真实具备**的能力。🚧 表示占位 / 未接入；不得据此推断为可用能力。事实来源：`crates/sm-ui/src/screen.rs`、`src-tauri/src/commands.rs`、`crates/sm-app/src/collection.rs`、`crates/sm-core/src/models/*`。
 

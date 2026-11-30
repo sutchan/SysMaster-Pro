@@ -1,6 +1,16 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.218**（对应应用版本 v1.8.218，更新日期 2026-11-30）
+> 当前文档版本：**1.8.219**（对应应用版本 v1.8.219，更新日期 2026-11-30）
+
+## 1.8.219 (2026-11-30 · 第 87 轮)
+**任务清单治理 + 配置 schema 化 + 发布产物契约定版**：
+
+- **PR-21（待 CI）**：`fs_atomic.rs` 重写（`CONFIG_SCHEMA_VERSION`、flush 后原子替换、`.bak` 成功后保留）；`prefs.rs` / `window_state_io.rs` 加 `schema_version` 门与 `.bak` 回退，`save_to` 注入版本字段；测试外移 `prefs/tests.rs`，两模块各新增迁移 / fail-closed / 备份回退用例。
+- **PR-24（待 CI）**：`terminate.rs` 身份复核提取为 `verify_identity` 纯函数（`IdentityCheck { Unknown, Reused }`），空名 fail-closed；补齐空名 / PID 复用 / 大小写比对单测。
+- **PR-01**：发布产物契约唯一处 `docs/ARCHIVE.md §5.1`（交付二进制目标态 = `sm-ui.exe`、过渡期 = `sysmaster-tauri.exe`、产物名 / 版本资源来源、`src-tauri` 退役能力迁移清单）；README 指针与两 workflow 注释统一口径。
+- **PR-34**：`docs/ROADMAP.md §4.1` 对 R-05/06/07/10/11/12 逐项定论（R-07 做、R-12 暂缓、R-05/06/10/11 不做），R-11 入 §5 非目标；`tasks.md` §1 同步。
+- **V-03**：`docs/current/openapi.yaml` 经 `swagger-cli validate` + `redocly lint` 双标准校验通过（补 `info.license.identifier` 与根级 `security: []`）。
+- **同步**：权威版本 1.8.219；10 展示位、双 `Cargo.lock`、被改文件头注释、L2 文档头、`docs/current/` 版本头、任务双文档与 CHANGELOG 同步。
 
 ## 1.8.218 (2026-11-30 · 第 86 轮)
 **代码审查整改与语义化标识落地**：

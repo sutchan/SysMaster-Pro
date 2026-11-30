@@ -106,8 +106,11 @@ jobs:
           $exe.DirectoryName >> $env:GITHUB_PATH
           & $exe.FullName --version
 
-      # ── Tauri 宿主构建（发布产物）────────────────────────────────────────
-      # Flutter 构建已随 Dart 栈移除；现以 Tauri 宿主为发布产物。
+      # ── Tauri 宿主构建（过渡期发布产物）───────────────────────────────────
+      # ⚠️ 发布产物契约（PR-01 定版，唯一权威处 = docs/ARCHIVE.md §5.1）：
+      # 交付二进制目标态 = `sm-ui`（Iced 原生桌面应用）；过渡期产物仍 =
+      # sysmaster-tauri.exe（src-tauri 过渡宿主，G-1 未达标状态），切换属
+      # PR-02 → PR-03 → PR-04。Flutter 构建已随 Dart 栈移除。
       # 临时以 `cargo build --release` 产出可执行文件打包（Tauri bundle 待接入 M-24 收尾）。
       #
       # ⚠️ --features custom-protocol 必须显式开启：Tauri v2 中该 feature 由

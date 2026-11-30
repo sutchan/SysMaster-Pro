@@ -1,4 +1,4 @@
-//! crates/sm-core/src/prefs.rs v1.8.218 — 界面偏好持久化（JSON / 原子写 / fail-closed）
+//! crates/sm-core/src/prefs.rs v1.8.219 — 界面偏好持久化（JSON / 原子写 / fail-closed）
 //!
 //! F-1（v1.8.203）：界面偏好（模式 / 主题）此前仅存于内存，重启即丢失。
 //! F-4（v1.8.204）：新增 `language` 键（宿主取值域 `zh-CN` / `zh-TW` / `en`）。
@@ -70,86 +70,67 @@ impl PrefsStore {
 
     /// 从指定路径加载偏好；文件不存在或数据非法返回 `Ok(None)`，
     /// 其他 I/O 失败返回 `Err`（**如实上抛**，不静默吞）。
+    ///
+    /// v1.8.219（PR-21）：读取带 `schema_version` 门——缺失字段的历史文件无损
+    /// 迁移（serde 默认补齐）；高于当前版本的文件不猜测语义。主文件损坏 /
+    /// 未知版本时回退上一份可用备份 `.bak`，仍不可用才走默认偏好。
     pub fn load_from(&self, path: &Path) -> Result<Option<UiPrefs>, io::Error> {
         match std::fs::read_to_string(path) {
-            Ok(text) => Ok(serde_json::from_str::<UiPrefs>(&text).ok()),
+            Ok(text) => {
+                if let Some(prefs) = parse_versioned(&text) {
+                    return Ok(Some(prefs));
+                }
+                // 损坏回退（PR-21）：主文件不可解析时尝试上一份可用备份 `.bak`。
+                let backup = path.with_extension("bak");
+                if let Ok(old) = std::fs::read_to_string(&backup) {
+                    return Ok(parse_versioned(&old));
+                }
+                Ok(None)
+            }
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
             Err(e) => Err(e),
         }
     }
 
-    /// 保存偏好到指定路径（原子替换：临时文件 → 旧文件转 `.bak` → 新文件就位）。
+    /// 保存偏好到指定路径（flush 后原子替换：临时文件落盘 → 旧文件转 `.bak` → 新文件就位）。
     ///
     /// v1.8.218：替换为 `fs_atomic::write_replacing`，失败时保留/还原旧文件，
     /// 不再出现「旧文件已删、新文件未就位」的丢配置窗口。
+    /// v1.8.219（PR-21）：落盘统一带 `schema_version`；成功后 `.bak` 保留为备份。
     pub fn save_to(&self, path: &Path, prefs: &UiPrefs) -> Result<(), io::Error> {
-        let body = serde_json::to_string_pretty(prefs)
+        let mut value = serde_json::to_value(prefs)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        if let Some(obj) = value.as_object_mut() {
+            obj.insert(
+                "schema_version".to_string(),
+                serde_json::Value::from(crate::fs_atomic::CONFIG_SCHEMA_VERSION),
+            );
+        }
+        let body = serde_json::to_string_pretty(&value)
             .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
         crate::fs_atomic::write_replacing(path, &body)
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::fs;
-
-    fn scratch(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("sm_core_prefs_{name}"));
-        let _ = fs::remove_dir_all(&d);
-        d
+/// 解析带 `schema_version` 的偏好文本（PR-21）。
+///
+/// - 损坏 / 非对象 / 缺关键字段 ⇒ `None`（调用方回退备份或默认偏好）；
+/// - 缺 `schema_version` ⇒ 历史文件（v1.8.218 及之前），字段经 serde 默认
+///   补齐，属 v0→v1 无损迁移；
+/// - `schema_version` 高于 [`crate::fs_atomic::CONFIG_SCHEMA_VERSION`] ⇒
+///   未来版本，不猜测语义，`None`（fail-closed）。
+fn parse_versioned(text: &str) -> Option<UiPrefs> {
+    let value: serde_json::Value = serde_json::from_str(text).ok()?;
+    let version = value
+        .get("schema_version")
+        .and_then(serde_json::Value::as_u64)
+        .unwrap_or(0);
+    if version > crate::fs_atomic::CONFIG_SCHEMA_VERSION {
+        return None;
     }
-
-    #[test]
-    fn missing_file_yields_none() {
-        let store = PrefsStore::new();
-        let dir = scratch("missing");
-        let r = store
-            .load_from(&dir.join(FILE_NAME))
-            .expect("读取失败应 Err");
-        assert_eq!(r, None);
-    }
-
-    #[test]
-    fn corrupt_file_yields_none_not_error() {
-        let store = PrefsStore::new();
-        let dir = scratch("corrupt");
-        fs::create_dir_all(&dir).unwrap();
-        let p = dir.join(FILE_NAME);
-        fs::write(&p, "{ not json").unwrap();
-        assert_eq!(store.load_from(&p).unwrap(), None);
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn save_load_roundtrip_and_overwrite() {
-        let store = PrefsStore::new();
-        let dir = scratch("roundtrip");
-        fs::create_dir_all(&dir).unwrap();
-        let p = dir.join(FILE_NAME);
-        let a = UiPrefs {
-            mode: "expert".into(),
-            theme: "light".into(),
-            language: "zh-CN".into(),
-        };
-        store.save_to(&p, &a).unwrap();
-        assert_eq!(store.load_from(&p).unwrap(), Some(a));
-        let b = UiPrefs {
-            mode: "simple".into(),
-            theme: "dark".into(),
-            language: "zh-TW".into(),
-        };
-        store.save_to(&p, &b).unwrap();
-        assert_eq!(store.load_from(&p).unwrap(), Some(b));
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn default_path_ends_with_prefs_file() {
-        let store = PrefsStore::new();
-        if let Some(p) = store.default_path() {
-            assert!(p.ends_with(FILE_NAME));
-            assert!(p.parent().is_some_and(|d| d.ends_with("Documents")));
-        }
-    }
+    serde_json::from_value(value).ok()
 }
+
+// 单元测试外移见 `prefs/tests.rs`（200 行门禁拆分模式，同 ping.rs → ping/tests.rs）。
+#[cfg(test)]
+mod tests;

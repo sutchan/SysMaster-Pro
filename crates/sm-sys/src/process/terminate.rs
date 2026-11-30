@@ -1,4 +1,4 @@
-//! crates/sm-sys/src/process/terminate.rs v1.8.218
+//! crates/sm-sys/src/process/terminate.rs v1.8.219
 //!
 //! 结束进程 native 细节（v1.8.188 从 `process.rs` 按 200 行门禁拆出，行为不变）：
 //! 受保护/非法目标在触达终止调用前即拒绝，再 OpenProcess + TerminateProcess。
@@ -18,6 +18,30 @@ use windows::Win32::System::Threading::{OpenProcess, TerminateProcess, PROCESS_T
 use sm_core::models::ProcessTerminateResult;
 
 use super::is_protected_pid;
+
+/// 身份复核失败原因（PR-24，v1.8.219）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum IdentityCheck {
+    /// 取不到当前进程名（空名）⇒ 无法复核，fail-closed 拒绝终止。
+    Unknown,
+    /// 当前进程名与预期不符（疑似 PID 复用 / 枚举→点击竞态）⇒ 拒绝终止。
+    Reused,
+}
+
+/// 进程身份复核判定（PR-24 提取为纯函数，便于无 Win32 环境下单测）。
+///
+/// - `live` 为空（进程名取不到）⇒ [`IdentityCheck::Unknown`]，**fail-closed** 拒绝终止；
+/// - 与 `expected` 不符（大小写不敏感）⇒ [`IdentityCheck::Reused`]，拒绝终止；
+/// - 一致 ⇒ 通过。
+pub(super) fn verify_identity(expected: &str, live: &str) -> Result<(), IdentityCheck> {
+    if live.is_empty() {
+        return Err(IdentityCheck::Unknown);
+    }
+    if !live.eq_ignore_ascii_case(expected) {
+        return Err(IdentityCheck::Reused);
+    }
+    Ok(())
+}
 
 /// native 结束进程：非法/受保护 PID 以 `Ok{ok:false}` 如实回报，绝不触达终止调用。
 ///
@@ -52,27 +76,30 @@ pub(super) fn end_process_native(
         let live = super::super::query_process_name(pid).name;
         // 复核失败（空名）时必须 fail-closed：旧实现跳过复核直接终止，
         // PID 复用或进程枚举失败时会误杀无关进程。
-        if live.is_empty() {
-            unsafe {
-                let _ = CloseHandle(handle);
+        match verify_identity(exp, &live) {
+            Ok(()) => {}
+            Err(IdentityCheck::Unknown) => {
+                unsafe {
+                    let _ = CloseHandle(handle);
+                }
+                return Ok(ProcessTerminateResult {
+                    pid,
+                    ok: false,
+                    message: format!("无法复核 PID {pid} 当前进程名，已拒绝终止以避免误杀"),
+                });
             }
-            return Ok(ProcessTerminateResult {
-                pid,
-                ok: false,
-                message: format!("无法复核 PID {pid} 当前进程名，已拒绝终止以避免误杀"),
-            });
-        }
-        if !live.eq_ignore_ascii_case(exp) {
-            unsafe {
-                let _ = CloseHandle(handle);
+            Err(IdentityCheck::Reused) => {
+                unsafe {
+                    let _ = CloseHandle(handle);
+                }
+                return Ok(ProcessTerminateResult {
+                    pid,
+                    ok: false,
+                    message: format!(
+                        "PID {pid} 当前进程为「{live}」，与预期「{exp}」不符（疑似 PID 复用），已拒绝终止以避免误杀"
+                    ),
+                });
             }
-            return Ok(ProcessTerminateResult {
-                pid,
-                ok: false,
-                message: format!(
-                    "PID {pid} 当前进程为「{live}」，与预期「{exp}」不符（疑似 PID 复用），已拒绝终止以避免误杀"
-                ),
-            });
         }
     }
     let r = unsafe { TerminateProcess(handle, 1) };
@@ -95,6 +122,8 @@ pub(super) fn end_process_native(
 
 #[cfg(test)]
 mod end_process_tests {
+    use super::{verify_identity, IdentityCheck};
+
     #[test]
     fn rejects_invalid_and_protected_pid_without_terminating() {
         // 非法/受保护 PID 必须在 OpenProcess 之前即被拒，绝不触达终止调用（安全）。
@@ -105,5 +134,26 @@ mod end_process_tests {
         let protected = super::super::end_process(4, None).expect("受保护 PID 应返回 Ok{ok:false}");
         assert!(!protected.ok);
         assert!(protected.message.contains("受保护"));
+    }
+
+    #[test]
+    fn empty_live_name_fails_closed() {
+        // PR-24：进程名取不到 / 为空时必须拒绝终止（fail-closed），绝不放行。
+        assert_eq!(
+            verify_identity("explorer.exe", ""),
+            Err(IdentityCheck::Unknown)
+        );
+    }
+
+    #[test]
+    fn pid_reuse_mismatch_rejects_termination() {
+        // PR-24：PID 复用竞态——当前进程名与枚举时预期不符 ⇒ 拒绝终止（防误杀）。
+        assert_eq!(
+            verify_identity("explorer.exe", "notepad.exe"),
+            Err(IdentityCheck::Reused)
+        );
+        // 大小写不敏感比对（Windows 进程名大小写不敏感）。
+        assert!(verify_identity("explorer.exe", "EXPLORER.EXE").is_ok());
+        assert!(verify_identity("explorer.exe", "explorer.exe").is_ok());
     }
 }

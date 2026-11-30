@@ -1,9 +1,9 @@
 # SysMaster-Pro 现行文档集（L2）
 
-**文档版本**: 1.8.218
+**文档版本**: 1.8.219
 **更新日期**: 2026-11-30
 **作者**: Sut
-**对应应用版本**: 1.8.218
+**对应应用版本**: 1.8.219
 
 > 本目录是**现行（L2）用户与接口文档集**，内容以当前代码、CI 与权威规范为事实来源。权威链：根 [`CONTRIBUTING.md`](/CONTRIBUTING.md)（SSOT）→ [`docs/ARCHIVE.md`](/docs/ARCHIVE.md)（归档治理）→ [`docs/INDEX.md`](/docs/INDEX.md)（总导航）。历史 Flutter / React 文档为 L3 冻结档案，见 `ARCHIVE.md`，**不得作为现行实现依据**。
 

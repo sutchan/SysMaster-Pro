@@ -1,12 +1,66 @@
 # 已完成任务归档 (Tasks Done)
 
-> 记录**已完成任务归档（累计，截至 2026-11-30 · 第 86 轮，v1.8.218）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史。
+> 记录**已完成任务归档（累计，截至 2026-11-30 · 第 87 轮，v1.8.219）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要。
 > 本文件即已完成任务归档（含 T-01~T-24 全表与第 1~61 轮审查史）；活跃未完成任务清单见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-11-30 22:20 (UTC+8) · **项目版本**: v1.8.218　**当前进度**: 纯 Rust(Iced) 10 屏主线已落盘（编译以 CI `sm-ui` job 为准）；发布准入八项中 G-8 已转 ✅，G-1/G-3/G-5/G-6/G-7 仍为门控。第 86 轮完成安全/健壮性修复与语义化标识门禁（PR-23 ping 超时与注入防御、PID 范围、可回滚替换写、日志去 `unwrap`、`screen-root` 标识），均**待 CI 验证，未达 DoD，不归档**；本机仍缺 x64 Windows SDK，`sm-ui`/`sm-app` 无法编译测试。
+> **最后更新时间戳**: 2026-11-30 11:00 (UTC+8) · **项目版本**: v1.8.219　**当前进度**: 纯 Rust(Iced) 10 屏主线已落盘（编译以 CI `sm-ui` job 为准）；发布准入八项中 G-8 已转 ✅，G-1/G-3/G-5/G-6/G-7 仍为门控。第 87 轮完成 `PR-01`（发布产物契约定版）/ `PR-34`（路线图占位项复评）/ `V-03`（OpenAPI 标准校验）并归档；`PR-21`（配置 schema_version + 迁移单测）/ `PR-24`（终止身份复核用例）代码落盘**待 CI 验证，未达 DoD，不归档**；本机仍缺 x64 Windows SDK，`sm-ui`/`sm-app` 无法编译测试。
 
 ---
+
+## 第 87 轮任务治理（2026-11-30 · v1.8.219）· 完成项归档 + PR-21/PR-24 代码落盘
+
+- **状态**: ✅ 任务治理与文档/代码落盘完成；`PR-21` / `PR-24` 代码待 CI 验证（🟡 不归档）
+- **完成人**: 本会话（第 87 轮，2026-11-30）
+- **完成项**：`PR-01` / `PR-34` / `V-03` 三项 DoD 达成并归档（明细见下三节）；`PR-21`（schema_version + 迁移单测）/ `PR-24`（终止身份复核用例）代码落盘，标 🟡 待 CI 绿灯后转 ✅ 归档。
+- **版本**：权威版本 `1.8.218` → **`1.8.219`**（10 展示位 + 双 `Cargo.lock` + 被改 `.rs` 头注释 + `CHANGELOG.md` / `docs/docs-changelog.md` 新小节）。
+- **验证（本机实跑）**：五项零依赖门禁与 `cargo fmt` 结果见 `tasks.md` §2 第 87 轮摘要；Rust 编译/测试以 CI 为准（本机缺 x64 SDK 导入库）。
+
+## PR-01 · 发布产物契约定版 完成归档（第 87 轮 · 2026-11-30）
+
+- **状态**: ✅ 已完成（文档定版，本地可验证）
+- **涉及文件**: `docs/ARCHIVE.md`（新增 §5.1）、`README.md`（指针）、`.github/workflows/build.yml`、`.github/workflows/release.yml`（注释统一）
+- **实现**: 唯一权威处 `docs/ARCHIVE.md §5.1`：交付二进制**目标态 = `sm-ui.exe`**（`cargo build -p sm-ui --release --locked`，单文件无 WebView2 / Node 依赖）；**过渡期 = `sysmaster-tauri.exe`**（G-1 未达标状态，切换链 PR-02 → PR-03 → PR-04）；产物名（过渡期 = `src-tauri [package].name`，目标态 = `sm-ui` bin 名）与发布包名 `SysMaster-Pro-<version>-windows-x64`；**版本资源来源 = 根 `Cargo.toml [workspace.package].version`**（禁止第二版本源，exe 版本资源嵌入随 PR-02 落地）；**`src-tauri` 退役须迁入 `sm-ui` 的能力清单**四项：①系统托盘（打开/退出菜单、关窗隐藏）②单实例锁（二次启动聚焦既有窗口）③窗口状态持久化（几何/最大化/防抖落盘）④13 个 IPC 命令注册面（`collect_metrics` / `list_processes` / `query_process_name` / `list_connections` / `list_startup_items` / `toggle_startup_item` / `clean_junk` / `trim_memory` / `list_large_files` / `probe_network_latency` / `collect_hardware` / `run_maintenance` / `end_process`，逐项对账后弃 IPC 层）。
+- **DoD（原文）**: 唯一处写明：交付二进制 = `sm-ui`（Iced 原生桌面应用）；产物名 / 版本资源来源；并列出随 `src-tauri` 退役须迁入 `sm-ui` 的能力清单（系统托盘、单实例锁、窗口状态持久化、13 个 IPC 命令注册面）；两 workflow 注释不再自相矛盾。
+- **证据（2026-11-30 复核）**: `build.yml` 头注释与 `windows-app` 注释块、`release.yml` 打包注释均指向 `docs/ARCHIVE.md §5.1` 且口径一致（过渡期 / 目标态二分清晰），README L18 已加契约指针。
+
+## PR-34 · 路线图占位项复评 完成归档（第 87 轮 · 2026-11-30）
+
+- **状态**: ✅ 已完成（产品决定，文档落盘）
+- **涉及文件**: `docs/ROADMAP.md`（新增 §4.1 + §5 非目标增补）、`docs/tasks.md` §1
+- **结论（产品决定，Sut 可推翻重议）**：
+  - **R-05 AI 优化建议引擎 = 不做**（v2.0.0 发布后一个迭代复评）：缺遥测 / 硬件指标（GPU / 温度 / 频率）数据基础，资源聚焦 G-1~G-8。
+  - **R-06 远程监控 = 不做**（不排期）：超「Windows 单机优化工具」定位；若 R-12 立项则并入其范围评估。
+  - **R-07 启动项管理增强 = 做**（v2.0.0 发版后首个功能迭代排期）：先「启动影响估算」，后「延迟启动」。
+  - **R-10 插件机制 = 不做**（不排期）：单维护者成本收益不匹配；企业版场景出现后再评估。
+  - **R-11 跨平台 = 不做**（列入 ROADMAP §5 非目标）：产品明示 Windows 专属，`sm-sys` 全量 Win32 FFI。
+  - **R-12 团队协作 / 企业版 = 暂缓**（v2.x 后按需立项）：无企业客户需求证据。
+- **DoD（原文）**: R-05/06/07/10/11/12 逐项给出「做 / 不做 / 何时」结论，暂缓项不计入活跃开发任务。
+- **执行**: `tasks.md` §1 移出 R-05 / R-06 / R-10 / R-11 四行（定论不做），R-07 / R-12 更新状态与理由，加归档说明指针；完整结论表见 `docs/ROADMAP.md §4.1`。
+
+## V-03 · OpenAPI 标准校验器验证 完成归档（第 87 轮 · 2026-11-30）
+
+- **状态**: ✅ 已完成（本机实测，2026-11-30）
+- **涉及文件**: `docs/current/openapi.yaml`
+- **验证**: `npx swagger-cli@4 validate docs/current/openapi.yaml` → `is valid`（0 错误）；`npx @redocly/cli@2 lint docs/current/openapi.yaml` → `Your API description is valid`（0 错误；13 条 `operation-4xx-response` 风格 warning——IPC 命令失败语义封装在统一 `PlatformCall<T>` envelope（三态 ok / fallback / failed），HTTP 4xx 模型不适用，属可接受口径）。
+- **修复（校验器首跑发现）**：`info.license` 缺 `identifier`/`url`（3.1 oneOf 违规）→ 补 `identifier: GPL-2.0-only`；补根级 `security: []`（进程内 IPC、无鉴权面，消 `security-defined` 规则）；`info.version` 同步至 1.8.219。
+- **DoD（原文）**: `openapi.yaml` 标准校验器验证——结构自检已入 CI；标准 YAML/OpenAPI 校验器验证待跑。
+
+### 第 84 轮摘要（自 `tasks.md` §2 迁入 · 第 87 轮）
+
+### 🆕 第 84 轮（2026-11-28）任务治理：完成项迁移 + 优先级重评 + 两项门禁落地
+
+**本轮范围**：仅 `docs/`、`scripts/` 两个零依赖门禁脚本、`build.yml` 两个 CI 步骤；**未改动任何 `.rs` / 运行时逻辑，未 bump 版本，未 push**。
+
+**完成项迁移**：§B 中仅有的两个 ✅ 模块 `PR-05`（自动发布就绪门）/ `PR-12`（`sm-ui` CI job）已整体迁入 `tasks-done.md`，含 DoD 原文、实现要点与证据；§2 第 62~82 轮摘要逐字迁入 `tasks-done.md`。本轮另关闭并归档 `PR-25`（README 承诺收敛）/ `PR-26`（版本展示位收口）。
+
+**优先级重评（依据 2026-11-28 实读）**：权威版本 `1.8.217`；`RELEASE_READY=none`；`windows-app` 仍构建 `src-tauri/sysmaster-tauri.exe`、`release.yml` 仍 `working-directory: src-tauri` ⇒ **G-1 维持 ❌，PR-01~04 仍为决策 + 发布链路门控**；`sm-elevate::run_elevated` 仍占位 ⇒ G-3 ❌；G-5/G-6/G-7 无新增证据 ⇒ ❌；**G-8 经 README 逐条复核转 ✅**（L28 未接入清单 / L77 提权骨架 / L264 无清空回收站勾选项）。P0 收敛为 5 项未达标。`D-05`（事件载荷二选一）与 `O-06` 属决策项，改标 ⬜ 门控。
+
+**门禁落地（可本地验证）**：新增 `scripts/check_docs_contracts.mjs`（13 命令 ≡ 13 OpenAPI 路径 + L2 七份文档在 `docs/INDEX.md` 与 `docs/standards/README.md` 双登记）与 `scripts/check_i18n_parity.mjs`（120 词条三语非空 / 唯一 key / 命名合规），均插入 `build.yml` `rust` job（版本门禁与大文件门禁之后）。`docs/standards/README.md` 补登 L2 七份文档。
+
+**验证（本机实跑）**：`check_version_consistency.mjs` 10/10 = v1.8.217 exit 0；`check_large_files.mjs` 86 文件 0 超限 exit 0；`check_docs_contracts.mjs` 13/13 + 7/7 exit 0；`check_i18n_parity.mjs` 120/120 exit 0。CI 新步骤的真实执行结论待下次 push 回传（本机不可代跑）。
+
+**仍需外部输入**：V-01（`sm-app` clippy/test CI 结论）、V-02（MSVC 下 `sm-ui` 构建与 10 屏冒烟）为 P0 门控；V-04（覆盖率/性能基线）、V-07（`cargo-deny` 新白名单）需 CI / cargo；PR-08~11、PR-18~24、PR-27~29 均需 MSVC 编译与实测，依「未验证不提交」不在本轮落盘。
 
 ## 第 84 轮文档治理（2026-11-28 · v1.8.217）· 完成项迁移 + 优先级重评 + 两项门禁落地
 

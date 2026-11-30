@@ -2,6 +2,18 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.219] - 2026-11-30
+
+### 新增
+- **配置 schema 化（PR-21）**：`fs_atomic.rs` 新增 `CONFIG_SCHEMA_VERSION`，落盘改为 flush 后原子替换（`File::create + write_all + sync_all`），`.bak` 成功后保留为「上一份可用副本」；`prefs.rs` / `window_state_io.rs` 读取加 `schema_version` 门（缺失 = 历史文件兼容、高于当前版本 fail-closed），损坏 / 未知版本回退 `.bak` 再退默认；`save_to` 统一注入 `schema_version`。测试外移 `crates/sm-core/src/prefs/tests.rs` 并新增迁移 / fail-closed / 备份回退用例，`window_state_io` 同步补齐同款用例。
+- **进程终止身份复核（PR-24）**：`terminate.rs` 复核逻辑提取为纯函数 `verify_identity` + `IdentityCheck { Unknown, Reused }`，进程名取不到 / 为空时 fail-closed 拒绝终止；新增空名、PID 复用不符、大小写不敏感比对单测。
+
+### 文档
+- **发布产物契约定版（PR-01）**：唯一权威处 `docs/ARCHIVE.md §5.1`——交付二进制目标态 = `sm-ui.exe`、过渡期 = `sysmaster-tauri.exe`、产物名 / 版本资源来源、`src-tauri` 退役须迁入 `sm-ui` 的能力清单（托盘 / 单实例锁 / 窗口状态 / 13 个 IPC 命令面）；`README.md` 加指针，`build.yml` / `release.yml` 注释统一口径，不再自相矛盾。
+- **路线图占位项复评（PR-34）**：`docs/ROADMAP.md §4.1` 对 R-05 / R-06 / R-07 / R-10 / R-11 / R-12 逐项给出「做 / 不做 / 何时」结论（R-07 做、R-12 暂缓、其余不做）；R-11 列入 §5 非目标。
+- **OpenAPI 标准校验（V-03）**：`docs/current/openapi.yaml` 经 `swagger-cli validate` 与 `redocly lint` 双标准校验通过；补 `info.license.identifier`（GPL-2.0-only）与根级 `security: []`（进程内 IPC 无鉴权面）声明。
+- 权威版本 bump 至 **1.8.219**：10 个展示位与双 `Cargo.lock` 同步；`docs/current/` 与 `docs/standards/README.md` 版本头同步；`docs/tasks.md`、`docs/docs-changelog.md` 留痕。
+
 ## [1.8.218] - 2026-11-30
 
 ### 修复

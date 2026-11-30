@@ -27,7 +27,10 @@ permissions:
 # ============================================================================
 # 单栈门禁（Flutter/Dart 栈移除后 · M-24）
 #
-# 仓库已完成从 Flutter/Dart 到 Rust(crates) + Tauri 2(src-tauri) 的迁移，
+# 仓库已完成从 Flutter/Dart 到 Rust(crates) 的迁移：桌面 UI 主线 = 纯 Rust
+# Iced（crates/sm-ui），src-tauri/（Tauri 2）为过渡宿主（过渡期 CI 仍构建交付
+# sysmaster-tauri.exe）。发布产物契约（交付二进制目标态 = sm-ui，切换属
+# PR-02~04）唯一权威处见 docs/ARCHIVE.md §5.1，本注释只作一致表述。
 # 并进一步移除根 npm 工程（package.json / src React 前端 / node_modules 等）：
 # Dart 栈与 Node 前端栈均已删除，CI 不再依赖 Flutter / Node 工具链。
 # 前端现为纯 HTML 静态落地页 site/（由 tauri.conf.json frontendDist=../site 嵌入）。
@@ -249,9 +252,14 @@ jobs:
   # ============================================================================
   # Windows 应用构建（产出可下载二进制）
   #
-  # 构建对象 = Rust/Tauri 宿主代码（src-tauri/），产物 = Windows 应用
-  # sysmaster-tauri.exe。上面的 `rust` job 仅做 debug 编译门禁，不交付产物；
-  # 本 job 以 release 配置构建真实可用的 Windows 应用。
+  # ⚠️ 发布产物契约（PR-01 定版，唯一权威处 = docs/ARCHIVE.md §5.1）：
+  # 交付二进制目标态 = `sm-ui`（Iced 原生桌面应用）。本 job 过渡期构建对象仍
+  # = Rust/Tauri 宿主代码（src-tauri/），产物 = sysmaster-tauri.exe（过渡宿主，
+  # G-1 未达标状态）；切换到 sm-ui 属 PR-02 → PR-03 → PR-04，届时本注释与
+  # 构建步骤同步更新。
+  #
+  # 上面的 `rust` job 仅做 debug 编译门禁，不交付产物；本 job 以 release
+  # 配置构建真实可用的 Windows 应用。
   #
   # ⚠️ 关键澄清（避免误解）：site/ 是纯静态前端落地页（HTML/JS），
   # **不是**被编译成应用程序的对象。它经 `tauri-build`（Rust 编译期）作为

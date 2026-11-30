@@ -1,4 +1,4 @@
-//! crates/sm-core/src/window_state_io.rs v1.8.218
+//! crates/sm-core/src/window_state_io.rs v1.8.219
 //!
 //! M-05 · 窗口状态**持久化**：加载/保存 `%USERPROFILE%\Documents\window_state.json`。
 //! 数据契约与边界判定见 [`crate::window_state`]。
@@ -39,88 +39,55 @@ impl WindowStateService {
 
     /// 从指定路径加载状态；文件不存在或数据非法返回 `Ok(None)`，
     /// 其他 I/O 失败返回 `Err`（**如实上抛**，不静默吞）。
+    ///
+    /// v1.8.219（PR-21）：读取带 `schema_version` 门（缺失 = 历史文件兼容读取，
+    /// 高于当前版本不猜测语义）；主文件损坏 / 未知版本时回退上一份可用备份 `.bak`，
+    /// 仍不可用才走默认尺寸。
     pub fn load_from(&self, path: &Path) -> Result<Option<WindowStateData>, io::Error> {
         match std::fs::read_to_string(path) {
             Ok(text) => {
                 let parsed: serde_json::Value =
                     serde_json::from_str(&text).unwrap_or(serde_json::Value::Null);
-                Ok(WindowStateData::from_json(&parsed))
+                // PR-21 schema_version 门：缺失 = 旧版（v0）兼容；未来版本 fail-closed。
+                let version = parsed
+                    .get("schema_version")
+                    .and_then(serde_json::Value::as_u64)
+                    .unwrap_or(0);
+                if version <= crate::fs_atomic::CONFIG_SCHEMA_VERSION {
+                    if let Some(state) = WindowStateData::from_json(&parsed) {
+                        return Ok(Some(state));
+                    }
+                }
+                // 损坏回退（PR-21）：主文件不可解析时尝试上一份可用备份 `.bak`。
+                let backup = path.with_extension("bak");
+                if let Ok(old) = std::fs::read_to_string(&backup) {
+                    let bparsed: serde_json::Value =
+                        serde_json::from_str(&old).unwrap_or(serde_json::Value::Null);
+                    return Ok(WindowStateData::from_json(&bparsed));
+                }
+                Ok(None)
             }
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
             Err(e) => Err(e),
         }
     }
 
-    /// 保存状态到指定路径（原子替换：临时文件 → 旧文件转 `.bak` → 新文件就位）。
+    /// 保存状态到指定路径（flush 后原子替换：临时文件落盘 → 旧文件转 `.bak` → 新文件就位）。
     ///
-    /// v1.8.218：改用 `fs_atomic::write_replacing`，替换失败时还原旧文件；
-    /// `window_state.json.bak` 仅在替换进行中存在，成功后清理。
+    /// v1.8.218：改用 `fs_atomic::write_replacing`，替换失败时还原旧文件。
+    /// v1.8.219（PR-21）：落盘统一带 `schema_version`；成功后 `.bak` 保留为
+    /// 「上一份可用副本」，供损坏回退。
     pub fn save_to(&self, path: &Path, state: &WindowStateData) -> Result<(), io::Error> {
-        crate::fs_atomic::write_replacing(path, &state.to_json().to_string())
+        let mut value = state.to_json();
+        if let Some(obj) = value.as_object_mut() {
+            obj.insert(
+                "schema_version".to_string(),
+                serde_json::Value::from(crate::fs_atomic::CONFIG_SCHEMA_VERSION),
+            );
+        }
+        crate::fs_atomic::write_replacing(path, &value.to_string())
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::window_state::WindowStateData;
-    use std::fs;
-
-    fn scratch(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("sm_ws_io_{name}"));
-        let _ = fs::remove_dir_all(&d);
-        d
-    }
-
-    #[test]
-    fn default_path_is_window_state_json_under_documents() {
-        let svc = WindowStateService::new();
-        let p = svc.default_path().expect("USERPROFILE 应存在");
-        assert!(p.ends_with(WindowStateService::FILE_NAME));
-        assert!(p.parent().is_some_and(|d| d.ends_with("Documents")));
-    }
-
-    #[test]
-    fn load_missing_or_corrupt_returns_none() {
-        let svc = WindowStateService::new();
-        // 不存在 ⇒ Ok(None)（首次启动）。
-        assert_eq!(
-            svc.load_from(&scratch("missing").join("window_state.json"))
-                .unwrap(),
-            None
-        );
-        // 内容损坏 ⇒ Ok(None)（脏数据走默认，不静默吞成 Err）。
-        let dir = scratch("corrupt");
-        fs::create_dir_all(&dir).unwrap();
-        let p = dir.join(WindowStateService::FILE_NAME);
-        fs::write(&p, "{ not json").unwrap();
-        assert_eq!(svc.load_from(&p).unwrap(), None);
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn load_from_directory_is_err_not_swallowed() {
-        let svc = WindowStateService::new();
-        let dir = scratch("isdir");
-        fs::create_dir_all(&dir).unwrap();
-        // 读目录得到非 NotFound 的 I/O 错误 ⇒ 如实 Err 上抛（对齐「不静默吞」）。
-        assert!(svc.load_from(&dir).is_err());
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn save_then_load_roundtrip_and_overwrite() {
-        let svc = WindowStateService::new();
-        let dir = scratch("roundtrip");
-        fs::create_dir_all(&dir).unwrap();
-        let p = dir.join(WindowStateService::FILE_NAME);
-        let s1 = WindowStateData::new(10.0, 20.0, 800.0, 600.0, false);
-        svc.save_to(&p, &s1).unwrap();
-        assert_eq!(svc.load_from(&p).unwrap(), Some(s1));
-        // 覆盖保存：Windows 上 rename 前需删旧文件，该常态路径必须可用。
-        let s2 = WindowStateData::new(30.0, 40.0, 1024.0, 768.0, true);
-        svc.save_to(&p, &s2).unwrap();
-        assert_eq!(svc.load_from(&p).unwrap(), Some(s2));
-        let _ = fs::remove_dir_all(&dir);
-    }
-}
+mod tests;

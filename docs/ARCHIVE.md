@@ -81,6 +81,20 @@
 - `src-tauri/` 统一称**过渡宿主**（独立 workspace，CI `windows-app` job 与 `release.yml` 仍在构建，待 P3 移植后弃用）；**不得写「已完全退出交付链路」**。
 - `site/` 统一称**项目介绍页**（纯静态 HTML/CSS/JS，经 Tauri `frontendDist` 内嵌），不称「前端应用」。
 
+### 5.1 发布产物契约（PR-01 定版 · 2026-11-30）
+
+> **唯一权威处**：交付二进制的定义以本节为准；`README.md` 与两份 workflow（`build.yml` / `release.yml`）注释只作指向与一致表述，不得各自另立口径。
+
+- **交付二进制（目标态）= `sm-ui`（Iced 原生桌面应用）**：由 `crates/sm-ui` 以 `cargo build -p sm-ui --release --locked` 产出 `sm-ui.exe`，单文件、无 WebView2 / Node 依赖。
+- **过渡期（当前）交付物 = `sysmaster-tauri.exe`**（`src-tauri` 过渡宿主，内嵌 `site/` 介绍页）：属 **G-1 未达标**状态；切换到 `sm-ui` 的执行链 = `PR-02 → PR-03 → PR-04`，切换完成前 CI `windows-app` job 与 `release.yml` 仍构建过渡宿主。
+- **产物名**：过渡期 `sysmaster-tauri.exe`（= `src-tauri/Cargo.toml [package].name`，无 `[[bin]]` 覆盖）；目标态 `sm-ui.exe`（= `crates/sm-ui` bin 名）。发布包名 `SysMaster-Pro-<version>-windows-x64` 保持不变。
+- **版本资源来源**：根 `Cargo.toml [workspace.package].version`（唯一权威版本源，10 展示位由 `scripts/check_version_consistency.mjs` 校验）。exe 版本资源的嵌入实现随 `PR-02` 落地，来源只认该权威版本，**禁止第二版本源**。
+- **`src-tauri` 退役须迁入 `sm-ui` 的能力清单**（逐项对账后方可弃用过渡宿主）：
+  1. **系统托盘**：托盘图标 + 「打开 / 退出」菜单，关闭主窗口隐藏到托盘（`src-tauri/src/main.rs` 托盘接线语义）；
+  2. **单实例锁**：二次启动聚焦既有窗口，不新开实例（`tauri_plugin_single_instance` 语义）；
+  3. **窗口状态持久化**：几何恢复 + 最大化标记 + 防抖落盘（`window_state_host.rs` / `window_state_io.rs` 语义，核心层 `sm-core::window_state*` 已具备）；
+  4. **13 个 IPC 命令注册面**：`collect_metrics` / `list_processes` / `query_process_name` / `list_connections` / `list_startup_items` / `toggle_startup_item` / `clean_junk` / `trim_memory` / `list_large_files` / `probe_network_latency` / `collect_hardware` / `run_maintenance` / `end_process`——对应采集 / 维护能力须在 `sm-ui` 内直调 `sm-core` / `sm-sys`（10 屏已接真实后端），退役前逐项对账，不保留 IPC 层。
+
 ---
 
 ## 6. 新增 / 修订文档流程

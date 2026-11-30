@@ -1,9 +1,9 @@
 # API 接口文档
 
-**文档版本**: 1.8.218
+**文档版本**: 1.8.219
 **更新日期**: 2026-11-30
 **作者**: Sut
-**对应应用版本**: 1.8.218
+**对应应用版本**: 1.8.219
 
 > 本项目是**本地桌面应用，不提供 HTTP 服务**。所谓「API」指 Tauri IPC 命令面（13 项）与事件面（4 项）。本文用 OpenAPI 3.1 的**结构约定**描述该 IPC 契约，机器可读定义见 [`openapi.yaml`](openapi.yaml)。`servers.url = ipc://tauri` 是概念标识，**不代表可网络访问**。事实来源：`src-tauri/src/commands.rs`、`crates/sm-app/src/{ipc,collection}.rs`、`crates/sm-core/src/models/*`。
 

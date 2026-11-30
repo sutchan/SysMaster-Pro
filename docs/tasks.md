@@ -1,9 +1,9 @@
 # SysMaster-Pro 未完成任务清单 (Tasks)
 
-**文档版本**: 1.8.218（与产品版本对齐）
+**文档版本**: 1.8.219（与产品版本对齐）
 **更新日期**: 2026-11-30
-**最新轮次**: 第 86 轮（2026-11-30 · 代码审查整改：ping 超时/前缀注入、PID 范围、可回滚替换写、语义化标识门禁）
-**本次评估时间戳**: 2026-11-30 22:20（UTC+8）
+**最新轮次**: 第 87 轮（2026-11-30 · 任务清单治理：PR-01/PR-34/V-03 完成归档，PR-21/PR-24 代码落盘待 CI，版本 1.8.219）
+**本次评估时间戳**: 2026-11-30 11:00（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-6 / G-7 未达标；G-8 已于第 84 轮转 ✅）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -81,10 +81,10 @@
 ### B.1 P0 · 发布阻断（PR-01~PR-12）
 
 > **归档说明（第 84 轮）**：`PR-05`（自动发布显式就绪门）与 `PR-12`（`sm-ui` CI 编译结论回传）的 DoD 已达成，明细已整体迁入 [`tasks-done.md`](./tasks-done.md)「PR-05 / PR-12 · P0 模块完成归档」；本表只保留未完成模块，编号不复用。
+> **归档说明（第 87 轮）**：`PR-01`（发布产物契约定版）DoD 已达成，明细迁入 [`tasks-done.md`](./tasks-done.md)「PR-01 · 发布产物契约定版 完成归档」；编号不复用。
 
 | 编号 | 最小模块 | 依赖 | 涉及文件 / 模块 | 验收口径（DoD） | 来源 |
 |------|----------|------|-----------------|-----------------|------|
-| PR-01 | 发布产物契约定版（决策门控） | — | `docs/ARCHIVE.md`、`README.md`、两份 workflow 注释 | 唯一处写明：**交付二进制 = `sm-ui`（Iced 原生桌面应用）**；产物名 / 版本资源来源；并列出随 `src-tauri` 退役须迁入 `sm-ui` 的能力清单（系统托盘、单实例锁、窗口状态持久化、13 个 IPC 命令注册面）；两 workflow 注释不再自相矛盾 | G-1 |
 | PR-02 | `sm-ui` 可执行产物可构建 | PR-01 | `crates/sm-ui/Cargo.toml`、`src/main.rs` | `cargo build -p sm-ui --release --locked` 在 windows-latest 产出可启动 exe，窗口标题 / 版本资源可读；若 PR-01 决议保留托盘 / 单实例 / 窗口状态，产物须自带这些能力 | G-1 |
 | PR-03 | CI 构建与 artifact 切换 | PR-02 | `.github/workflows/build.yml` L253-265 | `windows-app` 改为构建并上传 `sm-ui` 主线 exe，artifact 名与 `release.yml` 期望一致，`if-no-files-found: error` 仍生效 | G-1 |
 | PR-04 | Release 打包切换 | PR-03 | `.github/workflows/release.yml` L109-173 | zip 内为 `sm-ui` 新 exe（含 `src-tauri` 退役后迁移来的托盘 / 单实例 / 窗口状态），产物清单 / SHA256 / Release notes 同步；解压启动冒烟通过 | G-1 |
@@ -107,7 +107,7 @@
 | PR-18 | 日志写入方与落盘 | — | `crates/sm-core/src/maintenance/log.rs`、`sm-app` | 统一写入 API + 目录权限 / 轮转 / 脱敏，重启后可读取历史日志 | §0 ③ |
 | PR-19 | 日志查看屏接线 | PR-18 | `crates/sm-ui/src/logs.rs` | 读取真实日志文件、分页 / 筛选可用；无文件时显示空态而非假数据 | §0 ③ |
 | PR-20 | 空闲触发调度接线 | PR-12 | `sm-app`、`crates/sm-ui/src/maintenance.rs` | `IdleTrigger` → 维护执行器接通，触发 / 取消 / 节流可测，屏上撤下「未接入」标注 | §0 ② |
-| 🟡 PR-21 | 偏好真原子写 + schema | — | `crates/sm-core/src/{fs_atomic,prefs,window_state_io}.rs` | flush 后原子替换（Windows `MoveFileEx` REPLACE），带 `schema_version`、备份与损坏回退，含迁移单测 | R-02 |
+| 🟡 PR-21 | 偏好真原子写 + schema | — | `crates/sm-core/src/{fs_atomic,prefs,window_state_io}.rs`、`prefs/tests.rs` | flush 后原子替换（Windows `MoveFileEx` REPLACE），带 `schema_version`、备份与损坏回退，含迁移单测（第 87 轮代码已落盘：`CONFIG_SCHEMA_VERSION` 门 + `.bak` 回退 + prefs 7 例 / window_state 7 例，待 CI） | R-02 |
 | PR-22 | 多实例并发与写锁 | PR-21 | `crates/sm-core/src/prefs.rs`、宿主入口 | 双实例同时写不丢数据、不产生半截 JSON；锁超时返回明确错误 | 新增 |
 
 ### B.3 P2 · 中（PR-23~PR-30）
@@ -117,7 +117,7 @@
 | 编号 | 最小模块 | 依赖 | 涉及文件 / 模块 | 验收口径（DoD） | 来源 |
 |------|----------|------|-----------------|-----------------|------|
 | 🟡 PR-23 | ping 超时与选项注入防御 | — | `crates/sm-sys/src/metrics/ping.rs` + `ping/probe.rs` | 拒绝 `-` 开头目标；`wait` 显式超时并终止子进程；挂起与前缀注入各有单测 | 新增 |
-| PR-24 | 进程终止 fail-open 复核 | — | `crates/sm-sys/src/process/terminate.rs` | 进程名取不到 / 为空时拒绝终止；PID 复用与竞态用例补齐 | 新增 |
+| 🟡 PR-24 | 进程终止 fail-open 复核 | — | `crates/sm-sys/src/process/terminate.rs` | 进程名取不到 / 为空时拒绝终止；PID 复用与竞态用例补齐（第 87 轮已提取 `verify_identity` 纯函数 + `IdentityCheck`，补空名 / PID 复用 / 大小写比对用例，待 CI） | 新增 |
 | PR-27 | 崩溃捕获与诊断导出 | PR-18 | `crates/sm-ui/src/main.rs`、`sm-core` | panic hook 写崩溃摘要（可选 minidump），用户可一键导出诊断包 | 新增 |
 | PR-28 | 自动更新通道 | PR-16 | `docs/build/ci-cd.md`、更新器 | 增量包 + 签名 / 哈希校验 + 失败回滚，更新失败不破坏现有安装 | R-09 |
 | PR-29 | 性能基线 | PR-12 | `scripts/`、CI | 冷启动 / 大目录扫描耗时 / 内存峰值基线入 CI，超阈值告警；长扫描支持取消 | 新增 |
@@ -125,12 +125,13 @@
 
 ### B.4 P3 · 低（PR-31~PR-34）
 
+> **归档说明（第 87 轮）**：`PR-34`（路线图占位项复评）DoD 已达成，明细迁入 [`tasks-done.md`](./tasks-done.md)「PR-34 · 路线图占位项复评 完成归档」；编号不复用。
+
 | 编号 | 最小模块 | 依赖 | 涉及文件 / 模块 | 验收口径（DoD） | 来源 |
 |------|----------|------|-----------------|-----------------|------|
 | PR-31 | `src-tauri` 死代码清理 | PR-01, PR-12 | `src-tauri/` | 在可编译环境识别并移除死代码，CI 仍全绿；产物契约同步更新 | §0 ⑥ |
 | PR-32 | `native` feature 默认化 | PR-12 | `crates/sm-ui/Cargo.toml`、`sm-sys` | windows-latest 切 `default = ["native"]` 后全门禁复跑通过 | §0 ⑦ |
 | PR-33 | v2.0.0 切换与发版 | PR-01~PR-17 | `Cargo.toml`、10 展示位、双 `Cargo.lock`、CHANGELOG | SemVer MAJOR bump 完成，版本门禁 10/10，Release 产物与 G-1~G-8 全部对账通过 | §0 ⑤ |
-| PR-34 | 路线图占位项复评 | — | `docs/ROADMAP.md`、§1 | R-05/06/07/10/11/12 逐项给出「做 / 不做 / 何时」结论，暂缓项不计入活跃开发任务 | §1 |
 
 ### B.5 既有看板映射（全覆盖核对）
 
@@ -174,12 +175,12 @@
 ### C.2 待验证技术细节（V-xx）
 
 > **归档说明（第 84 轮）**：`V-06` 已实测通过并归档（见 [`tasks-done.md`](./tasks-done.md)）；其余保持待验证。
+> **归档说明（第 87 轮）**：`V-03`（`openapi.yaml` 标准校验器验证）已实测通过并归档（`swagger-cli validate` + `redocly lint` 双校验，见 [`tasks-done.md`](./tasks-done.md)「V-03 · OpenAPI 标准校验器验证 完成归档」）；其余保持待验证。
 
 | 编号 | 待验证项 | 优先级 | 状态 | 责任人 | 计划完成 | 验证方式与证据要求 |
 |------|----------|--------|------|--------|----------|--------------------|
 | V-01 | v1.8.214 后 `sm-app` clippy 与 `cargo test` 最终 CI 结论 | P0 | ⬜ 门控 | Sut + CI | 2026-11-30 | 贴回 Actions 原始结论；未取得前不得声称全绿 |
 | V-02 | MSVC 环境下 `sm-ui` 编译与启动冒烟 | P0 | ⬜ 门控 | Sut + CI | 2026-11-30 | `cargo build -p sm-ui --release --locked` + 10 屏导航冒烟；本机 VS 2026 有 `link.exe`，但 SDK 仅 arm64 库（缺 x64 `kernel32.lib`，`LNK1181`），不可代跑 |
-| V-03 | `openapi.yaml` 标准校验器验证 | P2 | 🔵 部分完成 | Sut | 2026-11-30 | 结构自检已脚本化并入 CI：13/13 路径 ≡ `INVOKE_COMMANDS`、7/7 索引登记；标准 YAML/OpenAPI 校验器本机无工具链，仍待跑 |
 | V-04 | 行覆盖率与性能基线实测值 | P1 | 🟢 规划中 | Sut + CI | 2026-12-14 | `cargo llvm-cov` 输出；冷启动 / 采样 / 1000 文件扫描耗时写 `reports/`，不编造数值 |
 | V-05 | 双实例并发配置写入行为 | P1 | 🟢 规划中 | Sut | 2026-12-14 | 两实例同时改偏好，验证无半截 JSON / 不丢数据；关联 PR-21/22 |
 | V-07 | `cargo-deny` 新增许可白名单后的全量审计 | P1 | 🟢 规划中 | Sut + CI | 2026-12-05 | 确认 `BSL-1.0` / `CC0-1.0` 合规依据后重跑 `cargo deny check`，保留输出 |
@@ -261,22 +262,47 @@
 |------|------|------|-------------------|
 | R-02 | 界面模式（简单/专家）交互细化与持久化校验 | 🔵 **进行中**：持久化已落盘（`sm-core::prefs` + `sm-ui` 类型化映射，含 F-4 `language` 键），待 CI 编译验证；交互侧已实现「简单版切回自动回概览」，其余细化待做 | `design-system`（已归档） |
 | R-03 | 安全报告 SEC-001~013 修复回归测试固化 | 🔵 **进行中**：2026-11-05 新增 F-3 ping 目标校验 3 例回归 + `sm-core::prefs` 4 例；目前 `ping/tests.rs` 共 12 例、`prefs.rs` 共 4 例、`sm-ui::i18n` 6 例。逐条现状见 [`security-regression.md`](./security-regression.md)（SEC-001~013）；全量动态验证待 CI/开发机（`cargo test` 需链接 ⇒ 沙箱不可跑） | `docs/security-regression.md` |
-| R-05 | **AI 优化建议引擎**（本地遥测，无云端） | ⏸ 暂缓（占位 spec，本轮不实现） | `ai-recommend`（占位，已归档） |
-| R-06 | **远程监控**（同局域网多机看板） | ⏸ 暂缓（占位 spec） | `remote-monitor`（占位，已归档） |
-| R-07 | 启动项管理增强：延迟启动、影响评估 | 🟢 规划中 | `startup-manager`（已归档） |
+| R-05 | **AI 优化建议引擎**（本地遥测，无云端） | ⏸ **不做**（PR-34 复评定论，2026-11-30；v2.0.0 发布后一个迭代复评）——缺遥测/硬件数据基础；明细见 [`ROADMAP.md §4.1`](ROADMAP.md) | `ai-recommend`（占位，已归档） |
+| R-06 | **远程监控**（同局域网多机看板） | ⏸ **不做**（PR-34 复评定论，2026-11-30）——超单机定位；若 R-12 立项并入其范围评估 | `remote-monitor`（占位，已归档） |
+| R-07 | 启动项管理增强：延迟启动、影响评估 | 🔵 **做**（PR-34 复评定论，2026-11-30）：v2.0.0 发版后首个功能迭代排期，先「影响估算」后「延迟启动」 | `startup-manager`（已归档） |
 | R-08 | 测试覆盖率提升至 80% 门禁（CI 强制） | 🔵 **进行中**：2026-11-05 新增单测 `sm-core::prefs` 4 例 + `sm-sys` ping 校验 3 例；**沙箱无链接器 ⇒ `cargo test` 本机不可跑**，覆盖率门禁待 CI 实测后落地 | `docs/testing/` |
 | R-09 | 自动更新通道（增量更新 + 签名校验） | 🟢 规划中 | `docs/build/ci-cd.md` |
-| R-10 | **插件机制**（第三方模块以 OpenSpec 注册） | ⏸ 暂缓（占位 spec） | `plugin-system`（占位，已归档） |
-| R-11 | 跨平台支持（Linux/macOS 基础监控） | ⏸ 暂缓（产品仍仅 Windows；R-13 完成后未升 2.0，再评估） | `project.md` 技术栈扩展 |
-| R-12 | 团队协作/集中策略下发（企业版） | 🟢 规划中 | — |
+| R-10 | **插件机制**（第三方模块以 OpenSpec 注册） | ⏸ **不做**（PR-34 复评定论，2026-11-30）——单维护者成本收益不匹配；企业版场景出现后再评估 | `plugin-system`（占位，已归档） |
+| R-11 | 跨平台支持（Linux/macOS 基础监控） | ⏸ **不做**（PR-34 复评定论，2026-11-30）——列入 [`ROADMAP.md §5`](ROADMAP.md) 非目标 | `project.md` 技术栈扩展 |
+| R-12 | 团队协作/集中策略下发（企业版） | ⏸ **暂缓**（PR-34 复评，2026-11-30）——无企业客户需求证据，v2.x 后按需立项 | — |
+
+> **PR-34 复评归档说明（2026-11-30）**：R-05 / R-06 / R-10 / R-11 已定论「不做」（明细见 [`tasks-done.md`](./tasks-done.md) PR-34 条目）；R-07 定论「做（v2.0.0 后首个功能迭代）」、R-12「暂缓（v2.x 后按需）」保留在本表。六项完整结论与理由见 [`ROADMAP.md §4.1`](ROADMAP.md)。
 
 ---
 
 ## 2. 轮次摘要（仅保留最近三轮 · 倒序：最新在前）
 
 > **归档说明（第 84 轮）**：第 62~82 轮审查与推进史已整体迁入 [`tasks-done.md`](./tasks-done.md)「第 62~82 轮审查与推进史」；本区只保留最近三轮摘要，避免活跃视图与归档重复。
+> **归档说明（第 87 轮）**：第 84 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 84 轮摘要（自 `tasks.md` §2 迁入）」；本区现保留第 87 / 86 / 85 轮。
 
 > **§2 通用验证口径（每轮例行，不再逐轮复述全量）**：① 本机门禁 `scripts/check_version_consistency.mjs` 10/10、`scripts/check_large_files.mjs` 0 超限、`code-reviewer` 扫 `site/` 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）；② 标准安全 sink 复核——0 命中 `shell:true` / `exec` / `eval` / `innerHTML` / `todo!` / `unimplemented!` / `unreachable!` / 裸 `panic!`，`unsafe` 仅合法 FFI。各轮仅记录相对上轮的增量发现与版本 / 文件数信号。
+
+### 🆕 第 87 轮（2026-11-30）任务清单治理：PR-01/PR-34/V-03 归档 + PR-21/PR-24 代码落盘 + 版本 1.8.219
+
+**本轮范围**：任务双文档治理；`docs/`（`ARCHIVE.md §5.1` / `ROADMAP.md §4.1` / `openapi.yaml` / 两份 CHANGELOG）；`crates/sm-core`（`fs_atomic` / `prefs` / `prefs/tests.rs` / `window_state_io` / `window_state_io/tests.rs`）；`crates/sm-sys/process/terminate.rs`；两 workflow 注释；版本 bump。活跃表无遗留 ✅ 项（第 84 轮已迁空），本轮迁出的完成项均为本轮实际达成。
+
+**完成项（3 项，已迁 `tasks-done.md`）**：
+1. **PR-01 发布产物契约定版**：`docs/ARCHIVE.md §5.1` 为唯一权威处——交付二进制目标态 = `sm-ui.exe`、过渡期 = `sysmaster-tauri.exe`、产物名 / 版本资源来源（根 `Cargo.toml` 权威版本，禁第二版本源）、`src-tauri` 退役能力迁移清单（托盘 / 单实例锁 / 窗口状态 / 13 个 IPC 命令面）；README 加指针，`build.yml` / `release.yml` 注释统一口径。
+2. **PR-34 路线图占位项复评**：`ROADMAP.md §4.1` 六项定论（R-07 **做**（v2.0.0 后首个功能迭代）；R-12 **暂缓**；R-05 / R-06 / R-10 / R-11 **不做**），R-11 入 §5 非目标；§1 移出四项定论行。
+3. **V-03 OpenAPI 标准校验**：`npx swagger-cli@4 validate` + `npx @redocly/cli@2 lint` 双标准校验通过；修复首跑发现的 `info.license` oneOf 违规（补 `identifier: GPL-2.0-only`）与 `security-defined`（补根级 `security: []`）。
+
+**已落盘待 CI（2 项，🟡 不归档）**：
+4. **PR-21**：`fs_atomic.rs` 新增 `CONFIG_SCHEMA_VERSION`、flush 后原子替换（`File::create + write_all + sync_all`）、`.bak` 成功后保留；`prefs.rs` / `window_state_io.rs` 读取加 schema 门（缺失 = v0 兼容、future fail-closed）+ 损坏回退 `.bak`，`save_to` 注入 `schema_version`；测试外移 `prefs/tests.rs`（7 例）与 `window_state_io/tests.rs`（7 例，含迁移 / fail-closed / 备份回退）。
+5. **PR-24**：`terminate.rs` 身份复核提取 `verify_identity` 纯函数 + `IdentityCheck { Unknown, Reused }`，空名 fail-closed；新增空名 / PID 复用不符 / 大小写不敏感比对用例。
+
+**版本**：权威版本 `1.8.218` → **`1.8.219`**（10 展示位 + 双 `Cargo.lock` + 被改 `.rs` 头注释 + `CHANGELOG.md` / `docs/docs-changelog.md` 新小节）。
+
+**门禁结果（本机，2026-11-30）**：版本一致性 10/10 = v1.8.219 ✅；200 行门禁 90 文件 0 超限 ✅（`window_state_io` 测试外移后复跑）；文档契约 13/13 + 7/7 ✅；i18n 120 词条 ✅；语义 id 门禁 ✅；`cargo fmt --all` ✅（含格式化后复验 0 diff，仅证明语法可解析）；`fs_atomic.rs` 隔离 `rustc --emit=metadata` ✅。
+
+**未完成 / 限制**：
+- 本机 Windows SDK 仅 `arm64` 导入库（`LNK1181`），`cargo test` / `clippy` 未执行；PR-21 / PR-24 / PR-23 代码与单测须 CI 绿灯后方可转 ✅ 归档（V-01/V-02 维持门控）。
+- 其余 PR（02~04 / 06~11 / 13~20 / 22 / 27~33）与 V-01/V-02/V-04/V-05/V-07、D-05 需 x64 SDK / CI 实跑 / 代码签名证书 / 产品决策等外部条件，本轮未落盘。
+- Dependabot moderate 告警（`/security/dependabot/12`）未处置；大文件扫描 420s 同步阻塞 UI（PR-19/29 架构级）未动；原型 11 屏 vs Rust 10 屏口径差异保留。
 
 ### 🆕 第 86 轮（2026-11-30）代码审查整改：安全/健壮性修复 + 语义化标识门禁 + 版本 1.8.218
 
@@ -316,22 +342,6 @@
 **工具链取证（决定性）**：本机已装 VS 2026 Community，`VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\link.exe` 存在；但 Windows SDK 位于 `E:\Windows Kits\10`，**仅安装 `arm64` 导入库**，`Lib\10.0.26100.0\um\x64\kernel32.lib` 缺失 ⇒ `cargo check -p sm-ui` 链接报 `LNK1181`。build script 需链接 ⇒ `sm-ui` / `sm-app` 本机既不能编译也不能 `cargo test`。
 
 **结论**：剩余 30 个 PR 与 §C 门控项均需 **x64 Windows SDK / CI 实跑 / 代码签名证书 / 产品决策** 之一；本轮无新增完成项可归档。已核对两份任务表：`tasks.md` 活跃条目与 `tasks-done.md` 归档条目无重复、无遗漏，格式口径一致。
-
-
-
-### 🆕 第 84 轮（2026-11-28）任务治理：完成项迁移 + 优先级重评 + 两项门禁落地
-
-**本轮范围**：仅 `docs/`、`scripts/` 两个零依赖门禁脚本、`build.yml` 两个 CI 步骤；**未改动任何 `.rs` / 运行时逻辑，未 bump 版本，未 push**。
-
-**完成项迁移**：§B 中仅有的两个 ✅ 模块 `PR-05`（自动发布就绪门）/ `PR-12`（`sm-ui` CI job）已整体迁入 `tasks-done.md`，含 DoD 原文、实现要点与证据；§2 第 62~82 轮摘要逐字迁入 `tasks-done.md`。本轮另关闭并归档 `PR-25`（README 承诺收敛）/ `PR-26`（版本展示位收口）。
-
-**优先级重评（依据 2026-11-28 实读）**：权威版本 `1.8.217`；`RELEASE_READY=none`；`windows-app` 仍构建 `src-tauri/sysmaster-tauri.exe`、`release.yml` 仍 `working-directory: src-tauri` ⇒ **G-1 维持 ❌，PR-01~04 仍为决策 + 发布链路门控**；`sm-elevate::run_elevated` 仍占位 ⇒ G-3 ❌；G-5/G-6/G-7 无新增证据 ⇒ ❌；**G-8 经 README 逐条复核转 ✅**（L28 未接入清单 / L77 提权骨架 / L264 无清空回收站勾选项）。P0 收敛为 5 项未达标。`D-05`（事件载荷二选一）与 `O-06` 属决策项，改标 ⬜ 门控。
-
-**门禁落地（可本地验证）**：新增 `scripts/check_docs_contracts.mjs`（13 命令 ≡ 13 OpenAPI 路径 + L2 七份文档在 `docs/INDEX.md` 与 `docs/standards/README.md` 双登记）与 `scripts/check_i18n_parity.mjs`（120 词条三语非空 / 唯一 key / 命名合规），均插入 `build.yml` `rust` job（版本门禁与大文件门禁之后）。`docs/standards/README.md` 补登 L2 七份文档。
-
-**验证（本机实跑）**：`check_version_consistency.mjs` 10/10 = v1.8.217 exit 0；`check_large_files.mjs` 86 文件 0 超限 exit 0；`check_docs_contracts.mjs` 13/13 + 7/7 exit 0；`check_i18n_parity.mjs` 120/120 exit 0。CI 新步骤的真实执行结论待下次 push 回传（本机不可代跑）。
-
-**仍需外部输入**：V-01（`sm-app` clippy/test CI 结论）、V-02（MSVC 下 `sm-ui` 构建与 10 屏冒烟）为 P0 门控；V-04（覆盖率/性能基线）、V-07（`cargo-deny` 新白名单）需 CI / cargo；PR-08~11、PR-18~24、PR-27~29 均需 MSVC 编译与实测，依「未验证不提交」不在本轮落盘。
 
 
 
