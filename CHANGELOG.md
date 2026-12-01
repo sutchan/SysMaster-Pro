@@ -2,6 +2,22 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.221] - 2026-12-01
+
+### 安全
+- **宿主依赖链升级消除 glib 非健全公告（RUSTSEC-2024-0429 / GHSA-wrw7-89jp-8q8g）**：Dependabot 第 12 号 moderate 告警指向 `src-tauri/Cargo.lock` 的 `glib 0.18.5`（`VariantStrIter` 的 `Iterator`/`DoubleEndedIterator` 实现经 `&p` 写 out-arg，优化构建下可能 NULL 解引用）。该版本被 `gtk ^0.18`（`tauri 2.12.5` 的 Linux 后端）钉住，无法单独升级；本轮把宿主 `tauri` 锁到 **2.13.0**，随之 `tao 0.37.2 → 0.38.0`、`wry 0.57.1 → 0.58.2`、`gtk 0.18.2 → 0.19.0`、`glib 0.18.5 → 0.22.11`，已落在公告修复版本（≥ 0.20.0）之外。
+- **上游约束取证**：`cargo update -p glib --precise 0.20.0` 实测失败（`gtk v0.18.2` 要求 `glib ^0.18`），故走 `tauri` 升版路线；升级后 `gtk 0.19.0` 要求 `glib ^0.22`，解析成功。新增 / 变更 73 个包经 OSV 批量复核**无新增公告**。
+
+### 变更
+- `src-tauri/Cargo.lock`：`tauri 2.13.0` / `tauri-build 2.8.0` / `tauri-runtime 2.13.0` / `tauri-runtime-wry 2.13.0` / `tray-icon 0.27.0` / `webkit2gtk 3.0.0` 等传递依赖同步上移（`src-tauri/Cargo.toml` 仍为 `tauri = "2"`，无清单变更）。
+- 升级链 MSRV 均为 1.92（工作区 `rust-version = 1.99`，满足）。
+
+### 验证与限制
+- 本机仍缺 x64 Windows SDK 导入库（`LNK1181`），宿主 `cargo check` 不可执行 ⇒ 本次依赖升级的编译结论以 CI `Tauri host gates` 为准；门禁口径不变（五项零依赖门禁 + `cargo fmt --check` 本机全绿）。
+
+### 文档
+- 权威版本 bump 至 **1.8.221**：10 个展示位与双 `Cargo.lock` 同步；`docs/current/` 与 `docs/standards/README.md` 版本头同步；`docs/tasks.md`、`docs/docs-changelog.md` 留痕。
+
 ## [1.8.220] - 2026-11-30
 
 ### 修复

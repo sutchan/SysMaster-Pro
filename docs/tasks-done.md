@@ -1,10 +1,10 @@
 # 已完成任务归档 (Tasks Done)
 
-> 记录**已完成任务归档（累计，截至 2026-12-01 · 第 88 轮，v1.8.220）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要（自 `tasks.md` §2）。
+> 记录**已完成任务归档（累计，截至 2026-12-01 · 第 89 轮，v1.8.221）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要与第 86 轮摘要（自 `tasks.md` §2）。
 > 本文件即已完成任务归档（含 T-01~T-24 全表与第 1~61 轮审查史）；活跃未完成任务清单见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-12-01 17:18 (UTC+8) · **项目版本**: v1.8.220　**当前进度**: 纯 Rust(Iced) 10 屏主线已落盘（编译以 CI `sm-ui` job 为准）；发布准入八项中 G-8 已转 ✅，G-1/G-3/G-5/G-6/G-7 仍为门控。第 88 轮完成产品级全仓静态审查（配置 schema 门补强 + 安全 sink 清零，版本 1.8.220）并迁入第 85 / 83 轮摘要；`PR-21` / `PR-23` / `PR-24` 代码与单测**待 CI 验证，未达 DoD，不归档**；本机仍缺 x64 Windows SDK，`sm-ui`/`sm-app` 无法编译测试。
+> **最后更新时间戳**: 2026-12-01 17:42 (UTC+8) · **项目版本**: v1.8.221　**当前进度**: 纯 Rust(Iced) 10 屏主线已落盘（编译以 CI `sm-ui` job 为准）；发布准入八项中 G-8 已转 ✅，G-1/G-3/G-5/G-6/G-7 仍为门控。第 89 轮由宿主 `tauri 2.13.0` 升版拉齐 `gtk 0.19` / `glib 0.22.11`，消除 Dependabot #12（RUSTSEC-2024-0429）并迁入第 86 轮摘要；该升级的编译结论待 CI「Tauri host gates」；`PR-21` / `PR-23` / `PR-24` 代码与单测**待 CI 验证，未达 DoD，不归档**；本机仍缺 x64 Windows SDK，`sm-ui`/`sm-app` 无法编译测试。
 
 ---
 
@@ -66,6 +66,32 @@
 **工具链取证（决定性）**：本机已装 VS 2026 Community，`VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\link.exe` 存在；但 Windows SDK 位于 `E:\Windows Kits\10`，**仅安装 `arm64` 导入库**，`Lib\10.0.26100.0\um\x64\kernel32.lib` 缺失 ⇒ `cargo check -p sm-ui` 链接报 `LNK1181`。build script 需链接 ⇒ `sm-ui` / `sm-app` 本机既不能编译也不能 `cargo test`。
 
 **结论**：剩余 30 个 PR 与 §C 门控项均需 **x64 Windows SDK / CI 实跑 / 代码签名证书 / 产品决策** 之一；本轮无新增完成项可归档。已核对两份任务表：`tasks.md` 活跃条目与 `tasks-done.md` 归档条目无重复、无遗漏，格式口径一致。
+
+### 第 86 轮摘要（自 `tasks.md` §2 迁入 · 第 89 轮）
+
+> 以下为逐字迁入的原始轮次摘要，保留当时的版本号与判定，属历史事实，不追溯改写。
+
+### 🆕 第 86 轮（2026-11-30）代码审查整改：安全/健壮性修复 + 语义化标识门禁 + 版本 1.8.218
+
+**范围**：`crates/` workspace（88 个源码文件）、`docs/design/prototype`、`site/`、`scripts/` 门禁、CI workflow。逐文件静态审查 + 规范/原型比对，本机无法编译（缺 x64 Windows SDK 导入库），故全部代码改动标记为「已落盘待 CI」。
+
+**已落盘修复**：
+1. **PR-23 ping 探测**：`ping.rs` 拆为 `ping.rs`（回显解析）+ `ping/probe.rs`（进程派生）。stdout 独立线程读取（64KB 上限），主线程 `try_wait` 轮询 + **1.5s 硬截止**，超时 `kill`+`wait` 回收；`stderr` 置 `Stdio::null()` 防管道写满阻塞；`validate_ping_target` 拒绝 `-` 开头目标，防被解析为 ping 选项；新增 3 条拒绝单测。
+2. **进程终止**：`terminate.rs` PID 判定由「>0 且 ≤u32::MAX」收敛为 `4..=65535`，与 `architecture-spec.md` L95 对齐。
+3. **配置持久化（PR-21 部分）**：新增 `sm-core/src/fs_atomic.rs`，`write_replacing` = 写 `.tmp` → 旧文件转 `.bak` → 新文件就位，失败还原旧文件、清 `.tmp`；`prefs.rs` / `window_state_io.rs` 改用该 helper，消除「先删旧、rename 失败即丢配置」窗口。
+4. **日志脱敏**：`maintenance/log.rs` 去掉生产路径唯一 `unwrap()`，改 `let Some(ch) = ... else { break }`。
+5. **语义化标识**：`app.rs` 根视图统一 `container(...).id("screen-root:<screen>")` 覆盖 10 屏（与屏内 `screen:<id>` 不重复）；新增 `scripts/check_semantic_ids.mjs`：原型 113 id 唯一、站点 id 唯一、导航 11 项均有 `section#screen-*`、Rust `Screen::id()` 10 分支唯一；接入 `build.yml` rust job。
+6. **版本**：权威版本 `1.8.217` → **`1.8.218`**，10 展示位 + 双 `Cargo.lock` 同步；`CHANGELOG.md` / `docs/docs-changelog.md` 追加 1.8.218 条目。
+
+**门禁结果（本机）**：版本一致性 10/10 ✅；200 行门禁 88 文件 0 超限 ✅；文档契约 ✅；i18n 120 词条 ✅；语义 id 门禁 ✅；`cargo fmt --all` ✅（仅证明语法可解析）。
+
+**未完成 / 限制**：
+- 本机 Windows SDK 仅 `arm64` 导入库，`cargo check` 报 `LNK1181: kernel32.lib`，`cargo test` / `clippy` / GUI 冒烟均未执行（V-01/V-02 维持门控）。
+- PR-21 仍缺 `schema_version` 与迁移单测；PR-24 仍仅 1 条测试（空名 / PID 复用未覆盖）。
+- 大文件扫描 `list_large_files` 预算 420s，仍在 Iced `update` 同步调用，长扫描会冻结 UI（属 PR-19 架构级改动，本轮未动）。
+- 日志写入 / 读取闭环、panic hook、`--elevated` 解析、`run_elevated` 仍为占位（PR-18~20、PR-27、PR-08~11）。
+- Dependabot moderate 告警（`/security/dependabot/12`）未处置。
+- 原型 11 屏（含 monitoring / system-info / disk）与 Rust 固定 10 屏为产品口径差异，未强改原型。
 
 ### 第 83 轮摘要（自 `tasks.md` §2 迁入 · 第 88 轮）
 

@@ -1,9 +1,9 @@
 # SysMaster-Pro 未完成任务清单 (Tasks)
 
-**文档版本**: 1.8.220（与产品版本对齐）
+**文档版本**: 1.8.221（与产品版本对齐）
 **更新日期**: 2026-12-01
-**最新轮次**: 第 88 轮（2026-12-01 · 产品级全仓审查：配置 schema 门补强 + 安全 sink 清零 + 版本 1.8.220）
-**本次评估时间戳**: 2026-12-01 17:18（UTC+8）
+**最新轮次**: 第 89 轮（2026-12-01 · 宿主依赖升版消除 glib 非健全公告 + 版本 1.8.221）
+**本次评估时间戳**: 2026-12-01 17:42（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-6 / G-7 未达标；G-8 已于第 84 轮转 ✅）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -279,9 +279,31 @@
 
 > **归档说明（第 84 轮）**：第 62~82 轮审查与推进史已整体迁入 [`tasks-done.md`](./tasks-done.md)「第 62~82 轮审查与推进史」；本区只保留最近三轮摘要，避免活跃视图与归档重复。
 > **归档说明（第 87 轮）**：第 84 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 84 轮摘要（自 `tasks.md` §2 迁入）」。
-> **归档说明（第 88 轮）**：第 85 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 85 轮摘要（自 `tasks.md` §2 迁入）」；本区现保留第 88 / 87 / 86 轮。
+> **归档说明（第 88 轮）**：第 85 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 85 轮摘要（自 `tasks.md` §2 迁入）」。
+> **归档说明（第 89 轮）**：第 86 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 86 轮摘要（自 `tasks.md` §2 迁入）」；本区现保留第 89 / 88 / 87 轮。
 
 > **§2 通用验证口径（每轮例行，不再逐轮复述全量）**：① 本机门禁 `scripts/check_version_consistency.mjs` 10/10、`scripts/check_large_files.mjs` 0 超限、`code-reviewer` 扫 `site/` 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）；② 标准安全 sink 复核（范围：`crates/` + `site/` + `scripts/`）——0 命中 `shell:true` / `exec` / `eval` / `innerHTML` / `document.write` / `todo!` / `unimplemented!` / `unreachable!` / 裸 `panic!`（生产路径；`#[cfg(test)]` 内的 `unwrap`/`expect` 不计），`unsafe` 仅合法 FFI；`docs/design/prototype/` 为高保真设计稿，其中静态表格 / 图示构造的 `innerHTML` 为已知例外（非交付运行时代码）。各轮仅记录相对上轮的增量发现与版本 / 文件数信号。
+
+### 🆕 第 89 轮（2026-12-01）宿主依赖升版：消除 glib 非健全公告（Dependabot #12）+ 版本 1.8.221
+
+**本轮范围**：第 88 轮遗留的唯一 open 安全告警（`/security/dependabot/12`，moderate）。改动面仅 `src-tauri/Cargo.lock`（宿主过渡层锁文件），`crates/` 主线源码零改动。
+
+**告警事实（GitHub REST 实查）**：`alert 12` / `GHSA-wrw7-89jp-8q8g` / RustSec `RUSTSEC-2024-0429` / severity `medium` / package `glib` / manifest `src-tauri/Cargo.lock`；漏洞范围 `>= 0.15.0, < 0.20.0`，修复版 `0.20.0`。缺陷为 `glib::VariantStrIter` 的 `Iterator` / `DoubleEndedIterator` 实现把 `&p`（`*mut c_char` 的不可变引用）交给会就地改写指针的 C 函数，`CStr::from_ptr` 可能收到 NULL ⇒ 优化构建下 UB / 崩溃。
+
+**根因与死路取证**：锁内 `glib 0.18.5` 由 `gtk ^0.18`（`tauri 2.12.5` 的 **Linux 专属 target 依赖**，`cfg(any(target_os="linux", dragonfly, freebsd, openbsd, netbsd))`）钉住。实测 `cargo update -p glib --precise 0.20.0` 失败：`failed to select a version for the requirement glib = "^0.18" ... required by package gtk v0.18.2 ... of package tauri v2.12.5`，锁文件未被改动。
+
+**处置（真实升版，非 dismiss）**：crates.io 依赖链取证 `tauri 2.13.0 → gtk ^0.19 → glib ^0.22`，故 `cargo update -p tauri --precise 2.13.0` 成功：`tauri 2.12.5 → 2.13.0`、`tao 0.37.2 → 0.38.0`、`wry 0.57.1 → 0.58.2`、`tray-icon 0.25.1 → 0.27.0`、`tauri-build 2.7.4 → 2.8.0`、`webkit2gtk 2.0.2 → 3.0.0`、`gtk 0.18.2 → 0.19.0`、**`glib 0.18.5 → 0.22.11`**（已越过修复线 0.20.0）；`src-tauri/Cargo.toml` 仍为 `tauri = "2"`，无清单变更；diff 规模 `+221 / −348`。
+
+**二次验证（与生成路径不同的通道）**：把 `HEAD` 与当前 `src-tauri/Cargo.lock` 解析为 `name@version` 集合求差，得 73 个新增 / 变更包，提交 OSV `POST /v1/querybatch` 批量查询 ⇒ **0 命中**，升级未引入新公告。MSRV 核验（crates.io `rust_version`）：`tauri 2.13.0` / `wry 0.58.2` / `tao 0.38.0` / `gtk 0.19.0` / `glib 0.22.11` / `tray-icon 0.27.0` / `tauri-build 2.8.0` 均为 **1.92** ≤ 工作区 `rust-version = "1.99"`，无冲突。
+
+**版本**：权威版本 `1.8.220` → **`1.8.221`**（10 展示位 + 双 `Cargo.lock` 成员版本 + `docs/current/` 版本头 + `CHANGELOG.md` / `docs/docs-changelog.md` 新小节；本轮无 `.rs` 改动，故无源码头注释变更）。
+
+**门禁结果（本机，2026-12-01）**：版本一致性 10/10 = v1.8.221 ✅；200 行门禁 0 超限 ✅；文档契约 13/13 + 7/7 ✅；i18n 120 词条 ✅；语义 id 门禁 ✅；`cargo fmt --all -- --check` ✅（rustc 1.99.0）。
+
+**未完成 / 限制**：
+- 宿主 `cargo check` 在本机仍不可执行（`link.exe` 不在 PATH 且 Windows SDK 缺 x64 `kernel32.lib`，历史 `LNK1181`）⇒ `tauri 2.12 → 2.13` 是否触及 `src-tauri/src/` 的 API 变更**只能由 CI「Tauri host gates」判定**，本轮不声称已验证。
+- 告警关闭依赖 Dependabot 在推送后对默认分支重新评估；本轮**未在 GitHub 上做 dismiss 等任何安全状态写入**。
+- 产品为 Windows-only（ROADMAP §5 明确跨平台非目标，`sm-sys` 全量 Win32 FFI）且 `src-tauri` 按 `docs/ARCHIVE.md §5.1` 属退役过渡宿主 ⇒ 该漏洞在现行发布产物中实际不可达，升版是纵深防御与清账，不改变发布准入结论。
 
 ### 🆕 第 88 轮（2026-12-01）产品级全仓静态审查：配置 schema 门补强 + 安全 sink 清零 + 版本 1.8.220
 
@@ -323,25 +345,3 @@
 - 本机 Windows SDK 仅 `arm64` 导入库（`LNK1181`），`cargo test` / `clippy` 未执行；PR-21 / PR-24 / PR-23 代码与单测须 CI 绿灯后方可转 ✅ 归档（V-01/V-02 维持门控）。
 - 其余 PR（02~04 / 06~11 / 13~20 / 22 / 27~33）与 V-01/V-02/V-04/V-05/V-07、D-05 需 x64 SDK / CI 实跑 / 代码签名证书 / 产品决策等外部条件，本轮未落盘。
 - Dependabot moderate 告警（`/security/dependabot/12`）未处置；大文件扫描 420s 同步阻塞 UI（PR-19/29 架构级）未动；原型 11 屏 vs Rust 10 屏口径差异保留。
-
-### 🆕 第 86 轮（2026-11-30）代码审查整改：安全/健壮性修复 + 语义化标识门禁 + 版本 1.8.218
-
-**范围**：`crates/` workspace（88 个源码文件）、`docs/design/prototype`、`site/`、`scripts/` 门禁、CI workflow。逐文件静态审查 + 规范/原型比对，本机无法编译（缺 x64 Windows SDK 导入库），故全部代码改动标记为「已落盘待 CI」。
-
-**已落盘修复**：
-1. **PR-23 ping 探测**：`ping.rs` 拆为 `ping.rs`（回显解析）+ `ping/probe.rs`（进程派生）。stdout 独立线程读取（64KB 上限），主线程 `try_wait` 轮询 + **1.5s 硬截止**，超时 `kill`+`wait` 回收；`stderr` 置 `Stdio::null()` 防管道写满阻塞；`validate_ping_target` 拒绝 `-` 开头目标，防被解析为 ping 选项；新增 3 条拒绝单测。
-2. **进程终止**：`terminate.rs` PID 判定由「>0 且 ≤u32::MAX」收敛为 `4..=65535`，与 `architecture-spec.md` L95 对齐。
-3. **配置持久化（PR-21 部分）**：新增 `sm-core/src/fs_atomic.rs`，`write_replacing` = 写 `.tmp` → 旧文件转 `.bak` → 新文件就位，失败还原旧文件、清 `.tmp`；`prefs.rs` / `window_state_io.rs` 改用该 helper，消除「先删旧、rename 失败即丢配置」窗口。
-4. **日志脱敏**：`maintenance/log.rs` 去掉生产路径唯一 `unwrap()`，改 `let Some(ch) = ... else { break }`。
-5. **语义化标识**：`app.rs` 根视图统一 `container(...).id("screen-root:<screen>")` 覆盖 10 屏（与屏内 `screen:<id>` 不重复）；新增 `scripts/check_semantic_ids.mjs`：原型 113 id 唯一、站点 id 唯一、导航 11 项均有 `section#screen-*`、Rust `Screen::id()` 10 分支唯一；接入 `build.yml` rust job。
-6. **版本**：权威版本 `1.8.217` → **`1.8.218`**，10 展示位 + 双 `Cargo.lock` 同步；`CHANGELOG.md` / `docs/docs-changelog.md` 追加 1.8.218 条目。
-
-**门禁结果（本机）**：版本一致性 10/10 ✅；200 行门禁 88 文件 0 超限 ✅；文档契约 ✅；i18n 120 词条 ✅；语义 id 门禁 ✅；`cargo fmt --all` ✅（仅证明语法可解析）。
-
-**未完成 / 限制**：
-- 本机 Windows SDK 仅 `arm64` 导入库，`cargo check` 报 `LNK1181: kernel32.lib`，`cargo test` / `clippy` / GUI 冒烟均未执行（V-01/V-02 维持门控）。
-- PR-21 仍缺 `schema_version` 与迁移单测；PR-24 仍仅 1 条测试（空名 / PID 复用未覆盖）。
-- 大文件扫描 `list_large_files` 预算 420s，仍在 Iced `update` 同步调用，长扫描会冻结 UI（属 PR-19 架构级改动，本轮未动）。
-- 日志写入 / 读取闭环、panic hook、`--elevated` 解析、`run_elevated` 仍为占位（PR-18~20、PR-27、PR-08~11）。
-- Dependabot moderate 告警（`/security/dependabot/12`）未处置。
-- 原型 11 屏（含 monitoring / system-info / disk）与 Rust 固定 10 屏为产品口径差异，未强改原型。

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SysMaster-Pro IPC API
-  version: 1.8.220
+  version: 1.8.221
   summary: 本地 Tauri IPC 命令契约（非网络服务）
   description: |
     本项目不提供 HTTP 服务。本文件以 OpenAPI 3.1 结构描述 src-tauri 注册的 13 个

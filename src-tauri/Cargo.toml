@@ -13,7 +13,7 @@ build = "build.rs"
 # 独立 workspace 自身即根，需自带 workspace.package 供 `*.workspace = true` 继承
 # （版本权威同根 workspace：scripts/check_version_consistency.mjs 统一校验）。
 [workspace.package]
-version = "1.8.220"
+version = "1.8.221"
 edition = "2021"
 rust-version = "1.99"
 # 许可证 = 仓库根 LICENSE（GNU GPL v2）；宿主 [package] 以 license.workspace = true 继承，满足 cargo-deny licenses。
