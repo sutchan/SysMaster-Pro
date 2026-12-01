@@ -9,6 +9,7 @@
 - **上游约束取证**：`cargo update -p glib --precise 0.20.0` 实测失败（`gtk v0.18.2` 要求 `glib ^0.18`），故走 `tauri` 升版路线；升级后 `gtk 0.19.0` 要求 `glib ^0.22`，解析成功。新增 / 变更 73 个包经 OSV 批量复核**无新增公告**。
 
 ### 变更
+- **发布准入 G-6 复评转 ✅（原判定证据过时）**：`docs/tasks.md` §A.1 中 G-6（用户数据写入原子性 / 备份 / 迁移）的关键证据仍引用 v1.8.218 之前的「删旧文件 → `rename`」写法；实际 `prefs::save_to` 与 `window_state_io::save_to` 均已改走 `fs_atomic::write_replacing`（临时文件 + `sync_all` → 旧文件挪 `.bak` → rename，失败回滚），并统一过 `schema_version` 门与 legacy 迁移。全仓核查 `fs::write` / `File::create` 无第二处绕过原子写的用户数据落盘。八项 Gate 未达标数 **5 → 4**（余 G-1 / G-3 / G-5 / G-7）；`RELEASE_READY` 仍为 `none`，未改发布状态。
 - `src-tauri/Cargo.lock`：`tauri 2.13.0` / `tauri-build 2.8.0` / `tauri-runtime 2.13.0` / `tauri-runtime-wry 2.13.0` / `tray-icon 0.27.0` / `webkit2gtk 3.0.0` 等传递依赖同步上移（`src-tauri/Cargo.toml` 仍为 `tauri = "2"`，无清单变更）。
 - 升级链 MSRV 均为 1.92（工作区 `rust-version = 1.99`，满足）。
 

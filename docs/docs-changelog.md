@@ -12,6 +12,7 @@
 - **CI 红灯修复（第 89 轮补充）**：按 CI 日志逐轮推进 6 次推送，直至 `Windows Build` 全绿。除 `sm-sys/metrics.rs` 的 `thread::scope::spawn` 传调用结果而非函数项（E0277）、`sm-sys/metrics/ping.rs` 的 `validate_ping_target` 再导出未被外部使用（unused import）外，还修掉：`sm-app/collection.rs` 的 `E0283`；`sm-ui` 14 文件 43 处 `iced 0.14` API 对齐（`Space::new().width/height`、`Container::id`、单 `scrollable` 承载 10 屏、`button(text(..))`）；`sm-ui` clippy 5 项；`sm-core` 单测夹具自身缺陷；`src-tauri/Cargo.lock` 的 `cookie 0.18.3` / `url 2.5.9`（RUSTSEC-2026-0594 / 0592）；`build.yml` 自动发布 job 的 `awk` 贪婪解析 bug 与 `.gitattributes` BOM。
 - **CI 结论**：run `46632328985`（commit `603812b6`）四 job 全 success（`Rust gates` / `sm-ui (Iced) gates` / `Build Windows app` / `Auto release` 按 `RELEASE_READY=none` 正常跳过），第 87 轮以来首次全绿；`tauri 2.13.0` 宿主编译与产物上传已验证。
 - **限制**：本机缺 x64 SDK 导入库（`LNK1181`），编译 / 测试 / clippy 结论全部取自 CI 日志。
+- **发布准入复评（第 89 轮）**：G-6（用户数据原子写 / 备份 / 迁移）原判定证据为 v1.8.218 之前的「删旧文件 → rename」写法，已过时；现行 `prefs` / `window_state_io` 均走 `fs_atomic::write_replacing` + `schema_version` 门 + `.bak` 回退，单测 8+8 在 CI 通过 ⇒ **G-6 转 ✅**，八项 Gate 未达标 5 → 4（余 G-1 / G-3 / G-5 / G-7）。`RELEASE_READY=none` 未变。
 - **同步**：权威版本 1.8.221；10 展示位、双 `Cargo.lock`、L2 文档头、`docs/current/` 版本头、任务双文档与 CHANGELOG 同步。
 
 ## 1.8.220 (2026-11-30 · 第 88 轮)

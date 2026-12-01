@@ -3,8 +3,8 @@
 **文档版本**: 1.8.221（与产品版本对齐）
 **更新日期**: 2026-12-01
 **最新轮次**: 第 89 轮（2026-12-01 · 宿主依赖升版消除 glib 非健全公告 + 版本 1.8.221）
-**本次评估时间戳**: 2026-12-01 19:45（UTC+8）
-**发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-6 / G-7 未达标；G-8 已于第 84 轮转 ✅）
+**本次评估时间戳**: 2026-12-01 20:05（UTC+8）
+**发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-7 未达标；G-8 已于第 84 轮转 ✅，**G-6 已于第 89 轮复评转 ✅**）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
 > 已完成任务明细与第 1~61 轮审查史见 [`tasks-done.md`](./tasks-done.md)；**第 62 轮起**的轮次摘要在本文件 §2 就地累积（不再迁出，便于追溯最近进展）。
@@ -18,7 +18,7 @@
 
 ### A.1 结论与发布准入
 
-**成熟度判定：不可投入生产（内部验证 / Pre-release 阶段）**。纯 Rust 主线（`crates/` workspace + Iced 0.14 的 10 屏 UI + 三语 i18n）已成形，但发布准入八项中仍有 **5 项未达标（G-1 / G-3 / G-5 / G-6 / G-7）**；其中 G-2（WIP 误发）已缓解、G-4（发版 commit 过门禁）已基本达成、**G-8（文档承诺）已于第 84 轮核实转 ✅**。本轮（第 84 轮，2026-11-28）实读 `Cargo.toml` / `build.yml` / `release.yml` / `README.md` / `.github/RELEASE_READY` 后确认：权威版本 `1.8.217`、`RELEASE_READY=none`、发布产物仍为 `src-tauri` 过渡宿主。第 85 轮（2026-11-29）复核实读：本机已装 VS 2026 Community 且 `link.exe` 可用，但 Windows SDK 仅有 `arm64` 导入库、缺 `x64/kernel32.lib`（链接报 `LNK1181`）⇒ `sm-ui` / `sm-app` 本机仍不可编译，V-01/V-02 维持门控。
+**成熟度判定：不可投入生产（内部验证 / Pre-release 阶段）**。纯 Rust 主线（`crates/` workspace + Iced 0.14 的 10 屏 UI + 三语 i18n）已成形，但发布准入八项中仍有 **4 项未达标（G-1 / G-3 / G-5 / G-7）**；其中 G-2（WIP 误发）已缓解、G-4（发版 commit 过门禁）已基本达成、**G-8（文档承诺）已于第 84 轮核实转 ✅**、**G-6（用户数据原子写 / 备份 / 迁移）已于第 89 轮复评转 ✅**（`prefs` 与 `window_state_io` 均已改走 `fs_atomic::write_replacing`，含 `schema_version` 门与 legacy 迁移，`prefs` 8 例 / `window_state_io` 8 例单测在 CI 通过）。本轮（第 84 轮，2026-11-28）实读 `Cargo.toml` / `build.yml` / `release.yml` / `README.md` / `.github/RELEASE_READY` 后确认：权威版本 `1.8.217`、`RELEASE_READY=none`、发布产物仍为 `src-tauri` 过渡宿主。第 85 轮（2026-11-29）复核实读：本机已装 VS 2026 Community 且 `link.exe` 可用，但 Windows SDK 仅有 `arm64` 导入库、缺 `x64/kernel32.lib`（链接报 `LNK1181`）⇒ `sm-ui` / `sm-app` 本机仍不可编译，V-01/V-02 维持门控。
 
 **最致命的错配（G-1，仍未解决）**：`release.yml` L118-121 与 `build.yml` `windows-app` job L253-265 构建 / 打包的始终是过渡宿主 `src-tauri/sysmaster-tauri.exe`——一个 Tauri 2 宿主，其 WebView2 前端是静态 `site/` HTML 落地页（`src-tauri/src/main.rs` L109-124 注册的 13 个 IPC 命令 + L59-89 系统托盘）。而真正的产品 UI（`crates/sm-ui`，Iced 原生 10 屏）是**与之互斥的另一套独立二进制**，从未进入发布链路 ⇒ **用户拿到的永远是过渡宿主的 HTML 落地页，而非 10 屏主线**。这是发布阻断的源头，须先于任何发版解决。
 
@@ -29,7 +29,7 @@
 | G-3 | 提权链路端到端可用，且无「虚假成功」 | ❌ | `crates/sm-elevate/src/lib.rs` `run_elevated` 占位返回「宿主尚未实现 `--elevated` 分发模式」（`src-tauri` 侧未接线） |
 | G-4 | 发版 commit 已过 fmt / clippy / test / audit | ✅ 基本达成 | `build.yml` rust + sm-ui 双 job 全套门禁，`auto-release` 需 `needs:[rust,sm-ui,windows-app]` 全绿才推 tag；`release.yml` 自带 cargo-deny + 构建（L79-80 复用声明）；tag 取自 Cargo.toml 权威版本 |
 | G-5 | 覆盖率与屏级回归达标 | ❌ | 无 coverage 门禁（R-08 进行中）；`sm-ui` 屏模块仅有少量单测，无 GUI 冒烟 / E2E |
-| G-6 | 用户数据写入具备原子性 / 备份 / 迁移 | ❌ | `sm-core/src/prefs.rs` L94-96、`window_state_io.rs` L67-69 均为「删旧文件 → `rename`」，中间失败即丢数据 |
+| G-6 | 用户数据写入具备原子性 / 备份 / 迁移 | ✅ 已达成（第 89 轮复评） | 旧描述（`prefs.rs` L94-96 / `window_state_io.rs` L67-69「删旧文件 → `rename`」）为 **v1.8.218 之前**的状态。现两条写入路径均改走 `crates/sm-core/src/fs_atomic.rs::write_replacing`：临时文件 `write_all` + `sync_all` 落盘 → 旧文件挪为 `.bak` → rename 到目标，替换失败回滚 `.bak`；`schema_version` 门（缺失=v0 兼容 / 非整数=fail-closed / 高于当前=fail-closed）与 legacy 迁移在两条路径统一，主文件损坏回退 `.bak`。单测 `prefs` 8 例 + `window_state_io` 8 例在 CI `Rust gates` 通过。用户数据写入面经全仓核查仅此两处（其余 `fs::write` / `File::create` 均在 `fs_atomic` 内与测试夹具） |
 | G-7 | 产物可验证、可安装、可卸载、可回滚 | ❌ | 仅 zip + SHA256；无 Authenticode 签名、无安装器 / 卸载项、无版本资源、无崩溃处理 |
 | G-8 | 文档承诺与代码现实一致 | ✅ 已达成（第 84 轮） | `README.md` L28 显式列出「尚未接入」项（GPU / 温度 / 频率 / 页面文件 / 读写活动等）；L77 标注提权为「骨架，`runas` 与 `--elevated` 未接线，不可视为已可用」；L264 明确「没有『清空回收站』勾选项」；功能表逐项 ✅/🚧 |
 
@@ -325,6 +325,11 @@
 - **PR-24**（终止身份复核）✅：`verify_identity` 空名 ⇒ `Unknown`、名字不符 ⇒ `Reused`，均拒绝终止；3 例覆盖含大小写等价断言。
 
 版本仍维持 **1.8.221**（按「CI 全绿 + 功能完整」双条件才切版本的口径，功能侧仍有 G-1/G-3/G-5/G-6/G-7 门控）。
+
+**补充（第 89 轮 · 发布准入 G-6 复评转 ✅，2026-12-01 20:05）**：`PR-21` 归档后回到 §A.1 逐条对账，发现 **G-6 的关键证据已过时**——表中原引 `prefs.rs` L94-96 / `window_state_io.rs` L67-69「删旧文件 → `rename`」是 **v1.8.218 之前**的写法；现行两条写入路径均已走 `fs_atomic::write_replacing`（临时文件 + `sync_all` → 旧文件挪 `.bak` → rename，失败回滚），并统一过 `schema_version` 门与 legacy 迁移，主文件损坏回退 `.bak`（CI 已验证 `prefs` 8 例 + `window_state_io` 8 例）。
+- **全仓核查范围**：`crates/*/src/**` 与 `src-tauri/src/*.rs` 的 `fs::write` / `File::create` 命中点全部落在 `fs_atomic.rs` 内部与测试夹具，**不存在第二处绕过原子写的用户数据落盘**。
+- **结论**：G-6 判 ✅；八项 Gate 未达标数 **5 → 4**（余 G-1 / G-3 / G-5 / G-7）。本次仅订正准入判定与证据，未新增功能代码。
+- **不随之改动的口径**：`RELEASE_READY` 仍为 `none`；G-1（发布产物仍是 `src-tauri` 过渡宿主）未解前不得置位。
 
 ### 🆕 第 88 轮（2026-12-01）产品级全仓静态审查：配置 schema 门补强 + 安全 sink 清零 + 版本 1.8.220
 
