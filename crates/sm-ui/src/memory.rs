@@ -37,7 +37,7 @@ impl State {
     pub fn view(&self) -> Element<'_, Message> {
         let header = row![
             text(t("screen.memory")).size(18.0),
-            Space::with_width(Length::Fill),
+            Space::new().width(Length::Fill),
             button(t("mem.trim")).on_press(Message::Run),
         ]
         .align_y(Alignment::Center)
@@ -50,7 +50,7 @@ impl State {
                 .into(),
         };
 
-        container(column![header, Space::with_height(12.0), body])
+        container(column![header, Space::new().height(12.0), body])
             .width(Length::Fill)
             .into()
     }

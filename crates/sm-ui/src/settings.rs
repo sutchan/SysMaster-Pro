@@ -55,7 +55,7 @@ pub enum Message {
 pub fn view(mode: AppMode, theme: AppTheme, lang: Lang) -> Element<'static, Message> {
     let mode_row = row![
         text(t("set.mode")).size(14.0),
-        Space::with_width(Length::Fill),
+        Space::new().width(Length::Fill),
         choice_button(t("set.simple"), AppMode::Simple, mode, Message::SetMode),
         choice_button(t("set.expert"), AppMode::Expert, mode, Message::SetMode),
     ]
@@ -64,7 +64,7 @@ pub fn view(mode: AppMode, theme: AppTheme, lang: Lang) -> Element<'static, Mess
 
     let theme_row = row![
         text(t("set.theme")).size(14.0),
-        Space::with_width(Length::Fill),
+        Space::new().width(Length::Fill),
         choice_button(t("set.light"), AppTheme::Light, theme, Message::SetTheme),
         choice_button(t("set.dark"), AppTheme::Dark, theme, Message::SetTheme),
     ]
@@ -74,7 +74,7 @@ pub fn view(mode: AppMode, theme: AppTheme, lang: Lang) -> Element<'static, Mess
     // F-4：语言三选一（简体中文 → 繁體中文 → English，按全局优先级排列）。
     let mut lang_row = row![
         text(t("set.language")).size(14.0),
-        Space::with_width(Length::Fill),
+        Space::new().width(Length::Fill),
     ]
     .align_y(iced::Alignment::Center)
     .spacing(10.0);
@@ -85,11 +85,11 @@ pub fn view(mode: AppMode, theme: AppTheme, lang: Lang) -> Element<'static, Mess
     container(
         column![
             text(t("screen.settings")).size(18.0),
-            Space::with_height(12.0),
+            Space::new().height(12.0),
             mode_row,
             theme_row,
             lang_row,
-            Space::with_height(12.0),
+            Space::new().height(12.0),
             text(t("set.mode_hint")).size(12.0),
         ]
         .spacing(8.0),
@@ -110,5 +110,5 @@ fn choice_button<'a, T: Copy + PartialEq>(
     } else {
         label.to_string()
     };
-    button(label).on_press(to_message(target)).into()
+    button(text(label)).on_press(to_message(target)).into()
 }

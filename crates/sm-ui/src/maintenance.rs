@@ -53,7 +53,7 @@ impl State {
     pub fn view(&self) -> Element<'_, Message> {
         let header = row![
             text(t("screen.maintenance")).size(18.0),
-            Space::with_width(Length::Fill),
+            Space::new().width(Length::Fill),
             tooltip(
                 button(t("maint.clean")).on_press(Message::RunCleanJunk),
                 text("btn:maintenance:clean-junk"),
@@ -73,7 +73,7 @@ impl State {
         .align_y(Alignment::Center)
         .spacing(10.0);
 
-        let mut body = column![header, Space::with_height(12.0)].spacing(8.0);
+        let mut body = column![header, Space::new().height(12.0)].spacing(8.0);
 
         body = body.push(
             container(
@@ -121,7 +121,7 @@ impl State {
         }
 
         container(body)
-            .id(container::Id::new("screen:maintenance"))
+            .id("screen:maintenance")
             .width(Length::Fill)
             .into()
     }

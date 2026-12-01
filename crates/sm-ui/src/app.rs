@@ -137,7 +137,7 @@ impl App {
 
         let topbar = row![
             text(self.screen.title()).size(18.0),
-            Space::with_width(Length::Fill),
+            Space::new().width(Length::Fill),
             button(t("app.toggle_theme")).on_press(Message::ToggleTheme),
         ]
         .align_y(iced::Alignment::Center)
@@ -145,26 +145,30 @@ impl App {
         .spacing(10.0);
 
         let body: Element<'_, Message> = match self.screen {
-            Screen::Dashboard => scrollable(self.dashboard.view().map(Message::Dashboard)),
-            Screen::Startup => scrollable(self.startup.view().map(Message::Startup)),
+            Screen::Dashboard => scrollable(self.dashboard.view().map(Message::Dashboard)).into(),
+            Screen::Startup => scrollable(self.startup.view().map(Message::Startup)).into(),
             Screen::Settings => scrollable(
                 crate::settings::view(self.mode, self.theme, self.language).map(Message::Settings),
-            ),
-            Screen::DiskCleanup => scrollable(self.disk_cleanup.view().map(Message::DiskCleanup)),
-            Screen::Memory => scrollable(self.memory.view().map(Message::Memory)),
-            Screen::Optimize => scrollable(self.optimize.view().map(Message::Optimize)),
-            Screen::Process => scrollable(self.process.view().map(Message::Process)),
-            Screen::Network => scrollable(self.network.view().map(Message::Network)),
-            Screen::Logs => scrollable(self.logs.view().map(Message::Logs)),
-            Screen::Maintenance => scrollable(self.maintenance.view().map(Message::Maintenance)),
+            )
+            .into(),
+            Screen::DiskCleanup => {
+                scrollable(self.disk_cleanup.view().map(Message::DiskCleanup)).into()
+            }
+            Screen::Memory => scrollable(self.memory.view().map(Message::Memory)).into(),
+            Screen::Optimize => scrollable(self.optimize.view().map(Message::Optimize)).into(),
+            Screen::Process => scrollable(self.process.view().map(Message::Process)).into(),
+            Screen::Network => scrollable(self.network.view().map(Message::Network)).into(),
+            Screen::Logs => scrollable(self.logs.view().map(Message::Logs)).into(),
+            Screen::Maintenance => {
+                scrollable(self.maintenance.view().map(Message::Maintenance)).into()
+            }
         };
 
         // 语义化屏根：`screen-root:<id>`（与屏内 `screen:<id>` 区分，避免重复 Id）。
         // 供 UI 自动化 / 截图定位使用，覆盖全部 10 屏（含尚未单独声明 Id 的屏）。
-        let body = container(body).id(container::Id::new(format!(
-            "screen-root:{}",
-            self.screen.id()
-        )));
+        // iced 0.14 的 `Container::id` 接收 `impl Into<widget::Id>`，`String`（`format!`）
+        // 已实现 `From`，直接传字符串即可；`container::Id::new` 已不存在。
+        let body = container(body).id(format!("screen-root:{}", self.screen.id()));
 
         let mut content_col = column![topbar];
         if let Some(n) = &self.prefs_notice {

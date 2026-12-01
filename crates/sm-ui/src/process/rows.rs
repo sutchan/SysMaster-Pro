@@ -4,7 +4,7 @@
 //! 待确认进程显示「待确认…」；`Tooltip` 文本作为稳定元素标识（`btn:process:terminate:<pid>`）。
 //! F-4（v1.8.204）：全部文案经 `i18n` 取得。
 
-use iced::widget::{button, column, container, row, text, tooltip, tooltip::Position, Space};
+use iced::widget::{button, column, container, row, text, tooltip, tooltip::Position};
 use iced::{Alignment, Element, Length};
 
 use sm_core::models::ProcessInfo;

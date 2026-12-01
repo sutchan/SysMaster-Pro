@@ -48,7 +48,7 @@ impl State {
     pub fn view(&self) -> Element<'_, Message> {
         let header = row![
             text(t("screen.optimize")).size(18.0),
-            Space::with_width(Length::Fill),
+            Space::new().width(Length::Fill),
             button(t("opt.refresh_metrics")).on_press(Message::RefreshMetrics),
             button(t("opt.clean_junk")).on_press(Message::RunClean),
             button(t("mem.trim")).on_press(Message::RunTrim),
@@ -56,7 +56,7 @@ impl State {
         .align_y(Alignment::Center)
         .spacing(10.0);
 
-        let mut body = column![header, Space::with_height(12.0)].spacing(8.0);
+        let mut body = column![header, Space::new().height(12.0)].spacing(8.0);
         body = body.push(metric_block(&self.metric));
         body = body.push(clean_block(&self.clean));
         body = body.push(trim_block(&self.trim));

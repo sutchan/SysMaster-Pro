@@ -3,7 +3,7 @@
 //! 破坏性操作（启用/禁用）入口在此渲染，父模块负责二次确认；
 //! F-4（v1.8.204）：全部文案经 `i18n` 取得，后端枚举值经标签映射本地化。
 
-use iced::widget::{button, column, container, row, text, Space};
+use iced::widget::{button, column, container, row, text};
 use iced::{Element, Length};
 
 use sm_core::models::StartupItem;

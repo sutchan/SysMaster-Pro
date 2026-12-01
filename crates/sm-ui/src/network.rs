@@ -70,7 +70,7 @@ impl State {
     pub fn view(&self) -> Element<'_, Message> {
         let header = row![
             text(t("screen.network")).size(18.0),
-            Space::with_width(Length::Fill),
+            Space::new().width(Length::Fill),
             tooltip(
                 button(t("common.refresh")).on_press(Message::Refresh),
                 text("btn:network:refresh"),
@@ -96,9 +96,9 @@ impl State {
 
         let mut body = column![
             header,
-            Space::with_height(10.0),
+            Space::new().height(10.0),
             probe,
-            Space::with_height(10.0)
+            Space::new().height(10.0)
         ]
         .spacing(8.0);
 
@@ -157,7 +157,7 @@ impl State {
         }
 
         container(body)
-            .id(container::Id::new("screen:network"))
+            .id("screen:network")
             .width(Length::Fill)
             .into()
     }
@@ -174,7 +174,7 @@ fn connection_row<'a>(c: &'a NetworkConnection) -> Element<'a, Message> {
         column![
             row![
                 text(c.protocol.as_str()).size(14.0),
-                Space::with_width(Length::Fill),
+                Space::new().width(Length::Fill),
                 text(c.state.as_str()).size(12.0),
             ]
             .align_y(Alignment::Center),

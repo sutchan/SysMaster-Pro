@@ -60,7 +60,7 @@ impl State {
     pub fn view(&self) -> Element<'_, Message> {
         let header = row![
             text(t("screen.logs")).size(18.0),
-            Space::with_width(Length::Fill),
+            Space::new().width(Length::Fill),
             tooltip(
                 button(t("logs.refresh_archive")).on_press(Message::RefreshArchive),
                 text("btn:logs:refresh-archive"),
@@ -72,7 +72,7 @@ impl State {
 
         let body = column![
             header,
-            Space::with_height(10.0),
+            Space::new().height(10.0),
             // 能力边界声明（避免用户误以为日志文件已接入）。
             container(
                 column![
@@ -83,7 +83,7 @@ impl State {
             )
             .padding(10.0)
             .width(Length::Fill),
-            Space::with_height(10.0),
+            Space::new().height(10.0),
             text(t("logs.sanitize_title")).size(14.0),
             row![
                 text_input(t("logs.sanitize_placeholder"), &self.sample)
@@ -97,12 +97,12 @@ impl State {
             ]
             .spacing(10.0)
             .align_y(Alignment::Center),
-            Space::with_height(8.0),
+            Space::new().height(8.0),
             match &self.preview {
                 Some(p) => text(tf("logs.sanitize_result", &[("r", p)])).size(13.0),
                 None => text(t("logs.sanitize_idle")).size(12.0),
             },
-            Space::with_height(12.0),
+            Space::new().height(12.0),
             text(tf(
                 "logs.archive_count",
                 &[("n", &self.archive.len().to_string())]
@@ -120,9 +120,6 @@ impl State {
         ]
         .spacing(8.0);
 
-        container(body)
-            .id(container::Id::new("screen:logs"))
-            .width(Length::Fill)
-            .into()
+        container(body).id("screen:logs").width(Length::Fill).into()
     }
 }

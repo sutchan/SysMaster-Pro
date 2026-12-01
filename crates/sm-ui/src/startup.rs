@@ -105,13 +105,13 @@ impl State {
     pub fn view(&self) -> Element<'_, Message> {
         let header = row![
             text(t("screen.startup")).size(18.0),
-            Space::with_width(Length::Fill),
+            Space::new().width(Length::Fill),
             button(t("common.refresh")).on_press(Message::Refresh),
         ]
         .align_y(iced::Alignment::Center)
         .spacing(10.0);
 
-        let mut body = column![header, Space::with_height(12.0)].spacing(8.0);
+        let mut body = column![header, Space::new().height(12.0)].spacing(8.0);
 
         match self.call.status {
             PlatformCallStatus::Failed => {
@@ -145,7 +145,7 @@ impl State {
                             &[("action", action), ("name", &p.name)]
                         ))
                         .size(14.0),
-                        Space::with_width(Length::Fill),
+                        Space::new().width(Length::Fill),
                         button(t("common.confirm")).on_press(Message::ConfirmToggle),
                         button(t("common.cancel")).on_press(Message::CancelToggle),
                     ]

@@ -17,7 +17,7 @@ use crate::theme::AppTheme;
 
 /// 侧边栏导航。
 pub fn sidebar<'a>(mode: AppMode, theme: AppTheme, current: Screen) -> Element<'a, Screen> {
-    let mut col = column![text("SysMaster-Pro").size(22.0), Space::with_height(16.0),];
+    let mut col = column![text("SysMaster-Pro").size(22.0), Space::new().height(16.0),];
 
     for s in [
         Screen::Dashboard,
@@ -32,7 +32,7 @@ pub fn sidebar<'a>(mode: AppMode, theme: AppTheme, current: Screen) -> Element<'
 
     if mode == AppMode::Expert {
         col = col
-            .push(Space::with_height(12.0))
+            .push(Space::new().height(12.0))
             .push(text(t("nav.expert_section")).size(12.0));
         for s in [
             Screen::Process,
@@ -44,7 +44,7 @@ pub fn sidebar<'a>(mode: AppMode, theme: AppTheme, current: Screen) -> Element<'
         }
     } else {
         col = col
-            .push(Space::with_height(12.0))
+            .push(Space::new().height(12.0))
             .push(text(t("nav.more_in_expert")).size(12.0));
     }
 
