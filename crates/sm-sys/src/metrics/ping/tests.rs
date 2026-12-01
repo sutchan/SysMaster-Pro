@@ -7,7 +7,8 @@
 //! 覆盖：中英文回显解析、低延迟判 0、小数取整、缺测不造数、回环/不可达探测路径，
 //! 以及 GBK(CP936) 字节级回显回归（v1.8.193）。
 
-use super::{parse_ping_ms, parse_ping_ms_bytes, probe_network_latency, validate_ping_target};
+use super::probe::validate_ping_target;
+use super::{parse_ping_ms, parse_ping_ms_bytes, probe_network_latency};
 
 #[test]
 fn parses_chinese_and_english_echo() {

@@ -44,8 +44,8 @@ fn metrics_native() -> Result<SystemMetric, String> {
     //    顺序执行会叠加约 1.5s 阻塞；并行后总耗时取两者较大值（≈1s）。
     //    两者无共享状态，故用 `thread::scope` 并发，API 与返回结构保持不变。
     let (cpu_res, net_res) = std::thread::scope(|s| {
-        let cpu_h = s.spawn(cpu::sample_cpu());
-        let net_h = s.spawn(network::sample_network());
+        let cpu_h = s.spawn(cpu::sample_cpu);
+        let net_h = s.spawn(network::sample_network);
         (
             cpu_h
                 .join()

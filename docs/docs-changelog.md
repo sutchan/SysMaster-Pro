@@ -9,6 +9,7 @@
 - **约束取证**：`cargo update -p glib --precise 0.20.0` 实测失败——`gtk v0.18.2`（`tauri 2.12.5` 的 Linux 后端）要求 `glib ^0.18`，单独升版不可行。
 - **处置**：宿主 `tauri` 锁至 **2.13.0** ⇒ `tao 0.38.0` / `wry 0.58.2` / `gtk 0.19.0`（要求 `glib ^0.22`）/ `glib 0.22.11`，落在修复版本之外；`src-tauri/Cargo.toml` 仍为 `tauri = "2"`，无清单变更。
 - **复核**：73 个新增 / 变更包经 OSV `querybatch` 批量查询，0 命中新增公告；升级链 MSRV 均 1.92 ≤ 工作区 1.99。
+- **CI 红灯修复（第 89 轮补充）**：按 CI 日志定位并修掉两处编译错误——`sm-sys/metrics.rs` 的 `thread::scope::spawn` 传了调用结果而非函数项（E0277，三 job 同源）、`sm-sys/metrics/ping.rs` 的 `validate_ping_target` 再导出未被外部使用（`-D warnings` 下 unused import）；本机无 x64 SDK 导入库，复跑以 CI 为准。
 - **限制**：宿主编译仍以 CI 为准（本机缺 x64 SDK 导入库，`LNK1181`）。
 - **同步**：权威版本 1.8.221；10 展示位、双 `Cargo.lock`、L2 文档头、`docs/current/` 版本头、任务双文档与 CHANGELOG 同步。
 

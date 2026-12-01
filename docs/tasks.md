@@ -305,6 +305,11 @@
 - 告警关闭依赖 Dependabot 在推送后对默认分支重新评估；本轮**未在 GitHub 上做 dismiss 等任何安全状态写入**。
 - 产品为 Windows-only（ROADMAP §5 明确跨平台非目标，`sm-sys` 全量 Win32 FFI）且 `src-tauri` 按 `docs/ARCHIVE.md §5.1` 属退役过渡宿主 ⇒ 该漏洞在现行发布产物中实际不可达，升版是纵深防御与清账，不改变发布准入结论。
 
+**补充（第 89 轮 · CI 红灯修复，版本不变）**：推送后查 GitHub Actions 日志，`c8a67c77` 之后 `Windows Build` 的 `Rust gates` / `sm-ui (Iced) gates` / `Build Windows app` 三 job 连续失败（第 87 / 88 轮同为红），根因两处、均与依赖升级无关：
+1. `crates/sm-sys/src/metrics.rs` L47-48：`thread::scope` 并发采样把 `cpu::sample_cpu()` / `network::sample_network()` 的**调用结果**当闭包传入 `s.spawn` ⇒ `E0277 expected an FnOnce() closure, found Result<(Option<f64>, Vec<f64>), String>`；改为传函数项 `s.spawn(cpu::sample_cpu)` / `s.spawn(network::sample_network)`。
+2. `crates/sm-sys/src/metrics/ping.rs` L14：`pub use probe::{probe_network_latency, validate_ping_target}` 中 `validate_ping_target` 在私有模块内无外部使用者 ⇒ `-D warnings` 下 `unused_imports` 报错；收敛为只再导出 `probe_network_latency`，`ping/tests.rs` 改 `use super::probe::validate_ping_target;`。
+本机仍无法编译（VS 18 Community 的 `link.exe` 已定位，但全盘 `kernel32.lib` 0 命中，x64 SDK 导入库缺失）⇒ 修复结论以重新推送后的 CI 复跑为准；版本维持 1.8.221。
+
 ### 🆕 第 88 轮（2026-12-01）产品级全仓静态审查：配置 schema 门补强 + 安全 sink 清零 + 版本 1.8.220
 
 **本轮范围**：`crates/`（重点第 87 轮新落盘的 PR-21 / PR-24 代码）、两 workflow、`docs/` 契约、`site/`、`scripts/` 门禁。逐文件实读取证，对不依赖编译即可安全落盘的问题直接修复，涉及编译验证的登记任务卡。

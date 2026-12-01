@@ -11,7 +11,7 @@
 
 mod probe;
 
-pub use probe::{probe_network_latency, validate_ping_target};
+pub use probe::probe_network_latency;
 
 /// 从 ping 回显文本中提取毫秒数（中文 `时间`、英文 `time`/`Time`）。
 ///

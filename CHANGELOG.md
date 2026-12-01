@@ -12,6 +12,11 @@
 - `src-tauri/Cargo.lock`：`tauri 2.13.0` / `tauri-build 2.8.0` / `tauri-runtime 2.13.0` / `tauri-runtime-wry 2.13.0` / `tray-icon 0.27.0` / `webkit2gtk 3.0.0` 等传递依赖同步上移（`src-tauri/Cargo.toml` 仍为 `tauri = "2"`，无清单变更）。
 - 升级链 MSRV 均为 1.92（工作区 `rust-version = 1.99`，满足）。
 
+### 修复（CI 红灯 · 第 89 轮补充）
+- **`crates/sm-sys/src/metrics.rs`（CI 三 job 同源的 E0277）**：`std::thread::scope` 并发采样把「调用结果」当闭包传给 `s.spawn`（`expected an 'FnOnce()' closure, found Result<(Option<f64>, Vec<f64>), String>` / `found (Option<f64>, Option<f64>)`）；改为传函数项 `s.spawn(cpu::sample_cpu)` / `s.spawn(network::sample_network)`。
+- **`crates/sm-sys/src/metrics/ping.rs`（`-D warnings` 下的 unused import）**：`pub use probe::{probe_network_latency, validate_ping_target}` 中后者在私有模块内无外部使用者；收敛为只再导出 `probe_network_latency`，`ping/tests.rs` 改为 `use super::probe::validate_ping_target;`。
+- 两项均按 CI 日志精确到行修复；本机仍缺 x64 Windows SDK 导入库（`link.exe` 已在 VS 18 Community，但 `kernel32.lib` 全盘 0 命中）⇒ 编译结论以重新推送后的 CI 复跑为准。
+
 ### 验证与限制
 - 本机仍缺 x64 Windows SDK 导入库（`LNK1181`），宿主 `cargo check` 不可执行 ⇒ 本次依赖升级的编译结论以 CI `Tauri host gates` 为准；门禁口径不变（五项零依赖门禁 + `cargo fmt --check` 本机全绿）。
 
