@@ -1,9 +1,9 @@
 # SysMaster-Pro 未完成任务清单 (Tasks)
 
-**文档版本**: 1.8.219（与产品版本对齐）
-**更新日期**: 2026-11-30
-**最新轮次**: 第 87 轮（2026-11-30 · 任务清单治理：PR-01/PR-34/V-03 完成归档，PR-21/PR-24 代码落盘待 CI，版本 1.8.219）
-**本次评估时间戳**: 2026-11-30 11:00（UTC+8）
+**文档版本**: 1.8.220（与产品版本对齐）
+**更新日期**: 2026-12-01
+**最新轮次**: 第 88 轮（2026-12-01 · 产品级全仓审查：配置 schema 门补强 + 安全 sink 清零 + 版本 1.8.220）
+**本次评估时间戳**: 2026-12-01 17:18（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-6 / G-7 未达标；G-8 已于第 84 轮转 ✅）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -278,9 +278,29 @@
 ## 2. 轮次摘要（仅保留最近三轮 · 倒序：最新在前）
 
 > **归档说明（第 84 轮）**：第 62~82 轮审查与推进史已整体迁入 [`tasks-done.md`](./tasks-done.md)「第 62~82 轮审查与推进史」；本区只保留最近三轮摘要，避免活跃视图与归档重复。
-> **归档说明（第 87 轮）**：第 84 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 84 轮摘要（自 `tasks.md` §2 迁入）」；本区现保留第 87 / 86 / 85 轮。
+> **归档说明（第 87 轮）**：第 84 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 84 轮摘要（自 `tasks.md` §2 迁入）」。
+> **归档说明（第 88 轮）**：第 85 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 85 轮摘要（自 `tasks.md` §2 迁入）」；本区现保留第 88 / 87 / 86 轮。
 
-> **§2 通用验证口径（每轮例行，不再逐轮复述全量）**：① 本机门禁 `scripts/check_version_consistency.mjs` 10/10、`scripts/check_large_files.mjs` 0 超限、`code-reviewer` 扫 `site/` 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）；② 标准安全 sink 复核——0 命中 `shell:true` / `exec` / `eval` / `innerHTML` / `todo!` / `unimplemented!` / `unreachable!` / 裸 `panic!`，`unsafe` 仅合法 FFI。各轮仅记录相对上轮的增量发现与版本 / 文件数信号。
+> **§2 通用验证口径（每轮例行，不再逐轮复述全量）**：① 本机门禁 `scripts/check_version_consistency.mjs` 10/10、`scripts/check_large_files.mjs` 0 超限、`code-reviewer` 扫 `site/` 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）；② 标准安全 sink 复核（范围：`crates/` + `site/` + `scripts/`）——0 命中 `shell:true` / `exec` / `eval` / `innerHTML` / `document.write` / `todo!` / `unimplemented!` / `unreachable!` / 裸 `panic!`（生产路径；`#[cfg(test)]` 内的 `unwrap`/`expect` 不计），`unsafe` 仅合法 FFI；`docs/design/prototype/` 为高保真设计稿，其中静态表格 / 图示构造的 `innerHTML` 为已知例外（非交付运行时代码）。各轮仅记录相对上轮的增量发现与版本 / 文件数信号。
+
+### 🆕 第 88 轮（2026-12-01）产品级全仓静态审查：配置 schema 门补强 + 安全 sink 清零 + 版本 1.8.220
+
+**本轮范围**：`crates/`（重点第 87 轮新落盘的 PR-21 / PR-24 代码）、两 workflow、`docs/` 契约、`site/`、`scripts/` 门禁。逐文件实读取证，对不依赖编译即可安全落盘的问题直接修复，涉及编译验证的登记任务卡。
+
+**修复（3 项，已落盘待 CI）**：
+1. **`schema_version` 非整数绕过（fail-open → fail-closed）**：`prefs::parse_versioned` 原用 `value.get("schema_version").and_then(as_u64).unwrap_or(0)`，`"schema_version":"x"` 这类损坏文件被当历史 v0 接受。新增 `fs_atomic::schema_version(&Value) -> Option<u64>` 统一判定（缺失 = `Some(0)`、存在但非无符号整数 = `None`）；`prefs` 与新增 `window_state_io::parse_versioned_state` 均走该判定；`prefs/tests.rs` 与 `window_state_io/tests.rs` 各新增 `non_integer_schema_version_fails_closed` 用例（现各 8 例）。
+2. **窗口状态 `.bak` 回退无版本门**：`window_state_io::load_from` 原对备份走 `from_json` 宽容解析（无 schema 门），与 prefs 口径不一致。抽取 `parse_versioned_state(text) -> Option<WindowStateData>`，主文件与备份同过 `schema_version` 门；订正测试夹具字段名 `is_maximized` → `isMaximized`（与 `to_json()` 契约 / 历史文件字段名一致）。
+3. **`site/app.js` 残留 innerHTML sink**：`renderIcons()` 原用 `el.innerHTML = '<svg…>'+p+'</svg>'`；改 `DOMParser` 构造 SVG 节点 + `el.textContent=''` + `appendChild`。修复后 `crates/` + `site/` + `scripts/` 范围静态安全 sink（`innerHTML` / `eval` / `shell:true` / `document.write`）0 命中；`docs/design/prototype/` 为高保真设计稿，其静态表格 / 图示构造的 `innerHTML` 为已知例外（非交付运行时代码）。
+
+**审查通过（未改动）**：`terminate.rs` 身份复核重构逻辑正确；`ping/probe.rs` 防御完整（拒绝 `-` 开头 + 1.5s 硬截止 kill + stdout 并行读）；`fs_atomic.rs` 回滚路径完整（`.bak` 保留为上一份可用副本）；生产路径 `unwrap` / `panic!` / `todo!` / `unimplemented!` 全仓 0 命中（仅 `#[cfg(test)]` 内 expect / unwrap）。
+
+**版本**：权威版本 `1.8.219` → **`1.8.220`**（10 展示位 + 双 `Cargo.lock` + 被改 `.rs` 头注释 + `CHANGELOG.md` / `docs/docs-changelog.md` 新小节）。
+
+**门禁结果（本机，2026-12-01）**：版本一致性 10/10 = v1.8.220 ✅；200 行门禁 90 文件 0 超限 ✅；文档契约 13/13 + 7/7 ✅；i18n 120 词条 ✅；语义 id 门禁 ✅；`cargo fmt --all -- --check` ✅（rustc 1.99.0）。
+
+**工具链取证**：设备掉线后 `.cargo\bin` 下 rustup shim 消失，但 `.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin` 下真实工具链仍在，`cargo fmt` 复验通过；本机仍缺 x64 Windows SDK 导入库 ⇒ 编译 / 测试以 CI 为准。
+
+**未完成 / 限制**：PR-21 / PR-23 / PR-24 代码与单测待 CI 绿灯转 ✅ 归档；Dependabot moderate 告警（`/security/dependabot/12`）未处置；其余 PR 与 V / D / O 项依赖 x64 SDK / CI / 证书 / 产品决策，本轮未动。
 
 ### 🆕 第 87 轮（2026-11-30）任务清单治理：PR-01/PR-34/V-03 归档 + PR-21/PR-24 代码落盘 + 版本 1.8.219
 
@@ -325,30 +345,3 @@
 - 日志写入 / 读取闭环、panic hook、`--elevated` 解析、`run_elevated` 仍为占位（PR-18~20、PR-27、PR-08~11）。
 - Dependabot moderate 告警（`/security/dependabot/12`）未处置。
 - 原型 11 屏（含 monitoring / system-info / disk）与 Rust 固定 10 屏为产品口径差异，未强改原型。
-
-### 🆕 第 85 轮（2026-11-29）完成性复核：无新增可闭合项 + 本机工具链取证
-
-**本轮范围**：仅读源码 / 文档、跑本机门禁与一次编译探测；**未改动 `.rs`、未 bump、未 push**。
-
-**逐模块对 DoD 取证（结论：均未达 DoD，不归档）**：
-
-- **PR-23（ping 超时 / 前缀注入）**：`validate_ping_target` 已 fail-closed（空、>255 字节、首尾空白、非 `[A-Za-z0-9._:-]` 均拒，L67-84），`Command::new("ping.exe").args([...])` 无 shell；但 `child.wait()` 与 `stdout.read_to_end` **均无超时**，且字符集允许 `-`、**未拒绝 `-` 开头目标**。DoD「`-` 开头拒绝 + 显式超时终止子进程」未满足。
-- **PR-24（终止 fail-open）**：空名复核已 fail-closed（L52-61），PID 越界 / 受保护守卫已在；但 `#[cfg(test)]` 仅 1 例（非法 / 受保护 PID），**缺空名与 PID 复用不符用例**。DoD「用例补齐」未满足。
-- **PR-21 / PR-22（配置原子写）**：`prefs.rs` 仍为 `fs::write(tmp)` → `remove_file(path)` → `fs::rename`（L90-96），**无 `schema_version` / 备份 / 锁**。G-6 未解。
-- **PR-18 / PR-19（日志闭环）**：`log.rs` 只有 `sanitize_line` 与 `LogArchive` 结构，**无写入方**；`logs.rs` 明确标注「未接入」。未解。
-- **PR-14（屏级单测）**：`crates/sm-ui/src/*.rs` 中仅 `prefs.rs` 有 `#[cfg(test)]`，**10 屏全部 0 测试模块**。未解。
-- **PR-27（崩溃兜底）/ PR-08 前置（提权参数）**：`sm-ui/src/main.rs` 对 `panic` / `set_hook` **0 命中**（无 panic hook、无诊断导出）；对 `elevated` / `args` 亦 **0 命中**（`--elevated` 未解析）。两项均未解。
-
-**工具链取证（决定性）**：本机已装 VS 2026 Community，`VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\link.exe` 存在；但 Windows SDK 位于 `E:\Windows Kits\10`，**仅安装 `arm64` 导入库**，`Lib\10.0.26100.0\um\x64\kernel32.lib` 缺失 ⇒ `cargo check -p sm-ui` 链接报 `LNK1181`。build script 需链接 ⇒ `sm-ui` / `sm-app` 本机既不能编译也不能 `cargo test`。
-
-**结论**：剩余 30 个 PR 与 §C 门控项均需 **x64 Windows SDK / CI 实跑 / 代码签名证书 / 产品决策** 之一；本轮无新增完成项可归档。已核对两份任务表：`tasks.md` 活跃条目与 `tasks-done.md` 归档条目无重复、无遗漏，格式口径一致。
-
-
-
-### 🆕 第 83 轮（2026-11-25）文档标准化：L2 现行文档集建立并纳入任务单一来源
-
-**本轮范围**：仅 `docs/`、10 个版本展示位、双 `Cargo.lock` 与两份 CHANGELOG；**未改动任何 `.rs` / `.ts` 运行时代码** ⇒ 安全契约与 CI 行为未被本轮改变。
-
-**交付**：`docs/current/` 建立 7 份现行文档（README 索引 / 01 概述 / 02 安装部署 / 03 功能模块 / 04 API + `openapi.yaml` / 05 用户指南 / 06 FAQ / 07 优化建议）；`docs/INDEX.md §2.0` 与 `docs/standards/README.md` 登记 L2 入口；本文新增 §C，登记 6 项文档任务（D-01~D-06）、7 项待验证细节（V-01~V-07）、12 项优化映射（O-01~O-12），均含优先级 / 责任人 / 计划完成日期。
-
-**版本与边界**：权威版本由 v1.8.216 bump 至 v1.8.217；10 展示位与双 lock 同步，`CHANGELOG.md` / `docs/docs-changelog.md` 追加本版本小节。§2 历史轮次中的旧版本字面量属历史记录，不追溯改写。V-01/V-02 需 CI / MSVC 实证；V-03 `openapi.yaml` 结构自检已过（13/13 路径、38 处 `$ref` 可解析），标准校验器仍待跑（本机无 YAML 解析器）。

@@ -1,10 +1,10 @@
 # 已完成任务归档 (Tasks Done)
 
-> 记录**已完成任务归档（累计，截至 2026-11-30 · 第 87 轮，v1.8.219）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要。
+> 记录**已完成任务归档（累计，截至 2026-12-01 · 第 88 轮，v1.8.220）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要（自 `tasks.md` §2）。
 > 本文件即已完成任务归档（含 T-01~T-24 全表与第 1~61 轮审查史）；活跃未完成任务清单见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-11-30 11:00 (UTC+8) · **项目版本**: v1.8.219　**当前进度**: 纯 Rust(Iced) 10 屏主线已落盘（编译以 CI `sm-ui` job 为准）；发布准入八项中 G-8 已转 ✅，G-1/G-3/G-5/G-6/G-7 仍为门控。第 87 轮完成 `PR-01`（发布产物契约定版）/ `PR-34`（路线图占位项复评）/ `V-03`（OpenAPI 标准校验）并归档；`PR-21`（配置 schema_version + 迁移单测）/ `PR-24`（终止身份复核用例）代码落盘**待 CI 验证，未达 DoD，不归档**；本机仍缺 x64 Windows SDK，`sm-ui`/`sm-app` 无法编译测试。
+> **最后更新时间戳**: 2026-12-01 17:18 (UTC+8) · **项目版本**: v1.8.220　**当前进度**: 纯 Rust(Iced) 10 屏主线已落盘（编译以 CI `sm-ui` job 为准）；发布准入八项中 G-8 已转 ✅，G-1/G-3/G-5/G-6/G-7 仍为门控。第 88 轮完成产品级全仓静态审查（配置 schema 门补强 + 安全 sink 清零，版本 1.8.220）并迁入第 85 / 83 轮摘要；`PR-21` / `PR-23` / `PR-24` 代码与单测**待 CI 验证，未达 DoD，不归档**；本机仍缺 x64 Windows SDK，`sm-ui`/`sm-app` 无法编译测试。
 
 ---
 
@@ -45,6 +45,39 @@
 - **验证**: `npx swagger-cli@4 validate docs/current/openapi.yaml` → `is valid`（0 错误）；`npx @redocly/cli@2 lint docs/current/openapi.yaml` → `Your API description is valid`（0 错误；13 条 `operation-4xx-response` 风格 warning——IPC 命令失败语义封装在统一 `PlatformCall<T>` envelope（三态 ok / fallback / failed），HTTP 4xx 模型不适用，属可接受口径）。
 - **修复（校验器首跑发现）**：`info.license` 缺 `identifier`/`url`（3.1 oneOf 违规）→ 补 `identifier: GPL-2.0-only`；补根级 `security: []`（进程内 IPC、无鉴权面，消 `security-defined` 规则）；`info.version` 同步至 1.8.219。
 - **DoD（原文）**: `openapi.yaml` 标准校验器验证——结构自检已入 CI；标准 YAML/OpenAPI 校验器验证待跑。
+
+### 第 85 轮摘要（自 `tasks.md` §2 迁入 · 第 88 轮）
+
+> 以下为逐字迁入的原始轮次摘要，保留当时的版本号与判定，属历史事实，不追溯改写。
+
+### 🆕 第 85 轮（2026-11-29）完成性复核：无新增可闭合项 + 本机工具链取证
+
+**本轮范围**：仅读源码 / 文档、跑本机门禁与一次编译探测；**未改动 `.rs`、未 bump、未 push**。
+
+**逐模块对 DoD 取证（结论：均未达 DoD，不归档）**：
+
+- **PR-23（ping 超时 / 前缀注入）**：`validate_ping_target` 已 fail-closed（空、>255 字节、首尾空白、非 `[A-Za-z0-9._:-]` 均拒，L67-84），`Command::new("ping.exe").args([...])` 无 shell；但 `child.wait()` 与 `stdout.read_to_end` **均无超时**，且字符集允许 `-`、**未拒绝 `-` 开头目标**。DoD「`-` 开头拒绝 + 显式超时终止子进程」未满足。
+- **PR-24（终止 fail-open）**：空名复核已 fail-closed（L52-61），PID 越界 / 受保护守卫已在；但 `#[cfg(test)]` 仅 1 例（非法 / 受保护 PID），**缺空名与 PID 复用不符用例**。DoD「用例补齐」未满足。
+- **PR-21 / PR-22（配置原子写）**：`prefs.rs` 仍为 `fs::write(tmp)` → `remove_file(path)` → `fs::rename`（L90-96），**无 `schema_version` / 备份 / 锁**。G-6 未解。
+- **PR-18 / PR-19（日志闭环）**：`log.rs` 只有 `sanitize_line` 与 `LogArchive` 结构，**无写入方**；`logs.rs` 明确标注「未接入」。未解。
+- **PR-14（屏级单测）**：`crates/sm-ui/src/*.rs` 中仅 `prefs.rs` 有 `#[cfg(test)]`，**10 屏全部 0 测试模块**。未解。
+- **PR-27（崩溃兜底）/ PR-08 前置（提权参数）**：`sm-ui/src/main.rs` 对 `panic` / `set_hook` **0 命中**（无 panic hook、无诊断导出）；对 `elevated` / `args` 亦 **0 命中**（`--elevated` 未解析）。两项均未解。
+
+**工具链取证（决定性）**：本机已装 VS 2026 Community，`VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\link.exe` 存在；但 Windows SDK 位于 `E:\Windows Kits\10`，**仅安装 `arm64` 导入库**，`Lib\10.0.26100.0\um\x64\kernel32.lib` 缺失 ⇒ `cargo check -p sm-ui` 链接报 `LNK1181`。build script 需链接 ⇒ `sm-ui` / `sm-app` 本机既不能编译也不能 `cargo test`。
+
+**结论**：剩余 30 个 PR 与 §C 门控项均需 **x64 Windows SDK / CI 实跑 / 代码签名证书 / 产品决策** 之一；本轮无新增完成项可归档。已核对两份任务表：`tasks.md` 活跃条目与 `tasks-done.md` 归档条目无重复、无遗漏，格式口径一致。
+
+### 第 83 轮摘要（自 `tasks.md` §2 迁入 · 第 88 轮）
+
+> 以下为逐字迁入的原始轮次摘要，保留当时的版本号与判定，属历史事实，不追溯改写。
+
+### 🆕 第 83 轮（2026-11-25）文档标准化：L2 现行文档集建立并纳入任务单一来源
+
+**本轮范围**：仅 `docs/`、10 个版本展示位、双 `Cargo.lock` 与两份 CHANGELOG；**未改动任何 `.rs` / `.ts` 运行时代码** ⇒ 安全契约与 CI 行为未被本轮改变。
+
+**交付**：`docs/current/` 建立 7 份现行文档（README 索引 / 01 概述 / 02 安装部署 / 03 功能模块 / 04 API + `openapi.yaml` / 05 用户指南 / 06 FAQ / 07 优化建议）；`docs/INDEX.md §2.0` 与 `docs/standards/README.md` 登记 L2 入口；本文新增 §C，登记 6 项文档任务（D-01~D-06）、7 项待验证细节（V-01~V-07）、12 项优化映射（O-01~O-12），均含优先级 / 责任人 / 计划完成日期。
+
+**版本与边界**：权威版本由 v1.8.216 bump 至 v1.8.217；10 展示位与双 lock 同步，`CHANGELOG.md` / `docs/docs-changelog.md` 追加本版本小节。§2 历史轮次中的旧版本字面量属历史记录，不追溯改写。V-01/V-02 需 CI / MSVC 实证；V-03 `openapi.yaml` 结构自检已过（13/13 路径、38 处 `$ref` 可解析），标准校验器仍待跑（本机无 YAML 解析器）。
 
 ### 第 84 轮摘要（自 `tasks.md` §2 迁入 · 第 87 轮）
 

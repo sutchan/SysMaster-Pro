@@ -1,4 +1,4 @@
-//! crates/sm-core/src/fs_atomic.rs v1.8.219 — 小文件替换写（防丢配置）
+//! crates/sm-core/src/fs_atomic.rs v1.8.220 — 小文件替换写（防丢配置）
 //!
 //! `prefs` / `window_state_io` 共用：先写临时文件并 `sync_all` 落盘（PR-21
 //! 「flush 后替换」），再把旧文件挪为 `.bak`，最后把临时文件改名到目标；
@@ -23,6 +23,18 @@ use std::path::Path;
 /// - 历史文件（v1.8.218 及之前）无此字段 ⇒ 按 v0 兼容迁移（serde 默认补齐）；
 /// - 高于本值 ⇒ 未来版本，读取方不猜测语义（fail-closed）。
 pub(crate) const CONFIG_SCHEMA_VERSION: u64 = 1;
+
+/// 读取 `schema_version` 字段（PR-21，`prefs` / `window_state_io` 共用判定）。
+///
+/// - 缺失 ⇒ `Some(0)`：历史文件（v0），按兼容迁移处理；
+/// - 存在但非无符号整数（字符串 / 负数 / 小数）⇒ `None`：**损坏，fail-closed**，
+///   不按 v0 混过去（避免语义不明的文件被误当历史格式接受）。
+pub(crate) fn schema_version(value: &serde_json::Value) -> Option<u64> {
+    match value.get("schema_version") {
+        None => Some(0),
+        Some(v) => v.as_u64(),
+    }
+}
 
 /// 用 `body` 原子替换 `path`；目标不存在时直接创建。
 pub(crate) fn write_replacing(path: &Path, body: &str) -> io::Result<()> {

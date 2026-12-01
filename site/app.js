@@ -10,7 +10,7 @@
   'use strict';
 
   /* 当前应用版本（权威源 Cargo.toml） */
-  var APP_VERSION = '1.8.219';
+  var APP_VERSION = '1.8.220';
   var REPO = 'https://github.com/sutchan/SysMaster-Pro';
 
   /* ===== Lucide 风格图标注册表（内联 SVG 路径） ===== */
@@ -46,7 +46,16 @@
       var n = el.getAttribute('data-icon');
       var p = ICONS[n];
       if (!p) return;
-      el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">' + p + '</svg>';
+      // 第 88 轮审查：弃用 innerHTML sink（即便内容为静态图标表），
+      // 改用 DOMParser 构造 SVG 节点后 appendChild，静态 sink 清零。
+      var doc = new DOMParser().parseFromString(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">' + p + '</svg>',
+        'image/svg+xml'
+      );
+      var svg = doc.documentElement;
+      if (!svg || svg.nodeName.toLowerCase() !== 'svg') return;
+      el.textContent = '';
+      el.appendChild(svg);
     });
   }
 
@@ -61,7 +70,7 @@
       'hero.title.2': '更高效、更稳定',
       'hero.sub': 'SysMaster-Pro 是纯 Rust（Iced）开发的 Windows 系统优化工具，实时概览 CPU、内存、磁盘、网络等资源，并提供内存释放、临时文件与缓存清理、启动项管理及优化快捷动作，支持简单版 / 专家版双界面；当前处于重构开发阶段。',
       'hero.cta.download': '查看源码',
-      'hero.devnote': '当前为主线开发版本（v1.8.219-dev），暂未提供安装包；可按 README 从源码构建运行（cargo run -p sm-ui）。',
+      'hero.devnote': '当前为主线开发版本（v1.8.220-dev），暂未提供安装包；可按 README 从源码构建运行（cargo run -p sm-ui）。',
       'badge.win': 'Windows 10 / 11',
       'badge.mit': 'GPL-2.0 开源',
       'badge.wip': '开发中 WIP',
@@ -116,7 +125,7 @@
       'faq.q1': '内存清理安全吗？',
       'faq.a1': '是的。内存清理仅释放已分配但可回收的内存，不会影响正在运行的程序。',
       'faq.q2': '现在可以直接下载安装吗？',
-      'faq.a2': '暂未提供稳定安装包：当前为主线开发版本 v1.8.219-dev，历史 Releases 为旧 Flutter 产物、与当前 Rust 主线不兼容。请从源码构建运行（cargo run -p sm-ui），稳定版将在功能与 CI 达标后发布。',
+      'faq.a2': '暂未提供稳定安装包：当前为主线开发版本 v1.8.220-dev，历史 Releases 为旧 Flutter 产物、与当前 Rust 主线不兼容。请从源码构建运行（cargo run -p sm-ui），稳定版将在功能与 CI 达标后发布。',
       'faq.q3': '如何禁用开机自启动？',
       'faq.a3': '在「启动项管理」页面找到要禁用的程序，将开关关闭即可，可显著加快启动速度。',
       'faq.q4': '误删了文件怎么办？',
@@ -141,7 +150,7 @@
       'hero.title.2': 'faster and steadier',
       'hero.sub': 'SysMaster-Pro is a pure-Rust (Iced) Windows optimizer that gives a live overview of CPU, memory, disk and network, and provides memory release, temp/cache cleanup, startup management and quick optimization actions, with Simple / Expert dual interfaces; currently under refactoring.',
       'hero.cta.download': 'View Source',
-      'hero.devnote': 'Mainline dev build (v1.8.219-dev); no installer yet. Build from source with cargo run -p sm-ui (see README).',
+      'hero.devnote': 'Mainline dev build (v1.8.220-dev); no installer yet. Build from source with cargo run -p sm-ui (see README).',
       'badge.win': 'Windows 10 / 11',
       'badge.mit': 'GPL-2.0 License',
       'badge.wip': 'WIP · In Dev',
@@ -196,7 +205,7 @@
       'faq.q1': 'Is memory cleanup safe?',
       'faq.a1': 'Yes. It only frees allocated-but-reclaimable memory and never affects running programs.',
       'faq.q2': 'Is a ready-to-run installer available now?',
-      'faq.a2': 'No stable installer yet: this is the v1.8.219-dev mainline, and historical releases are legacy Flutter builds incompatible with the current Rust code. Build from source with cargo run -p sm-ui; a stable release follows feature and CI readiness.',
+      'faq.a2': 'No stable installer yet: this is the v1.8.220-dev mainline, and historical releases are legacy Flutter builds incompatible with the current Rust code. Build from source with cargo run -p sm-ui; a stable release follows feature and CI readiness.',
       'faq.q3': 'How to disable startup items?',
       'faq.a3': 'In the Startup Manager page, turn off the switch for the program you want — this noticeably speeds up boot.',
       'faq.q4': 'Deleted a file by mistake?',
@@ -221,7 +230,7 @@
       'hero.title.2': '更高效、更穩定',
       'hero.sub': 'SysMaster-Pro 是以純 Rust（Iced）開發的 Windows 系統最佳化工具，即時概覽 CPU、記憶體、磁碟、網路等資源，並提供記憶體釋放、暫存檔與快取清理、啟動項管理與最佳化快捷動作，支援簡易版 / 專家版雙介面；目前處於重構開發階段。',
       'hero.cta.download': '檢視原始碼',
-      'hero.devnote': '目前為主線開發版本（v1.8.219-dev），尚未提供安裝檔；可依照 README 從原始碼建置執行（cargo run -p sm-ui）。',
+      'hero.devnote': '目前為主線開發版本（v1.8.220-dev），尚未提供安裝檔；可依照 README 從原始碼建置執行（cargo run -p sm-ui）。',
       'badge.win': 'Windows 10 / 11',
       'badge.mit': 'GPL-2.0 開源',
       'badge.wip': '開發中 WIP',
@@ -276,7 +285,7 @@
       'faq.q1': '記憶體清理安全嗎？',
       'faq.a1': '是的。記憶體清理僅釋放已配置但可回收的記憶體，不會影響正在執行的程式。',
       'faq.q2': '現在可以直接下載安裝嗎？',
-      'faq.a2': '尚無穩定安裝檔：目前為主線開發版本 v1.8.219-dev，歷史 Releases 為舊 Flutter 產物、與當前 Rust 主線不相容。請從原始碼建置執行（cargo run -p sm-ui），穩定版將在功能與 CI 達標後釋出。',
+      'faq.a2': '尚無穩定安裝檔：目前為主線開發版本 v1.8.220-dev，歷史 Releases 為舊 Flutter 產物、與當前 Rust 主線不相容。請從原始碼建置執行（cargo run -p sm-ui），穩定版將在功能與 CI 達標後釋出。',
       'faq.q3': '如何停用開機自啟？',
       'faq.a3': '在「啟動項管理」頁面找到要停用的程式，將開關關閉即可，可顯著加快啟動速度。',
       'faq.q4': '誤刪了檔案怎麼辦？',

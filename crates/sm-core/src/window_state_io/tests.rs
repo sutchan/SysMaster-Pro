@@ -1,4 +1,4 @@
-//! crates/sm-core/src/window_state_io/tests.rs v1.8.219
+//! crates/sm-core/src/window_state_io/tests.rs v1.8.220
 //!
 //! `window_state_io.rs` 的单元测试（200 行门禁外移，模式同 `prefs/tests.rs`）。
 //! 覆盖：缺失 / 损坏、目录 I/O 错误上抛、往返覆盖，以及 PR-21 的
@@ -82,7 +82,7 @@ fn save_carries_schema_version_and_legacy_file_loads() {
     );
     fs::write(
         &p,
-        r#"{"x":1,"y":2,"width":800,"height":600,"is_maximized":false}"#,
+        r#"{"x":1,"y":2,"width":800,"height":600,"isMaximized":false}"#,
     )
     .unwrap();
     assert_eq!(svc.load_from(&p).unwrap(), Some(s));
@@ -98,7 +98,23 @@ fn future_schema_version_fails_closed() {
     let p = dir.join(WindowStateService::FILE_NAME);
     fs::write(
         &p,
-        r#"{"schema_version":99,"x":1,"y":2,"width":800,"height":600,"is_maximized":false}"#,
+        r#"{"schema_version":99,"x":1,"y":2,"width":800,"height":600,"isMaximized":false}"#,
+    )
+    .unwrap();
+    assert_eq!(svc.load_from(&p).unwrap(), None);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn non_integer_schema_version_fails_closed() {
+    // 第 88 轮审查补强：schema_version 存在但非无符号整数 ⇒ 损坏，不按 v0 混过。
+    let svc = WindowStateService::new();
+    let dir = scratch("badver");
+    fs::create_dir_all(&dir).unwrap();
+    let p = dir.join(WindowStateService::FILE_NAME);
+    fs::write(
+        &p,
+        r#"{"schema_version":"x","x":1,"y":2,"width":800,"height":600,"isMaximized":false}"#,
     )
     .unwrap();
     assert_eq!(svc.load_from(&p).unwrap(), None);

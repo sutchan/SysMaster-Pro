@@ -1,4 +1,4 @@
-//! crates/sm-core/src/window_state_io.rs v1.8.219
+//! crates/sm-core/src/window_state_io.rs v1.8.220
 //!
 //! M-05 · 窗口状态**持久化**：加载/保存 `%USERPROFILE%\Documents\window_state.json`。
 //! 数据契约与边界判定见 [`crate::window_state`]。
@@ -46,24 +46,15 @@ impl WindowStateService {
     pub fn load_from(&self, path: &Path) -> Result<Option<WindowStateData>, io::Error> {
         match std::fs::read_to_string(path) {
             Ok(text) => {
-                let parsed: serde_json::Value =
-                    serde_json::from_str(&text).unwrap_or(serde_json::Value::Null);
-                // PR-21 schema_version 门：缺失 = 旧版（v0）兼容；未来版本 fail-closed。
-                let version = parsed
-                    .get("schema_version")
-                    .and_then(serde_json::Value::as_u64)
-                    .unwrap_or(0);
-                if version <= crate::fs_atomic::CONFIG_SCHEMA_VERSION {
-                    if let Some(state) = WindowStateData::from_json(&parsed) {
-                        return Ok(Some(state));
-                    }
+                if let Some(state) = parse_versioned_state(&text) {
+                    return Ok(Some(state));
                 }
                 // 损坏回退（PR-21）：主文件不可解析时尝试上一份可用备份 `.bak`。
+                // 备份同样过 schema 门（第 88 轮审查补强：与 `prefs` 口径一致，
+                // 不对未知版本的备份做宽容解析）。
                 let backup = path.with_extension("bak");
                 if let Ok(old) = std::fs::read_to_string(&backup) {
-                    let bparsed: serde_json::Value =
-                        serde_json::from_str(&old).unwrap_or(serde_json::Value::Null);
-                    return Ok(WindowStateData::from_json(&bparsed));
+                    return Ok(parse_versioned_state(&old));
                 }
                 Ok(None)
             }
@@ -87,6 +78,21 @@ impl WindowStateService {
         }
         crate::fs_atomic::write_replacing(path, &value.to_string())
     }
+}
+
+/// 解析带 `schema_version` 的窗口状态文本（PR-21，判定口径同 `prefs::parse_versioned`）。
+///
+/// - 损坏 / 非对象 / 缺关键字段 ⇒ `None`（调用方回退备份或默认尺寸）；
+/// - 缺 `schema_version` ⇒ 历史文件（v0）兼容解析；
+/// - `schema_version` 高于 [`crate::fs_atomic::CONFIG_SCHEMA_VERSION`] 或
+///   存在但非无符号整数 ⇒ `None`（fail-closed，不猜测语义）。
+fn parse_versioned_state(text: &str) -> Option<WindowStateData> {
+    let value: serde_json::Value = serde_json::from_str(text).ok()?;
+    let version = crate::fs_atomic::schema_version(&value)?;
+    if version > crate::fs_atomic::CONFIG_SCHEMA_VERSION {
+        return None;
+    }
+    WindowStateData::from_json(&value)
 }
 
 #[cfg(test)]

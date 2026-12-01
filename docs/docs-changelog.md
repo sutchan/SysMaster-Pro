@@ -1,6 +1,14 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.219**（对应应用版本 v1.8.219，更新日期 2026-11-30）
+> 当前文档版本：**1.8.220**（对应应用版本 v1.8.220，更新日期 2026-11-30）
+
+## 1.8.220 (2026-11-30 · 第 88 轮)
+**产品级全仓审查：配置 schema 门补强 + 安全 sink 清零**：
+
+- **审查范围**：`crates/` 86 个源码文件（重点 PR-21/PR-24 新落盘代码）、两 workflow、`docs/` 契约、`site/`、`scripts/` 门禁。
+- **修复**：①`fs_atomic::schema_version` 统一判定，非整数 `schema_version` fail-closed（原先会被 `unwrap_or(0)` 当 v0 混过）；②`window_state_io` 的 `.bak` 回退补上 schema 门（与 `prefs` 口径一致）；③`site/app.js` 图标渲染弃 `innerHTML` 改 `DOMParser`+`appendChild`，`crates/` / `site/` / `scripts/` 范围静态安全 sink（`innerHTML` / `eval` / `shell:true` / `document.write`）0 命中；④窗口状态测试夹具字段名订正 `isMaximized`。
+- **测试**：`prefs/tests.rs`、`window_state_io/tests.rs` 各 +1 例（非整数 schema_version fail-closed）。
+- **同步**：权威版本 1.8.220；10 展示位、双 `Cargo.lock`、被改文件头注释、L2 文档头、`docs/current/` 版本头、任务双文档与 CHANGELOG 同步。
 
 ## 1.8.219 (2026-11-30 · 第 87 轮)
 **任务清单治理 + 配置 schema 化 + 发布产物契约定版**：

@@ -1,4 +1,4 @@
-//! crates/sm-core/src/prefs/tests.rs v1.8.219
+//! crates/sm-core/src/prefs/tests.rs v1.8.220
 //!
 //! `prefs.rs` 的单元测试（200 行门禁外移，模式同 `ping/tests.rs`）。
 //! 覆盖：缺失 / 损坏回退、保存加载往返、默认路径，以及 PR-21 的
@@ -105,6 +105,22 @@ fn future_schema_version_fails_closed() {
     fs::write(
         &p,
         r#"{"schema_version":99,"mode":"simple","theme":"dark","language":"en"}"#,
+    )
+    .unwrap();
+    assert_eq!(store.load_from(&p).unwrap(), None);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn non_integer_schema_version_fails_closed() {
+    // 第 88 轮审查补强：schema_version 存在但非无符号整数 ⇒ 损坏，不按 v0 混过。
+    let store = PrefsStore::new();
+    let dir = scratch("badver");
+    fs::create_dir_all(&dir).unwrap();
+    let p = dir.join(FILE_NAME);
+    fs::write(
+        &p,
+        r#"{"schema_version":"x","mode":"simple","theme":"dark","language":"en"}"#,
     )
     .unwrap();
     assert_eq!(store.load_from(&p).unwrap(), None);

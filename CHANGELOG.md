@@ -2,6 +2,19 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.220] - 2026-11-30
+
+### 修复
+- **配置 schema 门补强（第 88 轮审查）**：`fs_atomic::schema_version` 统一判定——`schema_version` 字段存在但非无符号整数时按损坏 fail-closed，不再被 `unwrap_or(0)` 误当历史 v0 接受；`prefs::parse_versioned` 与新增 `window_state_io::parse_versioned_state` 均走该判定。
+- **窗口状态备份回退对齐口径（第 88 轮审查）**：`window_state_io::load_from` 的 `.bak` 回退此前为宽容解析（无 schema 门），现与 `prefs` 一致过同一版本门，未知版本的备份不再被猜测语义；顺带修正测试夹具字段名 `is_maximized` → `isMaximized`（与 `to_json` / 历史文件契约一致）。
+- **站点图标渲染去 `innerHTML` sink（第 88 轮审查）**：`site/app.js` 图标渲染改用 `DOMParser` 构造 SVG 节点 + `appendChild`，静态安全 sink 清零（`crates/` / `site/` / `scripts/` 范围 0 命中）。
+
+### 测试
+- `prefs/tests.rs` 与 `window_state_io/tests.rs` 各新增 `non_integer_schema_version_fails_closed` 用例（非整数 `schema_version` ⇒ 拒绝并回退）。
+
+### 文档
+- 权威版本 bump 至 **1.8.220**：10 个展示位与双 `Cargo.lock` 同步；`docs/current/` 与 `docs/standards/README.md` 版本头同步；`docs/tasks.md`、`docs/docs-changelog.md` 留痕。
+
 ## [1.8.219] - 2026-11-30
 
 ### 新增

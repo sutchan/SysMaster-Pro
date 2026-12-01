@@ -1,4 +1,4 @@
-//! crates/sm-core/src/prefs.rs v1.8.219 — 界面偏好持久化（JSON / 原子写 / fail-closed）
+//! crates/sm-core/src/prefs.rs v1.8.220 — 界面偏好持久化（JSON / 原子写 / fail-closed）
 //!
 //! F-1（v1.8.203）：界面偏好（模式 / 主题）此前仅存于内存，重启即丢失。
 //! F-4（v1.8.204）：新增 `language` 键（宿主取值域 `zh-CN` / `zh-TW` / `en`）。
@@ -121,10 +121,8 @@ impl PrefsStore {
 ///   未来版本，不猜测语义，`None`（fail-closed）。
 fn parse_versioned(text: &str) -> Option<UiPrefs> {
     let value: serde_json::Value = serde_json::from_str(text).ok()?;
-    let version = value
-        .get("schema_version")
-        .and_then(serde_json::Value::as_u64)
-        .unwrap_or(0);
+    // 缺失 = v0；存在但非无符号整数 = 损坏（fail-closed，第 88 轮审查补强）。
+    let version = crate::fs_atomic::schema_version(&value)?;
     if version > crate::fs_atomic::CONFIG_SCHEMA_VERSION {
         return None;
     }
