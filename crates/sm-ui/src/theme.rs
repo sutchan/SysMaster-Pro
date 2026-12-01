@@ -13,9 +13,11 @@ use iced::widget::button;
 use iced::{Background, Border, Color, Theme};
 
 /// 应用主题（亮 / 暗）。
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum AppTheme {
     Light,
+    /// 默认暗色（clippy `derivable_impls`：手写 impl 可由 derive + `#[default]` 等价替代）。
+    #[default]
     Dark,
 }
 
@@ -111,11 +113,5 @@ impl AppTheme {
             },
             ..button::Style::default()
         }
-    }
-}
-
-impl Default for AppTheme {
-    fn default() -> Self {
-        AppTheme::Dark
     }
 }

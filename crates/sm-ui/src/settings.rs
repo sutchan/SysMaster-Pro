@@ -12,8 +12,9 @@ use crate::i18n::{t, Lang};
 use crate::theme::AppTheme;
 
 /// 应用模式：简单版 / 专家版（两套信息密度，openspec 既定）。
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum AppMode {
+    #[default]
     Simple,
     Expert,
 }
@@ -37,13 +38,10 @@ impl AppMode {
     }
 }
 
-impl Default for AppMode {
-    fn default() -> Self {
-        AppMode::Simple
-    }
-}
-
 #[derive(Debug, Clone)]
+// 变体统一以 `Set` 开头是刻意的消息语义（切换偏好），与全局 `app::Message` 的命名对齐；
+// 改名会牵连各屏消息映射与持久化测试，收益为零，故局部豁免该 lint。
+#[allow(clippy::enum_variant_names)]
 pub enum Message {
     SetMode(AppMode),
     SetTheme(AppTheme),

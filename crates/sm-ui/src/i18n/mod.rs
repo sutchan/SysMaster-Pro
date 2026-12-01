@@ -79,7 +79,7 @@ pub fn current() -> Lang {
 }
 
 /// 取当前语言的文案；缺键回退 key 本身（肉眼可见，便于发现漏配）。
-pub fn t<'a>(key: &'a str) -> &'a str {
+pub fn t(key: &str) -> &str {
     let idx = current() as usize;
     match lookup(key) {
         // 命中项是 'static，可安全缩短到 'a；缺键回退返回调用方传入的 key 本身。

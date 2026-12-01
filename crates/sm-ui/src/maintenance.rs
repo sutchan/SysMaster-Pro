@@ -7,6 +7,7 @@
 //! - 「立即执行」维护动作（垃圾清理 / 内存整理）为**已接入**的真实能力；
 //! - 「空闲触发调度」已在 sm-core 落地（空闲检测 + 执行器），但**尚未接入宿主调度**，
 //!   故本屏如实标注未接入，不提供假的开关。
+//!
 //! F-4（v1.8.204）：全部文案经 `i18n` 取得。
 
 use iced::widget::{button, column, container, row, text, tooltip, tooltip::Position, Space};

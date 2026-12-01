@@ -80,9 +80,11 @@ fn save_carries_schema_version_and_legacy_file_loads() {
         raw.contains("schema_version"),
         "保存后应带 schema_version：{raw}"
     );
+    // 历史文件只缺 `schema_version`，其余字段与 `s` 一致 —— 这样才能同时验证
+    // 「无版本字段可加载」与「加载后数值不变」，避免用另一组坐标导致断言无意义地失败。
     fs::write(
         &p,
-        r#"{"x":1,"y":2,"width":800,"height":600,"isMaximized":false}"#,
+        r#"{"x":10,"y":20,"width":800,"height":600,"isMaximized":false}"#,
     )
     .unwrap();
     assert_eq!(svc.load_from(&p).unwrap(), Some(s));
