@@ -144,30 +144,27 @@ impl App {
         .padding(10.0)
         .spacing(10.0);
 
-        let body: Element<'_, Message> = match self.screen {
-            Screen::Dashboard => scrollable(self.dashboard.view().map(Message::Dashboard)).into(),
-            Screen::Startup => scrollable(self.startup.view().map(Message::Startup)).into(),
-            Screen::Settings => scrollable(
-                crate::settings::view(self.mode, self.theme, self.language).map(Message::Settings),
-            )
-            .into(),
-            Screen::DiskCleanup => {
-                scrollable(self.disk_cleanup.view().map(Message::DiskCleanup)).into()
+        // 各屏 view 统一映射到全局 Message 后由单个 scrollable 承载（等价于逐臂包裹，少 7 行）。
+        let body: Element<'_, Message> = scrollable(match self.screen {
+            Screen::Dashboard => self.dashboard.view().map(Message::Dashboard),
+            Screen::Startup => self.startup.view().map(Message::Startup),
+            Screen::Settings => {
+                crate::settings::view(self.mode, self.theme, self.language).map(Message::Settings)
             }
-            Screen::Memory => scrollable(self.memory.view().map(Message::Memory)).into(),
-            Screen::Optimize => scrollable(self.optimize.view().map(Message::Optimize)).into(),
-            Screen::Process => scrollable(self.process.view().map(Message::Process)).into(),
-            Screen::Network => scrollable(self.network.view().map(Message::Network)).into(),
-            Screen::Logs => scrollable(self.logs.view().map(Message::Logs)).into(),
-            Screen::Maintenance => {
-                scrollable(self.maintenance.view().map(Message::Maintenance)).into()
-            }
-        };
+            Screen::DiskCleanup => self.disk_cleanup.view().map(Message::DiskCleanup),
+            Screen::Memory => self.memory.view().map(Message::Memory),
+            Screen::Optimize => self.optimize.view().map(Message::Optimize),
+            Screen::Process => self.process.view().map(Message::Process),
+            Screen::Network => self.network.view().map(Message::Network),
+            Screen::Logs => self.logs.view().map(Message::Logs),
+            Screen::Maintenance => self.maintenance.view().map(Message::Maintenance),
+        })
+        .into();
 
         // 语义化屏根：`screen-root:<id>`（与屏内 `screen:<id>` 区分，避免重复 Id）。
         // 供 UI 自动化 / 截图定位使用，覆盖全部 10 屏（含尚未单独声明 Id 的屏）。
-        // iced 0.14 的 `Container::id` 接收 `impl Into<widget::Id>`，`String`（`format!`）
-        // 已实现 `From`，直接传字符串即可；`container::Id::new` 已不存在。
+        // iced 0.14 的 `Container::id` 收 `impl Into<widget::Id>`（`String` 已实现 `From`），
+        // 故直接传字符串，`container::Id::new` 已不存在。
         let body = container(body).id(format!("screen-root:{}", self.screen.id()));
 
         let mut content_col = column![topbar];
