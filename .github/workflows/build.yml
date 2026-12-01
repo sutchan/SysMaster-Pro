@@ -345,7 +345,8 @@ jobs:
         run: |
           set -euo pipefail
           # 权威版本：Cargo.toml [workspace.package] 小节内的 version 字段。
-          ver="$(awk '/^\[workspace\.package\]/{f=1;next} /^\[/{f=0} f && /^version *=/{gsub(/.*"|"$/,"",$0);print;exit}' Cargo.toml)"
+          # 用 `-F'"'` 按引号切列取第 2 列；不要用 gsub(/.*"|"$/)——贪婪 `.*` 会吞掉整行（曾致本 job 报错无版本）。
+          ver="$(awk -F'"' '/^\[workspace\.package\]/{f=1;next} /^\[/{f=0} f && /^version *=/{print $2; exit}' Cargo.toml)"
           if [ -z "$ver" ]; then echo "::error::无法从 Cargo.toml 解析 [workspace.package].version"; exit 1; fi
           tag="v$ver"
           sum="${GITHUB_STEP_SUMMARY:-/dev/null}"
