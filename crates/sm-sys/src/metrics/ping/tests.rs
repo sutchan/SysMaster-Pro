@@ -7,6 +7,9 @@
 //! 覆盖：中英文回显解析、低延迟判 0、小数取整、缺测不造数、回环/不可达探测路径，
 //! 以及 GBK(CP936) 字节级回显回归（v1.8.193）。
 
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
 use super::probe::validate_ping_target;
 use super::{parse_ping_ms, parse_ping_ms_bytes, probe_network_latency};
 
@@ -130,4 +133,30 @@ fn probe_rejects_illegal_target_before_spawning() {
     // 非法目标必须在**派生进程之前**被拒（返回 Err），不产生「ping 失败」歧义。
     let err = probe_network_latency("a&calc".to_string()).expect_err("非法目标应返回 Err");
     assert!(err.contains("非法字符"), "应如实标注非法字符：{err}");
+}
+
+#[test]
+fn wait_with_deadline_kills_hanging_child() {
+    // PR-23 DoD「挂起」路径：子进程不退出时，必须在截止时间被 kill 并回收，不留孤儿。
+    // `ping -t 127.0.0.1` 会一直循环（回环必有应答），是稳定的「挂起」夹具。
+    let mut child = Command::new("ping.exe")
+        .args(["-t", "127.0.0.1"])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("应能启动 ping.exe -t");
+
+    let started = Instant::now();
+    let outcome = super::probe::wait_with_deadline(&mut child, Duration::from_millis(400))
+        .expect("等待本身不应报错");
+    assert!(outcome.is_none(), "挂起子进程应在超时分支返回 None");
+    assert!(
+        started.elapsed() < Duration::from_secs(5),
+        "超时等待耗时异常：{:?}",
+        started.elapsed()
+    );
+    assert!(
+        child.try_wait().expect("try_wait 应可调用").is_some(),
+        "被 kill 的子进程必须已被回收，否则留下孤儿进程"
+    );
 }

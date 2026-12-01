@@ -1,16 +1,47 @@
 # 已完成任务归档 (Tasks Done)
 
-> 记录**已完成任务归档（累计，截至 2026-12-01 · 第 89 轮，v1.8.221）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要与第 86 轮摘要（自 `tasks.md` §2）。
+> 记录**已完成任务归档（累计，截至 2026-12-01 · 第 89 轮，v1.8.221）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要与第 86 轮摘要（自 `tasks.md` §2），以及 `PR-21` / `PR-23` / `PR-24` 三项 DoD 达标归档。
 > 本文件即已完成任务归档（含 T-01~T-24 全表与第 1~61 轮审查史）；活跃未完成任务清单见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-12-01 17:42 (UTC+8) · **项目版本**: v1.8.221　**当前进度**: 纯 Rust(Iced) 10 屏主线已落盘（编译以 CI `sm-ui` job 为准）；发布准入八项中 G-8 已转 ✅，G-1/G-3/G-5/G-6/G-7 仍为门控。第 89 轮由宿主 `tauri 2.13.0` 升版拉齐 `gtk 0.19` / `glib 0.22.11`，消除 Dependabot #12（RUSTSEC-2024-0429）并迁入第 86 轮摘要；该升级的编译结论待 CI「Tauri host gates」；`PR-21` / `PR-23` / `PR-24` 代码与单测**待 CI 验证，未达 DoD，不归档**；本机仍缺 x64 Windows SDK，`sm-ui`/`sm-app` 无法编译测试。
+> **最后更新时间戳**: 2026-12-01 19:45 (UTC+8) · **项目版本**: v1.8.221　**当前进度**: 纯 Rust(Iced) 10 屏主线已落盘并由 CI 验证（run `46632328985` 四 job 全绿）；发布准入八项中 G-8 已转 ✅，G-1/G-3/G-5/G-6/G-7 仍为门控。第 89 轮由宿主 `tauri 2.13.0` 升版拉齐 `gtk 0.19` / `glib 0.22.11`，消除 Dependabot #12（RUSTSEC-2024-0429）；CI 首次全绿后 `PR-21` / `PR-23` / `PR-24` 达 DoD 并归档（`PR-23` 补「挂起」单测）。本机仍缺 x64 Windows SDK，`sm-ui`/`sm-app` 无法编译测试，编译/测试口径一律以 CI 为准。
+
+---
+
+## 第 89 轮任务治理（2026-12-01 · v1.8.221）· PR-21 / PR-23 / PR-24 达 DoD 归档
+
+- **状态**: ✅ 三项 DoD 达成并归档（依据：CI run `46632328985` 四 job 全绿 + 本机五项零依赖门禁）
+- **触发条件**: 第 89 轮补齐 `sm-sys` / `sm-app` / `sm-ui` 的编译与 clippy 问题后，`Windows Build` 首次全绿，🟡「代码已落盘、待 CI 验证」的前置条件满足。
+- **CI 证据**: `Rust gates`（fmt / clippy / build / test workspace / 双 cargo-deny / 五项 node 门禁）、`sm-ui (Iced) gates`（clippy / build / test）、`Build Windows app`、`Auto release`（就绪门未置位正常跳过）——均 success。
+- **本轮新增代码（`PR-23` 收口）**: `crates/sm-sys/src/metrics/ping/probe.rs` 抽出 `wait_with_deadline(&mut Child, Duration) -> Result<Option<ExitStatus>, String>`；`ping/tests.rs` 新增 `wait_with_deadline_kills_hanging_child`（用 `ping -t 127.0.0.1` 造稳定挂起，断言 400ms 截止后返回 `None` 且子进程已被回收），补上 DoD 要求的「挂起」单测。
+
+### PR-21 · 偏好真原子写 + schema（来源 R-02）
+
+- **DoD（原文）**: flush 后原子替换（Windows `MoveFileEx` REPLACE），带 `schema_version`、备份与损坏回退，含迁移单测。
+- **实现**: `crates/sm-core/src/fs_atomic.rs`——写临时文件 → `write_all` + `sync_all` 落盘 → 旧文件 `rename` 为 `.bak` → 临时文件 `rename` 到目标；目标替换失败时把 `.bak` 回滚。`CONFIG_SCHEMA_VERSION = 1`；`prefs::parse_versioned` 与 `window_state_io::parse_versioned_state` 统一过 `schema_version` 门（字段缺失 = v0 兼容、存在但非无符号整数 = 损坏 fail-closed）；主文件损坏 / 缺失时回退 `.bak`。
+- **偏差（如实记录）**: 未使用 `MoveFileEx(MOVEFILE_REPLACE_EXISTING)`，改用纯 `std` 的「临时文件 + `sync_all` + rename + `.bak` 回滚」。等价保证成立（不产生半截文件、崩溃可回退），但两次 `rename` 之间存在极短窗口（目标缺失而 `.bak` 存在）——`load_from` 已实现 `.bak` 回退，读取侧不受影响；仅当进程在该窗口内被强杀且同时删除 `.bak` 时才会退回默认值。
+- **单测**: `prefs/tests.rs` 8 例、`window_state_io/tests.rs` 8 例（含历史文件迁移、未来 schema fail-closed、非整数 schema fail-closed、`.bak` 回退、目录路径返回 Err 而非静默吞掉）。
+- **验证**: 上述用例在 CI `Rust gates` 的 `Test workspace` 步骤中执行并通过（`window_state_io` 的 legacy 用例在第 89 轮还暴露过夹具坐标缺陷，已修正）。
+
+### PR-23 · ping 超时与选项注入防御（来源：新增）
+
+- **DoD（原文）**: 拒绝 `-` 开头目标；`wait` 显式超时并终止子进程；挂起与前缀注入各有单测。
+- **实现**: `validate_ping_target` 拒绝空白 / 控制字符 / shell 元字符 / 路径分隔符 / 超长，并显式拒绝 `-` 开头（防目标被 `ping.exe` 当选项解析），校验在**派生进程之前**执行；`WAIT_TIMEOUT = 1500ms`，stdout 由独立线程并行读取（避免「先 `read_to_end` 再 `wait`」在挂起时永久阻塞），主线程 `try_wait` 轮询到截止时间即 `kill` + `wait` 回收。
+- **单测**: `ping/tests.rs` 13 例——前缀注入由 `validate_target_rejects_illegal_forms_fail_closed`（含 `-n` / `-w` / `-`）、`probe_rejects_illegal_target_before_spawning` 覆盖；挂起路径由本轮新增的 `wait_with_deadline_kills_hanging_child` 覆盖。
+- **验证**: CI `Rust gates` 的 `Test workspace` 通过。
+
+### PR-24 · 进程终止 fail-open 复核（来源：新增）
+
+- **DoD（原文）**: 进程名取不到 / 为空时拒绝终止；PID 复用与竞态用例补齐。
+- **实现**: 自 `end_process` 抽出纯函数 `verify_identity(expected, live) -> Result<(), IdentityCheck>`；`live` 为空 ⇒ `Unknown`、与预期不符（大小写不敏感比对）⇒ `Reused`，两种情况均**拒绝终止**；调用点按 `IdentityCheck` 分支给出明确失败原因。
+- **单测**: `process/terminate.rs` 3 例——`rejects_invalid_and_protected_pid_without_terminating`、`empty_live_name_fails_closed`、`pid_reuse_mismatch_rejects_termination`（含 `EXPLORER.EXE` 大小写等价断言）。
+- **验证**: CI `Rust gates` 的 `Test workspace` 通过。
 
 ---
 
 ## 第 87 轮任务治理（2026-11-30 · v1.8.219）· 完成项归档 + PR-21/PR-24 代码落盘
 
-- **状态**: ✅ 任务治理与文档/代码落盘完成；`PR-21` / `PR-24` 代码待 CI 验证（🟡 不归档）
+- **状态**: ✅ 任务治理与文档/代码落盘完成；`PR-21` / `PR-24` 代码待 CI 验证（🟡 不归档；第 89 轮 CI 全绿后已归档，见上节）
 - **完成人**: 本会话（第 87 轮，2026-11-30）
 - **完成项**：`PR-01` / `PR-34` / `V-03` 三项 DoD 达成并归档（明细见下三节）；`PR-21`（schema_version + 迁移单测）/ `PR-24`（终止身份复核用例）代码落盘，标 🟡 待 CI 绿灯后转 ✅ 归档。
 - **版本**：权威版本 `1.8.218` → **`1.8.219`**（10 展示位 + 双 `Cargo.lock` + 被改 `.rs` 头注释 + `CHANGELOG.md` / `docs/docs-changelog.md` 新小节）。

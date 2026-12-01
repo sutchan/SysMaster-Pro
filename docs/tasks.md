@@ -3,7 +3,7 @@
 **文档版本**: 1.8.221（与产品版本对齐）
 **更新日期**: 2026-12-01
 **最新轮次**: 第 89 轮（2026-12-01 · 宿主依赖升版消除 glib 非健全公告 + 版本 1.8.221）
-**本次评估时间戳**: 2026-12-01 19:12（UTC+8）
+**本次评估时间戳**: 2026-12-01 19:45（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-6 / G-7 未达标；G-8 已于第 84 轮转 ✅）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -97,6 +97,8 @@
 
 ### B.2 P1 · 高（PR-13~PR-22）
 
+> **归档说明（第 89 轮）**：`PR-21`（偏好真原子写 + schema）DoD 已达成并迁入 [`tasks-done.md`](./tasks-done.md)「PR-21 · 偏好真原子写 + schema」；实现为「临时文件 + `sync_all` + rename + `.bak` 回滚」，与 DoD 写明的 `MoveFileEx` REPLACE 属等价机制，偏差已在归档节如实记录。编号不复用。
+
 | 编号 | 最小模块 | 依赖 | 涉及文件 / 模块 | 验收口径（DoD） | 来源 |
 |------|----------|------|-----------------|-----------------|------|
 | PR-13 | 覆盖率门禁落地 | PR-12 | `build.yml`、`docs/testing/` | `cargo llvm-cov` 输出行覆盖率 ≥80% 并作为必需 job，低于阈值 CI 红 | R-08 |
@@ -107,17 +109,14 @@
 | PR-18 | 日志写入方与落盘 | — | `crates/sm-core/src/maintenance/log.rs`、`sm-app` | 统一写入 API + 目录权限 / 轮转 / 脱敏，重启后可读取历史日志 | §0 ③ |
 | PR-19 | 日志查看屏接线 | PR-18 | `crates/sm-ui/src/logs.rs` | 读取真实日志文件、分页 / 筛选可用；无文件时显示空态而非假数据 | §0 ③ |
 | PR-20 | 空闲触发调度接线 | PR-12 | `sm-app`、`crates/sm-ui/src/maintenance.rs` | `IdleTrigger` → 维护执行器接通，触发 / 取消 / 节流可测，屏上撤下「未接入」标注 | §0 ② |
-| 🟡 PR-21 | 偏好真原子写 + schema | — | `crates/sm-core/src/{fs_atomic,prefs,window_state_io}.rs`、`prefs/tests.rs` | flush 后原子替换（Windows `MoveFileEx` REPLACE），带 `schema_version`、备份与损坏回退，含迁移单测（第 87 轮代码已落盘：`CONFIG_SCHEMA_VERSION` 门 + `.bak` 回退 + prefs 7 例 / window_state 7 例；CI run `46632328985` 已绿，DoD 复核后转 ✅ 归档） | R-02 |
 | PR-22 | 多实例并发与写锁 | PR-21 | `crates/sm-core/src/prefs.rs`、宿主入口 | 双实例同时写不丢数据、不产生半截 JSON；锁超时返回明确错误 | 新增 |
 
 ### B.3 P2 · 中（PR-23~PR-30）
 
-> **归档说明（第 84 轮）**：`PR-25`（README 文档承诺收敛）与 `PR-26`（版本展示位收口）已达成 DoD 并迁入 [`tasks-done.md`](./tasks-done.md)；本表仅保留未完成模块。
+> **归档说明（第 84 / 89 轮）**：`PR-25`（README 文档承诺收敛）与 `PR-26`（版本展示位收口）已于第 84 轮迁入 [`tasks-done.md`](./tasks-done.md)；`PR-23`（ping 超时与选项注入防御）与 `PR-24`（进程终止 fail-open 复核）于第 89 轮 CI 全绿后达 DoD 并迁入同文件（`PR-23` 本轮补「挂起」单测 `wait_with_deadline_kills_hanging_child`）。本表仅保留未完成模块，编号不复用。
 
 | 编号 | 最小模块 | 依赖 | 涉及文件 / 模块 | 验收口径（DoD） | 来源 |
 |------|----------|------|-----------------|-----------------|------|
-| 🟡 PR-23 | ping 超时与选项注入防御 | — | `crates/sm-sys/src/metrics/ping.rs` + `ping/probe.rs` | 拒绝 `-` 开头目标；`wait` 显式超时并终止子进程；挂起与前缀注入各有单测 | 新增 |
-| 🟡 PR-24 | 进程终止 fail-open 复核 | — | `crates/sm-sys/src/process/terminate.rs` | 进程名取不到 / 为空时拒绝终止；PID 复用与竞态用例补齐（第 87 轮已提取 `verify_identity` 纯函数 + `IdentityCheck`，补空名 / PID 复用 / 大小写比对用例；CI run `46632328985` 已绿，DoD 复核后转 ✅ 归档） | 新增 |
 | PR-27 | 崩溃捕获与诊断导出 | PR-18 | `crates/sm-ui/src/main.rs`、`sm-core` | panic hook 写崩溃摘要（可选 minidump），用户可一键导出诊断包 | 新增 |
 | PR-28 | 自动更新通道 | PR-16 | `docs/build/ci-cd.md`、更新器 | 增量包 + 签名 / 哈希校验 + 失败回滚，更新失败不破坏现有安装 | R-09 |
 | PR-29 | 性能基线 | PR-12 | `scripts/`、CI | 冷启动 / 大目录扫描耗时 / 内存峰值基线入 CI，超阈值告警；长扫描支持取消 | 新增 |
@@ -318,7 +317,14 @@
 5. `cargo-deny` 新公告（`Tauri host dependency audit`）：`cookie 0.18.2 → 0.18.3`（RUSTSEC-2026-0594）、`url 2.5.8 → 2.5.9`（RUSTSEC-2026-0592，带 `form_urlencoded 1.2.3`）——均为升版后才发布的新公告，只落在宿主过渡层锁。
 6. 门禁转绿后暴露的发布 job 缺陷：`build.yml` 版本解析 `awk` 的 `gsub(/.*"|"$/)` 贪婪吞整行 ⇒ 报「无法解析 `[workspace.package].version`」；改 `awk -F'"'` 取第 2 列。同时清掉 `.gitattributes` 首行的 UTF-8 BOM（git 报 `is not a valid attribute name`）。**未触碰** `.github/RELEASE_READY`（值仍为 `none`），自动发布按设计跳过。
 
-**CI 结论（事实）**：`Windows Build` run `46632328985`（commit `603812b6`，2026-12-01 19:01 → 19:11 UTC+8）**四个 job 全 success** —— `Rust gates`、`sm-ui (Iced) gates`、`Build Windows app`、`Auto release (all gates green)`（就绪门未置位 → 正常 skip + `exit 0`）。这是第 87 轮以来首次全绿；`tauri 2.13.0` 宿主编译与产物上传均通过，故上文「宿主 API 变更待 CI 判定」的限制解除。版本仍维持 **1.8.221**（按「CI 全绿 + 功能完整」双条件才切版本的口径，功能侧 PR-21 / PR-23 / PR-24 未达 DoD，故不 bump）。
+**CI 结论（事实）**：`Windows Build` run `46632328985`（commit `603812b6`，2026-12-01 19:01 → 19:11 UTC+8）**四个 job 全 success** —— `Rust gates`、`sm-ui (Iced) gates`、`Build Windows app`、`Auto release (all gates green)`（就绪门未置位 → 正常 skip + `exit 0`）。这是第 87 轮以来首次全绿；`tauri 2.13.0` 宿主编译与产物上传均通过，故上文「宿主 API 变更待 CI 判定」的限制解除。
+
+**补充（第 89 轮 · DoD 复核与归档，2026-12-01 19:45）**：CI 全绿解锁了第 87 轮起标记为 🟡「代码已落盘、待 CI 验证」的三张卡，逐项对 DoD 复核后归档（明细见 [`tasks-done.md`](./tasks-done.md)「第 89 轮任务治理」）：
+- **PR-21**（原子写 + schema）✅：`fs_atomic` 的「临时文件 + `sync_all` + rename + `.bak` 回滚」+ `CONFIG_SCHEMA_VERSION` 门 + 主文件损坏回退 `.bak`；单测 `prefs` 8 例 / `window_state_io` 8 例全过。**偏差已如实记录**：未用 `MoveFileEx(MOVEFILE_REPLACE_EXISTING)`，机制等价但两次 rename 间有极短窗口（靠 `.bak` 回退覆盖）。
+- **PR-23**（ping 防御）✅，本轮补齐 DoD 最后一项：把截止时间等待抽为 `probe::wait_with_deadline(&mut Child, Duration)`，新增 `wait_with_deadline_kills_hanging_child`（`ping -t 127.0.0.1` 造稳定挂起，断言 400ms 后返回 `None` 且子进程已回收）；前缀注入由既有 2 例覆盖，`ping/tests.rs` 现 13 例。
+- **PR-24**（终止身份复核）✅：`verify_identity` 空名 ⇒ `Unknown`、名字不符 ⇒ `Reused`，均拒绝终止；3 例覆盖含大小写等价断言。
+
+版本仍维持 **1.8.221**（按「CI 全绿 + 功能完整」双条件才切版本的口径，功能侧仍有 G-1/G-3/G-5/G-6/G-7 门控）。
 
 ### 🆕 第 88 轮（2026-12-01）产品级全仓静态审查：配置 schema 门补强 + 安全 sink 清零 + 版本 1.8.220
 

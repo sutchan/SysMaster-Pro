@@ -22,6 +22,7 @@
 - **`src-tauri/Cargo.lock`（CI cargo-deny 新公告）**：`cookie 0.18.2 → 0.18.3`（RUSTSEC-2026-0594）、`url 2.5.8 → 2.5.9`（含 `form_urlencoded 1.2.3`，RUSTSEC-2026-0592）；两公告均为升版后新发布，只影响宿主过渡层锁。
 - **`.github/workflows/build.yml`（Auto release 解析 bug）**：`awk` 的 `gsub(/.*"|"$/,"",$0)` 中 `.*` 贪婪吞掉整行 ⇒ 版本解析为空、job 报「无法从 Cargo.toml 解析 version」；改为 `awk -F'"'` 取第 2 列。该 bug 一直潜伏，因门禁长期不绿、该 job 恒为 skipped 而未暴露。
 - **`.gitattributes`**：首行注释前带 UTF-8 BOM，git 报 `is not a valid attribute name`；去除 BOM，内容不变。
+- **`crates/sm-sys/src/metrics/ping/probe.rs`（PR-23 DoD 收口）**：把「截止时间等待 + 超时 kill 回收」抽为 `pub(super) fn wait_with_deadline(&mut Child, Duration) -> Result<Option<ExitStatus>, String>`，`probe_network_latency` 改为调用它（行为不变）；`ping/tests.rs` 新增 `wait_with_deadline_kills_hanging_child`——用 `ping -t 127.0.0.1` 造稳定挂起，断言 400ms 截止后返回 `None` 且子进程已被回收，补上 DoD 要求的「挂起」单测（该文件现 13 例）。
 
 ### 验证与限制
 - **CI 已全绿**：`Windows Build` run `46632328985`（commit `603812b6`）四个 job 全部 success —— `Rust gates`（含 fmt / clippy / build / test workspace / 双 cargo-deny / 五项 node 门禁）、`sm-ui (Iced) gates`（clippy / build / test）、`Build Windows app`（tauri 2.13.0 宿主编译 + 产物上传）、`Auto release`（按 `RELEASE_READY=none` 正确跳过并 `exit 0`）。这是第 87 轮以来首次全绿。

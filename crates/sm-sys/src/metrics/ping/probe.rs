@@ -4,7 +4,7 @@
 //! 解析仍留在父模块 `ping.rs`（`parse_ping_ms_bytes`），本模块只经 `super::` 调用。
 
 use std::io::Read;
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -15,6 +15,36 @@ use sm_core::models::LatencyResult;
 const WAIT_TIMEOUT: Duration = Duration::from_millis(1500);
 /// stdout 读取上限：ping 单次回显远小于此，防止异常输出撑爆内存。
 const MAX_STDOUT_BYTES: u64 = 64 * 1024;
+
+/// PR-23：在截止时间内等待子进程退出；超时即 `kill` + 回收，返回 `None`。
+///
+/// 拆成独立函数，是为了让「子进程挂起」这条时间路径能被单测直接驱动
+/// （`tests.rs::wait_with_deadline_kills_hanging_child`），而不必依赖 ping 的异常行为。
+pub(super) fn wait_with_deadline(
+    child: &mut Child,
+    timeout: Duration,
+) -> Result<Option<ExitStatus>, String> {
+    let deadline = Instant::now() + timeout;
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return Ok(Some(status)),
+            Ok(None) => {
+                if Instant::now() >= deadline {
+                    // 先 kill 再 wait，确保不留下孤儿进程。
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Ok(None);
+                }
+                thread::sleep(Duration::from_millis(25));
+            }
+            Err(e) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(format!("等待 ping 失败：{e}"));
+            }
+        }
+    }
+}
 
 /// 网络延迟测速（M-06/M-10 补充）。
 ///
@@ -51,26 +81,7 @@ pub fn probe_network_latency(target: String) -> Result<LatencyResult, String> {
         let _ = tx.send(Vec::new());
     }
 
-    let deadline = Instant::now() + WAIT_TIMEOUT;
-    let status = loop {
-        match child.try_wait() {
-            Ok(Some(status)) => break Some(status),
-            Ok(None) => {
-                if Instant::now() >= deadline {
-                    // 先 kill 再 wait，确保不留下孤儿进程。
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    break None;
-                }
-                thread::sleep(Duration::from_millis(25));
-            }
-            Err(e) => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err(format!("等待 ping 失败：{e}"));
-            }
-        }
-    };
+    let status = wait_with_deadline(&mut child, WAIT_TIMEOUT)?;
 
     // ⚠️ v1.8.193：读原始字节而非严格 UTF-8 字符串——中文 Windows 的 ping.exe
     // 输出 GBK(CP936)，read_to_string 会整体失败（InvalidData）导致文本为空、
