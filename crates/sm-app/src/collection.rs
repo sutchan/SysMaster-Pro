@@ -41,10 +41,10 @@ pub fn end_process(
     // 身份复核是防 PID 复用误杀的唯一屏障：省略或空白名称会让下层整个
     // 复核分支被跳过（fail-open），必须在门面层强制要求。
     let Some(name) = expected_name else {
-        return PlatformCall::failed("结束进程必须提供预期进程名（PID 身份复核）".into());
+        return PlatformCall::failed("结束进程必须提供预期进程名（PID 身份复核）");
     };
     if name.trim().is_empty() {
-        return PlatformCall::failed("预期进程名为空，已拒绝结束进程".into());
+        return PlatformCall::failed("预期进程名为空，已拒绝结束进程");
     }
     match sm_sys::end_process(pid, Some(name)) {
         Ok(r) => PlatformCall::ok(r),
