@@ -15,10 +15,17 @@
 ### 修复（CI 红灯 · 第 89 轮补充）
 - **`crates/sm-sys/src/metrics.rs`（CI 三 job 同源的 E0277）**：`std::thread::scope` 并发采样把「调用结果」当闭包传给 `s.spawn`（`expected an 'FnOnce()' closure, found Result<(Option<f64>, Vec<f64>), String>` / `found (Option<f64>, Option<f64>)`）；改为传函数项 `s.spawn(cpu::sample_cpu)` / `s.spawn(network::sample_network)`。
 - **`crates/sm-sys/src/metrics/ping.rs`（`-D warnings` 下的 unused import）**：`pub use probe::{probe_network_latency, validate_ping_target}` 中后者在私有模块内无外部使用者；收敛为只再导出 `probe_network_latency`，`ping/tests.rs` 改为 `use super::probe::validate_ping_target;`。
-- 两项均按 CI 日志精确到行修复；本机仍缺 x64 Windows SDK 导入库（`link.exe` 已在 VS 18 Community，但 `kernel32.lib` 全盘 0 命中）⇒ 编译结论以重新推送后的 CI 复跑为准。
+- **`crates/sm-app/src/collection.rs`（E0283）**：`PlatformCall::failed(...)` 的形参已是 `impl Into<String>`，对 `&str` 再 `.into()` 会失去类型推断；去掉两处多余 `.into()`。
+- **`crates/sm-ui/`（iced 0.14 API 对齐，14 个文件 43 处）**：`Space::with_width/with_height` → `Space::new().width/height`（34 处）；`container::Id::new(..)` → `.id(..)`（6 处，`widget::Id` 已实现 `From<String>`）；10 屏各自 `scrollable(..)` 未转 `Element` 的 `E0308` 收敛为单个 `scrollable(match ..).into()`；`button(<String>)` → `button(text(label))`；清理 2 处未使用的 `Space` 导入。
+- **`crates/sm-ui/`（clippy `-D warnings` 5 项）**：`i18n::t` 的生命周期可省略（`needless_lifetimes`）；`maintenance.rs` 文档列表续行缺空行（`doc_lazy_continuation`）；`AppMode` / `AppTheme` 手写 `Default` 改为 `derive` + `#[default]`（`derivable_impls` ×2）；`settings::Message` 的 `Set*` 前缀为刻意语义，局部 `#[allow(clippy::enum_variant_names)]` 并注明理由。
+- **`crates/sm-core/src/window_state_io/tests.rs`（单测自证缺陷）**：`save_carries_schema_version_and_legacy_file_loads` 覆写的「历史文件」坐标（1,2）与断言基线 `s`（10,20）不一致，CI 首次真正跑测试即失败；改夹具为与 `s` 同值，仅缺 `schema_version` 字段，测试意图不变。
+- **`src-tauri/Cargo.lock`（CI cargo-deny 新公告）**：`cookie 0.18.2 → 0.18.3`（RUSTSEC-2026-0594）、`url 2.5.8 → 2.5.9`（含 `form_urlencoded 1.2.3`，RUSTSEC-2026-0592）；两公告均为升版后新发布，只影响宿主过渡层锁。
+- **`.github/workflows/build.yml`（Auto release 解析 bug）**：`awk` 的 `gsub(/.*"|"$/,"",$0)` 中 `.*` 贪婪吞掉整行 ⇒ 版本解析为空、job 报「无法从 Cargo.toml 解析 version」；改为 `awk -F'"'` 取第 2 列。该 bug 一直潜伏，因门禁长期不绿、该 job 恒为 skipped 而未暴露。
+- **`.gitattributes`**：首行注释前带 UTF-8 BOM，git 报 `is not a valid attribute name`；去除 BOM，内容不变。
 
 ### 验证与限制
-- 本机仍缺 x64 Windows SDK 导入库（`LNK1181`），宿主 `cargo check` 不可执行 ⇒ 本次依赖升级的编译结论以 CI `Tauri host gates` 为准；门禁口径不变（五项零依赖门禁 + `cargo fmt --check` 本机全绿）。
+- **CI 已全绿**：`Windows Build` run `46632328985`（commit `603812b6`）四个 job 全部 success —— `Rust gates`（含 fmt / clippy / build / test workspace / 双 cargo-deny / 五项 node 门禁）、`sm-ui (Iced) gates`（clippy / build / test）、`Build Windows app`（tauri 2.13.0 宿主编译 + 产物上传）、`Auto release`（按 `RELEASE_READY=none` 正确跳过并 `exit 0`）。这是第 87 轮以来首次全绿。
+- 本机仍缺 x64 Windows SDK 导入库（`LNK1181`），`cargo check` / `test` / `clippy` 不可执行 ⇒ 编译与测试结论全部取自 CI 日志，本机只跑五项零依赖门禁 + `cargo fmt --check`。
 
 ### 文档
 - 权威版本 bump 至 **1.8.221**：10 个展示位与双 `Cargo.lock` 同步；`docs/current/` 与 `docs/standards/README.md` 版本头同步；`docs/tasks.md`、`docs/docs-changelog.md` 留痕。

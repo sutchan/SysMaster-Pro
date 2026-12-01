@@ -3,7 +3,7 @@
 **文档版本**: 1.8.221（与产品版本对齐）
 **更新日期**: 2026-12-01
 **最新轮次**: 第 89 轮（2026-12-01 · 宿主依赖升版消除 glib 非健全公告 + 版本 1.8.221）
-**本次评估时间戳**: 2026-12-01 17:42（UTC+8）
+**本次评估时间戳**: 2026-12-01 19:12（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-6 / G-7 未达标；G-8 已于第 84 轮转 ✅）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -107,7 +107,7 @@
 | PR-18 | 日志写入方与落盘 | — | `crates/sm-core/src/maintenance/log.rs`、`sm-app` | 统一写入 API + 目录权限 / 轮转 / 脱敏，重启后可读取历史日志 | §0 ③ |
 | PR-19 | 日志查看屏接线 | PR-18 | `crates/sm-ui/src/logs.rs` | 读取真实日志文件、分页 / 筛选可用；无文件时显示空态而非假数据 | §0 ③ |
 | PR-20 | 空闲触发调度接线 | PR-12 | `sm-app`、`crates/sm-ui/src/maintenance.rs` | `IdleTrigger` → 维护执行器接通，触发 / 取消 / 节流可测，屏上撤下「未接入」标注 | §0 ② |
-| 🟡 PR-21 | 偏好真原子写 + schema | — | `crates/sm-core/src/{fs_atomic,prefs,window_state_io}.rs`、`prefs/tests.rs` | flush 后原子替换（Windows `MoveFileEx` REPLACE），带 `schema_version`、备份与损坏回退，含迁移单测（第 87 轮代码已落盘：`CONFIG_SCHEMA_VERSION` 门 + `.bak` 回退 + prefs 7 例 / window_state 7 例，待 CI） | R-02 |
+| 🟡 PR-21 | 偏好真原子写 + schema | — | `crates/sm-core/src/{fs_atomic,prefs,window_state_io}.rs`、`prefs/tests.rs` | flush 后原子替换（Windows `MoveFileEx` REPLACE），带 `schema_version`、备份与损坏回退，含迁移单测（第 87 轮代码已落盘：`CONFIG_SCHEMA_VERSION` 门 + `.bak` 回退 + prefs 7 例 / window_state 7 例；CI run `46632328985` 已绿，DoD 复核后转 ✅ 归档） | R-02 |
 | PR-22 | 多实例并发与写锁 | PR-21 | `crates/sm-core/src/prefs.rs`、宿主入口 | 双实例同时写不丢数据、不产生半截 JSON；锁超时返回明确错误 | 新增 |
 
 ### B.3 P2 · 中（PR-23~PR-30）
@@ -117,7 +117,7 @@
 | 编号 | 最小模块 | 依赖 | 涉及文件 / 模块 | 验收口径（DoD） | 来源 |
 |------|----------|------|-----------------|-----------------|------|
 | 🟡 PR-23 | ping 超时与选项注入防御 | — | `crates/sm-sys/src/metrics/ping.rs` + `ping/probe.rs` | 拒绝 `-` 开头目标；`wait` 显式超时并终止子进程；挂起与前缀注入各有单测 | 新增 |
-| 🟡 PR-24 | 进程终止 fail-open 复核 | — | `crates/sm-sys/src/process/terminate.rs` | 进程名取不到 / 为空时拒绝终止；PID 复用与竞态用例补齐（第 87 轮已提取 `verify_identity` 纯函数 + `IdentityCheck`，补空名 / PID 复用 / 大小写比对用例，待 CI） | 新增 |
+| 🟡 PR-24 | 进程终止 fail-open 复核 | — | `crates/sm-sys/src/process/terminate.rs` | 进程名取不到 / 为空时拒绝终止；PID 复用与竞态用例补齐（第 87 轮已提取 `verify_identity` 纯函数 + `IdentityCheck`，补空名 / PID 复用 / 大小写比对用例；CI run `46632328985` 已绿，DoD 复核后转 ✅ 归档） | 新增 |
 | PR-27 | 崩溃捕获与诊断导出 | PR-18 | `crates/sm-ui/src/main.rs`、`sm-core` | panic hook 写崩溃摘要（可选 minidump），用户可一键导出诊断包 | 新增 |
 | PR-28 | 自动更新通道 | PR-16 | `docs/build/ci-cd.md`、更新器 | 增量包 + 签名 / 哈希校验 + 失败回滚，更新失败不破坏现有安装 | R-09 |
 | PR-29 | 性能基线 | PR-12 | `scripts/`、CI | 冷启动 / 大目录扫描耗时 / 内存峰值基线入 CI，超阈值告警；长扫描支持取消 | 新增 |
@@ -137,7 +137,7 @@
 
 | 既有项 | 内容 | 映射模块 |
 |--------|------|----------|
-| §0 ① | 纯 Rust UI 重构 · 待 CI 编译验证 | PR-12、PR-14 |
+| §0 ① | 纯 Rust UI 重构 · CI 已绿（`46632328985`），待功能/交互复核 | PR-12、PR-14 |
 | §0 ② | 空闲触发调度接入宿主 | PR-20 |
 | §0 ③ | 日志写入方与日志文件读取 | PR-18、PR-19 |
 | §0 ④ | CI 实跑结论回传 | PR-12 |
@@ -221,11 +221,11 @@
 
 | 任务 | 优先级 | 状态 |
 |------|--------|------|
-| 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **代码已全落盘**：P0 骨架 + P1 6 屏 + P2 4 屏 + F-1 偏好 + F-4 三语 i18n，全部接真实后端；⏳ 待 CI `sm-ui` job 编译验证 |
+| 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **代码已全落盘**：P0 骨架 + P1 6 屏 + P2 4 屏 + F-1 偏好 + F-4 三语 i18n，全部接真实后端；✅ CI `sm-ui (Iced) gates` 已绿（run `46632328985`：clippy / build / test 全过） |
 | 空闲触发调度接入宿主（`IdleTrigger` → 定时维护屏） | P2 | 🟢 **规划中**：核心层已就绪，宿主侧尚无调度器接线 |
 | 日志写入方与日志文件读取（Rust 侧） | P2 | 🟢 **规划中**：仅有脱敏与归档索引结构，无写入方 ⇒ 无可读日志 |
 | CI 实跑结论回传 | P0 | ⬜ **门控**：本机无 `gh` CLI、私有仓 REST 返回 404；CI 结论需 push 后由 Actions 页面回传（第 84 / 85 轮均未取得；第 85 轮新证：本机 VS 2026 的 SDK 仅有 arm64 库，x64 链接不可用，也无法以本机编译替代 CI 结论） |
-| 切 v2.0.0 + 打包 MSI/NSIS（未签名） | P1 | ⬜ **门控**：SemVer MAJOR 已拍板，执行待 CI 全绿 |
+| 切 v2.0.0 + 打包 MSI/NSIS（未签名） | P1 | ⬜ **门控**：SemVer MAJOR 已拍板；CI 已于 `46632328985` 全绿，执行仍待「全部屏接真实后端可用 + 未签名包可产出」复核 |
 | N-1 `src-tauri` 死代码清理 | P3 | ⬜ **门控**：需该 workspace 可编译方可安全识别死代码 |
 | N-4 `sm-sys` 的 `native` feature 默认化 | P3 | ⬜ **门控**：改默认值触发全量重编，需具备 MSVC 链接器 |
 
@@ -246,7 +246,7 @@
 
 **④ CI 实跑结论回传（P0 · ⬜）**：Node-free + CI 隔离 `sm-ui` 已完成并归档；仅剩「用户 push + 私有仓库 Actions 结论回传」（用户此前已 push 锁修复 `54d632de` 触发 CI，结论需用户贴回）。私有仓库 API 查 runs 返回 404，无法自取。
 
-**⑤ 切 v2.0.0 + 打包 MSI/NSIS（P1 · ⬜）**：纯 Rust 重构属破坏性变更，达「全部屏接真实后端可用 + 外壳移植 + 未签名包可产出」里程碑后升 v2.0.0；**SemVer MAJOR 已拍板（方案 A：本次发版即 bump 2.0.0）**，执行仍待 CI 全绿。
+**⑤ 切 v2.0.0 + 打包 MSI/NSIS（P1 · ⬜）**：纯 Rust 重构属破坏性变更，达「全部屏接真实后端可用 + 外壳移植 + 未签名包可产出」里程碑后升 v2.0.0；**SemVer MAJOR 已拍板（方案 A：本次发版即 bump 2.0.0）**；CI 已于 `46632328985` 全绿，执行仍待上述功能里程碑与 §A.1 Gate 达标。
 
 **⑥ N-1 `src-tauri` 死代码清理（P3 · ⬜）**：`src-tauri` 为独立 workspace（过渡宿主，CI 仍构建并交付二进制）；死代码识别需该 workspace 可编译（沙箱缺链接器），须 CI 或开发机验证后处置；本轮不动以免破坏过渡宿主。
 
@@ -260,8 +260,8 @@
 
 | 编号 | 方向 | 状态 | 关联 spec / Issue |
 |------|------|------|-------------------|
-| R-02 | 界面模式（简单/专家）交互细化与持久化校验 | 🔵 **进行中**：持久化已落盘（`sm-core::prefs` + `sm-ui` 类型化映射，含 F-4 `language` 键），待 CI 编译验证；交互侧已实现「简单版切回自动回概览」，其余细化待做 | `design-system`（已归档） |
-| R-03 | 安全报告 SEC-001~013 修复回归测试固化 | 🔵 **进行中**：2026-11-05 新增 F-3 ping 目标校验 3 例回归 + `sm-core::prefs` 4 例；目前 `ping/tests.rs` 共 12 例、`prefs.rs` 共 4 例、`sm-ui::i18n` 6 例。逐条现状见 [`security-regression.md`](./security-regression.md)（SEC-001~013）；全量动态验证待 CI/开发机（`cargo test` 需链接 ⇒ 沙箱不可跑） | `docs/security-regression.md` |
+| R-02 | 界面模式（简单/专家）交互细化与持久化校验 | 🔵 **进行中**：持久化已落盘（`sm-core::prefs` + `sm-ui` 类型化映射，含 F-4 `language` 键），CI `46632328985` 已绿（编译 + 单测通过）；交互侧已实现「简单版切回自动回概览」，其余细化待做 | `design-system`（已归档） |
+| R-03 | 安全报告 SEC-001~013 修复回归测试固化 | 🔵 **进行中**：2026-11-05 新增 F-3 ping 目标校验 3 例回归 + `sm-core::prefs` 4 例；目前 `ping/tests.rs` 共 12 例、`prefs.rs` 共 4 例、`sm-ui::i18n` 6 例。逐条现状见 [`security-regression.md`](./security-regression.md)（SEC-001~013）；`cargo test` 已由 CI `Rust gates` / `sm-ui (Iced) gates`（run `46632328985` 全绿）覆盖，本机仍不可跑 | `docs/security-regression.md` |
 | R-05 | **AI 优化建议引擎**（本地遥测，无云端） | ⏸ **不做**（PR-34 复评定论，2026-11-30；v2.0.0 发布后一个迭代复评）——缺遥测/硬件数据基础；明细见 [`ROADMAP.md §4.1`](ROADMAP.md) | `ai-recommend`（占位，已归档） |
 | R-06 | **远程监控**（同局域网多机看板） | ⏸ **不做**（PR-34 复评定论，2026-11-30）——超单机定位；若 R-12 立项并入其范围评估 | `remote-monitor`（占位，已归档） |
 | R-07 | 启动项管理增强：延迟启动、影响评估 | 🔵 **做**（PR-34 复评定论，2026-11-30）：v2.0.0 发版后首个功能迭代排期，先「影响估算」后「延迟启动」 | `startup-manager`（已归档） |
@@ -309,6 +309,16 @@
 1. `crates/sm-sys/src/metrics.rs` L47-48：`thread::scope` 并发采样把 `cpu::sample_cpu()` / `network::sample_network()` 的**调用结果**当闭包传入 `s.spawn` ⇒ `E0277 expected an FnOnce() closure, found Result<(Option<f64>, Vec<f64>), String>`；改为传函数项 `s.spawn(cpu::sample_cpu)` / `s.spawn(network::sample_network)`。
 2. `crates/sm-sys/src/metrics/ping.rs` L14：`pub use probe::{probe_network_latency, validate_ping_target}` 中 `validate_ping_target` 在私有模块内无外部使用者 ⇒ `-D warnings` 下 `unused_imports` 报错；收敛为只再导出 `probe_network_latency`，`ping/tests.rs` 改 `use super::probe::validate_ping_target;`。
 本机仍无法编译（VS 18 Community 的 `link.exe` 已定位，但全盘 `kernel32.lib` 0 命中，x64 SDK 导入库缺失）⇒ 修复结论以重新推送后的 CI 复跑为准；版本维持 1.8.221。
+
+**补充（第 89 轮 · CI 红灯修复收尾，2026-12-01 19:12）**：按 CI 日志逐轮推进，共 6 次修复推送（`7a5df5e5` → `7b88d439` → `fc0a2991` → `44a70103` → `09f2da72` → `0581dd23` → `603812b6`），每轮修完即复跑本机五项门禁 + `cargo fmt --check` 并回读 CI 日志的下一条错误：
+1. `sm-app/src/collection.rs`：`PlatformCall::failed(&str.into())` 的 `E0283`（实参已是 `impl Into<String>`，多余 `.into()` 让推断无解）。
+2. `sm-ui/` 43 处 `iced 0.14` API 对齐（14 文件）：`Space::with_width/height` → `Space::new().width/height`（34 处）；`container::Id::new` → `.id(..)`（6 处）；10 屏 `scrollable` 未转 `Element`（`E0308`）收敛为**单个** `scrollable(match self.screen {..}).into()`（顺带让 `app.rs` 从 203 行回到 200 行门禁内）；`button(<String>)` → `button(text(label))`。
+3. `sm-ui` clippy `-D warnings` 5 项：`needless_lifetimes`（`i18n::t`）、`doc_lazy_continuation`（`maintenance.rs` 文档续行）、`derivable_impls` ×2（`AppMode` / `AppTheme` 改 `derive(Default)` + `#[default]`）、`enum_variant_names`（`settings::Message` 的 `Set*` 前缀局部豁免并写理由）。
+4. `sm-core` 单测 `window_state_io::tests::save_carries_schema_version_and_legacy_file_loads`：测试自身夹具缺陷（写回的历史文件坐标 `(1,2)` 与断言基线 `(10,20)` 不符），CI 首次真正执行测试即暴露；改为同值仅缺 `schema_version` 字段。
+5. `cargo-deny` 新公告（`Tauri host dependency audit`）：`cookie 0.18.2 → 0.18.3`（RUSTSEC-2026-0594）、`url 2.5.8 → 2.5.9`（RUSTSEC-2026-0592，带 `form_urlencoded 1.2.3`）——均为升版后才发布的新公告，只落在宿主过渡层锁。
+6. 门禁转绿后暴露的发布 job 缺陷：`build.yml` 版本解析 `awk` 的 `gsub(/.*"|"$/)` 贪婪吞整行 ⇒ 报「无法解析 `[workspace.package].version`」；改 `awk -F'"'` 取第 2 列。同时清掉 `.gitattributes` 首行的 UTF-8 BOM（git 报 `is not a valid attribute name`）。**未触碰** `.github/RELEASE_READY`（值仍为 `none`），自动发布按设计跳过。
+
+**CI 结论（事实）**：`Windows Build` run `46632328985`（commit `603812b6`，2026-12-01 19:01 → 19:11 UTC+8）**四个 job 全 success** —— `Rust gates`、`sm-ui (Iced) gates`、`Build Windows app`、`Auto release (all gates green)`（就绪门未置位 → 正常 skip + `exit 0`）。这是第 87 轮以来首次全绿；`tauri 2.13.0` 宿主编译与产物上传均通过，故上文「宿主 API 变更待 CI 判定」的限制解除。版本仍维持 **1.8.221**（按「CI 全绿 + 功能完整」双条件才切版本的口径，功能侧 PR-21 / PR-23 / PR-24 未达 DoD，故不 bump）。
 
 ### 🆕 第 88 轮（2026-12-01）产品级全仓静态审查：配置 schema 门补强 + 安全 sink 清零 + 版本 1.8.220
 

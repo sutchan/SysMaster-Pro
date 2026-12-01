@@ -9,8 +9,9 @@
 - **约束取证**：`cargo update -p glib --precise 0.20.0` 实测失败——`gtk v0.18.2`（`tauri 2.12.5` 的 Linux 后端）要求 `glib ^0.18`，单独升版不可行。
 - **处置**：宿主 `tauri` 锁至 **2.13.0** ⇒ `tao 0.38.0` / `wry 0.58.2` / `gtk 0.19.0`（要求 `glib ^0.22`）/ `glib 0.22.11`，落在修复版本之外；`src-tauri/Cargo.toml` 仍为 `tauri = "2"`，无清单变更。
 - **复核**：73 个新增 / 变更包经 OSV `querybatch` 批量查询，0 命中新增公告；升级链 MSRV 均 1.92 ≤ 工作区 1.99。
-- **CI 红灯修复（第 89 轮补充）**：按 CI 日志定位并修掉两处编译错误——`sm-sys/metrics.rs` 的 `thread::scope::spawn` 传了调用结果而非函数项（E0277，三 job 同源）、`sm-sys/metrics/ping.rs` 的 `validate_ping_target` 再导出未被外部使用（`-D warnings` 下 unused import）；本机无 x64 SDK 导入库，复跑以 CI 为准。
-- **限制**：宿主编译仍以 CI 为准（本机缺 x64 SDK 导入库，`LNK1181`）。
+- **CI 红灯修复（第 89 轮补充）**：按 CI 日志逐轮推进 6 次推送，直至 `Windows Build` 全绿。除 `sm-sys/metrics.rs` 的 `thread::scope::spawn` 传调用结果而非函数项（E0277）、`sm-sys/metrics/ping.rs` 的 `validate_ping_target` 再导出未被外部使用（unused import）外，还修掉：`sm-app/collection.rs` 的 `E0283`；`sm-ui` 14 文件 43 处 `iced 0.14` API 对齐（`Space::new().width/height`、`Container::id`、单 `scrollable` 承载 10 屏、`button(text(..))`）；`sm-ui` clippy 5 项；`sm-core` 单测夹具自身缺陷；`src-tauri/Cargo.lock` 的 `cookie 0.18.3` / `url 2.5.9`（RUSTSEC-2026-0594 / 0592）；`build.yml` 自动发布 job 的 `awk` 贪婪解析 bug 与 `.gitattributes` BOM。
+- **CI 结论**：run `46632328985`（commit `603812b6`）四 job 全 success（`Rust gates` / `sm-ui (Iced) gates` / `Build Windows app` / `Auto release` 按 `RELEASE_READY=none` 正常跳过），第 87 轮以来首次全绿；`tauri 2.13.0` 宿主编译与产物上传已验证。
+- **限制**：本机缺 x64 SDK 导入库（`LNK1181`），编译 / 测试 / clippy 结论全部取自 CI 日志。
 - **同步**：权威版本 1.8.221；10 展示位、双 `Cargo.lock`、L2 文档头、`docs/current/` 版本头、任务双文档与 CHANGELOG 同步。
 
 ## 1.8.220 (2026-11-30 · 第 88 轮)
