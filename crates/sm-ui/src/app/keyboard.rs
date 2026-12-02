@@ -5,6 +5,7 @@
 //! 快捷键：
 //!   - `Ctrl+Tab` / `Ctrl+ArrowRight`：下一屏
 //!   - `Ctrl+Shift+Tab` / `Ctrl+ArrowLeft`：上一屏
+//!
 //! 屏位集合随界面模式变化（简单版 6 屏 / 专家版 10 屏），由 `navigation` 统一裁决。
 //!
 //! 本模块只做「事件 → 根消息」映射，切屏逻辑与单测在 `app/navigation.rs`。
