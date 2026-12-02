@@ -1,6 +1,20 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.222**（对应应用版本 v1.8.222，更新日期 2026-12-02）
+> 当前文档版本：**1.8.223**（对应应用版本 v1.8.223，更新日期 2026-12-02）
+
+## 1.8.223 (2026-12-02 · 第 91 轮)
+**构建工作流审计 + 发版门 + 键盘导航**：
+
+- **P0 链路断点**：`auto-release` 推 tag 用 `GITHUB_TOKEN`，GitHub 反递归规则导致 `release.yml` 的 `push.tags` 不触发 ⇒ 自动发布永不出产物；改为推 tag 后 `gh workflow run release.yml -f tag=<tag>`，job 补 `actions: write`。
+- **P1 构建错版本**：`workflow_dispatch` 下 `github.ref=main`，原 checkout 未指定 ref ⇒ 用主干 HEAD 给旧 tag 发版；改为 `ref: inputs.tag || github.ref`。
+- **P2 解析越界**：`release.yml` 的 `[workspace\.package\].*?\nversion` 可跨小节；改 `[^\[]*?` 限定。
+- **兜底空 artifact**：版本解析失败时 fallback 上传仍执行；加 `steps.version.outputs.version != ''` 条件。
+- **PR-06**：新增 CHANGELOG 小节校验 + exe `ProductVersion` / `FileVersion` 校验（容忍 `x.y.z.0`），与 tag 版本三者一致才打包。
+- **PR-07**：新增 tag commit 的 `Windows Build` 全绿复核（REST `actions/runs?head_sha=`），并加 `actions: read` 权限。
+- **PR-30**：`app/keyboard.rs` 订阅 `Ctrl+Tab` / `Ctrl+Shift+Tab` / `Ctrl+←` / `Ctrl+→`，`navigation::cycle()` 按模式在 6 / 10 屏间环绕；3 例纯逻辑单测。i18n 门禁新增代码引用缺键检查（117 key）；语义门禁新增 `screen:<id>` 容器与 10 屏 nav 覆盖检查。
+- **标识统一**：`Screen::id()` 的 `DiskCleanup` 由 `disk-cleanup` 改为 `disk_cleanup`，与容器 Id / 根 Id / nav / i18n key 同源。
+- **未完成**：键盘按键注入（GUI）归 `PR-14`；`release.yml` 发版门尚未真实触发（`RELEASE_READY=none`，G-1 未解）；其余 PR 见 `tasks.md` §B。
+- **同步**：权威版本 1.8.223；10 展示位、双 `Cargo.lock`、`docs/build/ci-cd.md`、任务双文档与 CHANGELOG 同步。
 
 ## 1.8.222 (2026-12-02 · 第 90 轮)
 **性能与规范对齐：采集异步化 + 屏根语义 Id 补齐**：

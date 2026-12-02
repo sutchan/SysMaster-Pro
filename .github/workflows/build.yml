@@ -329,9 +329,11 @@ jobs:
     # 仅做版本解析与 git tag 推送，无需 Windows 工具链，用最快最省的 runner。
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # 打 tag 并推送需要写 contents（workflow 级为 read，此处 job 级收窄覆盖）。
+    # 打 tag 并推送需要写 contents；触发 release.yml 的 workflow_dispatch 需要
+    # actions: write（workflow 级为 read，此处 job 级收窄覆盖）。
     permissions:
       contents: write
+      actions: write
 
     steps:
       - name: Checkout repository
@@ -342,6 +344,11 @@ jobs:
         env:
           HEAD_SHA: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # GitHub 反递归规则：用 GITHUB_TOKEN 推送的 tag **不会**触发 release.yml
+          # 的 push.tags 事件（事件由 token 产生时被抑制）。故推 tag 后必须显式
+          # dispatch（workflow_dispatch 是官方例外，可正常触发），否则 Release 永不构建。
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           # 权威版本：Cargo.toml [workspace.package] 小节内的 version 字段。
@@ -384,7 +391,11 @@ jobs:
           git tag -a "$tag" -m "SysMaster-Pro $tag" -m "Auto release: all CI gates green on $HEAD_SHA"
           git push origin "$tag"
 
-          echo "::notice::已推送 tag $tag，release.yml 将自动构建并发布 Release"
+          # 显式触发发布链路（原因见上方 env 注释）：tag push 由 GITHUB_TOKEN 产生，
+          # 不会触发 release.yml 的 push.tags；workflow_dispatch 是官方允许的例外。
+          gh workflow run release.yml --ref main -f "tag=$tag"
+
+          echo "::notice::已推送 tag $tag，并已 dispatch release.yml 构建发布"
           {
             echo "### 自动发布已触发"
             echo "- 门禁全绿（rust / sm-ui / windows-app）→ 推送 tag \`$tag\`（$HEAD_SHA）"

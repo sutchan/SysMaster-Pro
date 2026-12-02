@@ -1,9 +1,9 @@
 # 功能模块说明
 
-**文档版本**: 1.8.222
+**文档版本**: 1.8.223
 **更新日期**: 2026-11-30
 **作者**: Sut
-**对应应用版本**: 1.8.222
+**对应应用版本**: 1.8.223
 
 > 本文描述**当前代码真实具备**的能力。🚧 表示占位 / 未接入；不得据此推断为可用能力。事实来源：`crates/sm-ui/src/screen.rs`、`src-tauri/src/commands.rs`、`crates/sm-app/src/collection.rs`、`crates/sm-core/src/models/*`。
 
@@ -22,14 +22,14 @@
 
 ## 2. 界面功能（10 屏）
 
-`Screen` 枚举定义 10 个屏位，`is_expert()` 决定可见性（简单版隐藏专家屏即不可达，避免空屏）。稳定标识由 `Tooltip` 文本提供（`nav:<id>` / `screen:<id>`），因 Iced 0.14 无通用 `id()` API。
+`Screen` 枚举定义 10 个屏位，`is_expert()` 决定可见性（简单版隐藏专家屏即不可达，避免空屏）。稳定标识：屏内容器 `.id("screen:<id>")`、根容器 `screen-root:<id>`、导航按钮 `Tooltip` 文本 `nav:<id>`，三者共用同一 `Screen::id()`（下划线命名，如 `disk_cleanup`）。键盘导航：`Ctrl+Tab` / `Ctrl+方向键` 在可见屏位间循环（专家屏仅专家版可达）。
 
 | 屏位 | 标识 | 模式 | 核心内容 | 数据来源 |
 |------|------|------|----------|----------|
 | 仪表盘 | `dashboard` | 基础 | CPU / 内存 / 磁盘 / 网络指标与健康分 | `collect_metrics` |
 | 启动项 | `startup` | 基础 | 自启项列表、影响等级、开关 | `list_startup_items` / `toggle_startup_item` |
 | 内存整理 | `memory` | 基础 | 工作集整理结果与释放量 | `trim_memory` |
-| 垃圾清理 | `disk-cleanup` | 基础 | 白名单分类清理、回收站软删 | `clean_junk` + `clean:progress` |
+| 垃圾清理 | `disk_cleanup` | 基础 | 白名单分类清理、回收站软删 | `clean_junk` + `clean:progress` |
 | 系统优化 | `optimize` | 基础 | 优化入口与状态呈现 | 本地逻辑（无独立 IPC） |
 | 设置 | `settings` | 基础 | 界面模式（简单 / 专家）、主题（亮 / 暗）、三语切换 | 本地持久化 |
 | 进程管理 | `process` | 专家 | 进程列表、PID→名称复核、结束进程 | `list_processes` / `query_process_name` / `end_process` |

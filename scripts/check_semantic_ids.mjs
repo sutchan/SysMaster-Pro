@@ -66,9 +66,42 @@ const idBlock = screenRs.slice(
   screenRs.indexOf("pub fn is_expert("),
 );
 const armIds = [...idBlock.matchAll(/Screen::(\w+)\s*=>\s*"([^"]+)"/g)].map((m) => m[1]);
+const armPairs = [...idBlock.matchAll(/Screen::(\w+)\s*=>\s*"([^"]+)"/g)].map((m) => ({
+  variant: m[1],
+  id: m[2],
+}));
 if (armIds.length !== 10) problems.push(`screen.rs: Screen::id() 分支 ${armIds.length} 个，应为 10`);
 const dup = armIds.filter((v, i) => armIds.indexOf(v) !== i);
 if (dup.length) problems.push(`screen.rs: 重复屏位 id: ${dup.join(", ")}`);
+
+// 3b. 每个屏位必须有屏内容器 `screen:<id>`；且 10 屏都能从侧栏导航到达。
+// 逐文件收集 sm-ui 源码，避免 `screen.rs` 自身的 id 字符串被误当成容器。
+const uiSrcDir = path.join(ROOT, "crates", "sm-ui", "src");
+const uiFiles = [];
+const walk = (dir) => {
+  for (const name of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, name.name);
+    if (name.isDirectory()) walk(full);
+    else if (name.name.endsWith(".rs")) uiFiles.push(full);
+  }
+};
+walk(uiSrcDir);
+const screenViews = uiFiles
+  .filter((f) => !f.endsWith("screen.rs"))
+  .map((f) => fs.readFileSync(f, "utf8"))
+  .join("\n");
+const navRs = fs.readFileSync(path.join(uiSrcDir, "nav.rs"), "utf8");
+for (const { variant, id } of armPairs) {
+  if (!screenViews.includes(`screen:${id}`)) {
+    problems.push(`sm-ui: 屏位 ${id} 缺少容器 id "screen:${id}"`);
+  }
+  if (!/format!\(\s*"nav:/.test(navRs) || !navRs.includes(`Screen::${variant}`)) {
+    problems.push(`nav.rs: 屏位 ${id} 未出现在侧栏导航（nav:<id> 标识缺失）`);
+  }
+}
+if (!/format!\(\s*"nav:/.test(navRs)) {
+  problems.push('nav.rs: 缺少 nav:<id> Tooltip 稳定标识');
+}
 
 const appRs = fs.readFileSync(APP_RS, "utf8");
 if (!appRs.includes('"screen-root:{}"')) {

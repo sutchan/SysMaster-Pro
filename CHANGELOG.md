@@ -2,6 +2,28 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.223] - 2026-12-02
+
+### 构建工作流（第 91 轮审计与修复）
+- **自动发布链路断点（P0）**：`auto-release` 用 `git push origin <tag>` 推 tag，但凭据是 `GITHUB_TOKEN`；GitHub 的反递归规则会抑制由该 token 产生事件所触发的工作流 ⇒ `release.yml` 的 `push.tags` **永远不会启动**，自动发布只打 tag、不出产物。改为推 tag 后显式 `gh workflow run release.yml -f tag=<tag>`（`workflow_dispatch` 是官方例外），并给 job 补 `actions: write`。
+- **手动发布构建错版本（P1）**：`workflow_dispatch` 的 `github.ref` 是分支（`main`），原 checkout 未指定 ref ⇒ 用主干 HEAD 构建、却给旧 tag 发版。改为 `ref: ${{ github.event.inputs.tag || github.ref }}`，构建内容与 tag 一致。
+- **版本解析越界（P2）**：`release.yml` 用 `[workspace\.package\].*?\nversion` 解析，`.*?` 可跨小节继续寻找 `version`，本小节缺字段时会静默取到别处版本；改为 `[^\[]*?` 限定小节范围。
+- **兜底 artifact 空跑**：版本解析失败时 `Upload release artifact (fallback)` 仍执行并生成空 artifact；加 `steps.version.outputs.version != ''` 条件。
+- **新增发版质量门（PR-07）**：tag 指向的 SHA 必须存在一条结论为 success 的 `Windows Build` 运行（REST `actions/runs?head_sha=` 复核），否则拒绝发布；job 增加 `actions: read`。
+- **新增三方版本一致性门（PR-06）**：`release.yml` 校验 ① tag ≡ `Cargo.toml [workspace.package].version`（原有）；② `CHANGELOG.md` 含 `## [<ver>]` 小节；③ 产物 exe 的 `ProductVersion` / `FileVersion` 等于权威版本（含 `.0` 容忍）。任一不满足即失败，不进入打包。
+
+### 可访问性与语义标识（PR-30）
+- **键盘导航**：新增 `crates/sm-ui/src/app/keyboard.rs`，经 `iced::keyboard::listen()` 订阅 `Ctrl+Tab` / `Ctrl+Shift+Tab` / `Ctrl+←` / `Ctrl+→`，映射为 `Message::Navigate(±1)`；`app/navigation.rs` 新增 `cycle()` 与纯函数 `cycle_target()`，简单版 6 屏 / 专家版 10 屏各自首尾环绕，专家屏在简单版仍被钳制回概览。
+- **单测**：`navigation.rs` 新增 3 例（简单版环绕、专家版可达 10 屏、简单版不含专家屏），不构造 `App`、不触碰用户目录。
+- **标识统一**：`Screen::id()` 的 `DiskCleanup` 由 `disk-cleanup` 改为 `disk_cleanup`，与屏内容器 `screen:disk_cleanup`、根容器 `screen-root:*`、`nav:*`、i18n key 完全同源（旧值会让自动化定位出现连字符/下划线分裂）。
+- **i18n 门禁补强**：`check_i18n_parity.mjs` 新增「代码引用的 `t("…")` / `tf("…")` 必须已登记」检查（排除 `tests.rs` 与 `#[cfg(test)]` 之后内容），本轮覆盖 117 个 key。
+- **语义门禁补强**：`check_semantic_ids.mjs` 新增两项——每个 `Screen` 臂必须有对应 `screen:<id>` 容器；10 个屏位必须都出现在侧栏导航（`nav:<id>`）。
+
+### 验证与限制
+- 本机仍缺 x64 Windows SDK 导入库，Rust 编译 / 单测只能由 CI 判定；本机已跑五项零依赖门禁与 `cargo fmt --check`。
+- 键盘导航只做了纯逻辑单测，**未做真实窗口按键注入**（CI 无交互桌面）；PR-30 的「键盘导航冒烟」按逻辑层覆盖，GUI 冒烟仍属 PR-14。
+- 本轮未完成的 PR 见 `docs/tasks.md` §B（PR-02/03/04 产物切换需迁移托盘/单实例/窗口状态，PR-08~11 提权，PR-13 覆盖率，PR-16 签名证书，PR-17 安装器，PR-18/19 日志，PR-20 调度，PR-22 多实例锁，PR-27 崩溃诊断，PR-28 更新通道，PR-29 性能基线，PR-31/32/33）。
+
 ## [1.8.222] - 2026-12-02
 
 ### 性能
@@ -18,7 +40,7 @@
 - **CI 已全绿**：`Windows Build` run `46818390833`（commit `657ab14a`）四个 job 全 success。首次推送 `de1d8187` 在 `sm-ui` clippy 报 `large_enum_variant`（`dashboard::Message::Loaded` ≥ 320 字节），改 `Box<PlatformCall<SystemMetric>>` 后复跑通过。
 
 ### 文档
-- 权威版本 bump 至 **1.8.222**：10 个展示位与双 `Cargo.lock` 同步；`docs/tasks.md`、`docs/docs-changelog.md` 留痕。
+- 权威版本 bump 至 **1.8.223**：10 个展示位与双 `Cargo.lock` 同步；`docs/tasks.md`、`docs/docs-changelog.md` 留痕。
 
 ## [1.8.221] - 2026-12-01
 

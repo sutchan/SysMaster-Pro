@@ -37,5 +37,7 @@ fn main() -> iced::Result {
     iced::application(App::new, App::update, App::view)
         .title(|_app: &App| "SysMaster-Pro".to_string())
         .theme(|app: &App| app.theme.to_iced())
+        // PR-30：键盘导航（Ctrl+Tab / Ctrl+方向键）经根订阅接入。
+        .subscription(|app: &App| app.subscription())
         .run()
 }

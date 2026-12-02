@@ -7,10 +7,11 @@
 //
 // 退出码：0 通过；1 违规；2 读取失败。
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const FILE = 'crates/sm-ui/src/i18n/table.rs';
+const SRC_DIR = 'crates/sm-ui/src';
 let src;
 try {
   src = readFileSync(join(process.cwd(), FILE), 'utf8');
@@ -40,9 +41,35 @@ for (const { key, values } of rows) {
 }
 
 console.log(`词条数: ${rows.length}；key 唯一数: ${seen.size}`);
+
+// 缺键检查（PR-30）：代码里 `t("k")` / `tf("k", ...)` 引用的 key 必须在表中存在。
+// 只收集字面量 key；`screen.title()` 之类动态取值不在覆盖范围（其 key 由枚举臂锁定）。
+const rsFiles = [];
+const walk = (dir) => {
+  for (const name of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, name.name);
+    if (name.isDirectory()) walk(full);
+    else if (name.name.endsWith('.rs')) rsFiles.push(full);
+  }
+};
+walk(SRC_DIR);
+
+const used = new Set();
+for (const file of rsFiles) {
+  // 跳过测试代码：缺键回退测试（`t("no.such.key")`）是有意引用不存在的 key。
+  // 内联 `#[cfg(test)]` 之后的内容同样截断。
+  if (file.endsWith('tests.rs')) continue;
+  const text = readFileSync(file, 'utf8').split('#[cfg(test)]')[0];
+  for (const m of text.matchAll(/\b(?:t|tf)\(\s*"([^"]+)"/g)) used.add(m[1]);
+}
+const missing = [...used].filter((k) => !seen.has(k));
+for (const k of missing) fail.push(`代码引用未登记词条：${k}`);
+
 if (fail.length) {
   console.error('\n✗ 三语 parity 校验失败：');
   for (const f of fail) console.error(`  - ${f}`);
   process.exit(1);
 }
-console.log('\n✓ 三语 parity 校验通过：三语齐全、无空串、无重复 key');
+console.log(
+  `\n✓ 三语 parity 校验通过：三语齐全、无空串、无重复 key；代码引用 ${used.size} 个 key 全部已登记`,
+);

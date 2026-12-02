@@ -43,7 +43,10 @@ impl Screen {
             Screen::Dashboard => "dashboard",
             Screen::Startup => "startup",
             Screen::Settings => "settings",
-            Screen::DiskCleanup => "disk-cleanup",
+            // 与屏内容器 `screen:disk_cleanup`、i18n key `screen.disk_cleanup` 对齐；
+            // 旧值 `disk-cleanup` 会让 `nav:` / `screen-root:` 与 `screen:` 三套标识
+            // 出现连字符/下划线分裂，UI 自动化按 id 定位时需两套规则。
+            Screen::DiskCleanup => "disk_cleanup",
             Screen::Memory => "memory",
             Screen::Optimize => "optimize",
             Screen::Process => "process",

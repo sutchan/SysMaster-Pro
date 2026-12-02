@@ -18,6 +18,10 @@ use crate::startup::Message as StartupMessage;
 /// 根消息。
 #[derive(Debug, Clone)]
 pub enum Message {
+    /// 无副作用占位（键盘订阅未命中快捷键时返回）。
+    Noop,
+    /// 键盘导航：+1 下一屏 / -1 上一屏（可见集合随界面模式变化）。
+    Navigate(i32),
     ToggleTheme,
     Go(Screen),
     Dashboard(DashMessage),

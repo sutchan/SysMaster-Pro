@@ -7,6 +7,7 @@
 use iced::widget::{button, column, container, row, scrollable, text, Space};
 use iced::{Element, Length, Task};
 
+mod keyboard;
 mod message;
 mod navigation;
 mod update;
@@ -93,6 +94,11 @@ impl App {
     /// 根消息处理（Elm `update`）：分发逻辑见 `app/update.rs`（拆分以守住 200 行门禁）。
     pub fn update(&mut self, message: Message) -> Task<Message> {
         update::handle(self, message)
+    }
+
+    /// 根订阅：键盘导航（PR-30 · Ctrl+Tab / Ctrl+方向键）；其余事件不订阅。
+    pub fn subscription(&self) -> iced::Subscription<Message> {
+        keyboard::subscription()
     }
     /// 根视图：侧栏 + 顶栏 + 屏内容。
     pub fn view(&self) -> Element<'_, Message> {

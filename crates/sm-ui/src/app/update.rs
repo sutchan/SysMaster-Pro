@@ -13,6 +13,13 @@ use crate::settings::{AppMode, Message as SettingsMessage};
 /// 根 `update`：先改根状态 / 屏内状态，再返回需要调度到后台的任务。
 pub(super) fn handle(app: &mut App, message: Message) -> Task<Message> {
     match message {
+        // 键盘订阅未命中快捷键 / 无可执行动作时的空消息。
+        Message::Noop => Task::none(),
+        // 键盘导航：与侧栏共用 `navigation::navigate`，专家屏在简单版下被钳制。
+        Message::Navigate(delta) => {
+            navigation::cycle(app, delta);
+            Task::none()
+        }
         Message::ToggleTheme => {
             app.theme = app.theme.toggle();
             app.persist_prefs();

@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: write
+  # PR-07：发版前经 REST 复核该 commit 的 Windows Build 结论，需要读 Actions。
+  actions: read
 
 # 发布不可中途取消（避免 Release 只上传一半产物）
 #
@@ -38,7 +40,47 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
+          # 手动 dispatch 时 github.ref 是分支（main），若不显式取 tag 就会用主干
+          # HEAD 构建、却给旧 tag 发版（产物与 tag 内容不一致）。tag push 时
+          # inputs.tag 为空、回退 github.ref（即 refs/tags/vX）。
+          ref: ${{ github.event.inputs.tag || github.ref }}
           fetch-depth: 0
+
+      - name: Verify tagged commit passed Windows Build (PR-07)
+        # 发版 commit 质量强校验：tag 指向的 SHA 必须存在一条全绿的 Windows Build
+        # （push/PR 任一触发均可）。缺失则拒绝发布，避免「未经门禁的提交」被打包。
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # 必须取「checkout 后的 HEAD」，不能用 github.sha：workflow_dispatch 时
+          # github.sha 是触发 ref（main）的 HEAD，手动发旧 tag 会误校验主干而非该 tag。
+          $sha = (git rev-parse HEAD).Trim()
+          $headers = @{
+            Authorization = "Bearer $env:GH_TOKEN"
+            Accept = 'application/vnd.github+json'
+            'User-Agent' = 'sysmaster-release-gate'
+          }
+          $uri = "https://api.github.com/repos/$env:GH_REPO/actions/runs?head_sha=$sha&per_page=50"
+          # 自动发布由 build.yml 的 auto-release job dispatch 而来，此刻同 SHA 的
+          # build 运行仍处于 in_progress（auto-release 尚未收尾）。因此轮询等待其
+          # 收敛，而不是把「进行中」误判为「无绿色运行」。
+          $green = @()
+          for ($i = 1; $i -le 30; $i++) {
+            $runs = (Invoke-RestMethod -Uri $uri -Headers $headers -TimeoutSec 60).workflow_runs
+            $buildRuns = @($runs | Where-Object { $_.path -eq '.github/workflows/build.yml' })
+            $green = @($buildRuns | Where-Object { $_.conclusion -eq 'success' })
+            if ($green.Count -gt 0) { break }
+            $pending = @($buildRuns | Where-Object { $_.status -ne 'completed' })
+            if ($pending.Count -eq 0) { break }
+            Write-Host "等待 build 运行收敛（第 $i/30 次，status=$($pending[0].status)）"
+            Start-Sleep -Seconds 20
+          }
+          if ($green.Count -eq 0) {
+            throw "commit $sha 没有全绿的 Windows Build 运行（PR-07 发版质量门），拒绝发布。请先推送该 commit 并等待 CI 全绿。"
+          }
+          Write-Host "发版质量门通过：$sha → $($green[0].html_url)"
 
       - name: Resolve & validate version
         id: version
@@ -61,7 +103,10 @@ jobs:
           }
           $version = $tag.TrimStart('v')
           # 权威源：Cargo.toml [workspace.package].version（pubspec.yaml 已随 Dart 栈删除）。
-          $cm = [regex]::Match((Get-Content Cargo.toml -Raw), '(?s)\[workspace\.package\].*?\r?\nversion\s*=\s*"([^"]+)"')
+          # 限定在 [workspace.package] 小节内匹配（`[^\[]*?` 遇下一小节即止）：
+          # 旧写法用 `.*?` 会跨小节继续找 version，若本小节缺字段会静默取到别的
+          # 小节版本，伪装成校验通过。
+          $cm = [regex]::Match((Get-Content Cargo.toml -Raw), '(?s)\[workspace\.package\][^\[]*?\r?\nversion\s*=\s*"([^"]+)"')
           if (-not $cm.Success) { throw "无法解析 Cargo.toml 的 [workspace.package].version" }
           $cargoVer = $cm.Groups[1].Value
           if ($cargoVer -ne $version) {
@@ -74,6 +119,19 @@ jobs:
           "tag=v$version" >> $env:GITHUB_OUTPUT
           "prerelease=$($isPre.ToString().ToLower())" >> $env:GITHUB_OUTPUT
           Write-Host "发布版本：$version（prerelease=$isPre）"
+
+      - name: Verify CHANGELOG section (PR-06)
+        # 三方一致之二：tag 版本必须已有 CHANGELOG 小节（发版说明是发布输入）。
+        # 缺失视为未定版，直接失败而非发布一份没有说明的 Release。
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $pattern = "^## \[$([regex]::Escape($env:APP_VERSION))\]"
+          if (-not (Select-String -Path CHANGELOG.md -Pattern $pattern -Quiet)) {
+            throw "CHANGELOG.md 缺少 ## [$($env:APP_VERSION)] 小节（PR-06 三方版本一致性门），拒绝发布。"
+          }
+          Write-Host "CHANGELOG 小节存在：## [$($env:APP_VERSION)]"
 
       # ── Rust 工具链（发布构建依赖）─────────────────────────────────────
       # 仅准备工具链与缓存；Rust 门禁（fmt/clippy/test）已由 build.yml 在
@@ -140,6 +198,17 @@ jobs:
           # 曾致本步骤必 throw「未找到主程序」、发布链路彻底中断。
           $exe = Join-Path $src 'sysmaster-tauri.exe'
           if (-not (Test-Path $exe)) { throw "未找到主程序 $exe，构建产物不完整。" }
+
+          # 三方一致之三：exe 版本资源必须等于权威版本（PR-06）。Tauri 由
+          # tauri-build 依据 tauri.conf.json 写入；资源缺失或漂移一律拒绝打包。
+          $vi = (Get-Item $exe).VersionInfo
+          $expected = @($env:APP_VERSION, "$($env:APP_VERSION).0")
+          $matched = @($vi.ProductVersion, $vi.FileVersion) |
+            Where-Object { $_ -and ($_.Trim() -in $expected) }
+          if ($matched.Count -eq 0) {
+            throw "exe 版本资源与权威版本不一致（PR-06）：ProductVersion='$($vi.ProductVersion)' FileVersion='$($vi.FileVersion)'，期望 '$env:APP_VERSION'。"
+          }
+          Write-Host "exe 版本资源一致：$($vi.ProductVersion)"
 
           $dist = 'build\dist'
           $stage = Join-Path $dist "SysMaster-Pro-$env:APP_VERSION-windows-x64"
@@ -210,7 +279,8 @@ jobs:
 
       - name: Upload release artifact (fallback)
         # 兜底：Publish 失败时仍可在 Actions Artifacts 取回产物，无需重跑构建。
-        if: always()
+        # 版本解析失败时产物路径为空，跳过以免生成无意义的空 artifact。
+        if: always() && steps.version.outputs.version != ''
         uses: actions/upload-artifact@v4
         with:
           name: SysMaster-Pro-${{ steps.version.outputs.version }}-windows-x64
