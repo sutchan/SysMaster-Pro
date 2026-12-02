@@ -14,7 +14,7 @@
 - **V-01（`sm-app` clippy / test 最终 CI 结论）**: 证据为第 91 轮 `Windows Build` run `46862771293`（commit `a10f23ec`），四个 job 全 success；其中 `Rust gates` 以 `--workspace --exclude sm-ui` 覆盖 `sm-app` 的 clippy / build / test，`sm-ui (Iced) gates` 另行覆盖 `sm-app` 作为依赖的编译。此前 `46854171978` / `46855937466` / `46859568981` / `46861577799` 亦为全绿。
 - **任务重评（2026-12-02 20:20 UTC+8）**: P0 仍为 `PR-02`~`PR-04`（发布对象切换）、`PR-08`~`PR-11`（提权）；`PR-18` / `PR-19` / `PR-20` / `PR-22` 已由 CI 全绿转 ✅ 并归档；P2/P3 与 §C 未动项按外部依赖（证书、覆盖率基线、GUI 桌面、x64 SDK）继续门控，未虚报完成。
 - **文档动作**: `V-01` 从 `tasks.md` §C.2 与 §0 ④ 迁出；`PR-18~20` / `PR-22` 从 §B.2 与 §0 ②③ 迁出；`tasks.md` 头部与 `tasks-done.md` 时间戳同步为第 92 轮 / v1.8.224；两份文档条目无重复。
-- **最终 CI 证据**: run `46875722714`（commit `767b3fa6`）——`Rust gates`、`sm-ui (Iced) gates`、`Build Windows app`、`Auto release (all gates green)` 四 job 全部 success；`Auto release` 因 `RELEASE_READY=none` 正常跳过，未打 tag、未发 Release。此前 `46874409852`（`eca88b16`，`E0308`）与 `46875072416`（`9497621f`，`iced::time::every` 不存在）两次失败已修复。
+- **最终 CI 证据**: run `46875722714`（commit `767b3fa6`）——`Rust gates`、`sm-ui (Iced) gates`、`Build Windows app`、`Auto release (all gates green)` 四 job 全部 success；`Auto release` 因 `RELEASE_READY=none` 正常跳过，未打 tag、未发 Release。此前 `46874409852`（`eca88b16`，`E0308`）与 `46875072416`（`9497621f`，`iced::time::every` 不存在）两次失败已修复。文档终态提交 `308fa749` 另经 run `46880582503` 四 job 全绿复核。
 
 ### PR-18 · 日志写入方（来源 §0 ③）
 
