@@ -17,7 +17,10 @@ use crate::i18n::{t, tf};
 pub enum Message {
     Refresh,
     /// 采集结果回传（`Task::perform` 在后台线程完成后下发）。
-    Loaded(PlatformCall<SystemMetric>),
+    ///
+    /// 装箱：`PlatformCall<SystemMetric>` ≥ 320 字节，与无载荷变体差距过大
+    /// （clippy `large_enum_variant`）；消息会在主循环里逐条搬运，不宜压大栈帧。
+    Loaded(Box<PlatformCall<SystemMetric>>),
 }
 
 pub struct State {
@@ -40,9 +43,11 @@ impl State {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Refresh => {
-                return Task::perform(async { collection::collect_metrics() }, Message::Loaded);
+                return Task::perform(async { collection::collect_metrics() }, |call| {
+                    Message::Loaded(Box::new(call))
+                });
             }
-            Message::Loaded(call) => self.call = call,
+            Message::Loaded(call) => self.call = *call,
         }
         Task::none()
     }
