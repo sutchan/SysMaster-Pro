@@ -15,7 +15,7 @@ publish = false
 # ⚠️ 与 Cargo.lock 对齐：当前锁定 iced 0.14（v1.8.199 升 0.14 以根除 lru UAF，Cargo.lock 始终为 0.14；
 # v1.8.200 的「回退至 0.13」仅改了本清单、未落到 Cargo.lock，导致清单(0.13)与锁(0.14)长期互斥、
 # `cargo build --locked` 失效；现以锁为准订正回 0.14，保留 lru 安全修复）。
-iced = "0.14"
+iced = { version = "0.14", features = ["tokio"] }
 sm-core = { path = "../sm-core" }
 sm-app = { path = "../sm-app" }
 sm-sys = { path = "../sm-sys", features = ["native"] }
