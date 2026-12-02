@@ -9,6 +9,7 @@
 - **PR-19 日志屏接线**：日志查看屏读取真实文件最近 200 行，支持关键字过滤、空态与读取失败提示，归档索引来自真实轮转文件；撤下「读取未接入」标注。
 - **PR-20 空闲调度接线**：宿主每分钟检查 `IdleTrigger`，连续 30 分钟无界面操作且无维护在跑时后台执行内存整理；任何界面消息重置基准（取消 / 节流），结果回写维护屏并记日志。
 - **PR-22 配置写锁**：`fs_atomic::write_replacing` 增加 `<目标>.lock` 跨进程协作锁（`create_new` 原子获取、25ms 重试、2s 超时、10 分钟陈旧锁回收），双实例写偏好串行化，超时返回明确错误。
+- **CI 验证**：run `46875722714`（commit `767b3fa6`）`Rust gates` / `sm-ui (Iced) gates` / `Build Windows app` / `Auto release` 四 job 全绿；`RELEASE_READY=none`，未打 tag、未发 Release。偏差（日志屏无翻页、日志目录依赖继承 ACL）已记入 `docs/tasks-done.md`。
 
 ## [1.8.223] - 2026-12-02
 

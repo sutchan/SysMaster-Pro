@@ -4,16 +4,44 @@
 > 本文件即已完成任务归档（含 T-01~T-24 全表与第 1~61 轮审查史）；活跃未完成任务清单见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-12-02 19:45 (UTC+8) · **项目版本**: v1.8.224　**当前进度**: 第 92 轮任务治理 + 运行时闭环（`PR-18` / `PR-19` / `PR-20` / `PR-22` 代码落盘，待 CI 验证；`V-01` 已由第 91 轮全绿 run 证实并归档）。发布准入仍为 4 项未达标（G-1 / G-3 / G-5 / G-7）。本机缺 x64 Windows SDK，编译 / 测试以 CI 为准。
+> **最后更新时间戳**: 2026-12-02 20:20 (UTC+8) · **项目版本**: v1.8.224　**当前进度**: 第 92 轮任务治理 + 运行时闭环（`PR-18` / `PR-19` / `PR-20` / `PR-22` 已由 CI run `46875722714` 全绿验证并归档；`V-01` 已由第 91 轮全绿 run 证实并归档）。发布准入仍为 4 项未达标（G-1 / G-3 / G-5 / G-7）。本机缺 x64 Windows SDK，编译 / 测试以 CI 为准。
 
 ---
 
 ## 第 92 轮任务治理（2026-12-02 · v1.8.224）· V-01 归档与任务重评
 
-- **状态**: ✅ `V-01` 已归档；`PR-18` / `PR-19` / `PR-20` / `PR-22` 代码已落盘，标 🟡 待 CI。
+- **状态**: ✅ `V-01` 与 `PR-18` / `PR-19` / `PR-20` / `PR-22` 均已归档（后者由 CI run `46875722714` 四 job 全绿证实）。
 - **V-01（`sm-app` clippy / test 最终 CI 结论）**: 证据为第 91 轮 `Windows Build` run `46862771293`（commit `a10f23ec`），四个 job 全 success；其中 `Rust gates` 以 `--workspace --exclude sm-ui` 覆盖 `sm-app` 的 clippy / build / test，`sm-ui (Iced) gates` 另行覆盖 `sm-app` 作为依赖的编译。此前 `46854171978` / `46855937466` / `46859568981` / `46861577799` 亦为全绿。
-- **任务重评（2026-12-02 19:45 UTC+8）**: P0 仍为 `PR-02`~`PR-04`（发布对象切换）、`PR-08`~`PR-11`（提权）；P1 中 `PR-18` / `PR-19` / `PR-20` / `PR-22` 转为 🟡（代码落盘待 CI），其余保持开放；P2/P3 与 §C 未动项按外部依赖（证书、覆盖率基线、GUI 桌面、x64 SDK）继续门控，未虚报完成。
-- **文档动作**: `V-01` 从 `tasks.md` §C.2 与 §0 ④ 迁出；`tasks.md` 头部与 `tasks-done.md` 时间戳同步为第 92 轮 / v1.8.224；两份文档条目无重复。
+- **任务重评（2026-12-02 20:20 UTC+8）**: P0 仍为 `PR-02`~`PR-04`（发布对象切换）、`PR-08`~`PR-11`（提权）；`PR-18` / `PR-19` / `PR-20` / `PR-22` 已由 CI 全绿转 ✅ 并归档；P2/P3 与 §C 未动项按外部依赖（证书、覆盖率基线、GUI 桌面、x64 SDK）继续门控，未虚报完成。
+- **文档动作**: `V-01` 从 `tasks.md` §C.2 与 §0 ④ 迁出；`PR-18~20` / `PR-22` 从 §B.2 与 §0 ②③ 迁出；`tasks.md` 头部与 `tasks-done.md` 时间戳同步为第 92 轮 / v1.8.224；两份文档条目无重复。
+- **最终 CI 证据**: run `46875722714`（commit `767b3fa6`）——`Rust gates`、`sm-ui (Iced) gates`、`Build Windows app`、`Auto release (all gates green)` 四 job 全部 success；`Auto release` 因 `RELEASE_READY=none` 正常跳过，未打 tag、未发 Release。此前 `46874409852`（`eca88b16`，`E0308`）与 `46875072416`（`9497621f`，`iced::time::every` 不存在）两次失败已修复。
+
+### PR-18 · 日志写入方（来源 §0 ③）
+
+- **DoD（原文）**: 日志真实落盘，含轮转与脱敏；读取路径与归档可枚举；有单测。
+- **实现**: 新增 `crates/sm-core/src/maintenance/log/file.rs`（185 行）——`default_dir()` / `default_path()` / `append()` / `read_recent()` / `archives()`；写入前统一走 `LogManager::sanitize_line` 脱敏；单文件超 2 MiB 轮转为 `app.1.log` 并保留一份归档；时间戳为 UTC `YYYY-MM-DD HH:MM:SS`（纯整数 `civil_from_days`，零新增依赖）。默认路径 `%LOCALAPPDATA%\SysMaster-Pro\logs\app.log`，`LOCALAPPDATA` 缺失回退 `%USERPROFILE%\AppData\Local`，两者皆缺返回 `None`。
+- **单测**: 脱敏 + 时间戳格式、缺失文件空读、2 MiB 轮转保留一份归档、时间戳基准（`2026-12-02 00:00:00` ⇒ `1796169600000`），均随 `Rust gates` 的 `Test workspace` 通过。
+- **偏差（如实记录）**: 未对日志目录显式设置 ACL，权限依赖 `%LOCALAPPDATA%` 的继承 ACL。
+
+### PR-19 · 日志屏接线（来源 §0 ③）
+
+- **DoD（原文）**: 日志屏展示真实日志，支持筛选与分页，空态与读取失败有明确提示。
+- **实现**: 重写 `crates/sm-ui/src/logs.rs`（176 行）——启动读取真实日志最近 200 行；关键字过滤；空态 / 读取失败 / 无目录三种提示；归档索引来自真实轮转文件；保留脱敏预览。新增 i18n 键 `logs.empty` / `logs.filter_placeholder` / `logs.line_count` / `logs.read_error` / `logs.no_dir`，删除旧 `logs.not_available_title/desc`。
+- **偏差（如实记录）**: 未实现上一页 / 下一页，DoD 的「分页」以「最近 200 行窗口 + 筛选」替代；归档列表只读枚举，不支持按归档翻页查看。
+
+### PR-20 · 空闲调度接线（来源 §0 ②）
+
+- **DoD（原文）**: 空闲达阈值自动触发维护，可重入保护，用户活动可重置计时，触发结果回写界面并留日志。
+- **实现**: 新增 `crates/sm-ui/src/app/scheduler.rs`（61 行）——`IDLE_THRESHOLD_MS = 30 分钟`、`TICK_SECS = 60`；`new_trigger()` / `subscription()` / `on_tick()` / `log()`。`App` 新增 `idle` / `idle_running`；根订阅改为 `Subscription::batch([keyboard::subscription(), scheduler::subscription()])`；`update.rs` 对除 `Tick` / `IdleMaintenanceDone` 外全部消息调用 `idle.note_activity(now_ms())`；触发时先重置基准，再 `Task::perform` 后台执行 `run_maintenance("trim_memory")`，完成后回写维护屏并记日志。
+- **动作选择**: 无人值守场景选 `trim_memory` 而非 `clean_junk`，避免自动删除文件。
+- **验证**: `sm-ui (Iced) gates`（clippy / build / test）与 `Rust gates` 均通过。
+
+### PR-22 · 配置写锁（来源 §0 ③ / 写路径串行化）
+
+- **DoD（原文）**: 同一配置文件的并发写入被串行化，锁可超时与陈旧回收，异常退出不遗留死锁。
+- **实现**: 新增 `crates/sm-core/src/fs_lock.rs`（116 行）——`FileLock::acquire(target)` 对 `<target>.lock` 以 `create_new` 原子获取；25 ms 重试、2 s 超时返回 `WouldBlock`；10 分钟陈旧锁回收；`Drop` 删除锁文件。`fs_atomic::write_replacing` 在创建目录后立即取锁，使 `prefs` 与 `window_state_io` 两条写入路径串行化。
+- **单测**: 持锁期间第二次获取失败、释放后可获取、陈旧 mtime 锁被回收。
+- **偏差（如实记录）**: 这是协作锁，只约束同样走本模块的写入方；未做真实双进程同时写的端到端验证，`V-05` 仍开放。
 
 ## 第 91 轮任务治理（2026-12-02 · v1.8.223）· PR-06 / PR-07 / PR-30 达 DoD 归档
 
