@@ -304,6 +304,11 @@
 
 **CI 结论（已回填）**：run [`46854171978`](https://github.com/sutchan/SysMaster-Pro/actions/runs/46854171978)（commit `c4acc5ce`）四 job 全 success：`Rust gates` / `sm-ui (Iced) gates` / `Build Windows app` / `Auto release`（`RELEASE_READY=none`，按设计跳过发布）。首轮 run `46852637701`（`19479d1d`）`sm-ui` Clippy 因 `keyboard.rs` 文档列表缺空行触发 `doc_lazy_continuation`（`-D warnings` 下为 error）而失败，已补空行并复推。**边界**：CI 全绿只证明编译、Clippy、单测与 Workflow 语法/执行通过；`release.yml` 的 PR-06/07 与打包步骤尚未真实触发（未打 tag），GUI 键盘行为未做真实按键注入。
 
+**同日补充（第 91 轮续）**：
+- **README 精简**（`95c628d0`）：17.7KB / 299 行 → 4.4KB / 约 100 行，合并四处重复能力清单，删 FAQ / 界面语言 / 版本历史等重复章节；保留版本位、10 屏状态、过渡宿主与 MSRV 事实。
+- **windows-app 权限收紧**（`99dceaa0`）：`upload-artifact` 走 Actions 运行时令牌，不需要 `actions: write`，job 权限降为 `contents: read`；同时订正 `auto-release` 注释中的旧「tag push 触发 release.yml」表述。
+- **Windows 产物实测**：run [`46861577799`](https://github.com/sutchan/SysMaster-Pro/actions/runs/46861577799)（`99dceaa0`）四 job 全 success；下载 artifact 校验 `sysmaster-tauri.exe`：PE machine `0x8664`（x64）、9.55MB、`ProductVersion` / `FileVersion` = `1.8.223`、`ProductName` = `SysMaster-Pro`。**未做启动冒烟**（本机缺 x64 SDK，且 GUI 需交互桌面）。
+
 **未完成 / 限制**：
 - 本机仍缺 x64 Windows SDK 导入库，Rust 编译 / 单测只能由 CI 判定；键盘按键注入未做。
 - `release.yml` 的发版门只在本轮 YAML 解析层面验证，未实际触发一次发布（`RELEASE_READY=none`，且 G-1 未解）；exe 版本资源检查依赖 Tauri `tauri-build` 写入，首次真实发版时才会被执行到。
