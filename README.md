@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?logo=windows" alt="Platform: Windows 10/11 x64">
   <img src="https://img.shields.io/badge/Language-Rust-orange?logo=rust" alt="Rust">
   <img src="https://img.shields.io/badge/UI-Iced%200.14-63A9D4" alt="UI: Iced 0.14">
-  <img src="https://img.shields.io/badge/Version-v1.8.223--dev-F59E0B" alt="Version: v1.8.223-dev">
+  <img src="https://img.shields.io/badge/Version-v1.8.224--dev-F59E0B" alt="Version: v1.8.224-dev">
   <img src="https://img.shields.io/badge/License-GPL--2.0-blue" alt="License: GPL-2.0-only">
   <img src="https://img.shields.io/badge/Status-WIP-EF4444" alt="Status: WIP">
 </p>

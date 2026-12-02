@@ -39,13 +39,33 @@ impl State {
         self.result = None;
     }
 
+    /// 接收空闲调度派发的后台执行结果（PR-20），与手动执行共用展示与日志口径。
+    pub fn apply_result(&mut self, result: PlatformCall<MaintenanceResult>) {
+        self.result = Some(result);
+        self.log_current();
+    }
+
+    fn log_current(&self) {
+        let Some(call) = &self.result else { return };
+        let detail = call
+            .value
+            .as_ref()
+            .map(|r| format!("维护 {}：ok={} {}", r.action, r.ok, r.detail))
+            .unwrap_or_else(|| format!("维护失败：{}", call.message));
+        if let Some(path) = sm_core::maintenance::log::default_path() {
+            let _ = sm_core::maintenance::log::append(&path, &detail);
+        }
+    }
+
     pub fn update(&mut self, message: Message) {
         match message {
             Message::RunCleanJunk => {
                 self.result = Some(collection::run_maintenance("clean_junk".to_string()));
+                self.log_current();
             }
             Message::RunTrimMemory => {
                 self.result = Some(collection::run_maintenance("trim_memory".to_string()));
+                self.log_current();
             }
             Message::Clear => self.result = None,
         }

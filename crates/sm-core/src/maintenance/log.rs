@@ -1,6 +1,10 @@
 //! crates/sm-core/src/maintenance/log.rs v1.8.218
 //!
-//! 日志脱敏（LogManager, SEC-009）与归档只读索引（LogArchive）。纯逻辑、无 IO。
+//! 日志脱敏（LogManager, SEC-009）、归档只读索引（LogArchive，纯逻辑）
+//! 与文件写入 / 轮转 / 读取（PR-18 / PR-19，见 `file` 子模块）。
+
+pub mod file;
+pub use file::{append, archives, default_dir, default_path, read_recent};
 
 /// 日志脱敏器（SEC-009）：写入 / 展示前剥离敏感片段。
 #[derive(Debug, Clone, Default)]

@@ -10,6 +10,7 @@ use iced::{Element, Length, Task};
 mod keyboard;
 mod message;
 mod navigation;
+mod scheduler;
 mod update;
 
 pub use message::Message;
@@ -28,6 +29,8 @@ use crate::screen::Screen;
 use crate::settings::AppMode;
 use crate::startup::State as StartupState;
 use crate::theme::AppTheme;
+
+use sm_core::maintenance::IdleTrigger;
 
 /// 应用根 Model。
 pub struct App {
@@ -48,6 +51,10 @@ pub struct App {
     network: NetState,
     logs: LogsState,
     maintenance: MaintState,
+    /// 空闲触发基准（PR-20）：每条用户消息重置。
+    idle: IdleTrigger,
+    /// 空闲维护是否在跑：防止后台任务未完成时重复派发。
+    idle_running: bool,
     prefs: PrefsService,
     /// 偏好持久化结果提示（写入失败时如实呈现原因）。
     prefs_notice: Option<String>,
@@ -72,7 +79,7 @@ impl App {
         // F-4：先设置全局语言，再构建任何文案（提示语按已载入语言呈现）。
         i18n::set_lang(d.language);
 
-        Self {
+        let app = Self {
             theme: d.theme,
             mode: d.mode,
             language: d.language,
@@ -86,9 +93,13 @@ impl App {
             network: NetState::new(),
             logs: LogsState::new(),
             maintenance: MaintState::new(),
+            idle: scheduler::new_trigger(),
+            idle_running: false,
             prefs,
             prefs_notice,
-        }
+        };
+        scheduler::log("应用启动");
+        app
     }
 
     /// 根消息处理（Elm `update`）：分发逻辑见 `app/update.rs`（拆分以守住 200 行门禁）。
@@ -96,9 +107,9 @@ impl App {
         update::handle(self, message)
     }
 
-    /// 根订阅：键盘导航（PR-30 · Ctrl+Tab / Ctrl+方向键）；其余事件不订阅。
+    /// 根订阅：键盘导航（PR-30）+ 空闲调度周期检查（PR-20，每分钟）。
     pub fn subscription(&self) -> iced::Subscription<Message> {
-        keyboard::subscription()
+        iced::Subscription::batch([keyboard::subscription(), scheduler::subscription()])
     }
     /// 根视图：侧栏 + 顶栏 + 屏内容。
     pub fn view(&self) -> Element<'_, Message> {

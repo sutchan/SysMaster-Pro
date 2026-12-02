@@ -6,13 +6,30 @@
 
 use iced::Task;
 
-use super::{navigation, App, Message};
+use super::{navigation, scheduler, App, Message};
 use crate::screen::Screen;
 use crate::settings::{AppMode, Message as SettingsMessage};
 
 /// 根 `update`：先改根状态 / 屏内状态，再返回需要调度到后台的任务。
 pub(super) fn handle(app: &mut App, message: Message) -> Task<Message> {
+    // 任何用户/界面消息都重置空闲基准；Tick 与后台完成不是「用户活动」。
+    if !matches!(&message, Message::Tick | Message::IdleMaintenanceDone(_)) {
+        app.idle.note_activity(scheduler::now_ms());
+    }
     match message {
+        // 空闲调度：每分钟检查一次，满足阈值时派发内存整理。
+        Message::Tick => scheduler::on_tick(app),
+        Message::IdleMaintenanceDone(call) => {
+            app.idle_running = false;
+            let detail = call
+                .value
+                .as_ref()
+                .map(|r| format!("空闲维护完成：ok={} {}", r.ok, r.detail))
+                .unwrap_or_else(|| format!("空闲维护失败：{}", call.message));
+            scheduler::log(&detail);
+            app.maintenance.apply_result(call);
+            Task::none()
+        }
         // 键盘订阅未命中快捷键 / 无可执行动作时的空消息。
         Message::Noop => Task::none(),
         // 键盘导航：与侧栏共用 `navigation::navigate`，专家屏在简单版下被钳制。

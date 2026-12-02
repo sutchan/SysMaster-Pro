@@ -41,6 +41,8 @@ pub(crate) fn write_replacing(path: &Path, body: &str) -> io::Result<()> {
     if let Some(dir) = path.parent() {
         fs::create_dir_all(dir)?;
     }
+    // PR-22：跨进程互斥。双实例同时写同一偏好时串行化，避免 `.bak`/临时文件交错丢更新。
+    let _lock = crate::fs_lock::FileLock::acquire(path)?;
     let tmp = path.with_extension("tmp");
     write_and_sync(&tmp, body)?;
 

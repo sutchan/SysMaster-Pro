@@ -1,9 +1,9 @@
 # SysMaster-Pro 未完成任务清单 (Tasks)
 
-**文档版本**: 1.8.223（与产品版本对齐）
+**文档版本**: 1.8.224（与产品版本对齐）
 **更新日期**: 2026-12-02
-**最新轮次**: 第 91 轮（2026-12-02 · 构建工作流审计 + 发版门 PR-06/07 + 键盘导航 PR-30 + 版本 1.8.223）
-**本次评估时间戳**: 2026-12-02 17:35（UTC+8）
+**最新轮次**: 第 92 轮（2026-12-02 · 任务治理 + 日志闭环 PR-18/19 + 空闲调度 PR-20 + 配置写锁 PR-22 + 版本 1.8.224）
+**本次评估时间戳**: 2026-12-02 19:45（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-7 未达标；G-8 已于第 84 轮转 ✅，**G-6 已于第 89 轮复评转 ✅**）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -18,7 +18,7 @@
 
 ### A.1 结论与发布准入
 
-**成熟度判定：不可投入生产（内部验证 / Pre-release 阶段）**。纯 Rust 主线（`crates/` workspace + Iced 0.14 的 10 屏 UI + 三语 i18n）已成形，但发布准入八项中仍有 **4 项未达标（G-1 / G-3 / G-5 / G-7）**；其中 G-2（WIP 误发）已缓解、G-4（发版 commit 过门禁）已基本达成、**G-8（文档承诺）已于第 84 轮核实转 ✅**、**G-6（用户数据原子写 / 备份 / 迁移）已于第 89 轮复评转 ✅**（`prefs` 与 `window_state_io` 均已改走 `fs_atomic::write_replacing`，含 `schema_version` 门与 legacy 迁移，`prefs` 8 例 / `window_state_io` 8 例单测在 CI 通过）。本轮（第 84 轮，2026-11-28）实读 `Cargo.toml` / `build.yml` / `release.yml` / `README.md` / `.github/RELEASE_READY` 后确认：权威版本 `1.8.217`、`RELEASE_READY=none`、发布产物仍为 `src-tauri` 过渡宿主。第 85 轮（2026-11-29）复核实读：本机已装 VS 2026 Community 且 `link.exe` 可用，但 Windows SDK 仅有 `arm64` 导入库、缺 `x64/kernel32.lib`（链接报 `LNK1181`）⇒ `sm-ui` / `sm-app` 本机仍不可编译，V-01/V-02 维持门控。
+**成熟度判定：不可投入生产（内部验证 / Pre-release 阶段）**。纯 Rust 主线（`crates/` workspace + Iced 0.14 的 10 屏 UI + 三语 i18n）已成形，但发布准入八项中仍有 **4 项未达标（G-1 / G-3 / G-5 / G-7）**；其中 G-2（WIP 误发）已缓解、G-4（发版 commit 过门禁）已基本达成、**G-8（文档承诺）已于第 84 轮核实转 ✅**、**G-6（用户数据原子写 / 备份 / 迁移）已于第 89 轮复评转 ✅**（`prefs` 与 `window_state_io` 均已改走 `fs_atomic::write_replacing`，含 `schema_version` 门与 legacy 迁移，`prefs` 8 例 / `window_state_io` 8 例单测在 CI 通过）。本轮（第 84 轮，2026-11-28）实读 `Cargo.toml` / `build.yml` / `release.yml` / `README.md` / `.github/RELEASE_READY` 后确认：权威版本 `1.8.217`、`RELEASE_READY=none`、发布产物仍为 `src-tauri` 过渡宿主。第 85 轮（2026-11-29）复核实读：本机已装 VS 2026 Community 且 `link.exe` 可用，但 Windows SDK 仅有 `arm64` 导入库、缺 `x64/kernel32.lib`（链接报 `LNK1181`）⇒ `sm-ui` / `sm-app` 本机仍不可编译；`V-01` 已于第 92 轮由 CI 全绿归档，`V-02` 仍门控。
 
 **最致命的错配（G-1，仍未解决）**：`release.yml` L118-121 与 `build.yml` `windows-app` job L253-265 构建 / 打包的始终是过渡宿主 `src-tauri/sysmaster-tauri.exe`——一个 Tauri 2 宿主，其 WebView2 前端是静态 `site/` HTML 落地页（`src-tauri/src/main.rs` L109-124 注册的 13 个 IPC 命令 + L59-89 系统托盘）。而真正的产品 UI（`crates/sm-ui`，Iced 原生 10 屏）是**与之互斥的另一套独立二进制**，从未进入发布链路 ⇒ **用户拿到的永远是过渡宿主的 HTML 落地页，而非 10 屏主线**。这是发布阻断的源头，须先于任何发版解决。
 
@@ -97,6 +97,7 @@
 ### B.2 P1 · 高（PR-13~PR-22）
 
 > **归档说明（第 89 轮）**：`PR-21`（偏好真原子写 + schema）DoD 已达成并迁入 [`tasks-done.md`](./tasks-done.md)「PR-21 · 偏好真原子写 + schema」；实现为「临时文件 + `sync_all` + rename + `.bak` 回滚」，与 DoD 写明的 `MoveFileEx` REPLACE 属等价机制，偏差已在归档节如实记录。编号不复用。
+> **第 92 轮状态**：`PR-18` / `PR-19` / `PR-20` / `PR-22` 代码已落盘（本机无 x64 SDK，未本地编译），按 §B.0 约定标 🟡，待 CI 绿灯后转 ✅ 并迁出。
 
 | 编号 | 最小模块 | 依赖 | 涉及文件 / 模块 | 验收口径（DoD） | 来源 |
 |------|----------|------|-----------------|-----------------|------|
@@ -105,10 +106,10 @@
 | PR-15 | SEC-001~013 回归固化 | PR-12 | `docs/security-regression.md`、`crates/sm-sys/tests/` | 13 条各对应可执行回归用例且在 CI 运行，缺一即失败 | R-03 |
 | PR-16 | 代码签名 | PR-04 | `release.yml`、证书 / CDP | 产物带 Authenticode 签名且 CI 校验有效；无证书时显式标 prerelease 并写入 Release notes | 新增 |
 | PR-17 | 安装器 / 卸载器 | PR-04, PR-16 | `installer/`、`release.yml` | 支持静默安装、卸载项与回滚；卸载后无残留服务 / 计划任务 / 自启项 | §0 ⑤ |
-| PR-18 | 日志写入方与落盘 | — | `crates/sm-core/src/maintenance/log.rs`、`sm-app` | 统一写入 API + 目录权限 / 轮转 / 脱敏，重启后可读取历史日志 | §0 ③ |
-| PR-19 | 日志查看屏接线 | PR-18 | `crates/sm-ui/src/logs.rs` | 读取真实日志文件、分页 / 筛选可用；无文件时显示空态而非假数据 | §0 ③ |
-| PR-20 | 空闲触发调度接线 | PR-12 | `sm-app`、`crates/sm-ui/src/maintenance.rs` | `IdleTrigger` → 维护执行器接通，触发 / 取消 / 节流可测，屏上撤下「未接入」标注 | §0 ② |
-| PR-22 | 多实例并发与写锁 | PR-21 | `crates/sm-core/src/prefs.rs`、宿主入口 | 双实例同时写不丢数据、不产生半截 JSON；锁超时返回明确错误 | 新增 |
+| 🟡 PR-18 | 日志写入方与落盘 | — | `crates/sm-core/src/maintenance/log.rs`、`sm-app` | 统一写入 API + 目录权限 / 轮转 / 脱敏，重启后可读取历史日志 | §0 ③ |
+| 🟡 PR-19 | 日志查看屏接线 | PR-18 | `crates/sm-ui/src/logs.rs` | 读取真实日志文件、分页 / 筛选可用；无文件时显示空态而非假数据 | §0 ③ |
+| 🟡 PR-20 | 空闲触发调度接线 | PR-12 | `sm-app`、`crates/sm-ui/src/maintenance.rs` | `IdleTrigger` → 维护执行器接通，触发 / 取消 / 节流可测，屏上撤下「未接入」标注 | §0 ② |
+| 🟡 PR-22 | 多实例并发与写锁 | PR-21 | `crates/sm-core/src/prefs.rs`、宿主入口 | 双实例同时写不丢数据、不产生半截 JSON；锁超时返回明确错误 | 新增 |
 
 ### B.3 P2 · 中（PR-23~PR-30）
 
@@ -173,10 +174,10 @@
 
 > **归档说明（第 84 轮）**：`V-06` 已实测通过并归档（见 [`tasks-done.md`](./tasks-done.md)）；其余保持待验证。
 > **归档说明（第 87 轮）**：`V-03`（`openapi.yaml` 标准校验器验证）已实测通过并归档（`swagger-cli validate` + `redocly lint` 双校验，见 [`tasks-done.md`](./tasks-done.md)「V-03 · OpenAPI 标准校验器验证 完成归档」）；其余保持待验证。
+> **归档说明（第 92 轮）**：`V-01`（`sm-app` clippy/test 最终 CI 结论）已由第 91 轮 `46862771293`（`a10f23ec`）四 job 全绿证实，明细迁入 [`tasks-done.md`](./tasks-done.md)「V-01 · CI 实跑结论 完成归档」。
 
 | 编号 | 待验证项 | 优先级 | 状态 | 责任人 | 计划完成 | 验证方式与证据要求 |
 |------|----------|--------|------|--------|----------|--------------------|
-| V-01 | v1.8.214 后 `sm-app` clippy 与 `cargo test` 最终 CI 结论 | P0 | ⬜ 门控 | Sut + CI | 2026-11-30 | 贴回 Actions 原始结论；未取得前不得声称全绿 |
 | V-02 | MSVC 环境下 `sm-ui` 编译与启动冒烟 | P0 | ⬜ 门控 | Sut + CI | 2026-11-30 | `cargo build -p sm-ui --release --locked` + 10 屏导航冒烟；本机 VS 2026 有 `link.exe`，但 SDK 仅 arm64 库（缺 x64 `kernel32.lib`，`LNK1181`），不可代跑 |
 | V-04 | 行覆盖率与性能基线实测值 | P1 | 🟢 规划中 | Sut + CI | 2026-12-14 | `cargo llvm-cov` 输出；冷启动 / 采样 / 1000 文件扫描耗时写 `reports/`，不编造数值 |
 | V-05 | 双实例并发配置写入行为 | P1 | 🟢 规划中 | Sut | 2026-12-14 | 两实例同时改偏好，验证无半截 JSON / 不丢数据；关联 PR-21/22 |
@@ -219,12 +220,13 @@
 | 任务 | 优先级 | 状态 |
 |------|--------|------|
 | 纯 Rust UI 重构（Iced · `crates/sm-ui`） | P1 | 🟡 **代码已全落盘**：P0 骨架 + P1 6 屏 + P2 4 屏 + F-1 偏好 + F-4 三语 i18n，全部接真实后端；✅ CI `sm-ui (Iced) gates` 已绿（run `46632328985`：clippy / build / test 全过） |
-| 空闲触发调度接入宿主（`IdleTrigger` → 定时维护屏） | P2 | 🟢 **规划中**：核心层已就绪，宿主侧尚无调度器接线 |
-| 日志写入方与日志文件读取（Rust 侧） | P2 | 🟢 **规划中**：仅有脱敏与归档索引结构，无写入方 ⇒ 无可读日志 |
-| CI 实跑结论回传 | P0 | ⬜ **门控**：本机无 `gh` CLI、私有仓 REST 返回 404；CI 结论需 push 后由 Actions 页面回传（第 84 / 85 轮均未取得；第 85 轮新证：本机 VS 2026 的 SDK 仅有 arm64 库，x64 链接不可用，也无法以本机编译替代 CI 结论） |
+| 空闲触发调度接入宿主（`IdleTrigger` → 定时维护屏） | P2 | 🟡 **代码已落盘（PR-20）**：宿主每分钟检查，30 分钟阈值触发内存整理；任何界面消息重置基准；待 CI 验证 |
+| 日志写入方与日志文件读取（Rust 侧） | P2 | 🟡 **代码已落盘（PR-18/19）**：统一写入（脱敏 + 轮转）+ 日志屏读取真实文件；待 CI 验证 |
 | 切 v2.0.0 + 打包 MSI/NSIS（未签名） | P1 | ⬜ **门控**：SemVer MAJOR 已拍板；CI 已于 `46632328985` 全绿，执行仍待「全部屏接真实后端可用 + 未签名包可产出」复核 |
 | N-1 `src-tauri` 死代码清理 | P3 | ⬜ **门控**：需该 workspace 可编译方可安全识别死代码 |
 | N-4 `sm-sys` 的 `native` feature 默认化 | P3 | ⬜ **门控**：改默认值触发全量重编，需具备 MSVC 链接器 |
+
+> **归档说明（第 92 轮）**：§0 ④「CI 实跑结论回传」（映射 `V-01`）已完成——第 91 轮取得 `46862771293`（`a10f23ec`）四 job 全绿，明细迁入 [`tasks-done.md`](./tasks-done.md)「V-01 · CI 实跑结论 完成归档」；`V-01` 同步从 §C.2 迁出。
 
 ### 0.1 逐项说明
 
@@ -237,11 +239,9 @@
 - 语义化标识：**iced 0.13.4 无通用 `Id`/`id()` API**（仅 `container`/`scrollable`/`text_input` 具备），Rust 侧改用 `Tooltip` 稳定标识（`nav:*` / `btn:*` / `screen:*`），文本进入无障碍树可被 UI 测试定位，与原型侧标识一致。
 - **⏳ 未验证**：本机已装 VS 2026 Community（`VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\link.exe` 存在），但 Windows SDK 安装在 `E:\Windows Kits\10` 且**仅含 `arm64` 导入库**，`Lib\10.0.26100.0\um\x64\kernel32.lib` 缺失 ⇒ 链接报 `LNK1181`，`sm-ui` **本机不可编译**。`sm-core` / `sm-sys` / `sm-app` / `sm-elevate` 此前已 `cargo check --locked --offline` 实编译通过。P2 四屏在 CI 绿灯前按「已落盘未验证」计，**不宣称可用**。
 
-**② 空闲触发调度接入宿主（P2 · 🟢）**：核心层 `IdleTrigger` / `MaintenanceExecutor` 已就绪，宿主侧尚无调度器接线（故定时维护屏如实标注「未接入」）；待 `sm-ui` 编译验证通过后接入。
+**② 空闲触发调度接入宿主（P2 · 🟡）**：第 92 轮已接线（`app/scheduler.rs`）：每分钟 Tick + `IdleTrigger` 30 分钟阈值 + `idle_running` 重入守卫，触发后经 `Task::perform` 后台执行内存整理；任何界面消息重置基准。屏上文案已改为「已接入」；待 CI 验证。
 
-**③ 日志写入方与日志文件读取（P2 · 🟢）**：现仅有脱敏（`LogManager::sanitize_line`）与归档索引结构（`LogArchive`），**无写入方 ⇒ 无可读日志文件**；日志查看屏据此如实标注，不虚构日志列表。
-
-**④ CI 实跑结论回传（P0 · ⬜）**：Node-free + CI 隔离 `sm-ui` 已完成并归档；仅剩「用户 push + 私有仓库 Actions 结论回传」（用户此前已 push 锁修复 `54d632de` 触发 CI，结论需用户贴回）。私有仓库 API 查 runs 返回 404，无法自取。
+**③ 日志写入方与日志文件读取（P2 · 🟡）**：第 92 轮新增 `sm-core::maintenance::log::file`（`append` / `read_recent` / `archives`，2MiB 轮转 + 统一脱敏），启动与维护结果落盘；日志屏读取真实文件、支持过滤与空态。待 CI 验证。
 
 **⑤ 切 v2.0.0 + 打包 MSI/NSIS（P1 · ⬜）**：纯 Rust 重构属破坏性变更，达「全部屏接真实后端可用 + 外壳移植 + 未签名包可产出」里程碑后升 v2.0.0；**SemVer MAJOR 已拍板（方案 A：本次发版即 bump 2.0.0）**；CI 已于 `46632328985` 全绿，执行仍待上述功能里程碑与 §A.1 Gate 达标。
 

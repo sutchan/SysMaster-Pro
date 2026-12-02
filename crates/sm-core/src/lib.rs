@@ -14,6 +14,7 @@
 pub const CRATE_NAME: &str = "sm-core";
 
 mod fs_atomic;
+mod fs_lock;
 pub mod list_result;
 pub mod maintenance;
 pub mod models;

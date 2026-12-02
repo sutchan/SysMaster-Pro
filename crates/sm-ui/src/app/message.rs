@@ -14,12 +14,18 @@ use crate::process::Message as ProcMessage;
 use crate::screen::Screen;
 use crate::settings::Message as SettingsMessage;
 use crate::startup::Message as StartupMessage;
+use sm_app::PlatformCall;
+use sm_core::models::MaintenanceResult;
 
 /// 根消息。
 #[derive(Debug, Clone)]
 pub enum Message {
     /// 无副作用占位（键盘订阅未命中快捷键时返回）。
     Noop,
+    /// 空闲调度周期检查（每分钟一次，PR-20）。
+    Tick,
+    /// 空闲触发的后台维护完成。
+    IdleMaintenanceDone(PlatformCall<MaintenanceResult>),
     /// 键盘导航：+1 下一屏 / -1 上一屏（可见集合随界面模式变化）。
     Navigate(i32),
     ToggleTheme,
