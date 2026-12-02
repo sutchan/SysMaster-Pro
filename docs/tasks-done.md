@@ -10,9 +10,9 @@
 
 ## 第 91 轮任务治理（2026-12-02 · v1.8.223）· PR-06 / PR-07 / PR-30 达 DoD 归档
 
-- **状态**: ✅ 三项 DoD 达成（工作流部分经 YAML 解析与本机五项门禁；Rust 部分待 CI 复跑确认编译与单测）
+- **状态**: ✅ 三项 DoD 达成（工作流与 Rust 改动均经 CI 绿验证：run `46854171978` 四 job success；工作流侧另经 PyYAML 与本机五项门禁）
 - **PR-06（三方版本一致性）**: `release.yml` 三段校验——tag ≡ `Cargo.toml [workspace.package].version`（原有）、`CHANGELOG.md` 含 `## [<ver>]` 小节（新增 `Verify CHANGELOG section`）、产物 exe 的 `ProductVersion` / `FileVersion` 等于权威版本（`x.y.z` 或 `x.y.z.0`，新增于 Package 步骤）。任一不一致即 throw，不进入打包。
-- **PR-07（发版 commit 质量强校验）**: 新增 `Verify tagged commit passed Windows Build`——REST `GET /repos/{repo}/actions/runs?head_sha=<sha>` 过滤 `path=.github/workflows/build.yml && conclusion=success`，无绿则拒绝发布；workflow `permissions` 增加 `actions: read`。
+- **PR-07（发版 commit 质量强校验）**: 新增 `Verify tagged commit passed Windows Build`——先 `git rev-parse HEAD` 取 checkout 的真实提交（`github.sha` 在手动 dispatch 时指向 main），REST `GET /repos/{repo}/actions/runs?head_sha=<sha>` 轮询同 SHA 的 `Windows Build`（自动发布时该运行仍在 in_progress，最多等 10 分钟收敛），无 `success` 则拒绝发布；workflow `permissions` 增加 `actions: read`。
 - **PR-30（i18n 与无障碍门禁）**: `check_i18n_parity.mjs` 增加代码引用缺键检查（扫描 `t("…")` / `tf("…")`，排除 `tests.rs` 与 `#[cfg(test)]` 之后内容，本轮 117 key 全命中）；`check_semantic_ids.mjs` 增加「每屏 `screen:<id>` 容器存在」与「10 屏均在侧栏 `nav:<id>`」两项；新增 `app/keyboard.rs` + `navigation::cycle()`，`Ctrl+Tab` / `Ctrl+Shift+Tab` / `Ctrl+←` / `Ctrl+→` 切屏，3 例纯逻辑单测。**偏差**：未做真实窗口按键注入，GUI 冒烟归 `PR-14`。
 - **附带修复**: `Screen::id()` 的 `DiskCleanup` 由 `disk-cleanup` 统一为 `disk_cleanup`（与容器 Id / 根 Id / nav / i18n key 同源）。
 - **版本**: `1.8.222` → **`1.8.223`**（10 展示位 + 双 `Cargo.lock` + CHANGELOG / docs-changelog + ci-cd.md 版本头）。

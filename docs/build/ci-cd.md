@@ -26,7 +26,7 @@
 | **sm-ui 门禁** | `build.yml` (`sm-ui`) | 同上 | windows-latest | `cargo fmt -p sm-ui -- --check` → `clippy -p sm-ui --all-targets -D warnings` → `cargo build -p sm-ui --locked` → `cargo test -p sm-ui --locked` | Iced 编译 + 单测（GPU 渲染仅本地，CI 仅编译+单测） |
 | **Windows 应用构建** | `build.yml` (`windows-app`) | 同上 | windows-latest | `cd src-tauri && cargo build --release --features custom-protocol --locked` | 上传 `sysmaster-tauri.exe` 为 Actions Artifact（保留 7 天） |
 | **自动发布** | `build.yml` (`auto-release`) | 仅 `push main` 且三门禁全绿 | ubuntu-latest | 解析权威版本 → 护栏校验 → 推送 `v<ver>` tag → `gh workflow run release.yml -f tag=<tag>` | 显式 dispatch `release.yml`（tag push 由 `GITHUB_TOKEN` 产生，不会自行触发工作流） |
-| **发布** | `release.yml` | tag `v*.*.*` push / 手动 dispatch | windows-latest | 按 tag ref checkout → 校验 tag≡Cargo.toml 版本 → 校验 tag commit 有全绿 `Windows Build`（PR-07）→ 校验 CHANGELOG 小节 → 构建 `sysmaster-tauri.exe` → 校验 exe 版本资源（PR-06）→ 打包 zip + SHA256 → 抽取 CHANGELOG → 发布 Release | `SysMaster-Pro-<ver>-windows-x64.zip` + `.sha256` |
+| **发布** | `release.yml` | tag `v*.*.*` push / 手动 dispatch | windows-latest | 按 tag ref checkout（`git rev-parse HEAD` 定位真实提交）→ 校验 tag≡Cargo.toml 版本 → 轮询同 SHA 的全绿 `Windows Build`（PR-07）→ 校验 CHANGELOG 小节 → 构建 `sysmaster-tauri.exe` → 校验 exe 版本资源（PR-06）→ 打包 zip + SHA256 → 抽取 CHANGELOG → 发布 Release | `SysMaster-Pro-<ver>-windows-x64.zip` + `.sha256` |
 
 > 历史 Flutter 流水线（`flutter analyze/test/build`、`pnpm typecheck`、`cargo tauri build`、`.dart` 重名护栏脚本、`pages.yml`）**已随栈移除**；`site/` 部署经 `cloudbaserc.json` 静态托管，无独立 CI 构建步骤。
 

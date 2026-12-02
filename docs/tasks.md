@@ -293,7 +293,7 @@
 5. **发版缺质量门**：`release.yml` 原先只校验 tag ≡ Cargo 版本，未校验 commit 是否过 CI、CHANGELOG 是否有小节、exe 版本资源是否一致。本轮落地 `PR-06` / `PR-07`（见下）。
 
 **任务闭合（3 项）**：
-- **PR-07** ✅：新增「Verify tagged commit passed Windows Build」步骤，REST `actions/runs?head_sha=<sha>` 复核存在结论 success 的 `Windows Build`，否则拒绝发布；job 增加 `actions: read`。
+- **PR-07** ✅：新增「Verify tagged commit passed Windows Build」步骤，先 `git rev-parse HEAD` 取 checkout 的真实提交（不用 `github.sha`——手动 dispatch 时它是 main 的 HEAD），再 REST `actions/runs?head_sha=<sha>` 轮询同 SHA 的 `Windows Build`（自动发布时该运行尚在 in_progress，需等待收敛，最多 10 分钟），无 success 即拒绝发布；job 增加 `actions: read`。
 - **PR-06** ✅：`release.yml` 校验 ① tag ≡ `Cargo.toml [workspace.package].version`；② `CHANGELOG.md` 含 `## [<ver>]`；③ 产物 exe 的 `ProductVersion` / `FileVersion` 等于权威版本（容忍 `x.y.z.0`）。任一不满足即失败，不进入打包。
 - **PR-30** ✅（逻辑层）：新增 `app/keyboard.rs`，`iced::keyboard::listen()` 订阅 `Ctrl+Tab` / `Ctrl+Shift+Tab` / `Ctrl+←` / `Ctrl+→` → `Message::Navigate(±1)`；`navigation::cycle()` 按模式在 6 / 10 屏间首尾环绕；3 例纯逻辑单测（不构造 `App`）。i18n 门禁新增「代码引用 key 必须已登记」检查（117 key）；语义门禁新增「每屏必须有 `screen:<id>` 容器 + 10 屏均出现在侧栏 `nav:<id>`」。**偏差**：键盘只做逻辑单测，未做真实窗口按键注入（CI 无交互桌面），GUI 冒烟仍属 `PR-14`。
 - **标识统一**：`Screen::id()` 的 `DiskCleanup` 由 `disk-cleanup` 改为 `disk_cleanup`，与 `screen:disk_cleanup` / `screen-root:*` / `nav:*` / i18n key 同源；`docs/current/03-features.md` 同步。
@@ -302,7 +302,7 @@
 
 **门禁结果（本机，2026-12-02）**：版本一致性 10/10 = v1.8.223 ✅；200 行门禁 93 文件 0 超限 ✅（新增 `app/keyboard.rs` 41 行、`navigation.rs` 105 行）；文档契约 13/13 + 7/7 ✅；i18n 120 词条 / 117 引用 key ✅；语义 id（原型 113 / Rust 10 屏 + `screen:<id>` + nav 覆盖）✅；两 workflow YAML 解析通过（PyYAML）。
 
-**CI 结论（事实）**：待本轮推送后回填（含 `sm-ui` 新增键盘订阅与单测的编译结果）。
+**CI 结论（已回填）**：run [`46854171978`](https://github.com/sutchan/SysMaster-Pro/actions/runs/46854171978)（commit `c4acc5ce`）四 job 全 success：`Rust gates` / `sm-ui (Iced) gates` / `Build Windows app` / `Auto release`（`RELEASE_READY=none`，按设计跳过发布）。首轮 run `46852637701`（`19479d1d`）`sm-ui` Clippy 因 `keyboard.rs` 文档列表缺空行触发 `doc_lazy_continuation`（`-D warnings` 下为 error）而失败，已补空行并复推。**边界**：CI 全绿只证明编译、Clippy、单测与 Workflow 语法/执行通过；`release.yml` 的 PR-06/07 与打包步骤尚未真实触发（未打 tag），GUI 键盘行为未做真实按键注入。
 
 **未完成 / 限制**：
 - 本机仍缺 x64 Windows SDK 导入库，Rust 编译 / 单测只能由 CI 判定；键盘按键注入未做。
