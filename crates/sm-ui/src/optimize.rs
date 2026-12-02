@@ -61,7 +61,10 @@ impl State {
         body = body.push(clean_block(&self.clean));
         body = body.push(trim_block(&self.trim));
 
-        container(body).width(Length::Fill).into()
+        container(body)
+            .id("screen:optimize")
+            .width(Length::Fill)
+            .into()
     }
 }
 

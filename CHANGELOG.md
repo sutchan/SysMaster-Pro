@@ -2,6 +2,23 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.222] - 2026-12-02
+
+### 性能
+- **采集类操作移出 Iced 主循环（第 90 轮）**：系统概览屏与网络屏的刷新改为 `Task::perform` 异步执行后再以 `Loaded` / `ProbeLoaded` 消息回传。原先 `collect_metrics`（枚举进程 / 网络 / 磁盘）、`list_connections`、`probe_network_latency`（最长等待 1500ms）直接在 `update` 内同步调用，刷新期间整个窗口无响应——违反 `docs/standards/ui-component-spec.md` §5.2（view/update 内禁止 IO）与 `naming-conventions.md` §4（禁止 UI 线程阻塞）。
+- **根消息分发拆分**：`crates/sm-ui/src/app/update.rs` 承接原 `app.rs` 的 `update` 逻辑（`app.rs` 已贴 200 行门禁），屏内 `Task` 经 `Task::map` 映射回根消息；尚未异步化的 7 屏以 `Task::none()` 收口，根返回类型保持统一。
+
+### 变更
+- **屏根语义化 Id 补齐**：`dashboard` / `startup` / `disk_cleanup` / `memory` / `optimize` / `settings` 六屏新增 `screen:<name>` 容器 Id（此前仅 `process` / `network` / `logs` / `maintenance` 有），与 `app.rs` 的 `screen-root:<id>` 形成「屏根 + 屏内」双层定位，配合既有 `nav:*` / `btn:<screen>:<action>` Tooltip 标识。
+- **`crates/sm-ui/src/network/rows.rs`**：连接单行渲染自 `network.rs` 拆出（拆分后原文件 182 行），恢复 200 行门禁；渲染逻辑与文案不变。
+
+### 验证与限制
+- 本机仍缺 x64 Windows SDK 导入库（`LNK1181`），`cargo check` / `test` / `clippy` 不可执行；编译与测试结论以 CI 为准，本机跑 `cargo fmt --all` + 五项零依赖门禁。
+- 本轮异步化仅覆盖 2 屏（概览 / 网络）；`process` / `startup` / `disk_cleanup` / `memory` / `optimize` / `maintenance` / `logs` 的重度操作仍为同步调用，列入后续轮次（其中 `process.rs` 已 199 行，需先拆模块）。
+
+### 文档
+- 权威版本 bump 至 **1.8.222**：10 个展示位与双 `Cargo.lock` 同步；`docs/tasks.md`、`docs/docs-changelog.md` 留痕。
+
 ## [1.8.221] - 2026-12-01
 
 ### 安全

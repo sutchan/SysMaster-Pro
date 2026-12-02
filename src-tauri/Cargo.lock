@@ -3043,7 +3043,7 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 
 [[package]]
 name = "sm-app"
-version = "1.8.221"
+version = "1.8.222"
 dependencies = [
  "serde",
  "serde_json",
@@ -3053,7 +3053,7 @@ dependencies = [
 
 [[package]]
 name = "sm-core"
-version = "1.8.221"
+version = "1.8.222"
 dependencies = [
  "serde",
  "serde_json",
@@ -3061,7 +3061,7 @@ dependencies = [
 
 [[package]]
 name = "sm-sys"
-version = "1.8.221"
+version = "1.8.222"
 dependencies = [
  "chrono",
  "sm-core",
@@ -3229,7 +3229,7 @@ dependencies = [
 
 [[package]]
 name = "sysmaster-tauri"
-version = "1.8.221"
+version = "1.8.222"
 dependencies = [
  "serde",
  "serde_json",

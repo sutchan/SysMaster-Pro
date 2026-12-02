@@ -1,9 +1,9 @@
 # SysMaster-Pro 未完成任务清单 (Tasks)
 
-**文档版本**: 1.8.221（与产品版本对齐）
-**更新日期**: 2026-12-01
-**最新轮次**: 第 89 轮（2026-12-01 · 宿主依赖升版消除 glib 非健全公告 + 版本 1.8.221）
-**本次评估时间戳**: 2026-12-01 20:05（UTC+8）
+**文档版本**: 1.8.222（与产品版本对齐）
+**更新日期**: 2026-12-02
+**最新轮次**: 第 90 轮（2026-12-02 · 采集异步化 + 屏根语义 Id 补齐 + 版本 1.8.222）
+**本次评估时间戳**: 2026-12-02 10:20（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-7 未达标；G-8 已于第 84 轮转 ✅，**G-6 已于第 89 轮复评转 ✅**）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -279,7 +279,33 @@
 > **归档说明（第 84 轮）**：第 62~82 轮审查与推进史已整体迁入 [`tasks-done.md`](./tasks-done.md)「第 62~82 轮审查与推进史」；本区只保留最近三轮摘要，避免活跃视图与归档重复。
 > **归档说明（第 87 轮）**：第 84 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 84 轮摘要（自 `tasks.md` §2 迁入）」。
 > **归档说明（第 88 轮）**：第 85 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 85 轮摘要（自 `tasks.md` §2 迁入）」。
-> **归档说明（第 89 轮）**：第 86 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 86 轮摘要（自 `tasks.md` §2 迁入）」；本区现保留第 89 / 88 / 87 轮。
+> **归档说明（第 89 轮）**：第 86 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 86 轮摘要（自 `tasks.md` §2 迁入）」。
+> **归档说明（第 90 轮）**：第 87 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 87 轮摘要（自 `tasks.md` §2 迁入）」；本区现保留第 90 / 89 / 88 轮。
+
+### 🆕 第 90 轮（2026-12-02）性能与规范对齐：采集异步化 + 屏根语义 Id 补齐 + 版本 1.8.222
+
+**本轮范围**：`crates/sm-ui`（`app.rs` / `app/update.rs` / `dashboard.rs` / `network.rs` / `network/rows.rs` / `startup.rs` / `disk_cleanup.rs` / `memory.rs` / `optimize.rs` / `settings.rs`）；版本 10 展示位与双 `Cargo.lock`。审查基线取 `docs/standards/` 的 `ui-component-spec.md` §5.2、`naming-conventions.md` §4、`error-handling.md` §2、`module-design-spec.md` §4。
+
+**审查发现（4 项，按性质分级）**：
+1. **UI 线程阻塞（真实性能缺陷）**：`dashboard::update` 与 `network::update` 在 Iced 主循环内同步调用 `collection::{collect_metrics, list_connections, probe_network_latency}`。`collect_metrics` 内部要枚举进程 / 网络 / 磁盘，`probe_network_latency` 的等待上限是 1500ms ⇒ 刷新期间窗口完全无响应。与 `ui-component-spec.md` §5.2「view 内禁止 IO / 重计算」、`naming-conventions.md` §4「禁止在 UI 线程阻塞」直接冲突。
+2. **屏根语义 Id 覆盖缺口**：`screen:<name>` 容器 Id 原本只有 4 屏（process / network / logs / maintenance）；dashboard / startup / disk_cleanup / memory / optimize / settings 六屏缺失，只能靠 `app.rs` 外层 `screen-root:<id>` 定位，屏内元素层级不可寻址。
+3. **`network.rs` 203 行**：异步化后触达 200 行门禁。
+4. **同类阻塞仍存于 7 屏**：process / startup / disk_cleanup / memory / optimize / maintenance / logs 的重度操作仍是同步调用；其中 `process.rs` 已 199 行，必须先拆模块才能加 `Task` 返回类型。本轮不强行落盘，登记为 `PR-25`。
+
+**修复（3 项，已落盘待 CI）**：
+1. **两个屏改为异步采集**：`dashboard` 与 `network` 的 `update` 返回 `Task<Message>`，刷新走 `Task::perform(async { collection::… }, Message::Loaded / ProbeLoaded)`，结果回填后不再阻塞主循环。空目标测速仍即时返回 `Task::none()` + 本地失败提示（保持原语义）。
+2. **根分发拆分**：新增 `crates/sm-ui/src/app/update.rs`（`app.rs` 已贴 200 行上限），承接原 `update` 全部分支；异步屏经 `Task::map` 映射回根消息，同步屏以 `Task::none()` 收口，根返回类型统一。
+3. **network 行渲染外移 + 六屏 Id 补齐**：`connection_row` 迁至 `network/rows.rs`（原文件回落到 182 行）；`screen:dashboard` / `screen:startup` / `screen:disk_cleanup` / `screen:memory` / `screen:optimize` / `screen:settings` 全部补上，与既有 `nav:*` / `btn:<screen>:<action>` Tooltip 标识构成完整定位体系。
+
+**版本**：权威版本 `1.8.221` → **`1.8.222`**（10 展示位 + 双 `Cargo.lock` 成员版本 + `CHANGELOG.md` / `docs/docs-changelog.md` 新小节）。
+
+**门禁结果（本机，2026-12-02）**：版本一致性 10/10 = v1.8.222 ✅；200 行门禁 92 文件 0 超限 ✅；文档契约 13/13 + 7/7 ✅；i18n 120 词条 ✅；语义 id 门禁 ✅；`cargo fmt --all` ✅（格式化本身即证明语法可解析）。
+
+**未完成 / 限制**：
+- 本机仍缺 x64 Windows SDK 导入库（`LNK1181`），`cargo check` / `test` / `clippy` 与 GUI 冒烟均不可执行 ⇒ 本轮「功能完整性 / 鲁棒性」结论只能由 CI（`Rust gates` / `sm-ui (Iced) gates`）判定，未声称已验证。
+- 其余 7 屏同步阻塞（`PR-25`）与原型 JS / HTML 超 200 行（`interactions.js` 605 行等，属设计稿、`check_large_files` 明确豁免、拆 ES Module 会破坏 `file://` 预览）本轮未动。
+- `RELEASE_READY` 仍为 `none`；G-1 / G-3 / G-5 / G-7 未解，发布准入维持 🔴。
+
 
 > **§2 通用验证口径（每轮例行，不再逐轮复述全量）**：① 本机门禁 `scripts/check_version_consistency.mjs` 10/10、`scripts/check_large_files.mjs` 0 超限、`code-reviewer` 扫 `site/` 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）；② 标准安全 sink 复核（范围：`crates/` + `site/` + `scripts/`）——0 命中 `shell:true` / `exec` / `eval` / `innerHTML` / `document.write` / `todo!` / `unimplemented!` / `unreachable!` / 裸 `panic!`（生产路径；`#[cfg(test)]` 内的 `unwrap`/`expect` 不计），`unsafe` 仅合法 FFI；`docs/design/prototype/` 为高保真设计稿，其中静态表格 / 图示构造的 `innerHTML` 为已知例外（非交付运行时代码）。各轮仅记录相对上轮的增量发现与版本 / 文件数信号。
 
@@ -350,24 +376,3 @@
 
 **未完成 / 限制**：PR-21 / PR-23 / PR-24 代码与单测待 CI 绿灯转 ✅ 归档；Dependabot moderate 告警（`/security/dependabot/12`）未处置；其余 PR 与 V / D / O 项依赖 x64 SDK / CI / 证书 / 产品决策，本轮未动。
 
-### 🆕 第 87 轮（2026-11-30）任务清单治理：PR-01/PR-34/V-03 归档 + PR-21/PR-24 代码落盘 + 版本 1.8.219
-
-**本轮范围**：任务双文档治理；`docs/`（`ARCHIVE.md §5.1` / `ROADMAP.md §4.1` / `openapi.yaml` / 两份 CHANGELOG）；`crates/sm-core`（`fs_atomic` / `prefs` / `prefs/tests.rs` / `window_state_io` / `window_state_io/tests.rs`）；`crates/sm-sys/process/terminate.rs`；两 workflow 注释；版本 bump。活跃表无遗留 ✅ 项（第 84 轮已迁空），本轮迁出的完成项均为本轮实际达成。
-
-**完成项（3 项，已迁 `tasks-done.md`）**：
-1. **PR-01 发布产物契约定版**：`docs/ARCHIVE.md §5.1` 为唯一权威处——交付二进制目标态 = `sm-ui.exe`、过渡期 = `sysmaster-tauri.exe`、产物名 / 版本资源来源（根 `Cargo.toml` 权威版本，禁第二版本源）、`src-tauri` 退役能力迁移清单（托盘 / 单实例锁 / 窗口状态 / 13 个 IPC 命令面）；README 加指针，`build.yml` / `release.yml` 注释统一口径。
-2. **PR-34 路线图占位项复评**：`ROADMAP.md §4.1` 六项定论（R-07 **做**（v2.0.0 后首个功能迭代）；R-12 **暂缓**；R-05 / R-06 / R-10 / R-11 **不做**），R-11 入 §5 非目标；§1 移出四项定论行。
-3. **V-03 OpenAPI 标准校验**：`npx swagger-cli@4 validate` + `npx @redocly/cli@2 lint` 双标准校验通过；修复首跑发现的 `info.license` oneOf 违规（补 `identifier: GPL-2.0-only`）与 `security-defined`（补根级 `security: []`）。
-
-**已落盘待 CI（2 项，🟡 不归档）**：
-4. **PR-21**：`fs_atomic.rs` 新增 `CONFIG_SCHEMA_VERSION`、flush 后原子替换（`File::create + write_all + sync_all`）、`.bak` 成功后保留；`prefs.rs` / `window_state_io.rs` 读取加 schema 门（缺失 = v0 兼容、future fail-closed）+ 损坏回退 `.bak`，`save_to` 注入 `schema_version`；测试外移 `prefs/tests.rs`（7 例）与 `window_state_io/tests.rs`（7 例，含迁移 / fail-closed / 备份回退）。
-5. **PR-24**：`terminate.rs` 身份复核提取 `verify_identity` 纯函数 + `IdentityCheck { Unknown, Reused }`，空名 fail-closed；新增空名 / PID 复用不符 / 大小写不敏感比对用例。
-
-**版本**：权威版本 `1.8.218` → **`1.8.219`**（10 展示位 + 双 `Cargo.lock` + 被改 `.rs` 头注释 + `CHANGELOG.md` / `docs/docs-changelog.md` 新小节）。
-
-**门禁结果（本机，2026-11-30）**：版本一致性 10/10 = v1.8.219 ✅；200 行门禁 90 文件 0 超限 ✅（`window_state_io` 测试外移后复跑）；文档契约 13/13 + 7/7 ✅；i18n 120 词条 ✅；语义 id 门禁 ✅；`cargo fmt --all` ✅（含格式化后复验 0 diff，仅证明语法可解析）；`fs_atomic.rs` 隔离 `rustc --emit=metadata` ✅。
-
-**未完成 / 限制**：
-- 本机 Windows SDK 仅 `arm64` 导入库（`LNK1181`），`cargo test` / `clippy` 未执行；PR-21 / PR-24 / PR-23 代码与单测须 CI 绿灯后方可转 ✅ 归档（V-01/V-02 维持门控）。
-- 其余 PR（02~04 / 06~11 / 13~20 / 22 / 27~33）与 V-01/V-02/V-04/V-05/V-07、D-05 需 x64 SDK / CI 实跑 / 代码签名证书 / 产品决策等外部条件，本轮未落盘。
-- Dependabot moderate 告警（`/security/dependabot/12`）未处置；大文件扫描 420s 同步阻塞 UI（PR-19/29 架构级）未动；原型 11 屏 vs Rust 10 屏口径差异保留。

@@ -1,14 +1,14 @@
 # 已完成任务归档 (Tasks Done)
 
-> 记录**已完成任务归档（累计，截至 2026-12-01 · 第 89 轮，v1.8.221）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要与第 86 轮摘要（自 `tasks.md` §2），以及 `PR-21` / `PR-23` / `PR-24` 三项 DoD 达标归档。
+> 记录**已完成任务归档（累计，截至 2026-12-01 · 第 89 轮，v1.8.222）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要与第 86 轮摘要（自 `tasks.md` §2），以及 `PR-21` / `PR-23` / `PR-24` 三项 DoD 达标归档。
 > 本文件即已完成任务归档（含 T-01~T-24 全表与第 1~61 轮审查史）；活跃未完成任务清单见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-12-01 19:45 (UTC+8) · **项目版本**: v1.8.221　**当前进度**: 纯 Rust(Iced) 10 屏主线已落盘并由 CI 验证（run `46632328985` 四 job 全绿）；发布准入八项中 G-8（第 84 轮）与 G-6（第 89 轮复评）已转 ✅，G-1/G-3/G-5/G-7 仍为门控。第 89 轮由宿主 `tauri 2.13.0` 升版拉齐 `gtk 0.19` / `glib 0.22.11`，消除 Dependabot #12（RUSTSEC-2024-0429）；CI 首次全绿后 `PR-21` / `PR-23` / `PR-24` 达 DoD 并归档（`PR-23` 补「挂起」单测）。本机仍缺 x64 Windows SDK，`sm-ui`/`sm-app` 无法编译测试，编译/测试口径一律以 CI 为准。
+> **最后更新时间戳**: 2026-12-01 19:45 (UTC+8) · **项目版本**: v1.8.222　**当前进度**: 纯 Rust(Iced) 10 屏主线已落盘并由 CI 验证（run `46632328985` 四 job 全绿）；发布准入八项中 G-8（第 84 轮）与 G-6（第 89 轮复评）已转 ✅，G-1/G-3/G-5/G-7 仍为门控。第 89 轮由宿主 `tauri 2.13.0` 升版拉齐 `gtk 0.19` / `glib 0.22.11`，消除 Dependabot #12（RUSTSEC-2024-0429）；CI 首次全绿后 `PR-21` / `PR-23` / `PR-24` 达 DoD 并归档（`PR-23` 补「挂起」单测）。本机仍缺 x64 Windows SDK，`sm-ui`/`sm-app` 无法编译测试，编译/测试口径一律以 CI 为准。
 
 ---
 
-## 第 89 轮任务治理（2026-12-01 · v1.8.221）· PR-21 / PR-23 / PR-24 达 DoD 归档
+## 第 89 轮任务治理（2026-12-01 · v1.8.222）· PR-21 / PR-23 / PR-24 达 DoD 归档
 
 - **状态**: ✅ 三项 DoD 达成并归档（依据：CI run `46632328985` 四 job 全绿 + 本机五项零依赖门禁）
 - **触发条件**: 第 89 轮补齐 `sm-sys` / `sm-app` / `sm-ui` 的编译与 clippy 问题后，`Windows Build` 首次全绿，🟡「代码已落盘、待 CI 验证」的前置条件满足。
@@ -3977,3 +3977,25 @@ function G($name, $q){ ... catch { $script:failed = $script:failed + $name + ','
 
 > **审查方法论警告**：`code-reviewer` skill 的自动脚本仅扫描 19 个 JS 文件，**完全未覆盖 `lib/` 的 49 个 Dart 文件**，而本轮全部真实缺陷都在 Dart 侧；其输出的 3 条"严重问题"经复核**全为误报**。Dart 代码不可依赖自动脚本，须人工审查。
 
+
+### 第 87 轮摘要（自 `tasks.md` §2 迁入）· 2026-11-30
+
+**本轮范围**：任务双文档治理；`docs/`（`ARCHIVE.md §5.1` / `ROADMAP.md §4.1` / `openapi.yaml` / 两份 CHANGELOG）；`crates/sm-core`（`fs_atomic` / `prefs` / `prefs/tests.rs` / `window_state_io` / `window_state_io/tests.rs`）；`crates/sm-sys/process/terminate.rs`；两 workflow 注释；版本 bump。活跃表无遗留 ✅ 项（第 84 轮已迁空），本轮迁出的完成项均为本轮实际达成。
+
+**完成项（3 项，已迁 `tasks-done.md`）**：
+1. **PR-01 发布产物契约定版**：`docs/ARCHIVE.md §5.1` 为唯一权威处——交付二进制目标态 = `sm-ui.exe`、过渡期 = `sysmaster-tauri.exe`、产物名 / 版本资源来源（根 `Cargo.toml` 权威版本，禁第二版本源）、`src-tauri` 退役能力迁移清单（托盘 / 单实例锁 / 窗口状态 / 13 个 IPC 命令面）；README 加指针，`build.yml` / `release.yml` 注释统一口径。
+2. **PR-34 路线图占位项复评**：`ROADMAP.md §4.1` 六项定论（R-07 **做**（v2.0.0 后首个功能迭代）；R-12 **暂缓**；R-05 / R-06 / R-10 / R-11 **不做**），R-11 入 §5 非目标；§1 移出四项定论行。
+3. **V-03 OpenAPI 标准校验**：`npx swagger-cli@4 validate` + `npx @redocly/cli@2 lint` 双标准校验通过；修复首跑发现的 `info.license` oneOf 违规（补 `identifier: GPL-2.0-only`）与 `security-defined`（补根级 `security: []`）。
+
+**已落盘待 CI（2 项，🟡 不归档）**：
+4. **PR-21**：`fs_atomic.rs` 新增 `CONFIG_SCHEMA_VERSION`、flush 后原子替换（`File::create + write_all + sync_all`）、`.bak` 成功后保留；`prefs.rs` / `window_state_io.rs` 读取加 schema 门（缺失 = v0 兼容、future fail-closed）+ 损坏回退 `.bak`，`save_to` 注入 `schema_version`；测试外移 `prefs/tests.rs`（7 例）与 `window_state_io/tests.rs`（7 例，含迁移 / fail-closed / 备份回退）。
+5. **PR-24**：`terminate.rs` 身份复核提取 `verify_identity` 纯函数 + `IdentityCheck { Unknown, Reused }`，空名 fail-closed；新增空名 / PID 复用不符 / 大小写不敏感比对用例。
+
+**版本**：权威版本 `1.8.218` → **`1.8.219`**（10 展示位 + 双 `Cargo.lock` + 被改 `.rs` 头注释 + `CHANGELOG.md` / `docs/docs-changelog.md` 新小节）。
+
+**门禁结果（本机，2026-11-30）**：版本一致性 10/10 = v1.8.219 ✅；200 行门禁 90 文件 0 超限 ✅（`window_state_io` 测试外移后复跑）；文档契约 13/13 + 7/7 ✅；i18n 120 词条 ✅；语义 id 门禁 ✅；`cargo fmt --all` ✅（含格式化后复验 0 diff，仅证明语法可解析）；`fs_atomic.rs` 隔离 `rustc --emit=metadata` ✅。
+
+**未完成 / 限制**：
+- 本机 Windows SDK 仅 `arm64` 导入库（`LNK1181`），`cargo test` / `clippy` 未执行；PR-21 / PR-24 / PR-23 代码与单测须 CI 绿灯后方可转 ✅ 归档（V-01/V-02 维持门控）。
+- 其余 PR（02~04 / 06~11 / 13~20 / 22 / 27~33）与 V-01/V-02/V-04/V-05/V-07、D-05 需 x64 SDK / CI 实跑 / 代码签名证书 / 产品决策等外部条件，本轮未落盘。
+- Dependabot moderate 告警（`/security/dependabot/12`）未处置；大文件扫描 420s 同步阻塞 UI（PR-19/29 架构级）未动；原型 11 屏 vs Rust 10 屏口径差异保留。

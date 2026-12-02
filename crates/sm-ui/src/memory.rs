@@ -51,6 +51,7 @@ impl State {
         };
 
         container(column![header, Space::new().height(12.0), body])
+            .id("screen:memory")
             .width(Length::Fill)
             .into()
     }

@@ -1,6 +1,17 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.221**（对应应用版本 v1.8.221，更新日期 2026-12-01）
+> 当前文档版本：**1.8.222**（对应应用版本 v1.8.222，更新日期 2026-12-02）
+
+## 1.8.222 (2026-12-02 · 第 90 轮)
+**性能与规范对齐：采集异步化 + 屏根语义 Id 补齐**：
+
+- **审查基线**：`docs/standards/ui-component-spec.md` §5.2（view 内禁止 IO / 重计算）、`naming-conventions.md` §4（禁止 UI 线程阻塞）、`module-design-spec.md` §4（单文件 ≤200 行）、`error-handling.md` §2（库代码禁 `unwrap`）。
+- **真实缺陷（性能）**：`dashboard::update` 与 `network::update` 同步调用 `collection::collect_metrics` / `list_connections` / `probe_network_latency`，全部跑在 Iced 主循环上；测速等待上限 1500ms ⇒ 刷新期间窗口无响应。
+- **修复**：两屏 `update` 改返回 `Task<Message>`，刷新经 `Task::perform` 异步执行、以 `Loaded` / `ProbeLoaded` 回填；新增 `crates/sm-ui/src/app/update.rs` 承接根分发（`app.rs` 已贴 200 行上限），异步屏 `Task::map` 回收、同步屏 `Task::none()` 收口。
+- **语义 Id**：六屏补齐 `screen:dashboard` / `screen:startup` / `screen:disk_cleanup` / `screen:memory` / `screen:optimize` / `screen:settings`；连同原有 4 屏，`screen:<name>` 覆盖全部 10 屏，与外层 `screen-root:<id>` 形成双层定位。
+- **拆分**：`connection_row` 自 `network.rs` 迁至 `network/rows.rs`（原文件 203 → 182 行），门禁恢复。
+- **未完成**：其余 7 屏的同步采集（process / startup / disk_cleanup / memory / optimize / maintenance / logs）登记 `PR-25`；本机缺 x64 SDK，编译 / 测试 / GUI 冒烟结论仍以 CI 为准。
+- **同步**：权威版本 1.8.222；10 展示位、双 `Cargo.lock`、`docs/standards/*` 与 `docs/current/*` 版本头、任务双文档与 CHANGELOG 同步。
 
 ## 1.8.221 (2026-12-01 · 第 89 轮)
 **宿主依赖链升级：消除 glib 非健全公告（Dependabot #12）**：

@@ -5,15 +5,18 @@
 //! 字面量，fail-closed），非法目标直接返回失败并如实展示原因。
 //! F-4（v1.8.204）：全部文案经 `i18n` 取得。
 
+mod rows;
+
 use iced::widget::{
     button, column, container, row, text, text_input, tooltip, tooltip::Position, Space,
 };
-use iced::{Alignment, Element, Length};
+use iced::{Alignment, Element, Length, Task};
 
 use sm_app::{collection, PlatformCall, PlatformCallStatus};
 use sm_core::list_result::CollectList;
 use sm_core::models::{LatencyResult, NetworkConnection};
 
+use self::rows::connection_row;
 use crate::i18n::{t, tf};
 
 #[derive(Debug, Clone)]
@@ -21,6 +24,10 @@ pub enum Message {
     Refresh,
     TargetChanged(String),
     ProbeLatency,
+    /// 连接列表回传（异步）。
+    Loaded(PlatformCall<CollectList<NetworkConnection>>),
+    /// 测速结果回传（异步；`probe_network_latency` 最长可等待 1500ms）。
+    ProbeLoaded(PlatformCall<LatencyResult>),
 }
 
 pub struct State {
@@ -43,12 +50,16 @@ impl State {
         self.latency = None;
     }
 
-    pub fn update(&mut self, message: Message) {
+    /// 交互期枚举与测速全部异步：
+    /// - `list_connections` 走 `GetExtendedTcpTable`，连接多时可达数百毫秒；
+    /// - `probe_network_latency` 最多等待 1500ms（`WAIT_TIMEOUT`），同步执行会让
+    ///   整个窗口在这段时间内失去响应（`ui-component-spec.md` §5.2）。
+    pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Refresh => {
-                self.call = collection::list_connections();
                 // 列表已刷新，旧测速结果（含旧 target 与失败原因）不再代表当前状态。
                 self.latency = None;
+                return Task::perform(async { collection::list_connections() }, Message::Loaded);
             }
             Message::TargetChanged(t) => {
                 self.target = t;
@@ -60,11 +71,17 @@ impl State {
                 if target.is_empty() {
                     // 空目标不发起调用（如实提示，避免「无数据」歧义）。
                     self.latency = Some(PlatformCall::failed(t("net.probe_empty").to_string()));
-                    return;
+                    return Task::none();
                 }
-                self.latency = Some(collection::probe_network_latency(target));
+                return Task::perform(
+                    async move { collection::probe_network_latency(target) },
+                    Message::ProbeLoaded,
+                );
             }
+            Message::Loaded(call) => self.call = call,
+            Message::ProbeLoaded(call) => self.latency = Some(call),
         }
+        Task::none()
     }
 
     pub fn view(&self) -> Element<'_, Message> {
@@ -161,29 +178,4 @@ impl State {
             .width(Length::Fill)
             .into()
     }
-}
-
-/// 单条连接：协议 / 本地 / 远端 / 状态 / 进程。
-fn connection_row<'a>(c: &'a NetworkConnection) -> Element<'a, Message> {
-    let proc = if c.process_name.is_empty() {
-        "—".to_string()
-    } else {
-        format!("{}（PID {}）", c.process_name, c.pid)
-    };
-    container(
-        column![
-            row![
-                text(c.protocol.as_str()).size(14.0),
-                Space::new().width(Length::Fill),
-                text(c.state.as_str()).size(12.0),
-            ]
-            .align_y(Alignment::Center),
-            text(format!("{} → {}", c.local_address, c.remote_address)).size(12.0),
-            text(tf("net.process", &[("proc", &proc)])).size(12.0),
-        ]
-        .spacing(4.0),
-    )
-    .padding(10.0)
-    .width(Length::Fill)
-    .into()
 }

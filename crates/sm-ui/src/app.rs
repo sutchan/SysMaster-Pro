@@ -9,6 +9,7 @@ use iced::{Element, Length, Task};
 
 mod message;
 mod navigation;
+mod update;
 
 pub use message::Message;
 
@@ -23,7 +24,7 @@ use crate::optimize::State as OptState;
 use crate::prefs::{Prefs, PrefsService};
 use crate::process::State as ProcState;
 use crate::screen::Screen;
-use crate::settings::{AppMode, Message as SettingsMessage};
+use crate::settings::AppMode;
 use crate::startup::State as StartupState;
 use crate::theme::AppTheme;
 
@@ -89,47 +90,9 @@ impl App {
         }
     }
 
-    /// 根消息处理（Elm `update`）。
+    /// 根消息处理（Elm `update`）：分发逻辑见 `app/update.rs`（拆分以守住 200 行门禁）。
     pub fn update(&mut self, message: Message) -> Task<Message> {
-        match message {
-            Message::ToggleTheme => {
-                self.theme = self.theme.toggle();
-                self.persist_prefs();
-            }
-            Message::Go(s) => navigation::navigate(self, s),
-            Message::Settings(m) => match m {
-                SettingsMessage::SetMode(mode) => {
-                    self.mode = mode;
-                    // 专家专属屏在切回简单版时回到概览，避免停留在不可见屏。
-                    if mode == AppMode::Simple && self.screen.is_expert() {
-                        self.screen = Screen::Dashboard;
-                    }
-                    self.persist_prefs();
-                }
-                SettingsMessage::SetTheme(t) => {
-                    self.theme = t;
-                    self.persist_prefs();
-                }
-                SettingsMessage::SetLanguage(l) => {
-                    self.language = l;
-                    i18n::set_lang(l);
-                    // 各屏提示是操作时按旧语言生成的成品字符串，静态文案会随
-                    // t() 即时更新但缓存不会 ⇒ 必须一并失效，否则界面语言混杂。
-                    navigation::clear_transient(self);
-                    self.persist_prefs();
-                }
-            },
-            Message::Dashboard(m) => self.dashboard.update(m),
-            Message::Startup(m) => self.startup.update(m),
-            Message::DiskCleanup(m) => self.disk_cleanup.update(m),
-            Message::Memory(m) => self.memory.update(m),
-            Message::Optimize(m) => self.optimize.update(m),
-            Message::Process(m) => self.process.update(m),
-            Message::Network(m) => self.network.update(m),
-            Message::Logs(m) => self.logs.update(m),
-            Message::Maintenance(m) => self.maintenance.update(m),
-        }
-        Task::none()
+        update::handle(self, message)
     }
     /// 根视图：侧栏 + 顶栏 + 屏内容。
     pub fn view(&self) -> Element<'_, Message> {

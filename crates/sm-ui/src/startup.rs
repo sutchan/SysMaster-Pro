@@ -176,6 +176,9 @@ impl State {
             }
         }
 
-        container(body).width(Length::Fill).into()
+        container(body)
+            .id("screen:startup")
+            .width(Length::Fill)
+            .into()
     }
 }

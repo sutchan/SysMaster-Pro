@@ -92,6 +92,7 @@ pub fn view(mode: AppMode, theme: AppTheme, lang: Lang) -> Element<'static, Mess
         ]
         .spacing(8.0),
     )
+    .id("screen:settings")
     .width(Length::Fill)
     .into()
 }

@@ -53,6 +53,7 @@ impl State {
         };
 
         container(column![header, Space::new().height(12.0), body])
+            .id("screen:disk_cleanup")
             .width(Length::Fill)
             .into()
     }

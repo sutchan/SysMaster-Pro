@@ -6,7 +6,7 @@
 //! F-4（v1.8.204）：全部文案经 `i18n::t()` / `i18n::tf()` 取得。
 
 use iced::widget::{button, column, container, row, text, Space};
-use iced::{Alignment, Element, Length};
+use iced::{Alignment, Element, Length, Task};
 
 use sm_app::{collection, PlatformCall, PlatformCallStatus};
 use sm_core::models::SystemMetric;
@@ -16,6 +16,8 @@ use crate::i18n::{t, tf};
 #[derive(Debug, Clone)]
 pub enum Message {
     Refresh,
+    /// 采集结果回传（`Task::perform` 在后台线程完成后下发）。
+    Loaded(PlatformCall<SystemMetric>),
 }
 
 pub struct State {
@@ -29,10 +31,20 @@ impl State {
         }
     }
 
-    pub fn update(&mut self, message: Message) {
+    /// 交互期采集经 `Task::perform` 异步执行。
+    ///
+    /// `collect_metrics` 内部要枚举进程 / 网络 / 磁盘，同步跑在 Iced 主循环上会让
+    /// 窗口在刷新期间无响应（`ui-component-spec.md` §5.2 禁止 update 内阻塞）。
+    /// 首帧仍由 `new()` 同步取一次（窗口尚未显示，且 `iced::application` 的 boot
+    /// 不支持返回 `Task`，见 `main.rs`）。
+    pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::Refresh => self.call = collection::collect_metrics(),
+            Message::Refresh => {
+                return Task::perform(async { collection::collect_metrics() }, Message::Loaded);
+            }
+            Message::Loaded(call) => self.call = call,
         }
+        Task::none()
     }
 
     pub fn view(&self) -> Element<'_, Message> {
@@ -52,6 +64,7 @@ impl State {
         };
 
         container(column![header, Space::new().height(12.0), body])
+            .id("screen:dashboard")
             .width(Length::Fill)
             .into()
     }
