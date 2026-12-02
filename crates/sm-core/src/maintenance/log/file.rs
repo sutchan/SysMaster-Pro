@@ -20,10 +20,11 @@ pub const MAX_LOG_BYTES: u64 = 2 * 1024 * 1024;
 
 /// 默认日志目录：`%LOCALAPPDATA%\SysMaster-Pro\logs`。
 pub fn default_dir() -> Option<PathBuf> {
-    let base = std::env::var_os("LOCALAPPDATA").or_else(|| {
-        std::env::var_os("USERPROFILE").map(|p| PathBuf::from(p).join("AppData\\Local"))
-    })?;
-    Some(PathBuf::from(base).join("SysMaster-Pro").join("logs"))
+    let base = match std::env::var_os("LOCALAPPDATA") {
+        Some(v) => PathBuf::from(v),
+        None => PathBuf::from(std::env::var_os("USERPROFILE")?).join("AppData\\Local"),
+    };
+    Some(base.join("SysMaster-Pro").join("logs"))
 }
 
 /// 默认日志文件：`<default_dir>/app.log`。
