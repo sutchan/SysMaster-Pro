@@ -272,11 +272,10 @@ jobs:
   windows-app:
     name: Build Windows app
     runs-on: windows-latest
-    # 与 `rust` 门禁 job 并行；upload-artifact 需要 actions: write 权限。
+    # 与 `rust` 门禁 job 并行；artifact 上传走 Actions 运行时令牌，无需额外写权限。
     timeout-minutes: 30
     permissions:
       contents: read
-      actions: write
 
     steps:
       - name: Checkout repository
@@ -306,8 +305,9 @@ jobs:
   # 自动发布（v1.8.206 新增）：三个门禁 job 全绿 + 主干 push ⇒ 自动发布 Release。
   #
   # 链路：rust / sm-ui / windows-app 全部 success → 本 job 解析 Cargo.toml
-  # 权威版本 → 护栏校验 → 创建并推送 annotated tag → release.yml 由 tag push
-  # 触发，完成构建、打包、SHA256 与 GitHub Release 发布（发布逻辑不在此重复）。
+  # 权威版本 → 护栏校验 → 创建并推送 annotated tag → 显式 dispatch release.yml
+  # （tag 由 GITHUB_TOKEN 推送，不会触发 release.yml 的 push.tags），完成构建、
+  # 打包、SHA256 与 GitHub Release 发布（发布逻辑不在此重复）。
   #
   # 护栏（缺一不发）：
   #   1. 显式发布就绪门（PR-05 / G-2）：`.github/RELEASE_READY` 首个非注释行必须
