@@ -301,6 +301,8 @@
 
 **门禁结果（本机，2026-12-02）**：版本一致性 10/10 = v1.8.222 ✅；200 行门禁 92 文件 0 超限 ✅；文档契约 13/13 + 7/7 ✅；i18n 120 词条 ✅；语义 id 门禁 ✅；`cargo fmt --all` ✅（格式化本身即证明语法可解析）。
 
+**CI 结论（事实）**：`Windows Build` run `46818390833`（commit `657ab14a`）四个 job 全 success —— `sm-ui (Iced) gates`（clippy / build / test）、`Rust gates`、`Build Windows app`、`Auto release`（`RELEASE_READY=none` 正常跳过）。首次推送 `de1d8187`（run `46817637563`）在 `sm-ui` clippy 报 `large_enum_variant`（`dashboard::Message::Loaded(PlatformCall<SystemMetric>)` ≥ 320 字节 vs 无载荷变体），改为 `Box<PlatformCall<SystemMetric>>` 后复跑转绿。
+
 **未完成 / 限制**：
 - 本机仍缺 x64 Windows SDK 导入库（`LNK1181`），`cargo check` / `test` / `clippy` 与 GUI 冒烟均不可执行 ⇒ 本轮「功能完整性 / 鲁棒性」结论只能由 CI（`Rust gates` / `sm-ui (Iced) gates`）判定，未声称已验证。
 - 其余 7 屏同步阻塞（`PR-25`）与原型 JS / HTML 超 200 行（`interactions.js` 605 行等，属设计稿、`check_large_files` 明确豁免、拆 ES Module 会破坏 `file://` 预览）本轮未动。

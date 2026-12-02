@@ -15,6 +15,7 @@
 ### 验证与限制
 - 本机仍缺 x64 Windows SDK 导入库（`LNK1181`），`cargo check` / `test` / `clippy` 不可执行；编译与测试结论以 CI 为准，本机跑 `cargo fmt --all` + 五项零依赖门禁。
 - 本轮异步化仅覆盖 2 屏（概览 / 网络）；`process` / `startup` / `disk_cleanup` / `memory` / `optimize` / `maintenance` / `logs` 的重度操作仍为同步调用，列入后续轮次（其中 `process.rs` 已 199 行，需先拆模块）。
+- **CI 已全绿**：`Windows Build` run `46818390833`（commit `657ab14a`）四个 job 全 success。首次推送 `de1d8187` 在 `sm-ui` clippy 报 `large_enum_variant`（`dashboard::Message::Loaded` ≥ 320 字节），改 `Box<PlatformCall<SystemMetric>>` 后复跑通过。
 
 ### 文档
 - 权威版本 bump 至 **1.8.222**：10 个展示位与双 `Cargo.lock` 同步；`docs/tasks.md`、`docs/docs-changelog.md` 留痕。
