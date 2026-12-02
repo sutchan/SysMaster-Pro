@@ -52,7 +52,7 @@ impl WindowStateService {
                 // 损坏回退（PR-21）：主文件不可解析时尝试上一份可用备份 `.bak`。
                 // 备份同样过 schema 门（第 88 轮审查补强：与 `prefs` 口径一致，
                 // 不对未知版本的备份做宽容解析）。
-                let backup = path.with_extension("bak");
+                let backup = crate::fs_atomic::backup_path(path);
                 if let Ok(old) = std::fs::read_to_string(&backup) {
                     return Ok(parse_versioned_state(&old));
                 }

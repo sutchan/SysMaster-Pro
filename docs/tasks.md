@@ -1,9 +1,9 @@
 # SysMaster-Pro 未完成任务清单 (Tasks)
 
-**文档版本**: 1.8.224（与产品版本对齐）
+**文档版本**: 1.8.225（与产品版本对齐）
 **更新日期**: 2026-12-02
-**最新轮次**: 第 92 轮（2026-12-02 · 任务治理 + 日志闭环 PR-18/19 + 空闲调度 PR-20 + 配置写锁 PR-22 + 版本 1.8.224）
-**本次评估时间戳**: 2026-12-02 20:20（UTC+8）
+**最新轮次**: 第 93 轮（2026-12-02 · 代码审查 + 缺陷修复 + UI 异步化 + 200 行拆分 + 版本 1.8.225）
+**本次评估时间戳**: 2026-12-02 21:10（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-7 未达标；G-8 已于第 84 轮转 ✅，**G-6 已于第 89 轮复评转 ✅**）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -262,7 +262,7 @@
 
 ---
 
-## 2. 轮次摘要（仅保留最近三轮 · 倒序：最新在前）
+## 2. 轮次摘要（保留最近轮次 · 倒序：最新在前）
 
 > **归档说明（第 84 轮）**：第 62~82 轮审查与推进史已整体迁入 [`tasks-done.md`](./tasks-done.md)「第 62~82 轮审查与推进史」；本区只保留最近三轮摘要，避免活跃视图与归档重复。
 > **归档说明（第 87 轮）**：第 84 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 84 轮摘要（自 `tasks.md` §2 迁入）」。
@@ -270,6 +270,34 @@
 > **归档说明（第 89 轮）**：第 86 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 86 轮摘要（自 `tasks.md` §2 迁入）」。
 > **归档说明（第 90 轮）**：第 87 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 87 轮摘要（自 `tasks.md` §2 迁入）」。
 > **归档说明（第 91 轮）**：第 88 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 88 轮摘要（自 `tasks.md` §2 迁入）」；本区现保留第 91 / 90 / 89 轮。
+
+### 🆕 第 93 轮（2026-12-02）代码审查：缺陷修复 + UI 异步化 + 200 行拆分 + 版本 1.8.225
+
+**本轮范围**：`crates/sm-sys`（`connections_native` / `large_file` / `startup/registry*`）、`crates/sm-core`（`fs_lock` / `fs_atomic` / `prefs` / `window_state_io`）、`crates/sm-app`（`collection`）、`crates/sm-elevate`（`token`）、`crates/sm-ui`（6 屏异步化 / 日志空态 / 语义 ID / 拆分）、`docs/design/prototype`（CSS/JS 拆分）、版本 10 展示位与双 `Cargo.lock`。
+
+**审查发现（高置信缺陷，已修）**：
+1. **网络连接字节序反转**：`format_addr` 把网络序 `dwLocalAddr` 按主机序高位优先解析，端口把低 16 位当 u32 整体转序 ⇒ `127.0.0.1:80` 显示为 `1.0.0.127:5242880`。按内存字节 `to_le_bytes()` + `u16::from_be` 修复，补 3 例单测。
+2. **TCP/UDP 表对齐 UB**：`Vec<u8>` 强转 `MIB_TCPTABLE_OWNER_PID` 不保证 4 字节对齐；改 `Vec<u32>`，并在 `ERROR_INSUFFICIENT_BUFFER` 时扩容重试。API 失败原会静默返回「0 条连接」，现如实返回 `Err`。
+3. **自启项跨 hive 误判**：`registry_write` 用「首个命中 hive」再过滤，其他 hive 有同名项时本 hive 合法项被误报不存在；新增 `read_run_value_in_hive` 精确读取。
+4. **配置锁路径冲突 / 误删**：`with_extension("lock")` 让 `a.json` 与 `a.toml` 共用 `a.lock`；`Drop` 无条件删文件可能删掉别人的新锁。改为完整文件名追加 `.lock`，锁内写 PID + token，`Drop` 核对 token；建锁失败清理孤儿锁。
+5. **原子写临时 / 备份冲突**：`with_extension("tmp"/"bak")` 同样跨扩展名冲突；改完整文件名追加后缀，并处理首次创建 rename 失败清理、备份删除失败如实上抛。
+6. **大文件扫描预算可被单目录绕过**：预算检查只在目录循环外，单个超大目录可远超 420 秒；下沉到条目级。
+7. **维护重入守卫无效**：每次 `run_maintenance` 新建执行器，守卫状态即丢；改进程级 `OnceLock<Mutex<MaintenanceExecutor>>` + `try_lock`，进行中立即返回「维护任务进行中」。
+8. **UI 线程阻塞**：启动项 / 进程 / 清理 / 整理 / 优化 / 维护仍在 `update` 内同步执行系统 IO，违反 `ui-component-spec.md` §5.2；全部改 `Task::perform`，根分发统一 `Task::map`。
+9. **启动期重复采样**：系统优化屏 `new()` 再跑一次含 1 秒网络采样的 `collect_metrics`，与概览屏重复；改为中性态，点击刷新才采样。
+10. **日志过滤空态**：有日志但过滤无匹配时渲染空白；新增 `logs.no_match` 三语文案并显示。
+11. **token 普通比较**：`verify` 改为逐字节异或的常量时间比较。
+
+**规范对齐 / 拆分**：
+- 新增语义 ID：`nav:sidebar`、`topbar`、`input:network:target`、`input:logs:sanitize`；既有 `screen:*` / `nav:*` / `btn:*` 保持。
+- Rust：`connections_native.rs` 240 行 → `format.rs` + `tests.rs` + 187 行主文件；`process.rs` 210 行 → `process/update.rs` + 158 行主文件。
+- 原型：`components.css` 656 → 4 文件（187/149/124/199）；`interactions.js` 605 → 5 文件；`data.js` 202 → 2 文件；`tables.js` 319 → 2 文件；`app.js` 306 → 3 文件；`prototype.html` 加载顺序同步。拆分前后逐行 diff 一致。
+- 文档口径：README / `docs/current/{03-features,05-user-guide}.md` 的「日志读取未接入」「空闲调度未接线」全部改为已接入事实；Ping 延迟说明同步。
+
+**验证（本机，2026-12-02）**：
+- `check_version_consistency` 10/10 = v1.8.225 ✅；`check_large_files` 99 文件 0 超限 ✅；`check_docs_contracts` 13/13 + 7/7 ✅；`check_i18n_parity` 124 词条 / 121 引用 ✅；`check_semantic_ids` 原型 113 id / Rust 10 屏 ✅。
+- 原型 Chromium 冒烟：`pageerror` / console error 均为 0；仪表盘 5 行、进程页 8 行正常渲染。
+- **Rust 验证（本机安装 stable 1.100.1 后执行）**：`cargo fmt --all -- --check` ✅；`cargo check --workspace --all-targets --target x86_64-pc-windows-msvc` ✅；`cargo clippy --workspace --all-targets --target x86_64-pc-windows-msvc -- -D warnings` ✅；`cargo test -p sm-core -p sm-elevate -p sm-app -p sm-sys --all-targets` ✅（Windows 专属的 `ping.exe` 与 `USERPROFILE` 用例加 `cfg(windows)`，Linux 跳过）。`sm-ui` 测试仅完成 Windows 目标编译（clippy 覆盖），未在 Linux 运行 Windows 二进制。
 
 ### 🆕 第 91 轮（2026-12-02）构建工作流审计 + 发版门（PR-06/07）+ 键盘导航（PR-30）+ 版本 1.8.223
 

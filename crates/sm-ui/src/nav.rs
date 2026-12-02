@@ -49,6 +49,7 @@ pub fn sidebar<'a>(mode: AppMode, theme: AppTheme, current: Screen) -> Element<'
     }
 
     container(col.spacing(8.0).padding(12.0).width(Length::Fixed(220.0)))
+        .id("nav:sidebar")
         .height(Length::Fill)
         .into()
 }

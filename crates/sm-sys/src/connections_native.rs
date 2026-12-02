@@ -5,9 +5,19 @@
 //!
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `CollectList::unavailable`。
 //! 未经本机编译，API 签名以 CI 为准（tasks.md §0.3）。
+//!
+//! v1.8.225：修复 IPv4 / 端口字节序反转（127.0.0.1:80 曾被显示为 1.0.0.127:5242880）；
+//! 表缓冲改 `Vec<u32>` 保证对齐；API 失败不再退化成「0 条连接」，而是如实上抛。
 
 #[cfg(feature = "native")]
 use std::collections::HashMap;
+
+#[cfg(feature = "native")]
+mod format;
+#[cfg(feature = "native")]
+use format::{format_addr, tcp_state_name, words_for};
+#[cfg(all(test, feature = "native"))]
+mod tests;
 
 use sm_core::list_result::CollectList;
 use sm_core::models::NetworkConnection;
@@ -62,39 +72,52 @@ fn connections_native() -> Result<Vec<NetworkConnection>, String> {
         );
     }
     if size > 0 {
-        let mut buf: Vec<u8> = vec![0u8; size as usize];
-        let table = buf.as_mut_ptr() as *mut MIB_TCPTABLE_OWNER_PID;
-        if unsafe {
-            GetExtendedTcpTable(
-                Some(table as *mut _),
-                &mut size,
-                false,
-                AF_INET.0 as u32,
-                TCP_TABLE_OWNER_PID_ALL,
-                0,
-            )
-        } == 0
-        {
-            let table = unsafe { &*table };
-            let rows: &[MIB_TCPROW_OWNER_PID] = unsafe {
-                std::slice::from_raw_parts(table.table.as_ptr(), table.dwNumEntries as usize)
+        // u32 缓冲：保证 4 字节对齐（`Vec<u8>` 只保证 1 字节，强转表头属对齐 UB）。
+        let mut buf: Vec<u32> = vec![0u32; words_for(size)];
+        let mut attempts = 0u32;
+        loop {
+            let table = buf.as_mut_ptr() as *mut MIB_TCPTABLE_OWNER_PID;
+            let r = unsafe {
+                GetExtendedTcpTable(
+                    Some(table as *mut _),
+                    &mut size,
+                    false,
+                    AF_INET.0 as u32,
+                    TCP_TABLE_OWNER_PID_ALL,
+                    0,
+                )
             };
-            for r in rows {
-                let pid = r.dwOwningPid as i64;
-                if pid <= 0 {
-                    continue; // PID 0 内核占位，不得归属（对齐 is_attributable_pid）
+            if r == 0 {
+                let table = unsafe { &*table };
+                let rows: &[MIB_TCPROW_OWNER_PID] = unsafe {
+                    std::slice::from_raw_parts(table.table.as_ptr(), table.dwNumEntries as usize)
+                };
+                for row in rows {
+                    let pid = row.dwOwningPid as i64;
+                    if pid <= 0 {
+                        continue; // PID 0 内核占位，不得归属（对齐 is_attributable_pid）
+                    }
+                    let local = format_addr(row.dwLocalAddr, row.dwLocalPort);
+                    let remote = format_addr(row.dwRemoteAddr, row.dwRemotePort);
+                    items.push(NetworkConnection {
+                        protocol: "TCP".into(),
+                        local_address: local,
+                        remote_address: remote,
+                        state: tcp_state_name(row.dwState),
+                        process_name: name_map.get(&pid).cloned().unwrap_or_default(),
+                        pid,
+                    });
                 }
-                let local = format_addr(r.dwLocalAddr, r.dwLocalPort);
-                let remote = format_addr(r.dwRemoteAddr, r.dwRemotePort);
-                items.push(NetworkConnection {
-                    protocol: "TCP".into(),
-                    local_address: local,
-                    remote_address: remote,
-                    state: tcp_state_name(r.dwState),
-                    process_name: name_map.get(&pid).cloned().unwrap_or_default(),
-                    pid,
-                });
+                break;
             }
+            // 表在两次调用间增长：ERROR_INSUFFICIENT_BUFFER(87) 时按新 size 扩容重试。
+            if r == 87 && attempts < 3 && size as usize > buf.len() * 4 {
+                buf.resize(words_for(size), 0);
+                attempts += 1;
+                continue;
+            }
+            // 失败不得退化成「0 条连接」：如实上抛，由上层标注采集失败。
+            return Err(format!("GetExtendedTcpTable 失败：Win32 错误码 {r}"));
         }
     }
 
@@ -111,37 +134,47 @@ fn connections_native() -> Result<Vec<NetworkConnection>, String> {
         );
     }
     if size > 0 {
-        let mut buf: Vec<u8> = vec![0u8; size as usize];
-        let table = buf.as_mut_ptr() as *mut MIB_UDPTABLE_OWNER_PID;
-        if unsafe {
-            GetExtendedUdpTable(
-                Some(table as *mut _),
-                &mut size,
-                false,
-                AF_INET.0 as u32,
-                UDP_TABLE_OWNER_PID,
-                0,
-            )
-        } == 0
-        {
-            let table = unsafe { &*table };
-            let rows: &[MIB_UDPROW_OWNER_PID] = unsafe {
-                std::slice::from_raw_parts(table.table.as_ptr(), table.dwNumEntries as usize)
+        let mut buf: Vec<u32> = vec![0u32; words_for(size)];
+        let mut attempts = 0u32;
+        loop {
+            let table = buf.as_mut_ptr() as *mut MIB_UDPTABLE_OWNER_PID;
+            let r = unsafe {
+                GetExtendedUdpTable(
+                    Some(table as *mut _),
+                    &mut size,
+                    false,
+                    AF_INET.0 as u32,
+                    UDP_TABLE_OWNER_PID,
+                    0,
+                )
             };
-            for r in rows {
-                let pid = r.dwOwningPid as i64;
-                if pid <= 0 {
-                    continue;
+            if r == 0 {
+                let table = unsafe { &*table };
+                let rows: &[MIB_UDPROW_OWNER_PID] = unsafe {
+                    std::slice::from_raw_parts(table.table.as_ptr(), table.dwNumEntries as usize)
+                };
+                for row in rows {
+                    let pid = row.dwOwningPid as i64;
+                    if pid <= 0 {
+                        continue;
+                    }
+                    items.push(NetworkConnection {
+                        protocol: "UDP".into(),
+                        local_address: format_addr(row.dwLocalAddr, row.dwLocalPort),
+                        remote_address: "*:*".into(),
+                        state: "BOUND".into(),
+                        process_name: name_map.get(&pid).cloned().unwrap_or_default(),
+                        pid,
+                    });
                 }
-                items.push(NetworkConnection {
-                    protocol: "UDP".into(),
-                    local_address: format_addr(r.dwLocalAddr, r.dwLocalPort),
-                    remote_address: "*:*".into(),
-                    state: "BOUND".into(),
-                    process_name: name_map.get(&pid).cloned().unwrap_or_default(),
-                    pid,
-                });
+                break;
             }
+            if r == 87 && attempts < 3 && size as usize > buf.len() * 4 {
+                buf.resize(words_for(size), 0);
+                attempts += 1;
+                continue;
+            }
+            return Err(format!("GetExtendedUdpTable 失败：Win32 错误码 {r}"));
         }
     }
 
@@ -151,34 +184,4 @@ fn connections_native() -> Result<Vec<NetworkConnection>, String> {
             .then_with(|| a.pid.cmp(&b.pid))
     });
     Ok(items)
-}
-
-#[cfg(feature = "native")]
-fn format_addr(addr: u32, port_be: u32) -> String {
-    let a = (addr >> 24) & 0xff;
-    let b = (addr >> 16) & 0xff;
-    let c = (addr >> 8) & 0xff;
-    let d = addr & 0xff;
-    let port = u32::from_be(port_be);
-    format!("{a}.{b}.{c}.{d}:{port}")
-}
-
-#[cfg(feature = "native")]
-fn tcp_state_name(state: u32) -> String {
-    // MIB_TCP_STATE_* 数值 → 归一化大写状态（与 net.rs 同口径）。
-    match state {
-        1 => "ESTABLISHED",
-        2 => "SYN_SENT",
-        3 => "SYN_RECEIVED",
-        4 => "FIN_WAIT1",
-        5 => "FIN_WAIT2",
-        6 => "TIME_WAIT",
-        7 => "CLOSE_WAIT",
-        8 => "CLOSING",
-        9 => "LAST_ACK",
-        10 => "CLOSE",
-        11 => "DELETE",
-        _ => "UNKNOWN",
-    }
-    .to_string()
 }

@@ -6,7 +6,7 @@
 //! F-4（v1.8.204）：全部文案经 `i18n` 取得。
 
 use iced::widget::{button, column, container, row, text, Space};
-use iced::{Alignment, Element, Length};
+use iced::{Alignment, Element, Length, Task};
 
 use sm_app::{collection, PlatformCall, PlatformCallStatus};
 use sm_core::models::cleaner::CleanResult;
@@ -16,6 +16,8 @@ use crate::i18n::{t, tf};
 #[derive(Debug, Clone)]
 pub enum Message {
     Run,
+    /// 执行结果回传（异步；清理 / 整理可能持续数秒）。
+    Loaded(Box<PlatformCall<CleanResult>>),
 }
 
 pub struct State {
@@ -30,10 +32,16 @@ impl State {
         }
     }
 
-    pub fn update(&mut self, message: Message) {
+    pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::Run => self.call = collection::clean_junk(),
+            Message::Run => {
+                return Task::perform(async { collection::clean_junk() }, |call| {
+                    Message::Loaded(Box::new(call))
+                });
+            }
+            Message::Loaded(call) => self.call = *call,
         }
+        Task::none()
     }
 
     pub fn view(&self) -> Element<'_, Message> {

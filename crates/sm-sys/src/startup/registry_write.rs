@@ -12,9 +12,12 @@
 //!
 //! 现改为：id 形如 `reg:<TAG>\<name>`（TAG ∈ HKCU/HKLM/HKLM64），
 //! **按来源 hive 精确定位**，只备份与删除该 hive 的那一个值。
+//!
+//! v1.8.225：禁用分支改为在指定 hive 读取（旧实现跨 hive 取首个命中后过滤，
+//! 同名项存在于其他 hive 时会造成「本 hive 明明有却报找不到」）。
 
 use super::reg_io::{delete_value, set_string_value};
-use super::registry::read_run_value_with_hive;
+use super::registry::read_run_value_in_hive;
 use super::run_hive::RunHive;
 use windows::core::PCWSTR;
 use windows::Win32::System::Registry::{RegCloseKey, RegOpenKeyExW, RegQueryValueExW};
@@ -45,10 +48,9 @@ pub(super) fn toggle_registry_run(id: &str, enabled: bool) -> Result<String, Str
         Ok("ok".into())
     } else {
         // 读取该 hive 现有值 → 写入备份键 → 仅删除该 hive 的这个值。
-        let data = read_run_value_with_hive(&name)
-            .filter(|(h, _)| *h == hive)
-            .map(|(_, v)| v)
-            .ok_or("未在该来源 Run 键中找到此自启项")?;
+        // 必须按指定 hive 精确读取：旧实现取「首个命中的 hive」再过滤，
+        // 当另一个 hive 存在同名值时会把本 hive 的合法项误判为不存在。
+        let data = read_run_value_in_hive(hive, &name).ok_or("未在该来源 Run 键中找到此自启项")?;
         if !set_string_value(
             HKEY_CURRENT_USER,
             BACKUP_KEY,

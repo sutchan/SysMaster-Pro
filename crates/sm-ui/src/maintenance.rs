@@ -1,17 +1,17 @@
-//! crates/sm-ui/src/maintenance.rs v1.8.211 — P2 专家屏：定时维护
+//! crates/sm-ui/src/maintenance.rs v1.8.225 — P2 专家屏：定时维护
 //!
 //! 消费 `sm_app::collection::run_maintenance`（内部走 `sm_core::maintenance::MaintenanceExecutor`
 //! + `sm_sys::maintenance_probe::NativeMaintenanceProbe`），展示真实执行结果。
 //!
 //! 能力边界（如实呈现）：
-//! - 「立即执行」维护动作（垃圾清理 / 内存整理）为**已接入**的真实能力；
-//! - 「空闲触发调度」已在 sm-core 落地（空闲检测 + 执行器），但**尚未接入宿主调度**，
-//!   故本屏如实标注未接入，不提供假的开关。
+//! - 「立即执行」维护动作（垃圾清理 / 内存整理）为**已接入**的真实能力，异步执行；
+//! - 「空闲触发调度」已由 `app/scheduler.rs` 接入（30 分钟阈值 / 60 秒 Tick），
+//!   与手动执行共用维护执行器与日志口径。
 //!
 //! F-4（v1.8.204）：全部文案经 `i18n` 取得。
 
 use iced::widget::{button, column, container, row, text, tooltip, tooltip::Position, Space};
-use iced::{Alignment, Element, Length};
+use iced::{Alignment, Element, Length, Task};
 
 use sm_app::{collection, PlatformCall, PlatformCallStatus};
 use sm_core::models::MaintenanceResult;
@@ -23,6 +23,8 @@ pub enum Message {
     RunCleanJunk,
     RunTrimMemory,
     Clear,
+    /// 手动维护结果回传（异步；清理 / 整理可能持续数秒）。
+    Done(Box<PlatformCall<MaintenanceResult>>),
 }
 
 pub struct State {
@@ -57,18 +59,17 @@ impl State {
         }
     }
 
-    pub fn update(&mut self, message: Message) {
+    pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::RunCleanJunk => {
-                self.result = Some(collection::run_maintenance("clean_junk".to_string()));
-                self.log_current();
-            }
-            Message::RunTrimMemory => {
-                self.result = Some(collection::run_maintenance("trim_memory".to_string()));
-                self.log_current();
-            }
+            Message::RunCleanJunk => return run_action("clean_junk"),
+            Message::RunTrimMemory => return run_action("trim_memory"),
             Message::Clear => self.result = None,
+            Message::Done(call) => {
+                self.result = Some(*call);
+                self.log_current();
+            }
         }
+        Task::none()
     }
 
     pub fn view(&self) -> Element<'_, Message> {
@@ -146,4 +147,12 @@ impl State {
             .width(Length::Fill)
             .into()
     }
+}
+
+/// 后台执行维护动作（系统调用不进入 Iced 主循环）。
+fn run_action(action: &'static str) -> Task<Message> {
+    Task::perform(
+        async move { collection::run_maintenance(action.to_string()) },
+        |call| Message::Done(Box::new(call)),
+    )
 }

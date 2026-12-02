@@ -6,8 +6,11 @@
 //! 红线：缺测/失败必须如实透传为 `Failed`/`Fallback`，禁止在边界把 `None` 退化成默认值
 //! （见 `ipc.rs` §13.3）。本门面不依赖 Tauri，可独立单测。
 
+use std::sync::{Mutex, OnceLock, TryLockError};
+
 use crate::PlatformCall;
 use sm_core::list_result::CollectList;
+use sm_core::maintenance::{MaintenanceAction, MaintenanceExecutor};
 use sm_core::models::{
     CleanResult, HardwareInfo, LargeFileItem, LatencyResult, MaintenanceResult, NetworkConnection,
     ProcessInfo, ProcessNameQuery, ProcessTerminateResult, StartupItem, StartupToggleResult,
@@ -106,24 +109,42 @@ pub fn collect_hardware() -> PlatformCall<HardwareInfo> {
     }
 }
 
+/// 维护执行器单例：重入守卫必须跨调用共享。
+///
+/// v1.8.225：旧实现每次 `run_maintenance` 都 `MaintenanceExecutor::new()`，
+/// 守卫状态随即丢弃，手动维护与空闲调度可并发执行同一类清理（重入守卫形同虚设）。
+static MAINTENANCE_EXECUTOR: OnceLock<Mutex<MaintenanceExecutor>> = OnceLock::new();
+
 /// 维护动作（M-14）：经 `MaintenanceExecutor` + 注入探针编排，修正「计数 0 恒 ok」口径，
-/// 并带重入守卫。执行器逻辑在 sm-core 可单测（假探针），本层只负责注入原生探针。
+/// 并带进程内重入守卫。执行器逻辑在 sm-core 可单测（假探针），本层只负责注入原生探针。
 pub fn run_maintenance(action: String) -> PlatformCall<MaintenanceResult> {
-    use sm_core::maintenance::{MaintenanceAction, MaintenanceExecutor};
-    match MaintenanceAction::parse(&action) {
-        Some(act) => {
-            let mut executor = MaintenanceExecutor::new();
-            let mut probe = sm_sys::maintenance_probe::NativeMaintenanceProbe;
-            PlatformCall::ok(executor.run(act, &mut probe))
-        }
-        None => PlatformCall::ok(MaintenanceResult {
+    let Some(act) = MaintenanceAction::parse(&action) else {
+        return PlatformCall::ok(MaintenanceResult {
             action,
             ok: false,
             detail: "未知维护动作（仅支持 clean_junk / trim_memory）".to_string(),
             freed_ram_gb: 0.0,
             freed_disk_gb: 0.0,
-        }),
-    }
+        });
+    };
+    let executor = MAINTENANCE_EXECUTOR.get_or_init(|| Mutex::new(MaintenanceExecutor::new()));
+    // 不阻塞等待：已有维护在跑时立即如实返回「进行中」，避免 UI 后台线程排队。
+    let mut guard = match executor.try_lock() {
+        Ok(guard) => guard,
+        Err(TryLockError::WouldBlock) => {
+            return PlatformCall::ok(MaintenanceResult {
+                action: act.as_str().to_string(),
+                ok: false,
+                detail: "维护任务进行中，已拒绝重入".to_string(),
+                freed_ram_gb: 0.0,
+                freed_disk_gb: 0.0,
+            });
+        }
+        // 上一次执行 panic 污染了锁：取回内部值继续用，守卫本身在 panic 展开时已复位。
+        Err(TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+    };
+    let mut probe = sm_sys::maintenance_probe::NativeMaintenanceProbe;
+    PlatformCall::ok(guard.run(act, &mut probe))
 }
 
 /// CollectList → PlatformCall：成功透传，失败转为 `Failed`（不把空列表当数据）。

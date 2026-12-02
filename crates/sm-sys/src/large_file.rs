@@ -6,6 +6,9 @@
 //!
 //! ⚠️ `native` feature 门控；feature 关闭时返回 `CollectList::unavailable`。
 //! 未经本机编译，API 签名以 CI 为准（tasks.md §0.3）。
+//!
+//! v1.8.225：预算/条数上限检查下沉到**单条目**粒度，避免一个超大目录的
+//! `for entries` 循环绕过 420s 预算长时间阻塞调用线程。
 
 #[cfg(feature = "native")]
 use std::path::PathBuf;
@@ -113,6 +116,11 @@ fn scan_dir(
             continue;
         };
         for e in entries.flatten() {
+            // 单个超大目录（数十万条目）也必须在条目级检查预算/上限，
+            // 否则一次 `for` 可能远超 420s 并阻塞调用线程。
+            if start.elapsed() > BUDGET || found.len() >= MAX_ITEMS {
+                return;
+            }
             // 用 file_type()（不跟随符号链接）：跳过 junction/符号链接类目录，
             // 避免 Windows 自指 junction（如 AppData\Local\Application Data → 自身父目录）
             // 导致的无限递归 / 栈溢出 / OOM。

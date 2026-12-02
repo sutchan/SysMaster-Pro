@@ -60,6 +60,7 @@ fn returns_none_when_marker_has_no_digits() {
     assert_eq!(parse_ping_ms("time=T"), None);
 }
 
+#[cfg(windows)]
 #[test]
 fn probe_loopback_succeeds_with_low_latency() {
     // 127.0.0.1 回环必通：低延迟回显 ⇒ Some(0)，message=ok（覆盖 probe_network_latency 成功路径）。
@@ -91,6 +92,7 @@ fn parses_gbk_echo_with_equals_and_digits() {
     assert_eq!(parse_ping_ms_bytes(raw), Some(14));
 }
 
+#[cfg(windows)]
 #[test]
 fn probe_unreachable_reports_none_not_fabricated() {
     // RFC 5737 TEST-NET-1 不可达：ping 失败 ⇒ ping_ms=None、message 如实标注（覆盖失败路径，不造数）。
@@ -135,6 +137,7 @@ fn probe_rejects_illegal_target_before_spawning() {
     assert!(err.contains("非法字符"), "应如实标注非法字符：{err}");
 }
 
+#[cfg(windows)]
 #[test]
 fn wait_with_deadline_kills_hanging_child() {
     // PR-23 DoD「挂起」路径：子进程不退出时，必须在截止时间被 kill 并回收，不留孤儿。

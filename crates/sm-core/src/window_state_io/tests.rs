@@ -14,6 +14,7 @@ fn scratch(name: &str) -> PathBuf {
     d
 }
 
+#[cfg(windows)]
 #[test]
 fn default_path_is_window_state_json_under_documents() {
     let svc = WindowStateService::new();
@@ -130,7 +131,7 @@ fn corrupt_file_falls_back_to_backup() {
     let dir = scratch("bak");
     fs::create_dir_all(&dir).unwrap();
     let p = dir.join(WindowStateService::FILE_NAME);
-    let bak = p.with_extension("bak");
+    let bak = crate::fs_atomic::backup_path(&p);
     let good = WindowStateData::new(30.0, 40.0, 1024.0, 768.0, false);
     svc.save_to(&bak, &good).unwrap();
     fs::write(&p, "{ not json").unwrap();

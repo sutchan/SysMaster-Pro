@@ -1,6 +1,17 @@
 # 文件更新日志
 
-> 当前文档版本：**1.8.224**（对应应用版本 v1.8.224，更新日期 2026-12-02）
+> 当前文档版本：**1.8.225**（对应应用版本 v1.8.225，更新日期 2026-12-02）
+
+## 1.8.225 (2026-12-02 · 第 93 轮)
+**代码审查 / 缺陷修复 / 规范对齐**：
+
+- 修复网络连接 IPv4 与端口字节序反转、`Vec<u8>` 强转表头的对齐 UB、API 失败伪装 0 条；表缓冲改 `Vec<u32>` 并支持 `ERROR_INSUFFICIENT_BUFFER` 重试。
+- 修复自启项禁用分支跨 hive 读取导致的「本 hive 有值却报找不到」；新增指定 hive 精确读取。
+- 加固配置写锁与原子写：`.lock` / `.tmp` / `.bak` 均按完整文件名追加后缀；锁写入 PID + token，`Drop` 核对后删除；建锁失败清理、备份占用如实报错。
+- 大文件扫描预算检查下沉到条目级；维护执行器改为进程级单例 + `try_lock` 重入守卫。
+- UI 重操作全部异步化（启动项 / 进程 / 清理 / 整理 / 优化 / 维护），优化屏启动期不再重复 1 秒网络采样；日志过滤补「无匹配」空态；补 `nav:sidebar` / `topbar` / `input:network:target` / `input:logs:sanitize`。
+- 196 行以上源码拆分：`connections_native` 拆 `format.rs` / `tests.rs`，`process` 拆 `update.rs`；原型 CSS 656 行拆 4 文件、`interactions.js` 605 行拆 5 文件、`data.js` / `tables.js` / `app.js` 各拆分并同步 `prototype.html` 加载顺序。
+- 版本 1.8.225（10 展示位 + 双 `Cargo.lock`）；五项零依赖门禁通过；原型 Chromium 冒烟 0 pageerror；`cargo fmt` / Windows 目标 `check` 与 `clippy -D warnings` / 四 crate 单测本机通过，CI 复核待回填。
 
 ## 1.8.224 (2026-12-02 · 第 92 轮)
 **任务治理 + 运行时闭环（PR-18 / 19 / 20 / 22）**：

@@ -71,36 +71,19 @@ pub(super) fn handle(app: &mut App, message: Message) -> Task<Message> {
             }
             Task::none()
         }
+        // 各屏 update 统一返回 Task：系统枚举 / 写入 / 测速在后台线程执行，
+        // 不在 Iced 主循环内阻塞（ui-component-spec.md §5.2）。
         Message::Dashboard(m) => app.dashboard.update(m).map(Message::Dashboard),
+        Message::Startup(m) => app.startup.update(m).map(Message::Startup),
+        Message::DiskCleanup(m) => app.disk_cleanup.update(m).map(Message::DiskCleanup),
+        Message::Memory(m) => app.memory.update(m).map(Message::Memory),
+        Message::Optimize(m) => app.optimize.update(m).map(Message::Optimize),
+        Message::Process(m) => app.process.update(m).map(Message::Process),
         Message::Network(m) => app.network.update(m).map(Message::Network),
-        // 以下屏尚未异步化（`update` 无返回值）：保持原同步语义，待后续轮次迁移。
-        Message::Startup(m) => {
-            app.startup.update(m);
-            Task::none()
-        }
-        Message::DiskCleanup(m) => {
-            app.disk_cleanup.update(m);
-            Task::none()
-        }
-        Message::Memory(m) => {
-            app.memory.update(m);
-            Task::none()
-        }
-        Message::Optimize(m) => {
-            app.optimize.update(m);
-            Task::none()
-        }
-        Message::Process(m) => {
-            app.process.update(m);
-            Task::none()
-        }
         Message::Logs(m) => {
             app.logs.update(m);
             Task::none()
         }
-        Message::Maintenance(m) => {
-            app.maintenance.update(m);
-            Task::none()
-        }
+        Message::Maintenance(m) => app.maintenance.update(m).map(Message::Maintenance),
     }
 }

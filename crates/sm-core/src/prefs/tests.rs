@@ -134,7 +134,7 @@ fn corrupt_file_falls_back_to_backup() {
     let dir = scratch("bak");
     fs::create_dir_all(&dir).unwrap();
     let p = dir.join(FILE_NAME);
-    let bak = p.with_extension("bak");
+    let bak = crate::fs_atomic::backup_path(&p);
     let good = UiPrefs {
         mode: "expert".into(),
         theme: "light".into(),

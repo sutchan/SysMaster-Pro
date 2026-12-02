@@ -8,7 +8,7 @@
 mod rows;
 
 use iced::widget::{button, column, container, row, text, Space};
-use iced::{Element, Length};
+use iced::{Element, Length, Task};
 
 use sm_app::{collection, PlatformCall, PlatformCallStatus};
 use sm_core::list_result::CollectList;
@@ -27,6 +27,8 @@ pub enum Message {
     },
     ConfirmToggle,
     CancelToggle,
+    /// 列表回传（异步；启动项枚举含注册表 / 文件夹 / 服务 / 计划任务四源）。
+    Loaded(Box<PlatformCall<CollectList<StartupItem>>>),
 }
 
 /// 待确认的开关操作。
@@ -58,12 +60,12 @@ impl State {
         self.notice = None;
     }
 
-    pub fn update(&mut self, message: Message) {
+    pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Refresh => {
-                self.call = collection::list_startup_items();
                 self.pending = None;
                 self.notice = None;
+                return load_items();
             }
             Message::RequestToggle { id, name, enabled } => {
                 self.pending = Some(PendingToggle { id, name, enabled });
@@ -72,7 +74,7 @@ impl State {
             Message::CancelToggle => self.pending = None,
             Message::ConfirmToggle => {
                 let Some(p) = self.pending.take() else {
-                    return;
+                    return Task::none();
                 };
                 let target = p.enabled;
                 let res = collection::toggle_startup_item(p.id.clone(), target);
@@ -96,10 +98,12 @@ impl State {
                         None => tf("common.unchanged_noresp", &[("name", &p.name)]),
                     },
                 });
-                // 写回后以真实后端状态刷新列表。
-                self.call = collection::list_startup_items();
+                // 写回后以真实后端状态异步刷新列表，不再阻塞 Iced 主循环。
+                return load_items();
             }
+            Message::Loaded(call) => self.call = *call,
         }
+        Task::none()
     }
 
     pub fn view(&self) -> Element<'_, Message> {
@@ -181,4 +185,11 @@ impl State {
             .width(Length::Fill)
             .into()
     }
+}
+
+/// 后台枚举启动项（四源 IO 不进入 Iced 主循环）。
+fn load_items() -> Task<Message> {
+    Task::perform(async { collection::list_startup_items() }, |call| {
+        Message::Loaded(Box::new(call))
+    })
 }

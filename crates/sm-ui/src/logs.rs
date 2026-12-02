@@ -111,10 +111,13 @@ impl State {
             .map(|p: PathBuf| p.display().to_string())
             .unwrap_or_else(|| t("logs.no_dir").to_string());
 
+        let visible = self.visible_lines();
         let body_text = match &self.error {
             Some(e) => e.clone(),
             None if self.lines.is_empty() => t("logs.empty").to_string(),
-            None => self.visible_lines().join("\n"),
+            // 有日志但过滤后为空：必须显示「无匹配」，不能渲染成空白。
+            None if visible.is_empty() => t("logs.no_match").to_string(),
+            None => visible.join("\n"),
         };
 
         let body = column![
@@ -125,11 +128,7 @@ impl State {
                     .id("input:logs:filter")
                     .on_input(Message::FilterChanged)
                     .width(Length::Fill),
-                text(tf(
-                    "logs.line_count",
-                    &[("n", &self.visible_lines().len().to_string())]
-                ))
-                .size(12.0),
+                text(tf("logs.line_count", &[("n", &visible.len().to_string())])).size(12.0),
             ]
             .spacing(10.0)
             .align_y(Alignment::Center),
@@ -140,6 +139,7 @@ impl State {
             text(t("logs.sanitize_title")).size(14.0),
             row![
                 text_input(t("logs.sanitize_placeholder"), &self.sample)
+                    .id("input:logs:sanitize")
                     .on_input(Message::SampleChanged)
                     .width(Length::Fill),
                 tooltip(

@@ -33,7 +33,7 @@ const positions = [
   ['src-tauri/Cargo.toml', `version = "${VER}"`],
   ['README.md', `v${VER}`],
   ['CHANGELOG.md', `## [${VER}]`],
-  ['docs/design/prototype/js/app.js', `APP_VERSION = '${VER}'`],
+  ['docs/design/prototype/js/app-shell.js', `APP_VERSION = '${VER}'`],
   ['docs/design/prototype/prototype.html', VER],
   ['docs/design/prototype/wireframes.html', VER],
   ['site/index.html', `v${VER}`],

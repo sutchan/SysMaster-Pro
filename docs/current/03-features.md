@@ -34,8 +34,8 @@
 | 设置 | `settings` | 基础 | 界面模式（简单 / 专家）、主题（亮 / 暗）、三语切换 | 本地持久化 |
 | 进程管理 | `process` | 专家 | 进程列表、PID→名称复核、结束进程 | `list_processes` / `query_process_name` / `end_process` |
 | 网络连接 | `network` | 专家 | 连接表与延迟测速 | `list_connections` / `probe_network_latency` |
-| 日志查看 | `logs` | 专家 | 🚧 日志读取未接入，显示空态而非假数据 | 无写入方（PR-18 / PR-19） |
-| 定时维护 | `maintenance` | 专家 | 维护动作执行与结果；🚧 空闲调度未接线 | `run_maintenance` |
+| 日志查看 | `logs` | 专家 | ✅ 读取最近 200 行真实日志、关键字过滤、空态 / 读取失败区分、脱敏预览、归档索引 | `%LOCALAPPDATA%\SysMaster-Pro\logs\app.log`（2 MiB 轮转） |
+| 定时维护 | `maintenance` | 专家 | ✅ 手动执行清理 / 整理；✅ 空闲 30 分钟自动整理内存（60 秒 Tick、重入守卫） | `run_maintenance` / `app/scheduler.rs` |
 
 > 偏好由根 `App` 持有，各屏只渲染并发出消息，避免双向状态同步。语言切换顺序：简体中文 → 繁體中文 → English。
 
@@ -118,7 +118,7 @@ flowchart TD
 
 - `collect_hardware`：`disks` 为空、`smart.status` 恒为「未接入」；CPU 温度、GPU 指标、ping 延迟恒 `None`。
 - `sm-elevate`：`run_elevated` 返回「宿主尚未实现 `--elevated` 分发模式」；宿主参数解析未接线。
-- 日志读取与空闲调度未接入 UI；`metrics:sample` / `system:notify` 无发送点。
+- 日志读取与空闲调度已接入 UI；`metrics:sample` / `system:notify` 仍无发送点。
 - 系统优化屏无独立 IPC 契约；相关能力范围以代码为准，见 `tasks.md §A.1 G-8` 的过度承诺清单。
 
 未完成任务与改进项见 [`../tasks.md`](../tasks.md) 与 [`07-optimization.md`](07-optimization.md)。

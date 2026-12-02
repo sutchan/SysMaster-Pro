@@ -13,6 +13,7 @@
 //! F-4（v1.8.204）：全部文案经 `i18n` 取得。
 
 mod rows;
+mod update;
 
 use iced::widget::{button, column, container, row, text, tooltip, tooltip::Position, Space};
 use iced::{Alignment, Element, Length};
@@ -34,6 +35,8 @@ pub enum Message {
     },
     ConfirmTerminate,
     CancelTerminate,
+    /// 进程列表回传（异步；全量进程枚举可能耗时数百毫秒）。
+    Loaded(Box<PlatformCall<CollectList<ProcessInfo>>>),
 }
 
 /// 待确认的结束操作。
@@ -62,51 +65,6 @@ impl State {
     pub fn clear_transient(&mut self) {
         self.pending = None;
         self.notice = None;
-    }
-
-    pub fn update(&mut self, message: Message) {
-        match message {
-            Message::Refresh => {
-                self.call = collection::list_processes();
-                self.pending = None;
-                self.notice = None;
-            }
-            Message::RequestTerminate { pid, name } => {
-                self.pending = Some(PendingTerminate { pid, name });
-                self.notice = None;
-            }
-            Message::CancelTerminate => self.pending = None,
-            Message::ConfirmTerminate => {
-                let Some(p) = self.pending.take() else {
-                    return;
-                };
-                // 身份复核：把预期进程名一并传下去，PID 复用时 sm-sys 侧 fail-closed 拒绝。
-                let res = collection::end_process(p.pid, Some(p.name.clone()));
-                let pid = p.pid.to_string();
-                self.notice = Some(match res.status {
-                    PlatformCallStatus::Failed => tf("proc.end_failed", &[("msg", &res.message)]),
-                    _ => match &res.value {
-                        Some(r) if r.ok => {
-                            tf("proc.terminated", &[("name", &p.name), ("pid", &pid)])
-                        }
-                        Some(r) => tf(
-                            "proc.not_terminated",
-                            &[("name", &p.name), ("pid", &pid), ("msg", &r.message)],
-                        ),
-                        None => tf(
-                            "proc.not_terminated",
-                            &[
-                                ("name", &p.name),
-                                ("pid", &pid),
-                                ("msg", t("common.no_return")),
-                            ],
-                        ),
-                    },
-                });
-                // 操作后以真实后端状态刷新列表。
-                self.call = collection::list_processes();
-            }
-        }
     }
 
     pub fn view(&self) -> Element<'_, Message> {

@@ -99,6 +99,7 @@ impl State {
 
         let probe = row![
             text_input(t("net.target_placeholder"), &self.target)
+                .id("input:network:target")
                 .on_input(Message::TargetChanged)
                 .on_submit(Message::ProbeLatency)
                 .width(Length::Fill),

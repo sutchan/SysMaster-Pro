@@ -81,7 +81,7 @@ impl PrefsStore {
                     return Ok(Some(prefs));
                 }
                 // 损坏回退（PR-21）：主文件不可解析时尝试上一份可用备份 `.bak`。
-                let backup = path.with_extension("bak");
+                let backup = crate::fs_atomic::backup_path(path);
                 if let Ok(old) = std::fs::read_to_string(&backup) {
                     return Ok(parse_versioned(&old));
                 }

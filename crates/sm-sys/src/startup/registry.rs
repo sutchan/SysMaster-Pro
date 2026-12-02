@@ -132,37 +132,26 @@ pub(super) fn read_string(key: HKEY, value: &str) -> Option<String> {
     }
 }
 
-/// 按来源 hive 精确读取 Run 值；返回 `(hive, 值)`。
-///
-/// 逐个 hive 真正打开对应根键读取。旧实现 [`read_reg_run_value`] 虽声明了
-/// `(hive, sub)` 却丢弃 `hive`（`for (_hive, sub) in keys`），底层恒读 HKLM，
-/// 该缺陷被写侧放大为数据丢失（详见文件头 C-4 说明），故本函数取代它。
-pub(super) fn read_run_value_with_hive(name: &str) -> Option<(RunHive, String)> {
-    for hive in RUN_HIVES {
-        let mut key = HKEY::default();
-        if unsafe {
-            RegOpenKeyExW(
-                hive.root_key(),
-                PCWSTR::from_raw(wide(hive.run_subkey()).as_ptr()),
-                None,
-                KEY_READ,
-                &mut key,
-            )
-        }
-        .is_err()
-        {
-            continue;
-        }
-        let v = read_string(key, name);
-        unsafe {
-            let _ = RegCloseKey(key);
-        };
-        if let Some(s) = v {
-            let s = s.trim_end_matches('\0').to_string();
-            if !s.is_empty() {
-                return Some((hive, s));
-            }
-        }
+/// 在**指定**来源 hive 读取 Run 值（写侧备份必须用这个，不能跨 hive 取首个命中）。
+pub(super) fn read_run_value_in_hive(hive: RunHive, name: &str) -> Option<String> {
+    let mut key = HKEY::default();
+    if unsafe {
+        RegOpenKeyExW(
+            hive.root_key(),
+            PCWSTR::from_raw(wide(hive.run_subkey()).as_ptr()),
+            None,
+            KEY_READ,
+            &mut key,
+        )
     }
-    None
+    .is_err()
+    {
+        return None;
+    }
+    let v = read_string(key, name);
+    unsafe {
+        let _ = RegCloseKey(key);
+    };
+    v.map(|s| s.trim_end_matches('\0').to_string())
+        .filter(|s| !s.is_empty())
 }

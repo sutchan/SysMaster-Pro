@@ -115,14 +115,17 @@ impl App {
     pub fn view(&self) -> Element<'_, Message> {
         let sidebar = crate::nav::sidebar(self.mode, self.theme, self.screen).map(Message::Go);
 
-        let topbar = row![
-            text(self.screen.title()).size(18.0),
-            Space::new().width(Length::Fill),
-            button(t("app.toggle_theme")).on_press(Message::ToggleTheme),
-        ]
-        .align_y(iced::Alignment::Center)
-        .padding(10.0)
-        .spacing(10.0);
+        let topbar = container(
+            row![
+                text(self.screen.title()).size(18.0),
+                Space::new().width(Length::Fill),
+                button(t("app.toggle_theme")).on_press(Message::ToggleTheme),
+            ]
+            .align_y(iced::Alignment::Center)
+            .padding(10.0)
+            .spacing(10.0),
+        )
+        .id("topbar");
 
         // 各屏 view 统一映射到全局 Message 后由单个 scrollable 承载（等价于逐臂包裹，少 7 行）。
         let body: Element<'_, Message> = scrollable(match self.screen {

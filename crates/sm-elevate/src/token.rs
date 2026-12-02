@@ -46,7 +46,15 @@ impl ElevationToken {
     /// 空 token 或空入参一律拒绝：CSPRNG 失败签发出的空 token 不得被
     /// 空入参意外放行（fail-closed）。
     pub fn verify(&self, provided: &str) -> bool {
-        !self.0.is_empty() && !provided.is_empty() && self.0 == provided
+        if self.0.is_empty() || provided.is_empty() || self.0.len() != provided.len() {
+            return false;
+        }
+        // 常量时间比较：逐字节异或累计，不因前缀匹配长度提前返回。
+        let mut diff = 0u8;
+        for (a, b) in self.0.as_bytes().iter().zip(provided.as_bytes()) {
+            diff |= a ^ b;
+        }
+        diff == 0
     }
 }
 

@@ -2,6 +2,20 @@
 
 本文档记录 SysMaster-Pro 每个版本的变更内容，遵循 [语义化版本](https://semver.org/lang/zh-CN/) 规范。
 
+## [1.8.225] - 2026-12-02
+
+### 代码审查与治理（第 93 轮）
+- **网络连接字节序（高置信缺陷）**：`connections_native::format_addr` 原按主机序高位优先解析、端口按 u32 整体转序，`127.0.0.1:80` 会被显示成 `1.0.0.127:5242880`。改为按内存字节 `to_le_bytes()` + `u16::from_be`；表缓冲改 `Vec<u32>` 保证 4 字节对齐，`ERROR_INSUFFICIENT_BUFFER` 扩容重试，API 失败不再伪装成「0 条连接」。补 3 例字节序回归测试。
+- **自启项写回误判**：`registry_write` 原跨 hive 取「首个命中值」再过滤，另一个 hive 存在同名项时会误报「本 hive 找不到」。新增 `read_run_value_in_hive` 按指定 hive 精确读取。
+- **配置锁所有权**：锁文件改为完整文件名追加 `.lock`（`a.json` / `a.toml` 不再共用 `a.lock`）；锁内写入 PID + 实例 token，`Drop` 核对 token 后才删除；建锁写凭证失败时清理孤儿锁。原子写的临时 / 备份文件同步改为完整文件名追加 `.tmp` / `.bak`，并如实处理备份删除失败、首次创建改名失败清理。
+- **大文件扫描预算**：预算与 200 条上限检查下沉到单条目粒度，单个超大目录不再绕过 420 秒预算。
+- **维护重入守卫**：`run_maintenance` 改用进程级 `OnceLock<Mutex<MaintenanceExecutor>>` + `try_lock`，手动维护与空闲调度不再并发执行；进行中立即如实返回「维护任务进行中」。
+- **UI 异步化**：启动项 / 进程 / 磁盘清理 / 内存整理 / 系统优化 / 定时维护的重操作全部改 `Task::perform`；系统优化屏启动期不再重复执行含 1 秒网络采样的 `collect_metrics`。日志过滤无匹配时显示「无匹配日志行」，不再渲染空白。
+- **语义 ID**：新增 `nav:sidebar`、`topbar`、`input:network:target`、`input:logs:sanitize`，与既有 `screen:*` / `nav:*` / `btn:*` 共同构成定位锚点。
+- **200 行拆分**：`connections_native` 拆出 `format.rs` / `tests.rs`，`process` 拆出 `update.rs`；原型 `components.css` 拆为 4 个 CSS、`interactions.js` 拆为 5 个 JS、`data.js` / `tables.js` / `app.js` 各拆为 2~3 个文件，HTML 加载顺序同步更新。
+- **安全加固**：提权 token 校验改为常量时间比较。
+- **验证**：五项零依赖门禁通过；原型经 Chromium 冒烟（0 pageerror，仪表盘 5 行 / 进程页 8 行渲染正常）。Rust 编译 / 单测由 CI 判定。
+
 ## [1.8.224] - 2026-12-02
 
 ### 运行时闭环（第 92 轮）

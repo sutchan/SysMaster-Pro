@@ -1,12 +1,12 @@
 //! crates/sm-ui/src/optimize.rs v1.8.204 — P1：系统优化（指标快照 + 清理/整理快捷动作）
 //!
-//! 聚合：实时指标（`collect_metrics`，读取，构造即取）+ 垃圾清理（`clean_junk`）+
-//! 内存整理（`trim_memory`）。后两者初始为中性态（不自动执行），由按钮触发。
+//! 聚合：实时指标（`collect_metrics`，点击刷新后异步取）+ 垃圾清理（`clean_junk`）+
+//! 内存整理（`trim_memory`）。三者初始均为中性态（不自动执行），由按钮触发。
 //! 三态如实：每项 PlatformCall 独立呈现，缺测/失败原样标注。
 //! F-4（v1.8.204）：全部文案经 `i18n` 取得。
 
 use iced::widget::{button, column, container, row, text, Space};
-use iced::{Alignment, Element, Length};
+use iced::{Alignment, Element, Length, Task};
 
 use sm_app::{collection, PlatformCall, PlatformCallStatus};
 use sm_core::models::cleaner::CleanResult;
@@ -20,6 +20,12 @@ pub enum Message {
     RefreshMetrics,
     RunClean,
     RunTrim,
+    /// 指标快照回传（异步；含 1 秒网络采样）。
+    MetricsLoaded(Box<PlatformCall<SystemMetric>>),
+    /// 垃圾清理结果回传（异步）。
+    CleanLoaded(Box<PlatformCall<CleanResult>>),
+    /// 内存整理结果回传（异步）。
+    TrimLoaded(Box<PlatformCall<TrimResult>>),
 }
 
 pub struct State {
@@ -31,18 +37,36 @@ pub struct State {
 impl State {
     pub fn new() -> Self {
         Self {
-            metric: collection::collect_metrics(),
+            // 指标初始化保持中性态：`collect_metrics` 含 1 秒网络双采样，
+            // 启动期在概览屏已采一次，此处再采会让窗口出现前多阻塞 1 秒。
+            metric: PlatformCall::neutral(),
             clean: PlatformCall::neutral(),
             trim: PlatformCall::neutral(),
         }
     }
 
-    pub fn update(&mut self, message: Message) {
+    pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::RefreshMetrics => self.metric = collection::collect_metrics(),
-            Message::RunClean => self.clean = collection::clean_junk(),
-            Message::RunTrim => self.trim = collection::trim_memory(),
+            Message::RefreshMetrics => {
+                return Task::perform(async { collection::collect_metrics() }, |call| {
+                    Message::MetricsLoaded(Box::new(call))
+                });
+            }
+            Message::RunClean => {
+                return Task::perform(async { collection::clean_junk() }, |call| {
+                    Message::CleanLoaded(Box::new(call))
+                });
+            }
+            Message::RunTrim => {
+                return Task::perform(async { collection::trim_memory() }, |call| {
+                    Message::TrimLoaded(Box::new(call))
+                });
+            }
+            Message::MetricsLoaded(call) => self.metric = *call,
+            Message::CleanLoaded(call) => self.clean = *call,
+            Message::TrimLoaded(call) => self.trim = *call,
         }
+        Task::none()
     }
 
     pub fn view(&self) -> Element<'_, Message> {

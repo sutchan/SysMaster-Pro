@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?logo=windows" alt="Platform: Windows 10/11 x64">
   <img src="https://img.shields.io/badge/Language-Rust-orange?logo=rust" alt="Rust">
   <img src="https://img.shields.io/badge/UI-Iced%200.14-63A9D4" alt="UI: Iced 0.14">
-  <img src="https://img.shields.io/badge/Version-v1.8.224--dev-F59E0B" alt="Version: v1.8.224-dev">
+  <img src="https://img.shields.io/badge/Version-v1.8.225--dev-F59E0B" alt="Version: v1.8.225-dev">
   <img src="https://img.shields.io/badge/License-GPL--2.0-blue" alt="License: GPL-2.0-only">
   <img src="https://img.shields.io/badge/Status-WIP-EF4444" alt="Status: WIP">
 </p>
@@ -30,8 +30,8 @@ Windows 10/11（x64）上的系统资源监控与清理 / 优化工具：实时�
 | 系统优化 | 指标快照 + 清理 / 磁盘整理快捷入口 |
 | 进程管理（专家版） | 枚举 / 结束进程（二次确认 + 进程名复核） |
 | 网络连接（专家版） | 连接枚举 + 测速（目标校验，fail-closed） |
-| 日志查看（专家版） | 归档索引 + 脱敏预览（日志文件读取未接入） |
-| 定时维护（专家版） | 清理 / 整理动作真实执行（空闲触发调度未接入） |
+| 日志查看（专家版） | 读取最近 200 行真实日志、关键字过滤、脱敏预览、归档索引（`%LOCALAPPDATA%\SysMaster-Pro\logs`） |
+| 定时维护（专家版） | 手动执行清理 / 整理；空闲 30 分钟后自动整理内存（60 秒检查、重入守卫、结果写入日志） |
 | 设置 | 简单 / 专家模式、亮 / 暗主题、简繁英三语，偏好跨重启持久化 |
 
 **规划中**：趋势图表与阈值告警、重复文件检测、磁盘 SMART、按进程流量、服务 / 虚拟内存一键优化、托盘与单实例（自 `src-tauri` 迁入 `sm-ui`）。

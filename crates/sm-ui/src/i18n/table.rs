@@ -115,6 +115,7 @@ pub(super) const STRINGS: &[(&str, [&str; 3])] = &[
     ("logs.filter_placeholder", ["按关键字过滤日志", "按關鍵字過濾日誌", "Filter log lines"]),
     ("logs.line_count", ["显示 {n} 行", "顯示 {n} 行", "Showing {n} lines"]),
     ("logs.read_error", ["日志读取失败：{msg}", "日誌讀取失敗：{msg}", "Failed to read logs: {msg}"]),
+    ("logs.no_match", ["无匹配日志行", "無符合的日誌行", "No matching log lines"]),
     ("logs.no_dir", ["无法定位本地日志目录", "無法定位本機日誌目錄", "Cannot resolve the local log directory"]),
     ("logs.sanitize_title", ["脱敏预览（已接入）", "去識別預覽（已接入）", "Sanitization preview (available)"]),
     ("logs.sanitize_placeholder", ["粘贴一行日志文本", "貼上一行日誌文字", "Paste one log line"]),
