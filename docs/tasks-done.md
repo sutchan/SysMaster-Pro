@@ -1,10 +1,42 @@
 # 已完成任务归档 (Tasks Done)
 
-> 记录**已完成任务归档（累计，截至 2026-12-02 · 第 92 轮，v1.8.224）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要与第 86 轮摘要（自 `tasks.md` §2），以及 `PR-21` / `PR-23` / `PR-24` 三项 DoD 达标归档；**2026-12-02 追加**：迁入 `PR-06` / `PR-07` / `PR-30` 三项归档与第 88 轮摘要（自 `tasks.md` §2）；**第 92 轮追加**：迁入 `V-01` CI 实跑结论归档，并更新活跃任务重评时间戳。
+> 记录**已完成任务归档（累计，截至 2026-12-03 · 第 93 轮，v1.8.225）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要与第 86 轮摘要（自 `tasks.md` §2），以及 `PR-21` / `PR-23` / `PR-24` 三项 DoD 达标归档；**2026-12-02 追加**：迁入 `PR-06` / `PR-07` / `PR-30` 三项归档与第 88 轮摘要（自 `tasks.md` §2）；**第 92 轮追加**：迁入 `V-01` CI 实跑结论归档，并更新活跃任务重评时间戳；**第 93 轮追加**：迁入代码治理摘要（含 CI run `47004159372` 四 job 全绿结论）。
 > 本文件即已完成任务归档（含 T-01~T-24 全表与第 1~61 轮审查史）；活跃未完成任务清单见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-12-02 21:10 (UTC+8) · **项目版本**: v1.8.225　**当前进度**: 第 92 轮任务治理 + 运行时闭环（`PR-18` / `PR-19` / `PR-20` / `PR-22` 已由 CI run `46875722714` 全绿验证并归档；`V-01` 已由第 91 轮全绿 run 证实并归档）。发布准入仍为 4 项未达标（G-1 / G-3 / G-5 / G-7）。本机缺 x64 Windows SDK，编译 / 测试以 CI 为准。
+> **最后更新时间戳**: 2026-12-03 08:45 (UTC+8) · **项目版本**: v1.8.225　**当前进度**: 第 93 轮代码治理（连接字节序 / 配置锁 / 原子写 / 自启项 / 维护守卫修复，UI 异步化与 200 行拆分；CI run `47004159372` 四 job全绿并归档）。发布准入仍为 4 项未达标（G-1 / G-3 / G-5 / G-7）；未打 tag、未发 Release。
+
+---
+
+## 第 93 轮代码治理（2026-12-02 · v1.8.225）· 缺陷修复 + UI 异步化 + 200 行拆分
+
+**本轮范围**：`crates/sm-sys`（`connections_native` / `large_file` / `startup/registry*`）、`crates/sm-core`（`fs_lock` / `fs_atomic` / `prefs` / `window_state_io`）、`crates/sm-app`（`collection`）、`crates/sm-elevate`（`token`）、`crates/sm-ui`（6 屏异步化 / 日志空态 / 语义 ID / 拆分）、`docs/design/prototype`（CSS/JS 拆分）、版本 10 展示位与双 `Cargo.lock`。
+
+**审查发现（高置信缺陷，已修）**：
+1. **网络连接字节序反转**：`format_addr` 把网络序 `dwLocalAddr` 按主机序高位优先解析，端口把低 16 位当 u32 整体转序 ⇒ `127.0.0.1:80` 显示为 `1.0.0.127:5242880`。按内存字节 `to_le_bytes()` + `u16::from_be` 修复，补 3 例单测。
+2. **TCP/UDP 表对齐 UB**：`Vec<u8>` 强转 `MIB_TCPTABLE_OWNER_PID` 不保证 4 字节对齐；改 `Vec<u32>`，并在 `ERROR_INSUFFICIENT_BUFFER` 时扩容重试。API 失败原会静默返回「0 条连接」，现如实返回 `Err`。
+3. **自启项跨 hive 误判**：`registry_write` 用「首个命中 hive」再过滤，其他 hive 有同名项时本 hive 合法项被误报不存在；新增 `read_run_value_in_hive` 精确读取。
+4. **配置锁路径冲突 / 误删**：`with_extension("lock")` 让 `a.json` 与 `a.toml` 共用 `a.lock`；`Drop` 无条件删文件可能删掉别人的新锁。改为完整文件名追加 `.lock`，锁内写 PID + token，`Drop` 核对 token；建锁失败清理孤儿锁。
+5. **原子写临时 / 备份冲突**：`with_extension("tmp"/"bak")` 同样跨扩展名冲突；改完整文件名追加后缀，并处理首次创建 rename 失败清理、备份删除失败如实上抛。
+6. **大文件扫描预算可被单目录绕过**：预算检查只在目录循环外，单个超大目录可远超 420 秒；下沉到条目级。
+7. **维护重入守卫无效**：每次 `run_maintenance` 新建执行器，守卫状态即丢；改进程级 `OnceLock<Mutex<MaintenanceExecutor>>` + `try_lock`，进行中立即返回「维护任务进行中」。
+8. **UI 线程阻塞**：启动项 / 进程 / 清理 / 整理 / 优化 / 维护仍在 `update` 内同步执行系统 IO，违反 `ui-component-spec.md` §5.2；全部改 `Task::perform`，根分发统一 `Task::map`。
+9. **启动期重复采样**：系统优化屏 `new()` 再跑一次含 1 秒网络采样的 `collect_metrics`，与概览屏重复；改为中性态，点击刷新才采样。
+10. **日志过滤空态**：有日志但过滤无匹配时渲染空白；新增 `logs.no_match` 三语文案并显示。
+11. **token 普通比较**：`verify` 改为逐字节异或的常量时间比较。
+
+**规范对齐 / 拆分**：
+- 新增语义 ID：`nav:sidebar`、`topbar`、`input:network:target`、`input:logs:sanitize`；既有 `screen:*` / `nav:*` / `btn:*` 保持。
+- Rust：`connections_native.rs` 240 行 → `format.rs` + `tests.rs` + 187 行主文件；`process.rs` 210 行 → `process/update.rs` + 158 行主文件。
+- 原型：`components.css` 656 → 4 文件（187/149/124/199）；`interactions.js` 605 → 5 文件；`data.js` 202 → 2 文件；`tables.js` 319 → 2 文件；`app.js` 306 → 3 文件；`prototype.html` 加载顺序同步。拆分前后逐行 diff 一致。
+- 文档口径：README / `docs/current/{03-features,05-user-guide}.md` 的「日志读取未接入」「空闲调度未接线」全部改为已接入事实；Ping 延迟说明同步。
+
+**CI 结论（2026-12-03）**：run `47004159372`（commit `a72f86ae`）——`Rust gates`、`sm-ui (Iced) gates`、`Build Windows app`、`Auto release (all gates green)` 四 job 全部 success；`Auto release` 因 `RELEASE_READY=none` 正常跳过，未打 tag、未发 Release。
+
+**验证（本机，2026-12-02）**：
+- `check_version_consistency` 10/10 = v1.8.225 ✅；`check_large_files` 99 文件 0 超限 ✅；`check_docs_contracts` 13/13 + 7/7 ✅；`check_i18n_parity` 124 词条 / 121 引用 ✅；`check_semantic_ids` 原型 113 id / Rust 10 屏 ✅。
+- 原型 Chromium 冒烟：`pageerror` / console error 均为 0；仪表盘 5 行、进程页 8 行正常渲染。
+- **Rust 验证（本机 stable 1.100.1）**：`cargo fmt --all -- --check` ✅；`cargo check --workspace --all-targets --target x86_64-pc-windows-msvc` ✅；`cargo clippy --workspace --all-targets --target x86_64-pc-windows-msvc -- -D warnings` ✅；`cargo test -p sm-core -p sm-elevate -p sm-app -p sm-sys --all-targets` ✅（Windows 专属的 `ping.exe` 与 `USERPROFILE` 用例加 `cfg(windows)`，Linux 跳过）。`sm-ui` 测试仅完成 Windows 目标编译（clippy 覆盖），未在 Linux 运行 Windows 二进制。
 
 ---
 

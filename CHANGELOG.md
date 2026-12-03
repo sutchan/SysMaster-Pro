@@ -14,7 +14,7 @@
 - **语义 ID**：新增 `nav:sidebar`、`topbar`、`input:network:target`、`input:logs:sanitize`，与既有 `screen:*` / `nav:*` / `btn:*` 共同构成定位锚点。
 - **200 行拆分**：`connections_native` 拆出 `format.rs` / `tests.rs`，`process` 拆出 `update.rs`；原型 `components.css` 拆为 4 个 CSS、`interactions.js` 拆为 5 个 JS、`data.js` / `tables.js` / `app.js` 各拆为 2~3 个文件，HTML 加载顺序同步更新。
 - **安全加固**：提权 token 校验改为常量时间比较。
-- **验证**：五项零依赖门禁通过；原型经 Chromium 冒烟（0 pageerror，仪表盘 5 行 / 进程页 8 行渲染正常）。Rust 编译 / 单测由 CI 判定。
+- **验证**：五项零依赖门禁通过；原型经 Chromium 冒烟（0 pageerror，仪表盘 5 行 / 进程页 8 行渲染正常）；本机 `cargo fmt` / Windows 目标 `check` 与 `clippy -D warnings` / 四 crate 单测通过；CI run `47004159372` 四 job 全绿（`Rust gates` / `sm-ui (Iced) gates` / `Build Windows app` / `Auto release`，`RELEASE_READY=none` 跳过发布）。
 
 ## [1.8.224] - 2026-12-02
 
