@@ -12,7 +12,7 @@
 - UI 重操作全部异步化（启动项 / 进程 / 清理 / 整理 / 优化 / 维护），优化屏启动期不再重复 1 秒网络采样；日志过滤补「无匹配」空态；补 `nav:sidebar` / `topbar` / `input:network:target` / `input:logs:sanitize`。
 - 196 行以上源码拆分：`connections_native` 拆 `format.rs` / `tests.rs`，`process` 拆 `update.rs`；原型 CSS 656 行拆 4 文件、`interactions.js` 605 行拆 5 文件、`data.js` / `tables.js` / `app.js` 各拆分并同步 `prototype.html` 加载顺序。
 - 版本 1.8.225（10 展示位 + 双 `Cargo.lock`）；五项零依赖门禁通过；原型 Chromium 冒烟 0 pageerror；`cargo fmt` / Windows 目标 `check` 与 `clippy -D warnings` / 四 crate 单测本机通过；CI run `47004159372` 四 job 全绿，`RELEASE_READY=none` 未发 Release。
-- **第 94 轮 · 单一版本源机制**：新增根 `VERSION` 为唯一权威源，`scripts/version_sync.mjs` 一条命令同步构建元数据、双锁文件、README / 站点 / 原型 / Tauri 配置与现行文档头；`check_version_consistency.mjs` 校验 54 个槽位并在 CI 阻断漂移。新增 `docs/standards/versioning.md`，同步架构 / 目录 / 文档格式 / CI 规范与项目规则 / 记忆；本轮不 bump 产品版本（1.8.225）。
+- **第 94 轮 · 单一版本源机制**：新增根 `VERSION` 为唯一权威源，`scripts/version_sync.mjs` 一条命令同步构建元数据、双锁文件、README / 站点 / 原型 / Tauri 配置与现行文档头；`check_version_consistency.mjs` 校验 54 个槽位并在 CI 阻断漂移。新增 `docs/standards/versioning.md`，同步架构 / 目录 / 文档格式 / CI 规范与项目规则 / 记忆；CI run `47631695913`（`ead08f97`）四 job 全绿；本轮不 bump 产品版本（1.8.225）。
 
 ## 1.8.224 (2026-12-02 · 第 92 轮)
 **任务治理 + 运行时闭环（PR-18 / 19 / 20 / 22）**：

@@ -283,7 +283,7 @@
 4. **边界清晰**：锁文件只改 `sm-app/sm-core/sm-elevate/sm-sys/sm-ui`（宿主为 `sm-app/sm-core/sm-sys/sysmaster-tauri`）的包版本，不碰第三方依赖；历史归档文档（Flutter 时代与评审快照）版本冻结，不同步。
 5. **CI 发布链路**：`build.yml` 的 `auto-release` 与 `release.yml` 均从 `VERSION` 读取并强校验 tag / 版本 / exe 资源三方一致。
 
-**验证（本机）**：版本一致性 54/54 = v1.8.225 ✅；200 行门禁 99 文件 0 超限 ✅；文档契约 13/13 + L2 7/7 ✅；i18n 124 词条 / 121 引用 key ✅；语义 ID（原型 113 + 站点唯一 + nav 11 项 + Rust 10 屏）✅；两 workflow YAML 解析通过（PyYAML）。**限制**：本机无 `cargo`，Rust fmt / clippy / test / deny 与 GUI 冒烟只能由 CI 判定；本轮未 bump 产品版本（仍 1.8.225），未发布 Release。
+**验证（本机）**：版本一致性 54/54 = v1.8.225 ✅；200 行门禁 99 文件 0 超限 ✅；文档契约 13/13 + L2 7/7 ✅；i18n 124 词条 / 121 引用 key ✅；语义 ID（原型 113 + 站点唯一 + nav 11 项 + Rust 10 屏）✅；两 workflow YAML 解析通过（PyYAML）。**CI**：run `47631695913`（`ead08f97`）四 job 全 success。**限制**：本机无 `cargo`，Rust fmt / clippy / test / deny 与 GUI 冒烟以 CI 为准；本轮未 bump 产品版本（仍 1.8.225），未发布 Release。
 
 
 

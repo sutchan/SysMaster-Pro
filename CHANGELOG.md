@@ -21,6 +21,7 @@
 - **自动同步**：`scripts/version_sync.mjs` 支持默认对齐、`--check`、`--set X.Y.Z`、`--dry-run`；`--set` 仅允许升版，降版要求 `git revert`；锁文件只改本项目包，不触碰第三方依赖。
 - **门禁**：`check_version_consistency.mjs` 校验 54 个登记槽位（19 构建/展示 + 35 现行文档）与 `CHANGELOG.md` 当前小节，CI 任一漂移即失败。
 - **规范**：新增 `docs/standards/versioning.md`，并同步架构、目录、文档格式、CI、贡献指南、项目规则与记忆；历史归档文档版本保持冻结。
+- **验证**：本机零依赖门禁全绿（54 槽位、99 文件 0 超限、文档契约 13/13、i18n 124/121、语义 ID）；CI run `47631695913`（`ead08f97`）四 job 全 success。
 
 ## [1.8.224] - 2026-12-02
 

@@ -83,7 +83,7 @@
 | 2026-11-22 | 规范与记忆文档体系化整理：三处互引、时效性/可信度标注、失效信息清单 | `[现行]` `[实测]` |
 | 2026-11-25 | 建立 `docs/current/` 现行文档集（L2）并完善使用说明 / 变更记录 / 项目记忆的版本与交叉引用 | `[现行]` `[实测]` |
 | 2026-11-30 | 第 86 轮代码审查整改：ping 1.5s 超时 + 拒绝 `-` 前缀、PID 4~65535、`.bak` 可回滚替换写、日志去 `unwrap`、10 屏 `screen-root` 标识、新增 `check_semantic_ids.mjs`；版本 bump 1.8.218 | `[历史]` 已被后续版本取代 |
-| 2026-12-06 | 建立单一版本源机制：根 `VERSION` 为唯一权威，`version_sync.mjs` 同步构建元数据 / 双锁文件 / 站点 / 原型 / 现行文档头，`check_version_consistency.mjs` 全槽位门禁；规范落 `docs/standards/versioning.md` | `[现行]` `[实测]` |
+| 2026-12-06 | 建立单一版本源机制：根 `VERSION` 唯一权威，`version_sync.mjs` 同步构建元数据 / 双锁文件 / 站点 / 原型 / 现行文档头，`check_version_consistency.mjs` 全槽位门禁；规范落 `docs/standards/versioning.md`；CI run `47631695913` 四 job 全绿 | `[现行]` `[实测]` |
 
 ## 6. 历史档案索引（按时间线，可检索）
 

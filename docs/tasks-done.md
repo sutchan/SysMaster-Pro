@@ -4,7 +4,7 @@
 > 本文件即已完成任务归档（含 T-01~T-24 全表与第 1~61 轮审查史）；活跃未完成任务清单见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-12-06 10:00 (UTC+8) · **项目版本**: v1.8.225　**当前进度**: 第 94 轮单一版本源机制（根 `VERSION` 为唯一权威，54 个槽位自动同步与门禁，CI 发布链路改读 `VERSION`；本机零依赖门禁全绿，Rust 门禁与 CI 待推送后验证）。发布准入仍为 4 项未达标（G-1 / G-3 / G-5 / G-7）；未打 tag、未发 Release。
+> **最后更新时间戳**: 2026-12-06 12:30 (UTC+8) · **项目版本**: v1.8.225　**当前进度**: 第 94 轮单一版本源机制（根 `VERSION` 为唯一权威，54 个槽位自动同步与门禁，CI 发布链路改读 `VERSION`；本机零依赖门禁全绿，CI run `47631695913`（`ead08f97`）四 job 全绿）。发布准入仍为 4 项未达标（G-1 / G-3 / G-5 / G-7）；未打 tag、未发 Release。
 
 ---
 
@@ -22,7 +22,7 @@
 
 **规范与文档**：新增 `docs/standards/versioning.md`；同步 `architecture-spec.md`、`directory-structure.md`、`doc-format.md`、`standards/README.md`、`INDEX.md`、`CONTRIBUTING.md` §11、`docs/build/ci-cd.md`、`ROADMAP.md`、`security-regression.md`、`docs-changelog.md`、`tasks.md` / `tasks-done.md`、`.codebuddy/rules` 与 `MEMORY.md`；清理 `project.md` / `tech-stack.md` / `iced-refactor-plan.md` / `prototype-consistency-checklist.md` 的旧口径（Cargo 唯一源、10 展示位、pubspec）。
 
-**验证（本机）**：`version_sync` 默认同步 1 个漂移槽位；`check_version_consistency` 54/54 = v1.8.225；`--dry-run --set 1.8.226` 能覆盖全部 54 个文件且不落盘；降版 `--set 1.8.224` 被拒绝；200 行门禁 99 文件 0 超限；文档契约 13 命令 ≡ OpenAPI + 7 份 L2；i18n 124 词条 / 121 引用 key；语义 ID 原型 113 / nav 11 / Rust 10 屏；两 workflow YAML 解析通过。**限制**：本机无 `cargo`，Rust fmt/clippy/test/deny 与 GUI 冒烟待 CI；本轮不 bump 产品版本。
+**验证（本机）**：`version_sync` 默认同步 1 个漂移槽位；`check_version_consistency` 54/54 = v1.8.225；`--dry-run --set 1.8.226` 能覆盖全部 54 个文件且不落盘；降版 `--set 1.8.224` 被拒绝；200 行门禁 99 文件 0 超限；文档契约 13 命令 ≡ OpenAPI + 7 份 L2；i18n 124 词条 / 121 引用 key；语义 ID 原型 113 / nav 11 / Rust 10 屏；两 workflow YAML 解析通过。**CI**：run [`47631695913`](https://github.com/sutchan/SysMaster-Pro/actions/runs/47631695913)（commit `ead08f97`）`Rust gates` / `sm-ui (Iced) gates` / `Build Windows app` / `Auto release` 四 job 全 success（`RELEASE_READY=none`，未打 tag、未发 Release）。**限制**：本机无 `cargo`，Rust fmt/clippy/test/deny 与 GUI 冒烟以 CI 为准；本轮不 bump 产品版本。
 
 
 
