@@ -1,9 +1,9 @@
 # SysMaster-Pro 现行文档集（L2）
 
-**文档版本**: 1.8.223
-**更新日期**: 2026-11-30
+**文档版本**: 1.8.225
+**更新日期**: 2026-12-06
 **作者**: Sut
-**对应应用版本**: 1.8.223
+**对应应用版本**: 1.8.225
 
 > 本目录是**现行（L2）用户与接口文档集**，内容以当前代码、CI 与权威规范为事实来源。权威链：根 [`CONTRIBUTING.md`](/CONTRIBUTING.md)（SSOT）→ [`docs/ARCHIVE.md`](/docs/ARCHIVE.md)（归档治理）→ [`docs/INDEX.md`](/docs/INDEX.md)（总导航）。历史 Flutter / React 文档为 L3 冻结档案，见 `ARCHIVE.md`，**不得作为现行实现依据**。
 
@@ -21,7 +21,7 @@
 
 ## 2. 版本控制信息
 
-- **权威版本**：根 `Cargo.toml` 的 `[workspace.package].version`，由 `scripts/check_version_consistency.mjs` 校验 10 个展示位。
+- **权威版本**：仓库根 `VERSION`（单行 `X.Y.Z`），由 `scripts/version_sync.mjs` 同步、`scripts/check_version_consistency.mjs` 校验全部登记槽位。
 - 本目录所有 `.md` 均带**头部四字段**（文档版本 / 更新日期 / 作者 / 对应应用版本），修订时同步为权威版本；`.md` 不按 200 行规则拆分（`ARCHIVE.md §3.4`）。
 - 新增或修订文档按 `ARCHIVE.md §6`：判定层级 → 补四字段 → 在 `docs/INDEX.md` 与 `docs/standards/README.md` 登记 → `docs/docs-changelog.md` 追加条目 → 同步版本展示位。
 

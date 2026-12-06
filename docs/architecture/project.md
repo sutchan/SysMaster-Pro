@@ -1,9 +1,9 @@
 # 项目定义（Project Definition）
 
-**文档版本**: 1.8.210
-**更新日期**: 2026-11-09
+**文档版本**: 1.8.225
+**更新日期**: 2026-12-06
 **作者**: Sut
-**对应应用版本**: 1.8.210
+**对应应用版本**: 1.8.225
 
 > **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。
@@ -39,7 +39,8 @@ SysMaster-Pro 是一款**仅适用于 Windows 10/11（64 位）**的系统性能
 
 ```
 .
-├── Cargo.toml              # 工作区清单（版本权威源 = [workspace.package].version）
+├── VERSION                 # 版本唯一源（X.Y.Z）
+├── Cargo.toml              # 工作区清单（[workspace.package].version 由 VERSION 同步）
 ├── Cargo.lock              # 根工作区锁（CI 用 --locked）
 ├── rust-toolchain.toml     # 工具链钉死（本地唯一真源）
 ├── CONTRIBUTING.md         # 提交 / 分支 / PR / 版本策略单一权威源
@@ -91,7 +92,7 @@ cargo clippy --workspace --all-targets --exclude sm-ui -- -D warnings
 cargo test  --workspace --locked --exclude sm-ui      # 后端测试
 cargo test  --workspace --all-features --locked --exclude sm-ui   # 含 native
 cargo deny check                                     # 依赖审计
-node scripts/check_version_consistency.mjs           # 版本一致性（10 展示位）
+node scripts/check_version_consistency.mjs           # 版本一致性（全部登记槽位）
 node scripts/check_large_files.mjs                   # 单文件 ≤200 行
 ```
 

@@ -3,15 +3,15 @@ name: Release
 # 发布链路：打 v* tag → 构建 Windows Release → 打包 + 校验和 → 发布 GitHub Release。
 # 触发方式：
 #   1) git tag v1.8.172 && git push origin v1.8.172（tag 推送不触发 build.yml，本工作流自带完整门禁）
-#   2) Actions 面板手动运行（workflow_dispatch，需填 tag，且必须与 Cargo.toml 版本一致）
+#   2) Actions 面板手动运行（workflow_dispatch，需填 tag，且必须与根 VERSION 一致）
 on:
   push:
     tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+*'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
     inputs:
       tag:
-        description: '发布标签，如 v1.8.172；须与 Cargo.toml 的 [workspace.package].version 完全一致'
+        description: '发布标签，如 v1.8.172；须与仓库根 VERSION 完全一致'
         required: true
         type: string
 
@@ -94,31 +94,25 @@ jobs:
         run: |
           $tag = $env:INPUT_TAG
           if ([string]::IsNullOrWhiteSpace($tag)) { $tag = $env:REF_NAME }
-          # 放行预发布/构建后缀（-rc.1、-beta.2 等）：与下方 $isPre / make_latest 逻辑
-          # 及 tag 触发器模式 v[0-9]+.[0-9]+.[0-9]+* 保持一致。此前正则拒绝后缀，
-          # 令 prerelease 判定与 make_latest 分支永不可达（死代码），且预发布 tag
-          # 会「触发后在校验处失败」。
-          if ($tag -notmatch '^v?\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
-            throw "标签格式非法：$tag（应为 v<major>.<minor>.<patch>[-prerelease]，如 v2.0.0 或 v2.0.0-rc.1）"
+          # 版本源为根 VERSION，格式固定 X.Y.Z，因此 tag 不接受预发布后缀；
+          # 与触发模式 v[0-9]+.[0-9]+.[0-9]+ 及版本门禁保持一致。
+          if ($tag -notmatch '^v?\d+\.\d+\.\d+$') {
+            throw "标签格式非法：$tag（应为 v<major>.<minor>.<patch>，如 v2.0.0）"
           }
           $version = $tag.TrimStart('v')
-          # 权威源：Cargo.toml [workspace.package].version（pubspec.yaml 已随 Dart 栈删除）。
-          # 限定在 [workspace.package] 小节内匹配（`[^\[]*?` 遇下一小节即止）：
-          # 旧写法用 `.*?` 会跨小节继续找 version，若本小节缺字段会静默取到别的
-          # 小节版本，伪装成校验通过。
-          $cm = [regex]::Match((Get-Content Cargo.toml -Raw), '(?s)\[workspace\.package\][^\[]*?\r?\nversion\s*=\s*"([^"]+)"')
-          if (-not $cm.Success) { throw "无法解析 Cargo.toml 的 [workspace.package].version" }
-          $cargoVer = $cm.Groups[1].Value
-          if ($cargoVer -ne $version) {
-            throw "标签 $version 与 Cargo.toml 的 $cargoVer 不一致。请先 bump 版本并提交，再打 tag。"
+          # 权威源：仓库根 VERSION（单行 X.Y.Z，无 v 前缀）。
+          $versionFile = (Get-Content VERSION -Raw).Trim()
+          if ($versionFile -notmatch '^\d+\.\d+\.\d+$') {
+            throw "根 VERSION 内容非法：'$versionFile'（应为 X.Y.Z）"
           }
-          # 权威源现仅 Cargo.toml（package.json 已随根 npm 工程删除）。
-          Write-Host "版本权威一致：Cargo.toml = $cargoVer"
-          $isPre = $version.Contains('-')
+          if ($versionFile -ne $version) {
+            throw "标签 $version 与根 VERSION 的 $versionFile 不一致。请先 bump 版本并提交，再打 tag。"
+          }
+          Write-Host "版本权威一致：VERSION = $versionFile"
           "version=$version" >> $env:GITHUB_OUTPUT
           "tag=v$version" >> $env:GITHUB_OUTPUT
-          "prerelease=$($isPre.ToString().ToLower())" >> $env:GITHUB_OUTPUT
-          Write-Host "发布版本：$version（prerelease=$isPre）"
+          "prerelease=false" >> $env:GITHUB_OUTPUT
+          Write-Host "发布版本：$version"
 
       - name: Verify CHANGELOG section (PR-06)
         # 三方一致之二：tag 版本必须已有 CHANGELOG 小节（发版说明是发布输入）。
@@ -269,8 +263,8 @@ jobs:
           body_path: build/dist/release-notes.md
           prerelease: ${{ steps.version.outputs.prerelease }}
           draft: false
-          # 预发布（版本号含 -）不抢占 Latest，避免 beta 被当成正式版
-          make_latest: ${{ steps.version.outputs.prerelease == 'false' }}
+          # 版本固定 X.Y.Z；prerelease 恒为 false，正式版抢占 Latest。
+          make_latest: true
           files: |
             build/dist/*.zip
             build/dist/*.zip.sha256

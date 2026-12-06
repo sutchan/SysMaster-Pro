@@ -1,9 +1,9 @@
 # SysMaster-Pro 开发规范（唯一权威 / SSOT）
 
-**文档版本**: 1.8.217
-**更新日期**: 2026-11-25
+**文档版本**: 1.8.225
+**更新日期**: 2026-12-06
 **作者**: Sut
-**对应应用版本**: 1.8.217
+**对应应用版本**: 1.8.225
 
 > **本文是开发规范的唯一权威源（SSOT）**，覆盖术语、编码风格、命名、目录、提交信息、分支、代码审查、CI 门禁、版本策略、文档治理与安全红线。`docs/standards/`、`docs/code_review/`、`.github/CONTRIBUTING.md`、`PULL_REQUEST_TEMPLATE.md` 只提供细则、索引或模板，不得另行定义本文已规定内容；**冲突一律以本文为准**。
 > 所有技术栈与命令以仓库代码（`Cargo.toml` / `crates/` / `.github/workflows/build.yml`）为真源。归档口径见 [`docs/ARCHIVE.md`](docs/ARCHIVE.md)。
@@ -16,7 +16,7 @@
 
 | 项 | 现行事实 |
 |---|---|
-| 权威版本 | `Cargo.toml` 的 `[workspace.package].version` |
+| 权威版本 | 仓库根 `VERSION`（单行 `X.Y.Z`；所有构建/展示/文档槽位由脚本同步） |
 | 语言 / 工具链 | Rust edition 2021 · MSRV 1.99（`Cargo.toml` `[workspace.package].rust-version`；`rust-toolchain.toml` 仅锁 stable 通道） |
 | 工作区成员 | `sm-core` / `sm-sys` / `sm-elevate` / `sm-app` / `sm-ui` 五个 crate |
 | 桌面 UI 主线 | **Iced 0.14**（纯 Rust、Elm 架构，`crates/sm-ui`） |
@@ -63,7 +63,8 @@
 
 ```
 SysMaster-Pro/
-├── Cargo.toml            # 根 workspace + [workspace.package] 版本唯一源
+├── VERSION               # 版本唯一源（纯文本 X.Y.Z）
+├── Cargo.toml            # 根 workspace + [workspace.package] 版本消费者
 ├── Cargo.lock            # 锁定依赖（git 跟踪，CI --locked）
 ├── rust-toolchain.toml / deny.toml
 ├── crates/
@@ -74,7 +75,7 @@ SysMaster-Pro/
 │   └── sm-ui/            # Iced 0.14 桌面 UI；src/i18n/ 三语表
 ├── src-tauri/            # 过渡宿主（独立 workspace，自带 Cargo.toml / Cargo.lock）
 ├── site/                 # 纯静态介绍页（index.html / app.js / styles.css / DEPLOY.md）
-├── scripts/              # CI 门禁：check_version_consistency.mjs · check_large_files.mjs
+├── scripts/              # CI 门禁：version_sync / version-core / version-check / version-shared / check_version_consistency · check_large_files
 ├── docs/                 # INDEX.md / ROADMAP.md / standards/ / ARCHIVE.md
 ├── .github/              # workflows/ · CODEOWNERS · CONTRIBUTING.md(指针) · PR 模板
 └── .tmp/                 # 临时文件唯一固定目录（常驻；一次性脚本 / 取证输出 / 中间产物，只清内容，不入库）
@@ -195,7 +196,7 @@ Closes #128
 
 1. 从 `main` 切分支 → 编码 + 补测 → 本地跑完 §12 门禁。
 2. 提交（§7）→ push → 开 PR（面向 `main`），填写 `.github/PULL_REQUEST_TEMPLATE.md`：变更类型、描述、关联 Issue、测试说明、自查清单。
-3. **必过项**：`fmt --check` / `clippy -D warnings` 零告警 / `cargo test` 全绿 / 版本门禁 10-10 / 大文件门禁 0 超限 / `no_frontend_drift` 通过 / `CHANGELOG.md` 已更新。
+3. **必过项**：`fmt --check` / `clippy -D warnings` 零告警 / `cargo test` 全绿 / 版本门禁全槽位通过 / 大文件门禁 0 超限 / `no_frontend_drift` 通过 / `CHANGELOG.md` 已更新。
 4. **审查人**：按 `.github/CODEOWNERS` 自动指派；至少 **1 名所有者批准**方可合并，作者不得自行批准。
 5. **审查清单**（审查人逐项确认）：
    - 变更与 PR 描述一致，无夹带无关改动；未把规划中功能写成既成事实。
@@ -221,15 +222,15 @@ Closes #128
 | | `cargo test --workspace --all-features --locked --exclude sm-ui`（含 native 测试） |
 | | `cargo-deny check`（根 + `src-tauri`；二进制经 SHA256 校验后安装） |
 | | `src-tauri`：`cargo fmt --all --check` / `cargo clippy --all-targets --locked -- -D warnings` / `cargo build --locked` / `cargo test --locked` / `cargo-deny check`（工作目录 `src-tauri/`） |
-| | `node scripts/check_version_consistency.mjs`（10 展示位） |
+| | `node scripts/check_version_consistency.mjs`（全部登记槽位） |
 | | `node scripts/check_large_files.mjs`（源码 >200 行拦截） |
 | `sm-ui` | `cargo fmt -p sm-ui -- --check` |
 | | `cargo clippy -p sm-ui --all-targets -- -D warnings` |
 | | `cargo build -p sm-ui --locked` |
 | | `cargo test -p sm-ui --locked` |
 | `windows-app` | `cd src-tauri && cargo build --release --features custom-protocol --locked`，上传 `sysmaster-tauri.exe` artifact |
-| `auto-release` | **自动发布**：`needs: [rust, sm-ui, windows-app]` 全 success 且为 `main` push 时执行——解析权威版本 → **显式就绪门：`.github/RELEASE_READY` 须置为当前版本（默认 `none` 即跳过）** → 校验 `CHANGELOG.md` 含 `## [<ver>]` 小节 → tag 幂等检查 → 推送 annotated tag `v<ver>`，交由 `release.yml`（tag push 触发）完成构建与发布 |
-| `release.yml` | tag `v*.*.*` 与 `Cargo.toml` 版本强一致校验 → 构建 → 打包 zip + SHA256 → 发布 GitHub Release |
+| `auto-release` | **自动发布**：`needs: [rust, sm-ui, windows-app]` 全 success 且为 `main` push 时执行——读取根 `VERSION` → **显式就绪门：`.github/RELEASE_READY` 须置为当前版本（默认 `none` 即跳过）** → 校验 `CHANGELOG.md` 含 `## [<ver>]` 小节 → tag 幂等检查 → 推送 annotated tag `v<ver>`，交由 `release.yml`（tag push 触发）完成构建与发布 |
+| `release.yml` | tag `v*.*.*` 与根 `VERSION` 强一致校验 → 构建 → 打包 zip + SHA256 → 发布 GitHub Release |
 
 - `--locked` 仅用于 build/test/release 构建；fmt/clippy 不加。
 - `no_frontend_drift` 是 `sm-core` 的一个 `#[test]`，随 `cargo test` 执行，**不是独立门禁步骤**。
@@ -242,21 +243,26 @@ Closes #128
 
 ### 11.1 SemVer 与权威源
 
-- **唯一权威源**：根 `Cargo.toml` 的 `[workspace.package].version`。
+- **唯一权威源**：仓库根 `VERSION`（单行 `X.Y.Z`）。`Cargo.toml [workspace.package].version` 只是消费者，禁止手改。
 - `patch`（修复 / 文档 / 重构 / 样式 / 配置 / 依赖）→ 第三位 +1；`minor`（新功能、向后兼容）→ 第二位 +1 且第三位归零；`major`（破坏性变更）→ 第一位 +1。
 - **每次改动至少 bump 一次最小版本**；level 按变更性质取最高者，不叠加。
+- 完整规范见 [`docs/standards/versioning.md`](docs/standards/versioning.md)。
 
-### 11.2 必须同步的 10 个展示位
+### 11.2 必须同步的版本槽位
 
-由 `scripts/check_version_consistency.mjs` 校验：根 `Cargo.toml`、`src-tauri/Cargo.toml`、`README.md`（徽章与页脚）、`CHANGELOG.md`（须新增 `## [x.y.z]` 小节）、`docs/design/prototype/js/app.js`、`prototype.html`、`wireframes.html`、`site/index.html`、`site/app.js`、`src-tauri/tauri.conf.json`。新增对外展示位须同步追加到该脚本的 `positions` 数组。
+槽位清单以 `scripts/version-targets.mjs` 为准，由 `scripts/version_sync.mjs` 自动同步、`scripts/check_version_consistency.mjs` 校验，覆盖：
 
-同时更新：根 `Cargo.lock` 与 `src-tauri/Cargo.lock` 的成员版本（CI `--locked`，锁滞后即失败；以 `cargo metadata` 为准，勿手工臆造）；`docs/docs-changelog.md` 追加条目。
+- Rust 构建：根 / 宿主 `Cargo.toml`，根 / 宿主 `Cargo.lock` 的 9 个项目包；
+- 发布与展示：`README.md` 徽章、`CHANGELOG.md` 当前小节、`src-tauri/tauri.conf.json`、`site/index.html`、`site/app.js`、原型 `prototype.html` / `wireframes.html` / 拆分 JS 头注释；
+- 现行文档：`docs/standards/`、`docs/current/`、`docs/build/`、`docs/architecture/`（除明确归档篇）、`docs/design/`、`CONTRIBUTING.md` 与根索引 / 任务 / 变更日志头部字段。
+
+新增任何对外展示版本的文件必须登记到 `version-targets.mjs`。现行流程：`node scripts/version_sync.mjs --set X.Y.Z` → 写 `CHANGELOG.md` 当前小节 → `node scripts/check_version_consistency.mjs`。
 
 ### 11.3 头注释与归档冻结
 
-- **仅被实际改动的文件**更新其头注释版本（`// path vX.Y.Z` 或文档头部四字段）；**未改动文件禁止全仓库批量刷写**，避免无关 diff 膨胀。
-- **归档文件头部版本冻结**：`docs/ARCHIVE.md` 列出的历史归档文档，其头部 `1.8.166` / `1.8.189` 等为历史原貌，**属设计如此、非版本漂移**，不参与版本门禁、不批量回刷，仅加统一归档横幅。
-- 现行规范文档头部四字段（文档版本 / 更新日期 / 作者 / 对应应用版本）在**该文档被修订时**同步为权威版本。
+- 现行槽位由同步脚本统一维护，禁止逐文件手改造成漂移；正文内容仍需人工修订并登记变更。
+- **归档文件头部版本冻结**：`docs/ARCHIVE.md` 列出的历史归档、`docs/code_review/` 轮次报告、`docs/rust-migration/`、`docs/openspec/` 及 Flutter 时代档案，其旧版本号为历史原貌，不参与同步 / 门禁，仅加统一归档横幅。
+- 文档「更新日期」只在正文实际修订时更新，版本同步不伪造更新日期。
 
 ### 11.4 发布（自动链路 + 显式就绪门）
 
@@ -265,7 +271,7 @@ Closes #128
 ```
 main push → build.yml（rust / sm-ui / windows-app 三 job）
          → 全部 success ⇒ auto-release job：
-             ① 解析 Cargo.toml 权威版本
+             ① 读取根 VERSION 权威版本
              ② 显式就绪门：.github/RELEASE_READY 首个非注释行 ≡ 当前版本（默认 none ⇒ 跳过）
              ③ 护栏：CHANGELOG.md 必须已含 `## [<ver>]` 小节（未写发版说明 = 未定版，跳过）
              ④ 护栏：tag 已存在 ⇒ 幂等跳过（不覆盖历史发布）
@@ -275,8 +281,8 @@ main push → build.yml（rust / sm-ui / windows-app 三 job）
 
 - 任一门禁 job 失败或被跳过 ⇒ 不发布（`needs` 默认语义，绝不带病发布）；PR 验证不发布。
 - **显式就绪门（PR-05 / G-2）**：`.github/RELEASE_READY` 默认 `none`，WIP 期间即使 CHANGELOG 已写本版本小节也不会发布。置位须经 PR 评审、与权威版本逐字符相等，发布完成后改回 `none`；因此版本 bump 不会自动放行。跳过原因写入 Job Summary。
-- tag 一律取自 `Cargo.toml` 权威版本，与 `release.yml` 的版本强校验天然一致；tag push 不反向触发 `build.yml`（`push.branches=[main]` 已过滤）。
-- 因此 **bump 版本时必须同步新增 `CHANGELOG.md` 对应小节**（否则版本一致性门禁 10/10 失败、自动发布亦被定版护栏跳过），但**仅有小节不足以触发发布**（§11.1/§11.2）。
+- tag 一律取自根 `VERSION`，与 `release.yml` 的版本强校验天然一致；tag push 不反向触发 `build.yml`（`push.branches=[main]` 已过滤）。
+- 因此 **bump 版本时必须同步新增 `CHANGELOG.md` 对应小节**（否则版本一致性门禁失败、自动发布亦被定版护栏跳过），但**仅有小节不足以触发发布**（§11.1/§11.2）。
 - 手动兜底：仍可 `git tag v<x.y.z> && git push origin v<x.y.z>` 或 Actions 面板 `workflow_dispatch` 触发 `release.yml`；⚠️ 手工 tag 不经就绪门，须人工确认发布准入（见 `tasks.md` §A.1）。
 - 破坏性变更切 **v2.0.0**（纯 Rust 重构属 breaking）；预发布版本号含 `-`（如 `v2.0.0-rc.1`）自动标记 prerelease 且不抢占 Latest。历史 Release（旧 Flutter 产物）与当前 Rust 主线不兼容。
 

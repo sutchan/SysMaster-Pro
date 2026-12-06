@@ -1,6 +1,6 @@
 # 原型-实现一致性审查清单（Prototype ↔ Implementation）
 
-**文档版本**: 1.8.205
+**文档版本**: 1.8.225
 **创建日期**: 2026-09-14
 **对应任务**: T-21（原型与实现一致性维护）
 **适用版本**: v1.8.166
@@ -63,7 +63,7 @@
 
 - [ ] 安全：命令执行走 `CommandExecutor`，密钥不入代码（SEC-001~010 对照）
 - [ ] 单文件拆分：源码 >200 行已按职责拆分（见 `scripts/check_large_files.mjs` 监控，阈值 300）
-- [ ] 版本展示位：关于页 / 原型版本号与 `pubspec.yaml` 一致（见 `scripts/check_version_consistency.mjs`）
+- [ ] 版本展示位：关于页 / 原型版本号与根 `VERSION` 一致（由 `scripts/version_sync.mjs` 同步，`check_version_consistency.mjs` 校验）
 - [ ] 响应式：原型桌面窗口（Mica + 内缩窗口 + 投影）↔ 应用窗口配置
 
 ---

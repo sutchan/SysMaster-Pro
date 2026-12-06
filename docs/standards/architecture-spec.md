@@ -1,9 +1,9 @@
 # 项目架构规范（纯 Rust 工作区）
 
-**文档版本**: 1.8.223
-**更新日期**: 2026-11-09
+**文档版本**: 1.8.225
+**更新日期**: 2026-12-06
 **作者**: Sut
-**对应应用版本**: 1.8.223
+**对应应用版本**: 1.8.225
 
 > **当前主线：纯 Rust（Iced 0.14 桌面 UI + `crates/` 后端工作区 + windows-rs 原生 API）**。本文取代 v1.8.x（Flutter/Dart）时代的旧架构规范。旧版中 `lib/`、`modules/`、`providers/`、`screens/`、`Provider` 分层等 Flutter 描述**已全部作废**，仅作历史留痕。
 >
@@ -17,7 +17,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 10/11（64 位）**的系统性能
 - **桌面 UI（主线）**：Iced 0.14（纯 Rust，Elm 架构，`crates/sm-ui`）
 - **过渡宿主**：Tauri 2（`src-tauri/`，独立 Cargo workspace；CI 仍构建并交付二进制，能力待 P3 移植进 `sm-ui` 后弃用）
 - **介绍页**：`site/` 纯 HTML/CSS/JS，经 Tauri `frontendDist=../site` 作为资源内嵌，**不是应用前端**
-- **版本唯一源**：根 `Cargo.toml` 的 `[workspace.package].version`（以 `node scripts/check_version_consistency.mjs` 输出为准，正文不写死版本号）
+- **版本唯一源**：仓库根 `VERSION`（纯文本 `X.Y.Z`）；`Cargo.toml`、双锁文件、站点/原型/文档头均为自动同步的消费者，正文不写死版本号（见 [`versioning.md`](versioning.md)）
 
 ## 2. 工作区与 crate 分层
 
@@ -53,7 +53,7 @@ sm-elevate  ──▶ 被 sm-app 调用（独立叶子，仅依赖 serde / getra
 
 ```
 SysMaster-Pro/
-├── Cargo.toml              # 工作区 + [workspace.package] 版本唯一源
+├── Cargo.toml              # 工作区成员 + [workspace.package]（版本消费者，由根 VERSION 同步）
 ├── crates/
 │   ├── sm-core/  src/      # list_result · maintenance/（idle·log·mod·tests）· models/（7 模型）
 │   │                      #   · net · prefs · window_state · window_state_io
@@ -67,7 +67,7 @@ SysMaster-Pro/
 │                          #   · P2 四屏 process(+rows/)·network·logs·maintenance · i18n/（mod·table）
 ├── src-tauri/             # Tauri 2 过渡宿主（独立 workspace；CI 仍构建并交付二进制）
 ├── site/                  # 纯 HTML 介绍页（Tauri 内嵌资源，非应用前端）
-├── scripts/               # CI 门禁：check_version_consistency.mjs · check_large_files.mjs
+├── scripts/               # CI 门禁：version_sync/check_version_consistency · check_large_files
 ├── docs/                  # 项目文档（INDEX.md / ROADMAP.md / docs-changelog.md + 子目录）
 └── .github/               # workflows · CONTRIBUTING.md · PULL_REQUEST_TEMPLATE.md
 ```
@@ -99,7 +99,7 @@ SysMaster-Pro/
 
 - **CI**：`.github/workflows/build.yml` 四个 job——`rust`（fmt / clippy / build / test / `--all-features` native 测试 / cargo-deny / 版本一致性 / 200 行 / 不漂移守卫）、`sm-ui`（Iced 独立重编译 job）、`windows-app`（构建 `src-tauri` release 产物，过渡宿主）、`auto-release`（三门禁全绿且 `main` push 时校验就绪门后推 tag）。
 - **发布**：`release.yml` 在打 `v*.*.*` tag 时构建并发布 GitHub Release；`auto-release` 的**显式就绪门** `.github/RELEASE_READY` 当前为 `none`，WIP 版本不会自动发布；置位须与权威版本逐字符相等并经 PR 评审（见根 `CONTRIBUTING.md` §11.4）。
-- **版本门禁**：`scripts/check_version_consistency.mjs` 校验 10 个展示位（Cargo.toml / src-tauri/Cargo.toml / README / CHANGELOG / prototype×3 / site×2 / tauri.conf.json）与权威版本一致。
+- **版本门禁**：根 `VERSION` 为唯一源；`scripts/version_sync.mjs` 自动同步 `Cargo.toml` / `src-tauri/Cargo.toml` / 双 `Cargo.lock` / README / CHANGELOG 锚点 / 原型×3 / site×2 / tauri.conf.json / 现行文档头，`scripts/check_version_consistency.mjs` 校验全部槽位。
 
 ## 9. 与既有规范的分工
 
@@ -122,6 +122,7 @@ SysMaster-Pro/
 
 | 版本 | 更新日期 | 更新内容 | 作者 |
 |------|----------|----------|------|
+| 1.8.225 | 2026-12-06 | 版本唯一源改为根 `VERSION`；新增同步/校验脚本与槽位清单，现行文档头纳入自动同步 | Sut |
 | 1.8.203 | 2026-11-05 | PowerShell 兜底表述与 SEC-002 对齐；全仓文档同步轮（头部元信息随权威版本刷新） | Sut |
 | 1.8.202 | 2026-11-04 | 由 Flutter/Dart 架构规范重写为纯 Rust 工作区架构（crates 分层 / 依赖方向 / Iced 状态 / 安全架构） | Sut |
 | 1.8.166 | 2026-10-15 | 旧版：Flutter 架构规范（已作废） | Sut |

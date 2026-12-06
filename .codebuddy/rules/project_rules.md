@@ -1,7 +1,7 @@
 # SysMaster-Pro 项目规则
 
-**文档版本**: 1.8.216
-**更新日期**: 2026-11-22
+**文档版本**: 1.8.225
+**更新日期**: 2026-12-06
 **适用范围**: 全体贡献者（人 / AI 代理）
 **规则等级**: 项目级入口（P1）；权威源见 §1
 
@@ -17,7 +17,7 @@
 | ---- | -------- | -------- | ------ |
 | **P0** | 用户显式决策 + [`docs/openspec/AGENTS.md`](../../docs/openspec/AGENTS.md) §0 | 架构硬约束（禁用前端栈 / 不漂移守卫 / 三语 i18n） | 最高，不可协商 |
 | **P1** | 根 [`CONTRIBUTING.md`](../../CONTRIBUTING.md) | 术语基线、编码风格、命名、目录、提交、分支、审查、版本、CI、安全红线 | 高于本目录与 `docs/standards/` |
-| **P2** | [`docs/standards/`](../../docs/standards/README.md) 技术细则 | 架构 / 目录 / 命名 / 文档格式 / 测试 / 错误处理 / 状态 / UI / 模块 / i18n | 服从 P0/P1，细则间冲突由规范地图裁决 |
+| **P2** | [`docs/standards/`](../../docs/standards/README.md) 技术细则 | 架构 / 目录 / 命名 / 文档格式 / 版本管理 / 测试 / 错误处理 / 状态 / UI / 模块 / i18n | 服从 P0/P1，细则间冲突由规范地图裁决 |
 | **P3** | `docs/ARCHIVE.md`、`docs/code_review/`、`docs/features/` 归档正文、`docs/openspec/specs/` | 历史留痕 | **仅回溯，不约束现行实现** |
 
 **裁决规则**：低级别文档不得覆盖高级别；同一级别以**更具体**者为准；仍冲突时上报用户决定，不自行猜测。
@@ -36,7 +36,7 @@
 | 实现 | **纯 Rust 工作区**：Iced 0.14 桌面 UI（`crates/sm-ui`）+ `crates/{sm-core,sm-sys,sm-app,sm-elevate}` + `windows-rs` 原生 API |
 | 宿主 | `src-tauri/`（Tauri 2，**独立 workspace**，过渡宿主，CI 仍构建交付，待 P3 移植后弃用） |
 | 站点 | `site/` 纯 HTML 介绍页（零构建链，**不是**应用前端） |
-| 版本 | 权威源 = 根 `Cargo.toml [workspace.package].version`（当前 **1.8.216**），由 `scripts/check_version_consistency.mjs` 校验 10 个展示位 |
+| 版本 | 权威源 = 仓库根 `VERSION`（当前 **1.8.225**），由 `scripts/version_sync.mjs` 同步、`scripts/check_version_consistency.mjs` 校验全部槽位 |
 | MSRV | Rust 1.99（`rust-version`），工具链 `stable` + clippy + rustfmt（`rust-toolchain.toml`） |
 | 许可证 | **GPL-2.0-only**（根 `LICENSE`；旧记载的 MIT 已作废） |
 | 仓库 | https://github.com/sutchan/SysMaster-Pro.git |
@@ -74,7 +74,7 @@
 
 - **提交**：`<type>: <description>`，type 白名单 10 种；**UTF-8 中文提交**用 `write_to_file` 写消息文件 + `git commit -F`，禁止 `node -e`/`echo` 传中文。
 - **分支**：`main`（唯一主干、受保护）/ `feature/*` / `fix/*` / `docs/*` / `chore/*` / `ci/*`；`dev` / `develop` / `hotfix/*` 已废除。
-- **门禁**：`cargo fmt --all --check` → `cargo clippy --workspace --all-targets --locked -- -D warnings` → `cargo test --workspace --locked --exclude sm-ui`（UI 另测）→ `cargo deny check` → `node scripts/check_version_consistency.mjs` → `node scripts/check_large_files.mjs`。CI 为 `build.yml` 四 job（`rust` / `sm-ui` / `windows-app` / `auto-release`）。
+- **门禁**：`node scripts/version_sync.mjs`（升版后）→ `node scripts/check_version_consistency.mjs` → `cargo fmt --all --check` → `cargo clippy --workspace --all-targets --locked -- -D warnings` → `cargo test --workspace --locked --exclude sm-ui`（UI 另测）→ `cargo deny check` → `node scripts/check_large_files.mjs`。CI 为 `build.yml` 四 job（`rust` / `sm-ui` / `windows-app` / `auto-release`）。
 - **临时文件**：一律写入项目根 `.tmp/`（已 gitignore），会话结束清理本轮产物；正式脚本放 `scripts/`，产物放 `reports/` / `dist/` 等约定目录。
 - **编辑纪律**：同一文件多处 `replace_in_file` 必须**串行**；批量编辑后重读或用脚本核对真实落盘。
 - **会话纪律**：会话间隙项目常被并行流程改动——开工先 `git log` + `list_dir` + 实查版本，不依赖旧快照。

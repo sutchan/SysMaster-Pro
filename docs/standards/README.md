@@ -1,9 +1,9 @@
 # 规范文档总览（Standards Index）
 
-**文档版本**: 1.8.223
-**更新日期**: 2026-11-30
+**文档版本**: 1.8.225
+**更新日期**: 2026-12-06
 **作者**: Sut
-**对应应用版本**: 1.8.223
+**对应应用版本**: 1.8.225
 
 > **当前主线：纯 Rust（Iced 0.14 桌面 UI + `crates/` 后端工作区 + windows-rs）**。本目录集中收纳全局编码、架构、目录、文档格式、测试、错误处理、状态、UI、i18n 规范，正文一律中文、文件名英文。
 >
@@ -17,7 +17,7 @@
 | ---- | -------- | -------- |
 | **P0** | 用户显式决策 + [`docs/openspec/AGENTS.md`](../openspec/AGENTS.md) §0 | 架构硬约束（禁用前端栈 / 不漂移守卫 / 三语 i18n） |
 | **P1** | 根 [`CONTRIBUTING.md`](../../CONTRIBUTING.md) | 术语基线 / 编码风格 / 命名 / 目录 / 提交 / 分支 / 审查 / 版本 / CI / 安全红线（**唯一 SSOT**） |
-| **P2** | 本目录各技术细则 | 架构 / 目录 / 命名 / 文档格式 / 测试 / 错误处理 / 状态 / UI / 模块 / i18n |
+| **P2** | 本目录各技术细则 | 架构 / 目录 / 命名 / 文档格式 / 版本管理 / 测试 / 错误处理 / 状态 / UI / 模块 / i18n |
 | **P3** | [`docs/ARCHIVE.md`](../ARCHIVE.md)、`docs/code_review/`、`docs/features/` 归档正文、`docs/openspec/specs/` | 历史留痕，**不约束现行实现** |
 
 **裁决规则**：低级别不得覆盖高级别；同级别以更具体者为准；仍冲突则上报用户决定。
@@ -39,6 +39,7 @@
 | 8 | [ui-component-spec.md](ui-component-spec.md) | Iced UI 组件层次与目录 | UI 开发者 | 10 屏（6 基础 + 4 专家）；主题令牌 `theme.rs`；`Tooltip` 文本稳定标识（Iced 0.14 无 `id()` API） | 🟡 | 组件增删或主题变更 |
 | 9 | [module-design-spec.md](module-design-spec.md) | 各功能模块设计契约（Rust 映射） | 系统层 / 用例层 | 模块以 `sm-sys/src/<domain>` / `sm-ui/src/<screen>` 归属；契约稳定 | 🟡 | 模块接口或模型变更 |
 | 10 | [l10n-standard.md](l10n-standard.md) | 国际化（F-4：三语已接入） | 全体 / 文案维护者 | 文案集中于 `sm-ui/src/i18n/`（`mod.rs` + `table.rs`）三语表（zh-CN 默认 → zh-TW → en）；新增文案三语必须齐全 | 🔴 | i18n 表或语言策略变更 |
+| 11 | [versioning.md](versioning.md) | 版本唯一源、槽位同步与一致性门禁 | 全体 / 发布负责人 | 根 `VERSION` 唯一权威；`version_sync.mjs` 同步 54 个槽位；禁止手改消费者、禁止降版、历史归档冻结 | 🔴 | 版本流程 / 槽位清单 / 发布链路变更 |
 
 **上游文档（不在本目录，但属于规范体系）**
 
@@ -80,7 +81,7 @@
 - **提交信息**：`<type>: <description>`，type 白名单 **10 种**（`feat`/`fix`/`docs`/`style`/`refactor`/`test`/`chore`/`perf`/`ci`/`revert`）；中文提交用 `write_to_file` + `git commit -F`（UTF-8 防乱码）。
 - **分支**：`main`（唯一主干、受保护）/ `feature/*` / `fix/*` / `docs/*` / `chore/*` / `ci/*`；`dev` / `develop` / `hotfix/*` 已废除。
 - **PR 流程**：从 `main` 切分支 → 编码+测试 → 本地门禁 → 开 PR → CI 全绿 + CODEOWNERS 至少 1 人批准 → Squash 合并。
-- **版本**：SemVer；唯一源 `Cargo.toml [workspace.package].version`；10 展示位由 `scripts/check_version_consistency.mjs` 校验。
+- **版本**：SemVer；唯一源为根 `VERSION`；`scripts/version_sync.mjs` 同步全部槽位，`scripts/check_version_consistency.mjs` 校验。
 
 ## 5. 代码审查与安全基线
 
@@ -91,9 +92,9 @@
 ## 6. 文档维护总流程
 
 ### 6.1 版本字段约定
-- **唯一权威源**：根 `Cargo.toml [workspace.package].version`（以 `node scripts/check_version_consistency.mjs` 输出为准，**禁止在正文中写死具体版本号**）；`src-tauri/Cargo.toml` 与双 `Cargo.lock` 成员版本同步。
-- 规范文档头部四字段（文档版本 / 更新日期 / 作者 / 对应应用版本）须在**被修改时**同步为权威源当前值与当天日期；未改动文档不批量回刷。
-- 10 个展示位由门禁校验（Cargo.toml / src-tauri/Cargo.toml / README / CHANGELOG / prototype×3 / site×2 / tauri.conf.json），**提交前必跑**。
+- **唯一权威源**：仓库根 `VERSION`（单行 `X.Y.Z`）。`Cargo.toml`、`src-tauri/Cargo.toml`、双 `Cargo.lock`、README / CHANGELOG / 原型 / site / `tauri.conf.json`、现行文档头均为消费者，由 `node scripts/version_sync.mjs` 自动同步；完整规范见 [`versioning.md`](versioning.md)。
+- 现行文档头部四字段（文档版本 / 更新日期 / 作者 / 对应应用版本）：版本字段随 `VERSION` 自动同步；「更新日期」只在正文实际修订时更新。
+- 提交前必跑 `node scripts/check_version_consistency.mjs`；CI 在 Rust 门禁 job 内阻断任何槽位漂移。L3 历史归档文档不纳入自动同步。
 
 ### 6.2 更新触发与步骤
 1. **改代码影响规范**：定位受影响细则，更新正文与版本头；

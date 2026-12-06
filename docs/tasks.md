@@ -1,9 +1,9 @@
 # SysMaster-Pro 未完成任务清单 (Tasks)
 
 **文档版本**: 1.8.225（与产品版本对齐）
-**更新日期**: 2026-12-02
-**最新轮次**: 第 93 轮（2026-12-02 · 代码审查 + 缺陷修复 + UI 异步化 + 200 行拆分 + 版本 1.8.225）
-**本次评估时间戳**: 2026-12-02 21:10（UTC+8）
+**更新日期**: 2026-12-06
+**最新轮次**: 第 94 轮（2026-12-06 · 单一版本源机制 + 全槽位同步/门禁 + 规范与 CI 对齐）
+**本次评估时间戳**: 2026-12-06 10:00（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-7 未达标；G-8 已于第 84 轮转 ✅，**G-6 已于第 89 轮复评转 ✅**）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -27,13 +27,13 @@
 | G-1 | 发布产物 = 主线 `sm-ui` 二进制，且可启动 | ❌ | `release.yml` L118-121 `working-directory: src-tauri` + `cargo build --release`；L138 `sysmaster-tauri.exe`；`build.yml` `windows-app` job L253-265 同源；`sm-ui` 从未被打包 |
 | G-2 | WIP 状态不会被自动推成正式 Release | ⚠️ 已缓解 | `.github/RELEASE_READY` 存在且值 = `none`；`auto-release` L315-327 仅当该文件首行 = 权威版本才推 tag；置位须经 PR 评审（PR-05 已落地） |
 | G-3 | 提权链路端到端可用，且无「虚假成功」 | ❌ | `crates/sm-elevate/src/lib.rs` `run_elevated` 占位返回「宿主尚未实现 `--elevated` 分发模式」（`src-tauri` 侧未接线） |
-| G-4 | 发版 commit 已过 fmt / clippy / test / audit | ✅ 基本达成 | `build.yml` rust + sm-ui 双 job 全套门禁，`auto-release` 需 `needs:[rust,sm-ui,windows-app]` 全绿才推 tag；`release.yml` 自带 cargo-deny + 构建（L79-80 复用声明）；tag 取自 Cargo.toml 权威版本 |
+| G-4 | 发版 commit 已过 fmt / clippy / test / audit | ✅ 基本达成 | `build.yml` rust + sm-ui 双 job 全套门禁，`auto-release` 需 `needs:[rust,sm-ui,windows-app]` 全绿才推 tag；`release.yml` 自带 cargo-deny + 构建（L79-80 复用声明）；tag 取自根 `VERSION` 权威版本 |
 | G-5 | 覆盖率与屏级回归达标 | ❌ | 无 coverage 门禁（R-08 进行中）；`sm-ui` 屏模块仅有少量单测，无 GUI 冒烟 / E2E |
 | G-6 | 用户数据写入具备原子性 / 备份 / 迁移 | ✅ 已达成（第 89 轮复评） | 旧描述（`prefs.rs` L94-96 / `window_state_io.rs` L67-69「删旧文件 → `rename`」）为 **v1.8.218 之前**的状态。现两条写入路径均改走 `crates/sm-core/src/fs_atomic.rs::write_replacing`：临时文件 `write_all` + `sync_all` 落盘 → 旧文件挪为 `.bak` → rename 到目标，替换失败回滚 `.bak`；`schema_version` 门（缺失=v0 兼容 / 非整数=fail-closed / 高于当前=fail-closed）与 legacy 迁移在两条路径统一，主文件损坏回退 `.bak`。单测 `prefs` 8 例 + `window_state_io` 8 例在 CI `Rust gates` 通过。用户数据写入面经全仓核查仅此两处（其余 `fs::write` / `File::create` 均在 `fs_atomic` 内与测试夹具） |
 | G-7 | 产物可验证、可安装、可卸载、可回滚 | ❌ | 仅 zip + SHA256；无 Authenticode 签名、无安装器 / 卸载项、无版本资源、无崩溃处理 |
 | G-8 | 文档承诺与代码现实一致 | ✅ 已达成（第 84 轮） | `README.md` L28 显式列出「尚未接入」项（GPU / 温度 / 频率 / 页面文件 / 读写活动等）；L77 标注提权为「骨架，`runas` 与 `--elevated` 未接线，不可视为已可用」；L264 明确「没有『清空回收站』勾选项」；功能表逐项 ✅/🚧 |
 
-**当前版本策略**：权威版本已按 `CONTRIBUTING.md` §11.1 同步至 **v1.8.210**（10 展示位 + 双 `Cargo.lock` + 被改文档头），并新增 `CHANGELOG.md` / `docs/docs-changelog.md` 本版本小节。第 71 / 72 轮因「bump + CHANGELOG 小节即可触发自动发布」而暂缓 bump；`PR-05` 落地后 `RELEASE_READY` 默认 `none`，写小节不再等于放行，故恢复常规 bump 节奏。**G-1 未解前 `RELEASE_READY` 不得置位**；§0 的「不切 v2.0.0、不发布」约束继续优先。
+**当前版本策略**：权威版本 = 仓库根 `VERSION`，当前 **v1.8.225**；由 `scripts/version_sync.mjs` 同步 54 个登记槽位，`check_version_consistency.mjs` 校验。第 71 / 72 轮因「bump + CHANGELOG 小节即可触发自动发布」而暂缓 bump；`PR-05` 落地后 `RELEASE_READY` 默认 `none`，写小节不再等于放行，故恢复常规 bump 节奏。**G-1 未解前 `RELEASE_READY` 不得置位**；§0 的「不切 v2.0.0、不发布」约束继续优先。
 
 ### A.2 八维差距分析
 
@@ -125,7 +125,7 @@
 |------|----------|------|-----------------|-----------------|------|
 | PR-31 | `src-tauri` 死代码清理 | PR-01, PR-12 | `src-tauri/` | 在可编译环境识别并移除死代码，CI 仍全绿；产物契约同步更新 | §0 ⑥ |
 | PR-32 | `native` feature 默认化 | PR-12 | `crates/sm-ui/Cargo.toml`、`sm-sys` | windows-latest 切 `default = ["native"]` 后全门禁复跑通过 | §0 ⑦ |
-| PR-33 | v2.0.0 切换与发版 | PR-01~PR-17 | `Cargo.toml`、10 展示位、双 `Cargo.lock`、CHANGELOG | SemVer MAJOR bump 完成，版本门禁 10/10，Release 产物与 G-1~G-8 全部对账通过 | §0 ⑤ |
+| PR-33 | v2.0.0 切换与发版 | PR-01~PR-17 | 根 `VERSION` + 全部登记槽位、双 `Cargo.lock`、CHANGELOG | SemVer MAJOR bump 完成，版本门禁 54/54，Release 产物与 G-1~G-8 全部对账通过 | §0 ⑤ |
 
 ### B.5 既有看板映射（全覆盖核对）
 
@@ -271,6 +271,21 @@
 > **归档说明（第 90 轮）**：第 87 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 87 轮摘要（自 `tasks.md` §2 迁入）」。
 > **归档说明（第 91 轮）**：第 88 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 88 轮摘要（自 `tasks.md` §2 迁入）」；本区现保留第 91 / 90 / 89 轮。
 > **归档说明（第 93 轮）**：第 93 轮摘要已由 CI run `47004159372` 复核并迁入 [`tasks-done.md`](./tasks-done.md)「第 93 轮代码治理」；本区保留第 91 / 90 / 89 轮。
+
+### 🆕 第 94 轮（2026-12-06）单一版本源机制 + 全槽位同步门禁
+
+**本轮范围**：根 `VERSION`、`scripts/{version-core,version-targets,version_sync,check_version_consistency}.mjs`、`.github/workflows/{build,release}.yml`、`CONTRIBUTING.md`、`docs/standards/*`、`docs/{INDEX,ROADMAP,security-regression,docs-changelog,tasks,tasks-done}.md`、`docs/{architecture,build,current,design}/**`、`.codebuddy/{rules,memory}`。
+
+**机制结果**：
+1. **唯一权威源**：根 `VERSION` 单行 `X.Y.Z`；`Cargo.toml` / `src-tauri/Cargo.toml` / 双 `Cargo.lock` / README / Tauri 配置 / 站点 / 原型 / 8 个拆分 JS / 现行文档头全部为消费者。
+2. **单命令同步**：`node scripts/version_sync.mjs` 把全部漂移槽位拉回 `VERSION`；`--set X.Y.Z` 只允许升版并自动同步，`--dry-run` 可预览，降版被拒绝并要求 `git revert`。
+3. **门禁**：`check_version_consistency.mjs` 校验 54 个登记槽位（19 构建/展示 + 35 现行文档）与 `CHANGELOG.md` 当前小节；CI 任一漂移即失败。
+4. **边界清晰**：锁文件只改 `sm-app/sm-core/sm-elevate/sm-sys/sm-ui`（宿主为 `sm-app/sm-core/sm-sys/sysmaster-tauri`）的包版本，不碰第三方依赖；历史归档文档（Flutter 时代与评审快照）版本冻结，不同步。
+5. **CI 发布链路**：`build.yml` 的 `auto-release` 与 `release.yml` 均从 `VERSION` 读取并强校验 tag / 版本 / exe 资源三方一致。
+
+**验证（本机）**：版本一致性 54/54 = v1.8.225 ✅；200 行门禁 99 文件 0 超限 ✅；文档契约 13/13 + L2 7/7 ✅；i18n 124 词条 / 121 引用 key ✅；语义 ID（原型 113 + 站点唯一 + nav 11 项 + Rust 10 屏）✅；两 workflow YAML 解析通过（PyYAML）。**限制**：本机无 `cargo`，Rust fmt / clippy / test / deny 与 GUI 冒烟只能由 CI 判定；本轮未 bump 产品版本（仍 1.8.225），未发布 Release。
+
+
 
 ### 🆕 第 91 轮（2026-12-02）构建工作流审计 + 发版门（PR-06/07）+ 键盘导航（PR-30）+ 版本 1.8.223
 

@@ -1,7 +1,7 @@
 # SysMaster-Pro 长期记忆（MEMORY.md）
 
 > **定位**：跨会话稳定事实、用户偏好与核心决策；短期过程见 `YYYY-MM-DD.md` 历史档案（§6 索引）。
-> **更新**：2026-11-30 ｜ **权威版本**：v1.8.218（以根 `Cargo.toml [workspace.package].version` 为准，实查）
+> **更新**：2026-12-06 ｜ **权威版本**：v1.8.225（以根 `VERSION` 为准，实查；由脚本自动同步全部槽位）
 >
 > **标记图例**（每条结论均标注，便于判断可否直接采用）：
 > - 时效：`[现行]` 当前有效 ｜ `[规划]` 已决策未执行 ｜ `[历史]` 仅回溯 ｜ `[失效]` 已被推翻，勿引用
@@ -30,7 +30,7 @@
 - **实现**：纯 Rust 工作区——Iced 0.14 UI（`crates/sm-ui`，10 屏：6 基础 + 4 专家）+ `crates/{sm-core,sm-sys,sm-app,sm-elevate}` + `windows-rs` 原生 API。`[代码核实]`
 - **宿主**：`src-tauri/`（Tauri 2，独立 workspace，过渡宿主，CI 仍构建交付，待 P3 移植后弃用）；`site/` 纯 HTML 介绍页（非应用前端）。`[代码核实]`
 - **已移除**：React/TS/Node/Vite/Zustand 前端、`src/`、根 `package.json`、Flutter/Dart/`lib/`/`pubspec.yaml`、`windows/`、`web/`——根 `package.json`/`src`/`lib`/`pubspec.yaml` 实测均不存在；`no_frontend_drift.rs` 守卫防回流。`[实测]`
-- **版本**：权威源 = 根 `Cargo.toml [workspace.package].version`（当前 **1.8.218**）；10 展示位由 `scripts/check_version_consistency.mjs` 校验；MSRV 1.99。`[实测]`
+- **版本**：权威源 = 仓库根 `VERSION`（当前 **1.8.225**）；`Cargo.toml` / 双锁文件 / 站点 / 原型 / 现行文档头由 `scripts/version_sync.mjs` 自动同步，`scripts/check_version_consistency.mjs` 校验全部槽位；MSRV 1.99。`[实测]`
 - **现行文档**：`docs/current/`（L2，7 份 + 索引 + `openapi.yaml`）是用户与接口文档入口，覆盖安装配置、10 屏操作、FAQ、API 契约与优化建议；权威链 `CONTRIBUTING.md` → `docs/ARCHIVE.md` → `docs/INDEX.md`，历史 Flutter / React 文档为 L3 冻结档案。`[实测]`
 - **许可证**：**GPL-2.0-only**（旧记载 MIT 已作废）。`[代码核实]`
 - **仓库**：`https://github.com/sutchan/SysMaster-Pro.git`，`main` 为唯一活跃主干。`[实测]`
@@ -76,13 +76,14 @@
 | 2026-10-13 | `release.yml` 分组键 `inputs.tag || github.ref_name`（防重复发布） | `[现行]` `[代码核实]` |
 | 2026-10-15 | Rust 立项，egui→Tauri 2 定案；`tasks.md §0` 为唯一任务源 | `[现行]` `[用户决策]`（其中「React/TS 前端」部分已失效） |
 | 2026-10-17 | M-24 删除 Flutter/Dart 全栈（139 文件）；版本权威源 pubspec→Cargo.toml | `[现行]` `[用户决策]` |
-| 2026-10-18 | 发布策略：维持 1.8.x 至 CI 全绿，发布日切 v2.0.0；无证书先出未签名包 | `[规划]` **未执行**，当前仍 1.8.218 |
+| 2026-10-18 | 发布策略：维持 1.8.x 至 CI 全绿，发布日切 v2.0.0；无证书先出未签名包 | `[规划]` **未执行**，当前 1.8.225 |
 | 2026-10-23/24 | 实证 `src/` 为空（0 文件）→ 前端从未落地，改为纯 Rust Iced；code-reviewer 技能对 Rust 假阴性 | `[现行]` `[实测]` |
 | 2026-10-28 | 大文件门禁等价重建并接入 `build.yml`；Dependabot 最新 2 漏洞（1 moderate / 1 low） | `[历史]` 漏洞数随时间变化，须实时查 |
 | 2026-11-09~12 | v1.8.210~214 多轮文档↔代码一致性订正；28 项代码缺陷修复入库 | `[历史]` 见根 CHANGELOG |
 | 2026-11-22 | 规范与记忆文档体系化整理：三处互引、时效性/可信度标注、失效信息清单 | `[现行]` `[实测]` |
 | 2026-11-25 | 建立 `docs/current/` 现行文档集（L2）并完善使用说明 / 变更记录 / 项目记忆的版本与交叉引用 | `[现行]` `[实测]` |
-| 2026-11-30 | 第 86 轮代码审查整改：ping 1.5s 超时 + 拒绝 `-` 前缀、PID 4~65535、`.bak` 可回滚替换写、日志去 `unwrap`、10 屏 `screen-root` 标识、新增 `check_semantic_ids.mjs`；版本 bump 1.8.218 | `[现行]` 代码已落盘，编译/测试待 CI |
+| 2026-11-30 | 第 86 轮代码审查整改：ping 1.5s 超时 + 拒绝 `-` 前缀、PID 4~65535、`.bak` 可回滚替换写、日志去 `unwrap`、10 屏 `screen-root` 标识、新增 `check_semantic_ids.mjs`；版本 bump 1.8.218 | `[历史]` 已被后续版本取代 |
+| 2026-12-06 | 建立单一版本源机制：根 `VERSION` 为唯一权威，`version_sync.mjs` 同步构建元数据 / 双锁文件 / 站点 / 原型 / 现行文档头，`check_version_consistency.mjs` 全槽位门禁；规范落 `docs/standards/versioning.md` | `[现行]` `[实测]` |
 
 ## 6. 历史档案索引（按时间线，可检索）
 
@@ -131,7 +132,8 @@
 | 失效结论 | 现行事实 |
 | -------- | -------- |
 | Rust + Tauri 2 + **React/TS 前端**，`src/` 有 React 18/TS/Vite | 前端从未落地（10-24 实证 `src/` 空），纯 Rust Iced `crates/sm-ui` |
-| 版本已推送至 **v1.8.179**、发布日切 **v2.0.0** | 当前 v1.8.218；v2.0.0 仍为 `[规划]` 未执行 |
+| 版本已推送至 **v1.8.179**、发布日切 **v2.0.0** | 当前 v1.8.225；v2.0.0 仍为 `[规划]` 未执行 |
+| 版本权威源 = `Cargo.toml`，10 个展示位 | 权威源 = 根 `VERSION`；构建元数据 / 双锁文件 / 站点 / 原型 / 现行文档头自动同步 |
 | CI **单 job** 含前端 `npm ci`/`tsc`/`eslint`/`vitest` | `build.yml` 四 job，纯 Rust 门禁 + 宿主 + Node 门禁脚本 |
 | 本机「有 cargo / 无工具链 / cargo 全绿」等反复声明 | 以 §4 当前实测为准：cargo 可用、**缺 Windows SDK、链接结论归 CI** |
 | Zustand 弃用改 `useSyncExternalStore`、react-router-dom v7 | 前端整体删除，规则无意义 |

@@ -1,9 +1,9 @@
 # 常见问题解答与故障排除
 
-**文档版本**: 1.8.223
-**更新日期**: 2026-11-30
+**文档版本**: 1.8.225
+**更新日期**: 2026-12-06
 **作者**: Sut
-**对应应用版本**: 1.8.223
+**对应应用版本**: 1.8.225
 
 > 排查原则：先看 `status` / `message` / 载荷内 `ok`，再按本文症状定位；**空数据不等于真实为空**。术语与边界见 [`01-overview.md`](01-overview.md)、[`03-features.md`](03-features.md)。
 
@@ -23,7 +23,7 @@
 | 语言 / 主题 / 模式重启后丢失 | 偏好文件不可写或损坏 | Q10 |
 | CI 报 `licenses FAILED` | 新依赖许可未进白名单 | Q11 |
 | CI 报 clippy 告警 | `-D warnings` 严格门禁 | Q12 |
-| 版本一致性门禁失败 | 10 展示位 / 双 lock 未同步 | Q13 |
+| 版本一致性门禁失败 | 某登记槽位与根 `VERSION` 不一致 | Q13 |
 | 为什么还没有新 Release | `RELEASE_READY=none` 且 G-1 未解 | Q14 |
 
 ## 2. 常见问题
@@ -102,7 +102,7 @@ cargo fmt --all --check
 
 ### Q13：版本一致性门禁失败？
 
-权威版本是根 `Cargo.toml` 的 `[workspace.package].version`。每次改动须按 `CONTRIBUTING.md §11.2` 同步 10 个展示位 + 双 `Cargo.lock` + `CHANGELOG.md` 小节 + `docs/docs-changelog.md`，并只更新**被改动文件**的头注释。校验命令：
+权威版本是仓库根 `VERSION`（单行 `X.Y.Z`）。每次改动按 `CONTRIBUTING.md §11.2` 用 `node scripts/version_sync.mjs`（或 `--set X.Y.Z` 升版）同步全部登记槽位，再补 `CHANGELOG.md` / `docs/docs-changelog.md` 当前小节；不要手改 `Cargo.toml`、锁文件或文档头。校验命令：
 
 ```powershell
 node scripts/check_version_consistency.mjs

@@ -11,7 +11,7 @@ build = "build.rs"
 # 根 `cargo clippy` 依赖 WebView2/SDK 时阻塞纯库 crate（CI 侧单独校验）。
 [workspace]
 # 独立 workspace 自身即根，需自带 workspace.package 供 `*.workspace = true` 继承
-# （版本权威同根 workspace：scripts/check_version_consistency.mjs 统一校验）。
+# （版本消费者：由根 VERSION 经 scripts/version_sync.mjs 同步，禁止手改）。
 [workspace.package]
 version = "1.8.225"
 edition = "2021"

@@ -1,14 +1,30 @@
 # 已完成任务归档 (Tasks Done)
 
-> 记录**已完成任务归档（累计，截至 2026-12-03 · 第 93 轮，v1.8.225）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要与第 86 轮摘要（自 `tasks.md` §2），以及 `PR-21` / `PR-23` / `PR-24` 三项 DoD 达标归档；**2026-12-02 追加**：迁入 `PR-06` / `PR-07` / `PR-30` 三项归档与第 88 轮摘要（自 `tasks.md` §2）；**第 92 轮追加**：迁入 `V-01` CI 实跑结论归档，并更新活跃任务重评时间戳；**第 93 轮追加**：迁入代码治理摘要（含 CI run `47004159372` 四 job 全绿结论）。
+> 记录**已完成任务归档（累计，截至 2026-12-06 · 第 94 轮，v1.8.225）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要与第 86 轮摘要（自 `tasks.md` §2），以及 `PR-21` / `PR-23` / `PR-24` 三项 DoD 达标归档；**2026-12-02 追加**：迁入 `PR-06` / `PR-07` / `PR-30` 三项归档与第 88 轮摘要（自 `tasks.md` §2）；**第 92 轮追加**：迁入 `V-01` CI 实跑结论归档，并更新活跃任务重评时间戳；**第 93 轮追加**：迁入代码治理摘要（含 CI run `47004159372` 四 job 全绿结论）；**第 94 轮追加**：迁入单一版本源机制（`VERSION` + 54 槽位同步/门禁 + 规范/CI 对齐）。
 > 本文件即已完成任务归档（含 T-01~T-24 全表与第 1~61 轮审查史）；活跃未完成任务清单见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-12-03 08:45 (UTC+8) · **项目版本**: v1.8.225　**当前进度**: 第 93 轮代码治理（连接字节序 / 配置锁 / 原子写 / 自启项 / 维护守卫修复，UI 异步化与 200 行拆分；CI run `47004159372` 四 job全绿并归档）。发布准入仍为 4 项未达标（G-1 / G-3 / G-5 / G-7）；未打 tag、未发 Release。
+> **最后更新时间戳**: 2026-12-06 10:00 (UTC+8) · **项目版本**: v1.8.225　**当前进度**: 第 94 轮单一版本源机制（根 `VERSION` 为唯一权威，54 个槽位自动同步与门禁，CI 发布链路改读 `VERSION`；本机零依赖门禁全绿，Rust 门禁与 CI 待推送后验证）。发布准入仍为 4 项未达标（G-1 / G-3 / G-5 / G-7）；未打 tag、未发 Release。
 
 ---
 
-## 第 93 轮代码治理（2026-12-02 · v1.8.225）· 缺陷修复 + UI 异步化 + 200 行拆分
+## 第 94 轮单一版本源机制（2026-12-06 · v1.8.225）· 版本治理 + 同步/门禁
+
+**目标**：把“多处手写版本”收敛为“一处手写、全仓自动对齐、漂移必被拦截”。
+
+**落地**：
+1. 根 `VERSION`（单行 `X.Y.Z`，UTF-8，末尾一个换行）= 唯一权威；`Cargo.toml [workspace.package].version` 降级为消费者，注释明确禁止手改。
+2. `scripts/version-targets.mjs` 显式登记 19 个构建/展示槽位与 35 个现行文档槽位（共 54），并冻结 12 类历史归档文档。
+3. `scripts/version-core.mjs` 提供读取、格式校验、逐槽位校验、同步与写入；`scripts/version_sync.mjs` 提供默认对齐 / `--check` / `--set` / `--dry-run`；`check_version_consistency.mjs` 保持 CI 兼容入口。
+4. 同步边界：锁文件只改 `sm-app/sm-core/sm-elevate/sm-sys/sm-ui`（宿主为 `sm-app/sm-core/sm-sys/sysmaster-tauri`）的包版本；文档只改头部“文档版本 / 对应应用版本 / 项目版本”，正文历史不碰；`tasks-done.md` 只改 `**项目版本**` 槽位。
+5. 升版保护：`--set` 只允许升版，降版报错并要求 `git revert`；空跑可预览；token 同步不依赖旧版本字面量，默认同步也能拉回漂移。
+6. CI：`build.yml` 的 `auto-release` 从 `VERSION` 读版本并校验 `X.Y.Z`，tag 取自 `VERSION`；`release.yml` 强校验 tag ≡ `VERSION`；发版三方一致性门（tag / VERSION / exe 资源）同步改写。
+
+**规范与文档**：新增 `docs/standards/versioning.md`；同步 `architecture-spec.md`、`directory-structure.md`、`doc-format.md`、`standards/README.md`、`INDEX.md`、`CONTRIBUTING.md` §11、`docs/build/ci-cd.md`、`ROADMAP.md`、`security-regression.md`、`docs-changelog.md`、`tasks.md` / `tasks-done.md`、`.codebuddy/rules` 与 `MEMORY.md`；清理 `project.md` / `tech-stack.md` / `iced-refactor-plan.md` / `prototype-consistency-checklist.md` 的旧口径（Cargo 唯一源、10 展示位、pubspec）。
+
+**验证（本机）**：`version_sync` 默认同步 1 个漂移槽位；`check_version_consistency` 54/54 = v1.8.225；`--dry-run --set 1.8.226` 能覆盖全部 54 个文件且不落盘；降版 `--set 1.8.224` 被拒绝；200 行门禁 99 文件 0 超限；文档契约 13 命令 ≡ OpenAPI + 7 份 L2；i18n 124 词条 / 121 引用 key；语义 ID 原型 113 / nav 11 / Rust 10 屏；两 workflow YAML 解析通过。**限制**：本机无 `cargo`，Rust fmt/clippy/test/deny 与 GUI 冒烟待 CI；本轮不 bump 产品版本。
+
+
 
 **本轮范围**：`crates/sm-sys`（`connections_native` / `large_file` / `startup/registry*`）、`crates/sm-core`（`fs_lock` / `fs_atomic` / `prefs` / `window_state_io`）、`crates/sm-app`（`collection`）、`crates/sm-elevate`（`token`）、`crates/sm-ui`（6 屏异步化 / 日志空态 / 语义 ID / 拆分）、`docs/design/prototype`（CSS/JS 拆分）、版本 10 展示位与双 `Cargo.lock`。
 

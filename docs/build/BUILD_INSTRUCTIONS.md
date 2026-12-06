@@ -1,13 +1,14 @@
-# 构建C盘清理工具 - 解决方案
+# 构建C盘清理工具 - 解决方案（历史归档）
 
-> **🟢 Rust 重构（2026-10-15 启动）**：项目正全面转用 **Rust + Tauri 2 + React/TS** 一次性重写（R-13）。本文描述 **v1.8.x（Flutter/Dart）主线**，在重构完成（v2.0，[tasks.md §0](../tasks.md) M-24）前仍有效；v2.0 切换后按 Rust 工序收口。
+> **⚠️ 历史文档**：本文描述 Flutter/Dart 时代工序，**不再代表现行构建链**；现行说明见 [`ci-cd.md`](./ci-cd.md) 与根 [`CONTRIBUTING.md`](../../CONTRIBUTING.md)。保留仅供回溯。
+
+> **🟢 Rust 重构（2026-10-15 启动）**：项目已全面转用纯 Rust（Iced `sm-ui`）+ Tauri 2 过渡宿主，**无 React/TS 前端**；R-13 / M-24 已完成。本文 v2.0 切换段仅作历史对照。
 
 ## Rust/Tauri CI 切换（M-22/M-24，进行中）
 
 - `build.yml` 将由 `flutter analyze/test/build` 切为：
   `cargo fmt --check` + `cargo clippy --workspace -- -D warnings` + `cargo test --workspace` + `pnpm typecheck` + `pnpm test` + `cargo tauri build`。
-- `release.yml` 校验 tag 与 `Cargo.toml`/`tauri.conf.json` 版本一致性（替代 `pubspec.yaml`），
-  产物改为 **MSI/NSIS 安装包 + SHA256**。
+- `release.yml` 校验 tag 与仓库根 `VERSION`、`tauri.conf.json` 的版本一致性（`VERSION` 为唯一权威源）；发布产物为 **MSI/NSIS 安装包 + SHA256**。
 - 新增 `cargo deny` 依赖审计。
 - 原有三条流水线（build / release / pages）结构不变，仅替换工序与产物。
 

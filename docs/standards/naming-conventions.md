@@ -1,9 +1,9 @@
 # 命名与代码风格规范（Rust / Iced 主线）
 
-**文档版本**: 1.8.223
-**更新日期**: 2026-11-09
+**文档版本**: 1.8.225
+**更新日期**: 2026-12-06
 **作者**: Sut
-**对应应用版本**: 1.8.223
+**对应应用版本**: 1.8.225
 
 > **当前主线：纯 Rust（Iced 0.14，Elm 架构）**。本规范取代 v1.8.x（Flutter/Dart）时代的旧版同名文档。旧版中有关 Dart/Flutter 的命名与示例（小驼峰文件名、大驼峰类名、`lib/**` 目录、Provider 等）**已全部作废**，仅作历史留痕，不再具有约束力。
 >
@@ -101,7 +101,7 @@
 | `flutter analyze` | `cargo clippy -D warnings` + `cargo fmt --check` |
 | `_test.dart` | `tests/*.rs` 或 `#[cfg(test)]` |
 | 前端 `site/` / React | 无应用前端；`site/` 仅纯 HTML 项目介绍页（过渡宿主内嵌参考，非交付路径） |
-| `pubspec.yaml` / `package.json` | `Cargo.toml`（`[workspace.package].version` 为唯一版本源） |
+| `pubspec.yaml` / `package.json` | `Cargo.toml`（`[workspace.package].version` 为消费者，唯一版本源为根 `VERSION`） |
 
 ## 9. 提交信息编码（UTF-8，必读）
 

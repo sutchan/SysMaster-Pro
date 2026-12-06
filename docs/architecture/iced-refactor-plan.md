@@ -105,7 +105,7 @@
 
 - **单文件 ≤200 行**：`sm-ui` 的 `.rs` 超 200 行按职责拆（`theme.rs`、`screens/*.rs`、`widgets/*.rs`、`models.rs` 等）。文档（.md）不拆。
 - **sm-core 零 UI 依赖**：UI 框架只进 `sm-ui`。
-- **版本单一来源** `Cargo.toml`；每次改动 bump 最小版本并同步 10 个展示位 + CHANGELOG（`scripts/check_version_consistency.mjs` 会 CI 校验）。
+- **版本单一来源** 根 `VERSION`（本计划历史基线为 `Cargo.toml`）；每次改动 bump 最小版本，由 `scripts/version_sync.mjs` 同步全部槽位 + CHANGELOG（现行规则见 `docs/standards/versioning.md`）。
 - **数据契约红线**：缺测渲染「未接入」，禁 0 兜底。
 - **提交**：不自动提交；完成一个可验证增量后询问「提交 or 交并行流程」。
 - **验证诚实**：本机 cargo 编译/运行可能因审批/环境受限，不能把「计划」当「已验证」；涉及运行结论如实标注。

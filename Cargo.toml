@@ -5,7 +5,7 @@
 # 目标结构（spec §2.3，R-13 后）：
 #   src-tauri/  Tauri 2 宿主（前端为纯静态 site/，经 tauri-build 内嵌，无 Node 构建）
 #   crates/     本 workspace 五个 crate（Rust 后端 + Iced UI）
-#   scripts/    两个零依赖 CI 门禁脚本（版本一致性 + 200 行检查；Node 仅服务于门禁）
+#   scripts/   零依赖 CI 门禁脚本（版本同步/一致性、200 行检查等；Node 仅服务于门禁）
 
 [workspace]
 resolver = "2"
@@ -18,9 +18,9 @@ members = [
 ]
 
 [workspace.package]
-# 版本权威 = 本 [workspace.package].version（M-24 后 pubspec.yaml 已删、npm 工程亦删，
-# Cargo workspace 成为唯一权威；scripts/check_version_consistency.mjs 以此为基准核对
-# README/CHANGELOG/prototype/site/tauri.conf 等展示位；src-tauri 为独立 workspace，其版本须单独一致）。
+# 版本消费者 = 本 [workspace.package].version，唯一源为仓库根 VERSION。
+# 禁止手改本字段：运行 `node scripts/version_sync.mjs` 由 VERSION 自动同步；
+# scripts/check_version_consistency.mjs 校验本字段、锁文件与所有展示位。
 version = "1.8.225"
 edition = "2021"
 rust-version = "1.99"

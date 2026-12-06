@@ -1,9 +1,9 @@
 # SysMaster-Pro 技术栈文档
 
-**文档版本**: 1.8.210
-**更新日期**: 2026-11-09
+**文档版本**: 1.8.225
+**更新日期**: 2026-12-06
 **作者**: Sut
-**对应应用版本**: 1.8.210
+**对应应用版本**: 1.8.225
 
 > **🟢 纯 Rust 主线（已切换；当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（硬约束见 [`AGENTS.md §0`](../openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为过渡宿主（CI 仍构建并交付二进制，待 P3 移植完成后弃用）；`site/` 仅为纯 HTML 项目介绍页。**Flutter/Dart 时代的技术栈（pubspec 依赖、Provider、Stream、`flutter build` 等）已随 R-13 整体移除**，历史记录见 [`development/windows_app_build_spec.md`](../development/windows_app_build_spec.md) 与 [`rust-migration/rust-migration-plan.md`](../rust-migration/rust-migration-plan.md)。
@@ -27,7 +27,7 @@ SysMaster-Pro 是**仅适用于 Windows 10/11（64 位）**的系统性能与优
 | 测试 | **`cargo test`** | `#[cfg(test)]` + `tests/*.rs` | 单测 / 集成 / 不漂移守卫 |
 | 静态检查 | **`cargo clippy -D warnings`** + **`cargo fmt --check`** | CI `rust` job | 见 [`CONTRIBUTING.md`](../../CONTRIBUTING.md) §3 |
 | 依赖审计 | **`cargo-deny`** | `deny.toml`（`[graph] all-features`） | CI 下载官方 Windows 二进制并 SHA256 校验 |
-| 门禁脚本 | **Node（仅脚本）** | `scripts/check_version_consistency.mjs`、`scripts/check_large_files.mjs` | 零依赖 `.mjs`；Node **不参与应用构建** |
+| 门禁脚本 | **Node（仅脚本）** | `scripts/version_sync.mjs`、`scripts/check_version_consistency.mjs`、`scripts/check_large_files.mjs` | 零依赖 `.mjs`；Node **不参与应用构建** |
 
 ## 3. 分层架构
 
@@ -101,7 +101,7 @@ cargo build --workspace --locked --exclude sm-ui    # 后端全量构建
 | 测试 | `cargo test --workspace --locked --exclude sm-ui`（另跑 `--all-features` 覆盖 native） |
 | UI 编译/测试 | CI `sm-ui` job：`cargo build/test -p sm-ui --locked` |
 | 依赖审计 | `cargo-deny check`（根 + `src-tauri`） |
-| 版本一致性 | `node scripts/check_version_consistency.mjs`（10 展示位） |
+| 版本一致性 | `node scripts/check_version_consistency.mjs`（全部登记槽位） |
 | 大文件 | `node scripts/check_large_files.mjs`（单文件 ≤200 行） |
 | 不漂移 | `cargo test -p sm-core no_frontend_drift` |
 

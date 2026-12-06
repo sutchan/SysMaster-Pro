@@ -1,9 +1,9 @@
 # 目录结构规范（纯 Rust 工作区）
 
-**文档版本**: 1.8.223
-**更新日期**: 2026-11-09
+**文档版本**: 1.8.225
+**更新日期**: 2026-12-06
 **作者**: Sut
-**对应应用版本**: 1.8.223
+**对应应用版本**: 1.8.225
 
 > **当前主线：纯 Rust（Iced + `crates/` 工作区）**。本文取代 v1.8.x（Flutter/Dart）时代的目录方案文档（旧版描述 `lib/` 结构，已作废）。本文同时规定**源码目录组织**与**文档目录组织**两套约定，二者均为现行规范。
 
@@ -13,7 +13,8 @@
 
 ```
 SysMaster-Pro/                      # 仓库根（Git 单一仓库）
-├── Cargo.toml                      # 根 workspace：[workspace] 成员 + [workspace.package] 版本唯一源
+├── VERSION                         # 版本唯一源（纯文本 X.Y.Z；所有版本槽位由脚本同步）
+├── Cargo.toml                      # 根 workspace：[workspace] 成员 + [workspace.package] 版本消费者
 ├── Cargo.lock                      # 锁定依赖（git 跟踪）
 ├── rust-toolchain.toml             # 固定 stable 工具链 + 组件
 ├── deny.toml                       # cargo-deny 依赖审计策略
@@ -46,7 +47,7 @@ SysMaster-Pro/                      # 仓库根（Git 单一仓库）
 │           ├── process.rs + process/rows.rs / network.rs / logs.rs / maintenance.rs   # P2 专家四屏
 │           └── i18n/               # 三语字符串表（mod.rs + table.rs）
 ├── src-tauri/                      # Tauri 2 过渡宿主（独立 workspace，CI 仍构建并交付二进制（过渡宿主））
-│   ├── Cargo.toml                  # 独立 [workspace] + 独立版本（须与根版本一致）
+│   ├── Cargo.toml                  # 独立 [workspace] + 独立版本（由根 VERSION 自动同步）
 │   ├── tauri.conf.json             # frontendDist=../site（内嵌介绍页）；含版本字段（展示位之一）
 │   └── src/
 ├── site/                           # 纯 HTML/CSS/JS 介绍页（零依赖静态资源，非应用前端）
@@ -54,7 +55,12 @@ SysMaster-Pro/                      # 仓库根（Git 单一仓库）
 │   ├── styles.css / app.js         # 样式与交互（app.js 含 APP_VERSION 展示位）
 │   └── DEPLOY.md                   # EdgeOne Pages 部署说明
 ├── scripts/                        # CI 门禁脚本（Node，零依赖）
-│   ├── check_version_consistency.mjs   # 10 个版本展示位一致性
+│   ├── version_sync.mjs             # 从 VERSION 同步全部消费者
+│   ├── version-core.mjs             # 同步执行与写入
+│   ├── version-check.mjs            # 逐槽位校验（只读）
+│   ├── version-shared.mjs           # 版本读取 / 槽位枚举 / 文档头解析
+│   ├── version-targets.mjs          # 版本槽位清单（新增展示位必须登记）
+│   ├── check_version_consistency.mjs   # CI 入口：全槽位一致性
 │   └── check_large_files.mjs          # 源文件 >200 行拦截
 ├── docs/                           # 项目文档（见 §2）
 └── .github/                        # CONTRIBUTING.md · PULL_REQUEST_TEMPLATE.md · workflows/ · ISSUE_TEMPLATE/
@@ -84,7 +90,7 @@ SysMaster-Pro/                      # 仓库根（Git 单一仓库）
 
 ## 3. 文档维护流程
 
-- 新增 / 修订 `.md`：补头部四字段（文档版本 / 更新日期 / 作者 / 对应应用版本），其中「文档版本」「对应应用版本」对齐 `Cargo.toml` 权威版本。
+- 新增 / 修订 `.md`：补头部四字段（文档版本 / 更新日期 / 作者 / 对应应用版本）；「文档版本」「对应应用版本」由 `scripts/version_sync.mjs` 自动对齐根 `VERSION`，禁止手改。
 - **不拆分文档**：`.md` 无论多长不拆分（仅代码文件 >200 行需按职责拆）；超长文档保持完整。
 - 跨文档去重：细则只在一处定义，他处用链接引用，禁止复制粘贴。
 - 规范变更同步登记 `docs/docs-changelog.md`，重大架构变更同步 `ROADMAP.md`。
@@ -93,5 +99,6 @@ SysMaster-Pro/                      # 仓库根（Git 单一仓库）
 
 | 版本 | 更新日期 | 更新内容 | 作者 |
 |------|----------|----------|------|
+| 1.8.225 | 2026-12-06 | 根目录新增 `VERSION` 唯一源；补充版本同步脚本与槽位清单 | Sut |
 | 1.8.202 | 2026-11-04 | 由 Flutter 目录方案重写为纯 Rust 目录组织规范（crates/ 源码 + docs/ 文档两套约定） | Sut |
 | 1.0 | 2026-10-01 | 旧版：Flutter 目录优化方案（历史留痕，已作废） | Sut |

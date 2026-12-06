@@ -16,6 +16,12 @@
 - **安全加固**：提权 token 校验改为常量时间比较。
 - **验证**：五项零依赖门禁通过；原型经 Chromium 冒烟（0 pageerror，仪表盘 5 行 / 进程页 8 行渲染正常）；本机 `cargo fmt` / Windows 目标 `check` 与 `clippy -D warnings` / 四 crate 单测通过；CI run `47004159372` 四 job 全绿（`Rust gates` / `sm-ui (Iced) gates` / `Build Windows app` / `Auto release`，`RELEASE_READY=none` 跳过发布）。
 
+### 版本管理（第 94 轮，2026-12-06）
+- **单一版本源**：新增根 `VERSION`（单行 `X.Y.Z`）为唯一权威；`Cargo.toml` / 双 `Cargo.lock` / README / Tauri 配置 / 站点 / 原型 / 现行文档头全部降级为消费者。
+- **自动同步**：`scripts/version_sync.mjs` 支持默认对齐、`--check`、`--set X.Y.Z`、`--dry-run`；`--set` 仅允许升版，降版要求 `git revert`；锁文件只改本项目包，不触碰第三方依赖。
+- **门禁**：`check_version_consistency.mjs` 校验 54 个登记槽位（19 构建/展示 + 35 现行文档）与 `CHANGELOG.md` 当前小节，CI 任一漂移即失败。
+- **规范**：新增 `docs/standards/versioning.md`，并同步架构、目录、文档格式、CI、贡献指南、项目规则与记忆；历史归档文档版本保持冻结。
+
 ## [1.8.224] - 2026-12-02
 
 ### 运行时闭环（第 92 轮）
