@@ -144,6 +144,8 @@ README 必须直接链接贡献、行为准则、安全三个入口；只放在 
 GITHUB_TOKEN=... node scripts/check_github_seo.mjs
 ```
 
+> 若本机通过 HTTP 代理访问 GitHub，需同时设置 `HTTPS_PROXY` 与 `NODE_USE_ENV_PROXY=1`——Node 22 的全局 `fetch` 默认不读取代理环境变量。GitHub API 未认证限流（403）时，脚本会以退出码 2 明确失败，不输出失真的低分；设置 `GITHUB_TOKEN` 后重试。
+
 检查项与权重：
 
 | 检查 | 权重 | 通过条件 |

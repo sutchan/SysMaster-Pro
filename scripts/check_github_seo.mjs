@@ -27,9 +27,18 @@ const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
 const imagePath = join(ROOT, 'docs/images/github-social-preview.png');
 
 async function getJson(url) {
-  const res = await fetch(url, { headers });
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`${url} -> ${res.status}`);
   return res.json();
+}
+
+async function getJsonSafe(url) {
+  try {
+    return await getJson(url);
+  } catch (err) {
+    console.error(`! 跳过 ${url}：${err.message}`);
+    return null;
+  }
 }
 
 function pngSize(path) {
@@ -39,10 +48,13 @@ function pngSize(path) {
   return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
 }
 
-const [repo, releases] = await Promise.all([
-  getJson(API),
-  getJson(`${API}/releases?per_page=10`),
-]);
+const repo = await getJsonSafe(API);
+if (!repo) {
+  console.error('无法读取 GitHub 仓库元数据（网络不可达或 API 限流）。请设置 GITHUB_TOKEN 后重试；本次不评分。');
+  process.exit(2);
+}
+const releasesRaw = await getJsonSafe(`${API}/releases?per_page=10`);
+const releases = releasesRaw || [];
 
 const desc = repo.description || '';
 const descWords = ['Windows', '系统优化', 'Rust', 'Iced', '监控', 'GPL-2.0'];
@@ -64,18 +76,34 @@ add('README 结构与可引用段落', missingSections.length === 0 && readme.in
 
 const oldRelease = releases.find((r) => r.tag_name === 'v1.8.11');
 const body = oldRelease?.body || '';
-add('历史 Release 不再指向旧仓库/旧技术栈', Boolean(oldRelease) &&
+add('历史 Release 不再指向旧仓库/旧技术栈', Boolean(releasesRaw) && Boolean(oldRelease) &&
   !body.includes('Tanox/SysMaster-Pro') && !body.includes('compare/v1.0.16'),
-  15, oldRelease ? `${body.length} 字；旧链接残留 ${body.includes('Tanox/SysMaster-Pro') ? '有' : '无'}` : '未找到 v1.8.11');
+  15, releasesRaw
+    ? (oldRelease ? `${body.length} 字；旧链接残留 ${body.includes('Tanox/SysMaster-Pro') ? '有' : '无'}` : '未找到 v1.8.11')
+    : 'Release API 不可达');
 
 const community = ['CONTRIBUTING.md', '.github/CODE_OF_CONDUCT.md', '.github/SECURITY.md'];
 const linked = community.filter((f) => readme.includes(f));
 add('README 链接贡献/行为/安全文件', linked.length === community.length, 5,
   `已链接 ${linked.length}/${community.length}`);
 
-const wikiRes = await fetch(`https://github.com/${OWNER}/${REPO}/wiki`, { redirect: 'follow' });
-add('Wiki 已启用且有可访问首页', repo.has_wiki && wikiRes.url.includes('/wiki'), 5,
-  `has_wiki=${repo.has_wiki}；final=${wikiRes.url}`);
+let wikiHomeOk = false;
+let wikiDetail = 'Home.md 未发布';
+for (let attempt = 0; attempt < 2 && !wikiHomeOk; attempt++) {
+  try {
+    const wikiRes = await fetch(
+      `https://raw.githubusercontent.com/wiki/${OWNER}/${REPO}/Home.md`,
+      { signal: AbortSignal.timeout(20000) });
+    const text = wikiRes.ok ? await wikiRes.text() : '';
+    wikiHomeOk = wikiRes.ok && text.trim().length > 80;
+    wikiDetail = wikiRes.ok ? `Home.md ${wikiRes.status}，${text.length} 字` : `Home.md ${wikiRes.status}`;
+  } catch (err) {
+    wikiDetail = `Home.md 不可达：${err.message}`;
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+}
+add('Wiki 已启用且有可访问首页', Boolean(repo.has_wiki) && wikiHomeOk, 5,
+  `has_wiki=${repo.has_wiki}；${wikiDetail}`);
 
 const size = pngSize(imagePath);
 add('社交预览图存在且为 1280×640', Boolean(size && size.width === 1280 && size.height === 640), 5,
@@ -84,7 +112,8 @@ add('社交预览图存在且为 1280×640', Boolean(size && size.width === 1280
 let homepageOk = false;
 if (repo.homepage) {
   try {
-    const r = await fetch(repo.homepage, { redirect: 'follow', method: 'HEAD' });
+    const r = await fetch(repo.homepage,
+      { redirect: 'follow', method: 'HEAD', signal: AbortSignal.timeout(15000) });
     homepageOk = r.ok;
   } catch { homepageOk = false; }
 }

@@ -14,7 +14,7 @@
 - 版本 1.8.225（10 展示位 + 双 `Cargo.lock`）；五项零依赖门禁通过；原型 Chromium 冒烟 0 pageerror；`cargo fmt` / Windows 目标 `check` 与 `clippy -D warnings` / 四 crate 单测本机通过；CI run `47004159372` 四 job 全绿，`RELEASE_READY=none` 未发 Release。
 - **第 94 轮 · 单一版本源机制**：新增根 `VERSION` 为唯一权威源，`scripts/version_sync.mjs` 一条命令同步构建元数据、双锁文件、README / 站点 / 原型 / Tauri 配置与现行文档头；`check_version_consistency.mjs` 校验 54 个槽位并在 CI 阻断漂移。新增 `docs/standards/versioning.md`，同步架构 / 目录 / 文档格式 / CI 规范与项目规则 / 记忆；CI run `47631695913`（`ead08f97`）四 job 全绿；本轮不 bump 产品版本（1.8.225）。
 
-- **第 95 轮 · GitHub SEO/GEO**：About 描述重写为 102 字并覆盖核心能力词，Topics 扩至 20 个；README 重构为约 250 行、13 个章节并补 Mermaid 架构与引用信息块；新增 `docs/standards/github-seo.md` 与零依赖体检脚本 `scripts/check_github_seo.mjs`（8 维加权 100 分，验收运行 100/100）。唯一历史 Release 重写为“历史 Flutter 版本”并清除旧仓库链接；Wiki 六页 + 侧边栏 + 页脚已发布；1280×640 社交预览已上传并嵌入 README。同步修正垃圾清理范围口径为“用户 `%TEMP%` / `%WINDIR%\Temp` 两类”、`blank_issues_enabled=false`、PR 模板槽位 `55/55`。本轮不 bump 版本（1.8.225），未发 Release。
+- **第 95 轮 · GitHub SEO/GEO**：About 描述重写为 102 字并覆盖核心能力词，Topics 扩至 20 个；README 重构为约 250 行、13 个章节并补 Mermaid 架构与引用信息块；新增 `docs/standards/github-seo.md` 与零依赖体检脚本 `scripts/check_github_seo.mjs`（8 维加权 100 分，验收运行 100/100）。唯一历史 Release 重写为“历史 Flutter 版本”并清除旧仓库链接；Wiki 六页 + 侧边栏 + 页脚已发布；1280×640 社交预览已上传并嵌入 README。同步修正垃圾清理范围口径为“用户 `%TEMP%` / `%WINDIR%\Temp` 两类”、`blank_issues_enabled=false`、PR 模板槽位 `55/55`。**依赖安全**：`serde_json` 1.0.154 → 1.0.157（根与 `src-tauri` 双锁文件），处置 RUSTSEC-2026-0649 / 0650。本轮不 bump 版本（1.8.225），未发 Release。
 
 ## 1.8.224 (2026-12-02 · 第 92 轮)
 **任务治理 + 运行时闭环（PR-18 / 19 / 20 / 22）**：
