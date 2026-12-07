@@ -32,7 +32,7 @@
 
 ### 依赖安全（第 95 轮，2026-12-07）
 - **RUSTSEC-2026-0649 / 0650**：`serde_json` 1.0.154 存在 RawValue 校验绕过与栈溢出风险；根工作区与 `src-tauri` 两个 `Cargo.lock` 同步升至 **1.0.157**（校验和经 crates.io 下载实测一致）。
-- **CI 首次推送**：run `47865692684` 的 `Rust gates` 在 `Dependency audit` 步骤命中上述两条新公告；更新后复推验证。
+- **CI 首次推送**：run `47865692684` 的 `Rust gates` 在 `Dependency audit` 步骤命中上述两条新公告；更新后复推 run `47868668097` 整体 success（`Auto release` 按 `RELEASE_READY=none` 跳过）。
 
 ## [1.8.224] - 2026-12-02
 
