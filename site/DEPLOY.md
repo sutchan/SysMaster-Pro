@@ -17,7 +17,7 @@ python -m http.server 8080 --directory site   # 浏览器访问 http://localhost
 
 ## 版本号口径
 
-- 唯一权威源：根 `Cargo.toml` 的 `[workspace.package].version`。
+- 唯一权威源：仓库根 `VERSION`（单行 `X.Y.Z`）；`Cargo.toml [workspace.package].version` 只是消费者，禁止手改。
 - 落地页展示位：`index.html` 的 `#versionBadge` 初始文本与 JSON-LD `softwareVersion`、`site/app.js` 的 `APP_VERSION`。
 - `scripts/check_version_consistency.mjs` 在 CI 与本地校验各展示位与权威版本一致：`node scripts/check_version_consistency.mjs`（退出码 0 为通过）。切版本时同步更新上述展示位，勿在落地页硬编码与权威源不一致的版本串。
 

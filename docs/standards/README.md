@@ -5,7 +5,7 @@
 **作者**: Sut
 **对应应用版本**: 1.8.225
 
-> **当前主线：纯 Rust（Iced 0.14 桌面 UI + `crates/` 后端工作区 + windows-rs）**。本目录集中收纳全局编码、架构、目录、文档格式、测试、错误处理、状态、UI、i18n 规范，正文一律中文、文件名英文。
+> **当前主线：纯 Rust（Iced 0.14 桌面 UI + `crates/` 后端工作区 + windows-rs）**。本目录集中收纳全局编码、架构、目录、文档格式、测试、错误处理、状态、UI、i18n 与 GitHub 仓库 SEO 规范，正文一律中文、文件名英文。
 >
 > 本文是规范体系的**入口与地图**：不重复各规范正文，仅声明职责 / 适用范围 / 约束等级 / 更新触发，并提供按问题检索的入口。
 
@@ -40,6 +40,7 @@
 | 9 | [module-design-spec.md](module-design-spec.md) | 各功能模块设计契约（Rust 映射） | 系统层 / 用例层 | 模块以 `sm-sys/src/<domain>` / `sm-ui/src/<screen>` 归属；契约稳定 | 🟡 | 模块接口或模型变更 |
 | 10 | [l10n-standard.md](l10n-standard.md) | 国际化（F-4：三语已接入） | 全体 / 文案维护者 | 文案集中于 `sm-ui/src/i18n/`（`mod.rs` + `table.rs`）三语表（zh-CN 默认 → zh-TW → en）；新增文案三语必须齐全 | 🔴 | i18n 表或语言策略变更 |
 | 11 | [versioning.md](versioning.md) | 版本唯一源、槽位同步与一致性门禁 | 全体 / 发布负责人 | 根 `VERSION` 唯一权威；`version_sync.mjs` 同步 54 个槽位；禁止手改消费者、禁止降版、历史归档冻结 | 🔴 | 版本流程 / 槽位清单 / 发布链路变更 |
+| 12 | [github-seo.md](github-seo.md) | GitHub 仓库 SEO / GEO 页面口径与验收 | 维护者 / 发布负责人 | About 80–120 字；Topics 18–20 个；README 13 个必备章节；Release 不指向旧仓库；体检脚本总分 100 | 🟡 | 仓库描述 / Topics / README 结构 / Release / Wiki 变更 |
 
 **上游文档（不在本目录，但属于规范体系）**
 

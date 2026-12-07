@@ -5,7 +5,7 @@
 **作者**: Sut
 **对应应用版本**: 1.8.225
 
-> **🟢 纯 Rust 主线（已切换，当前版本以根 `Cargo.toml` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](openspec/AGENTS.md)）。
+> **🟢 纯 Rust 主线（已切换，当前版本以仓库根 `VERSION` 为准）**：桌面 UI 为 **纯 Rust（Iced 0.14，`crates/sm-ui`）**，后端为 `crates/` 工作区（`sm-core` / `sm-sys` / `sm-app` / `sm-elevate`，`windows-rs` 原生 API）。**原 Flutter/Dart 与 React/TS/Node 前端已彻底移除**，由 `crates/sm-core/tests/no_frontend_drift.rs` 守卫防回流（架构硬约束见 [`AGENTS.md §0`](openspec/AGENTS.md)）。
 > `src-tauri/`（Tauri 2 宿主）为**过渡宿主**（独立 workspace）：UI 主线已切至 `sm-ui`，但 **CI `windows-app` job 与 `release.yml` 当前仍构建并上传 `sysmaster-tauri.exe`**，待 P3 移植完成后才弃用；`site/` 仅为纯 HTML 项目介绍页。**本文正文若描述 Flutter/Dart 实现，属 R-13 前历史归档、仅供回溯**；现行规范见根 [`CONTRIBUTING.md`](../CONTRIBUTING.md) 与 [`standards/README.md`](standards/README.md)，归档清单见 [`ARCHIVE.md`](ARCHIVE.md)，任务追踪见 [`tasks.md`](tasks.md)。
 
 > 2026-10-01 目录结构重构：docs/ 子目录索引文档统一改名为 `README.md`（原 `spec.md`，避免与 `openspec/specs/*/spec.md` 同名歧义），规范类文档集中到 `docs/standards/`，docs 根目录只保留 `INDEX.md` / `ROADMAP.md` / `docs-changelog.md` 三个索引级文件。
@@ -60,7 +60,7 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 | [应用变更日志](../CHANGELOG.md) | 应用版本变更记录（最新小节为准） |
 | [**开发规范（唯一权威 SSOT）**](../CONTRIBUTING.md) | 术语基线 / 编码风格 / 命名 / 目录 / 提交 / 分支 / 审查 / 版本 / CI 矩阵 / 文档治理 / 安全红线 |
 | [**文档结构与归档治理**](ARCHIVE.md) | 三层文档模型、L3 归档清单、冻结规则、统一横幅模板、受保护对象 |
-| [规范细则地图](standards/README.md) | `docs/standards/` 11 份细则 + 1 份地图（README）的入口与更新触发 |
+| [规范细则地图](standards/README.md) | `docs/standards/` 12 份细则 + 1 份地图（README）的入口与更新触发 |
 | [安全回归审计](security-regression.md) | SEC-001~013 逐条对照实现状态 |
 | [文档格式规范](standards/doc-format.md) | 文档编写格式规范（头部四字段、模板用 `X.Y.Z` 占位符） |
 
@@ -187,12 +187,13 @@ SysMaster-Pro 是一款**仅适用于 Windows 平台（Windows 10/11，64 位）
 
 | 文档 | 说明 |
 |------|------|
-| [规范总览（地图）](standards/README.md) | 11 项规范的职责/约束/更新流程地图 + 文档维护总流程 |
+| [规范总览（地图）](standards/README.md) | 12 项规范的职责/约束/更新流程地图 + 文档维护总流程 |
 | [项目架构规范](standards/architecture-spec.md) | 架构分层与 crate 边界（纯 Rust 工作区分层） |
 | [模块详细设计规范](standards/module-design-spec.md) | 各功能模块设计契约（Rust 实现锚点映射） |
 | [目录结构规范](standards/directory-structure.md) | 源码（`crates/`）与文档目录组织规范（现行） |
 | [文档格式规范](standards/doc-format.md) | Markdown 格式与元信息 |
 | [版本号管理规范](standards/versioning.md) | 根 `VERSION` 唯一源、槽位同步、发布门禁与回滚规则 |
+| [GitHub SEO/GEO 规范](standards/github-seo.md) | About / Topics / README / Release / Wiki 口径与体检脚本 |
 | [命名与代码风格规范](standards/naming-conventions.md) | 命名与风格约定（Rust：snake_case / UpperCamelCase） |
 | [测试规范](standards/testing-standard.md) | 测试分类、位置、命名（Rust：cargo test） |
 | [国际化(L10n)规范](standards/l10n-standard.md) | 国际化规范（F-4：三语已接入，简体中文默认 → 繁体 → 英语） |

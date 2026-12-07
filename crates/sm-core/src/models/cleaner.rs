@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 pub struct CleanResult {
     pub file_count: i64,
     pub cleaned_bytes: u64,
-    /// 实际清理的分类标签清单（白名单：系统 Temp / 浏览器缓存 / WinUpdate 下载）。
+    /// 实际清理的分类标签清单（白名单：用户 `%TEMP%` / `%WINDIR%\Temp`）。
     pub categories: Vec<String>,
     pub message: String,
 }

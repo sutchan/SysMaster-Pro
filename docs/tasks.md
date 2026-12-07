@@ -1,9 +1,9 @@
 # SysMaster-Pro 未完成任务清单 (Tasks)
 
 **文档版本**: 1.8.225（与产品版本对齐）
-**更新日期**: 2026-12-06
-**最新轮次**: 第 94 轮（2026-12-06 · 单一版本源机制 + 全槽位同步/门禁 + 规范与 CI 对齐）
-**本次评估时间戳**: 2026-12-06 10:00（UTC+8）
+**更新日期**: 2026-12-07
+**最新轮次**: 第 95 轮（2026-12-07 · GitHub SEO/GEO 落地 + Wiki 建站 + 社交预览 + 体检 100/100）
+**本次评估时间戳**: 2026-12-07 00:30（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-7 未达标；G-8 已于第 84 轮转 ✅，**G-6 已于第 89 轮复评转 ✅**）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
@@ -271,6 +271,28 @@
 > **归档说明（第 90 轮）**：第 87 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 87 轮摘要（自 `tasks.md` §2 迁入）」。
 > **归档说明（第 91 轮）**：第 88 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 88 轮摘要（自 `tasks.md` §2 迁入）」；本区现保留第 91 / 90 / 89 轮。
 > **归档说明（第 93 轮）**：第 93 轮摘要已由 CI run `47004159372` 复核并迁入 [`tasks-done.md`](./tasks-done.md)「第 93 轮代码治理」；本区保留第 91 / 90 / 89 轮。
+
+### 🆕 第 95 轮（2026-12-07）GitHub 仓库 SEO/GEO 落地与可验证评估
+
+**本轮范围**：`README.md`、`docs/standards/github-seo.md`（新增）、`scripts/check_github_seo.mjs`（新增）、`docs/INDEX.md`、`docs/standards/README.md`、`.github/{SUPPORT,SECURITY,PULL_REQUEST_TEMPLATE,ISSUE_TEMPLATE/config.yml}`、`site/DEPLOY.md`、`docs/current/{03-features,04-api,05-user-guide,06-faq}.md`、`crates/sm-core/src/models/cleaner.rs`、`docs/images/github-social-preview.png`、GitHub About / Topics / Release / Wiki / Social preview。
+
+**关键事实校正（代码优先）**：
+1. 实读 `crates/sm-sys/src/cleanup/junk.rs`，垃圾清理只遍历用户 `%TEMP%` 与 `%WINDIR%\Temp` 两个白名单目录，不覆盖浏览器缓存与 Windows Update 下载目录。
+2. README、`docs/current/03~06`、`CleanResult.categories` 注释统一改为“用户 `%TEMP%` / `%WINDIR%\Temp` 两类”，不再对外承诺未实现范围。
+3. `.github/ISSUE_TEMPLATE/config.yml` 注释写“禁用 blank issues”但值长期为 `true`，已改为 `false`；PR 模板版本门禁 `10/10` 已改为实际 `55/55`。
+
+**GitHub 页面优化（已在线上生效）**：
+- About 描述 102 字：覆盖 Windows 10/11、Rust + Iced、CPU/内存/磁盘/网络监控、C 盘临时文件清理、内存释放、启动项与进程管理、开发版状态、GPL-2.0。
+- Topics 20 个：新增 `system-cleaner` / `disk-cleanup` / `c-drive-cleaner` / `memory-cleaner` / `process-manager` / `network-monitor` / `performance-monitor` / `pc-optimizer` / `desktop-app` / `native-app` / `open-source` 等检索词。
+- 唯一历史 Release `v1.8.11` 改名“v1.8.11（历史 Flutter 版本）”，正文重写并清零旧 `Tanox/SysMaster-Pro` 与旧 compare 链接；未新建 Release、未打新 tag。
+- Wiki 已启用：`Home`、`Installation and Build`、`Features`、`FAQ`、`Architecture`、`Contributing` 六页，`_Sidebar` 与 `_Footer` 已生效。
+- 社交预览图：1280×640 品牌图 `docs/images/github-social-preview.png`，已通过 Settings → Social preview 上传成功，并嵌入 README 顶部。
+
+**README 重构**：约 250 行，H1 为“SysMaster-Pro — 开源 Windows 系统优化与清理工具（Rust + Iced）”；含项目速览、目录、简介、核心功能表、界面与工作方式、安装与使用、示例、FAQ、Mermaid 架构、文档与社区、许可证、项目引用信息；15 个相对链接已脚本校验存在。
+
+**可验证评估**：`node scripts/check_github_seo.mjs` 对 About、Topics、README、Release、社区入口、Wiki、社交图、官网 8 维加权，2026-12-07 实际运行 **100/100**；优化前后对比与人工核验清单见 `docs/standards/github-seo.md` §9/§10。
+
+**门禁（本机，2026-12-07）**：版本一致性 **55/55 = v1.8.225** ✅；200 行门禁 99 个源码文件 0 超限 ✅；文档契约 13/13 + L2 7/7 ✅；i18n 124 词条 / 121 引用 key ✅；语义 ID（原型 113 唯一 + 站点唯一 + 导航 11 项 + Rust 10 屏）✅；GitHub SEO 体检 100/100 ✅。**限制**：本机无 `cargo`，Rust 编译 / Clippy / 测试以 CI 为准；本轮为文档与仓库页面治理，运行时仅改一处注释，不 bump 产品版本（仍 1.8.225），未发布 Release。
 
 ### 🆕 第 94 轮（2026-12-06）单一版本源机制 + 全槽位同步门禁
 

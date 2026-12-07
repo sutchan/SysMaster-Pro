@@ -1,5 +1,5 @@
 # 禁用 blank issues，强制使用模板
-blank_issues_enabled: true
+blank_issues_enabled: false
 
 # 当用户创建 issue 时，通过 URL 重定向到帮助渠道
 contact_links:

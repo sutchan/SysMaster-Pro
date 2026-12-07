@@ -111,7 +111,7 @@ flowchart TD
 2. **列表三态区分**：`CollectList<T>.ok=false` + 空 `items` 表示**采集失败**，不得渲染成「本机无此项」；`ok=true` + 空列表才是真实无数据。
 3. **三态原样透传**：`PlatformCall<T>` 的 `ok` / `fallback` / `failed` 不得在 IPC 边界退化为默认值。`neutral()` 表示**未执行**，虽序列化为 `ok` 但 `value=None`，语义不是「成功读到数据」。
 4. **失败即失败**：`end_process` 缺 `expected_name` 或空白直接 `Failed`；受保护进程返回 `ok=false`；`run_maintenance` 未知 action 返回 `ok=false` 并列出允许值，禁止「计数 0 恒 ok」。
-5. **写操作白名单**：清理仅匹配系统 Temp / 浏览器缓存 / WinUpdate 下载三类；清理采用回收站软删；路径校验依赖 `TEMP` / `WINDIR` / `SYSTEMDRIVE`，缺失时 fail-closed。
+5. **写操作白名单**：清理仅匹配系统与用户 `Temp` 两类目录；清理采用回收站软删；路径校验依赖 `TEMP` / `WINDIR` / `SYSTEMDRIVE`，缺失时 fail-closed。
 6. **真实进度**：长任务（大文件枚举每 1000 文件、清理完成）通过事件回报实测进度，禁止伪进度动画。
 
 ## 6. 当前实现边界（🚧）

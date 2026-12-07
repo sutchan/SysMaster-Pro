@@ -10,7 +10,7 @@
 
 在提问之前，请先尝试以下步骤：
 
-- 当前主线为开发版本（版本号以根 `Cargo.toml` / README 徽章为准）、暂无稳定安装包；历史 Releases 为旧 Flutter 产物，与当前 Rust 主线不兼容，请勿直接安装；源码构建见 [README](../README.md)
+- 当前主线为开发版本（版本号以仓库根 `VERSION` 为唯一权威源、README 徽章为展示口径）、暂无稳定安装包；历史 Releases 为旧 Flutter 产物，与当前 Rust 主线不兼容，请勿直接安装；源码构建见 [README](../README.md)
 - 阅读 [README](../README.md) 了解基本用法
 - 查看 [docs/](../docs/) 目录下的文档
 - 查看 [CHANGELOG](../CHANGELOG.md) 了解版本变更

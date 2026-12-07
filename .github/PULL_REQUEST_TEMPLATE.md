@@ -52,7 +52,7 @@ Closes #<issue-number>
 
 ### 规范与一致性
 
-- [ ] 版本展示位经 `node scripts/check_version_consistency.mjs` 通过（10/10）
+- [ ] 版本展示位经 `node scripts/check_version_consistency.mjs` 通过（54/54）
 - [ ] 大文件门禁经 `node scripts/check_large_files.mjs` 通过（源码 ≤200 行；`.md` 不拆分）
 - [ ] `CHANGELOG.md` 已新增对应版本小节；两个 `Cargo.lock` 成员版本已同步
 - [ ] 仅被改动文件更新了头注释版本号，未批量刷写；归档文件头部版本保持冻结

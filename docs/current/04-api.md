@@ -124,7 +124,7 @@
 - 参数：无；返回：`PlatformCall<CleanResult>`
 - `CleanResult`：`fileCount:int`、`cleanedBytes:int`、`categories:string[]`、`message`
 - 进度事件：`clean:progress`，载荷 `{ phase: "done", ok: boolean, bytes: number }`
-- 范围：白名单分类（系统 Temp / 浏览器缓存 / WinUpdate 下载），回收站软删。
+- 范围：系统与用户 `Temp` 两类白名单目录，回收站软删。
 
 ### 2.10 `trim_memory`
 
