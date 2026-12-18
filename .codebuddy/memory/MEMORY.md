@@ -1,7 +1,7 @@
 # SysMaster-Pro 长期记忆（MEMORY.md）
 
 > **定位**：跨会话稳定事实、用户偏好与核心决策；短期过程见 `YYYY-MM-DD.md` 历史档案（§6 索引）。
-> **更新**：2026-12-06 ｜ **权威版本**：v1.8.225（以根 `VERSION` 为准，实查；由脚本自动同步全部槽位）
+> **更新**：2026-12-07 ｜ **权威版本**：v1.8.225（以根 `VERSION` 为准，实查；由脚本自动同步全部槽位）
 >
 > **标记图例**（每条结论均标注，便于判断可否直接采用）：
 > - 时效：`[现行]` 当前有效 ｜ `[规划]` 已决策未执行 ｜ `[历史]` 仅回溯 ｜ `[失效]` 已被推翻，勿引用
@@ -35,6 +35,7 @@
 - **许可证**：**GPL-2.0-only**（旧记载 MIT 已作废）。`[代码核实]`
 - **仓库**：`https://github.com/sutchan/SysMaster-Pro.git`，`main` 为唯一活跃主干。`[实测]`
 - **CI**：`build.yml` 四 job（`rust` / `sm-ui` / `windows-app` / `auto-release`）+ `release.yml`；前一轮 28 项修复的编译结论以 CI 为准。`[代码核实]`
+- **跨轮状态**：[`docs/STATE.md`](../../docs/STATE.md) 为跨轮状态与已知坑唯一入口（当前第 96 轮 PR-02 待 CI 验证）；任务仍以 `docs/tasks.md` 为准，不建第二份状态文件。`[实测]`
 
 ## 2. 用户偏好与协作纪律（长期有效）
 
@@ -64,6 +65,7 @@
 
 - **门禁命令**：`cargo fmt --all --check` → `cargo clippy --workspace --all-targets --locked -- -D warnings` → `cargo test --workspace --locked --exclude sm-ui`（UI 另测 `-p sm-ui`）→ `cargo deny check` → `node scripts/check_version_consistency.mjs` → `node scripts/check_large_files.mjs`（≤200 行）。`[实测]`
 - **本机环境（2026-11-22 实测）**：`cargo`/`rustc`/`git`/`node` 可执行，`cargo fmt --all --check` 实跑通过；**缺 Windows SDK（`kernel32.lib`）**，链接类编译/单测结论须以 CI 为准。历史日志中「有/无工具链」反复翻转的结论**一律以此条为准**。`[实测]`
+- **工具链补充（2026-12-07 实测）**：`cargo.exe` 1.99.0 存在，但链接阶段报 `link: extra operand ...rcgu.o`（缺 x64 Windows SDK 导入库）；`Cargo.lock` 新增依赖以 `cargo metadata --offline` 验证可解析。`[实测]`
 - **`.codebuddy` 与 `.workbuddy`**：`.codebuddy` 为真实目录，`.workbuddy` 是指向它的符号链接；只写 `.codebuddy/`，勿双写。`[实测]`
 - **大文件门禁**：`scripts/check_large_files.mjs` 扫描 `crates/` + `src-tauri/src/` + `src/`，阈值 200 行；`site/app.js` 等零依赖静态页豁免。`[代码核实]`
 - **临时文件约定**：`.tmp/` 常驻（已固化于 HEAD `e0aae15a`）；一次性脚本用完即删或移入 `scripts/` 规范化。`[代码核实]`
@@ -84,6 +86,7 @@
 | 2026-11-25 | 建立 `docs/current/` 现行文档集（L2）并完善使用说明 / 变更记录 / 项目记忆的版本与交叉引用 | `[现行]` `[实测]` |
 | 2026-11-30 | 第 86 轮代码审查整改：ping 1.5s 超时 + 拒绝 `-` 前缀、PID 4~65535、`.bak` 可回滚替换写、日志去 `unwrap`、10 屏 `screen-root` 标识、新增 `check_semantic_ids.mjs`；版本 bump 1.8.218 | `[历史]` 已被后续版本取代 |
 | 2026-12-06 | 建立单一版本源机制：根 `VERSION` 唯一权威，`version_sync.mjs` 同步构建元数据 / 双锁文件 / 站点 / 原型 / 现行文档头，`check_version_consistency.mjs` 全槽位门禁；规范落 `docs/standards/versioning.md`；CI run `47631695913` 四 job 全绿 | `[现行]` `[实测]` |
+| 2026-12-07 | 第 96 轮 PR-02：`sm-ui` 宿主能力落盘（托盘 / 单实例 / 窗口状态 / exe 图标与版本资源）；根 `Cargo.lock` 离线更新；新建 `docs/STATE.md` 为跨轮状态唯一入口 | `[现行]` `[代码核实]`（Rust 待 CI） |
 
 ## 6. 历史档案索引（按时间线，可检索）
 

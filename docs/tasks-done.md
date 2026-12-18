@@ -1,10 +1,126 @@
 # 已完成任务归档 (Tasks Done)
 
-> 记录**已完成任务归档（累计，截至 2026-12-06 · 第 94 轮，v1.8.225）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要与第 86 轮摘要（自 `tasks.md` §2），以及 `PR-21` / `PR-23` / `PR-24` 三项 DoD 达标归档；**2026-12-02 追加**：迁入 `PR-06` / `PR-07` / `PR-30` 三项归档与第 88 轮摘要（自 `tasks.md` §2）；**第 92 轮追加**：迁入 `V-01` CI 实跑结论归档，并更新活跃任务重评时间戳；**第 93 轮追加**：迁入代码治理摘要（含 CI run `47004159372` 四 job 全绿结论）；**第 94 轮追加**：迁入单一版本源机制（`VERSION` + 54 槽位同步/门禁 + 规范/CI 对齐）。
+> 记录**已完成任务归档（累计，截至 2026-12-07 · 第 96 轮，v1.8.225）**的任务详情；**2026-11-03 追加**：自 `tasks.md` 迁入已完成条目与第 1~61 轮审查史全量存档；**2026-11-28 追加**：迁入 `PR-05` / `PR-12` / `PR-25` / `PR-26` 模块与第 62~82 轮审查史；**2026-11-30 追加**：迁入 `PR-01` / `PR-34` / `V-03` 完成归档与第 84 轮摘要；**2026-12-01 追加**：迁入第 85 / 83 轮摘要与第 86 轮摘要（自 `tasks.md` §2），以及 `PR-21` / `PR-23` / `PR-24` 三项 DoD 达标归档；**2026-12-02 追加**：迁入 `PR-06` / `PR-07` / `PR-30` 三项归档与第 88 轮摘要（自 `tasks.md` §2）；**第 92 轮追加**：迁入 `V-01` CI 实跑结论归档，并更新活跃任务重评时间戳；**第 93 轮追加**：迁入代码治理摘要（含 CI run `47004159372` 四 job 全绿结论）；**第 94 轮追加**：迁入单一版本源机制（`VERSION` + 54 槽位同步/门禁 + 规范/CI 对齐）；**第 96 轮追加**：迁入第 91 / 90 / 89 轮摘要（自 `tasks.md` §2）。
 > 本文件即已完成任务归档（含 T-01~T-24 全表与第 1~61 轮审查史）；活跃未完成任务清单见 [`tasks.md`](./tasks.md)。
 > **🟢 Rust 重构（2026-10-15 启动，M-01~M-24 已于 2026-10-17 随 R-13 完成）**：本文件只归档已完成项，M 任务完成后同样在此追加。
 >
-> **最后更新时间戳**: 2026-12-06 12:30 (UTC+8) · **项目版本**: v1.8.225　**当前进度**: 第 94 轮单一版本源机制（根 `VERSION` 为唯一权威，54 个槽位自动同步与门禁，CI 发布链路改读 `VERSION`；本机零依赖门禁全绿，CI run `47631695913`（`ead08f97`）四 job 全绿）。发布准入仍为 4 项未达标（G-1 / G-3 / G-5 / G-7）；未打 tag、未发 Release。
+> **最后更新时间戳**: 2026-12-07 (UTC+8) · **项目版本**: v1.8.225　**当前进度**: 第 96 轮 PR-02 宿主能力代码落盘（待 CI 验证），并迁入第 91 / 90 / 89 轮摘要。发布准入仍为 4 项未达标（G-1 / G-3 / G-5 / G-7）；未打 tag、未发 Release。
+
+---
+
+## 第 91~89 轮摘要（自 `tasks.md` §2 迁入 · 第 96 轮）
+
+> 以下为逐字迁入的原始轮次摘要，保留当时的版本号与判定，属历史事实，不追溯改写。
+
+### 🆕 第 91 轮（2026-12-02）构建工作流审计 + 发版门（PR-06/07）+ 键盘导航（PR-30）+ 版本 1.8.223
+
+**本轮范围**：`.github/workflows/{build,release}.yml`、`crates/sm-ui/src/{app,app/keyboard,app/navigation,app/message,app/update,main,screen}.rs`、`scripts/{check_i18n_parity,check_semantic_ids}.mjs`、`docs/build/ci-cd.md`、版本 10 展示位与双 `Cargo.lock`。
+
+**构建工作流审计（5 项真实缺陷，逐条已修）**：
+1. **自动发布永不出产物（P0）**：`auto-release` 用 `GITHUB_TOKEN` 推 tag，GitHub 反递归规则抑制该 token 产生事件所触发的工作流 ⇒ `release.yml` 的 `push.tags` 不会启动，自动发布只打 tag。修法：推 tag 后显式 `gh workflow run release.yml -f tag=<tag>`（`workflow_dispatch` 为官方例外），并给 job 补 `actions: write`。
+2. **手动发布构建错版本（P1）**：`workflow_dispatch` 下 `github.ref` 是 `main`，原 checkout 未指定 ref ⇒ 用主干 HEAD 构建、却发布旧 tag。修法：`ref: ${{ github.event.inputs.tag || github.ref }}`。
+3. **版本解析跨小节（P2）**：`[workspace\.package\].*?\nversion` 的 `.*?` 可越过小节边界取到别处 `version`，伪装成校验通过；改为 `[^\[]*?` 限定范围。
+4. **兜底 artifact 空跑**：版本解析失败时 `Upload release artifact (fallback)` 仍执行；加 `steps.version.outputs.version != ''` 条件。
+5. **发版缺质量门**：`release.yml` 原先只校验 tag ≡ Cargo 版本，未校验 commit 是否过 CI、CHANGELOG 是否有小节、exe 版本资源是否一致。本轮落地 `PR-06` / `PR-07`（见下）。
+
+**任务闭合（3 项）**：
+- **PR-07** ✅：新增「Verify tagged commit passed Windows Build」步骤，先 `git rev-parse HEAD` 取 checkout 的真实提交（不用 `github.sha`——手动 dispatch 时它是 main 的 HEAD），再 REST `actions/runs?head_sha=<sha>` 轮询同 SHA 的 `Windows Build`（自动发布时该运行尚在 in_progress，需等待收敛，最多 10 分钟），无 success 即拒绝发布；job 增加 `actions: read`。
+- **PR-06** ✅：`release.yml` 校验 ① tag ≡ `Cargo.toml [workspace.package].version`；② `CHANGELOG.md` 含 `## [<ver>]`；③ 产物 exe 的 `ProductVersion` / `FileVersion` 等于权威版本（容忍 `x.y.z.0`）。任一不满足即失败，不进入打包。
+- **PR-30** ✅（逻辑层）：新增 `app/keyboard.rs`，`iced::keyboard::listen()` 订阅 `Ctrl+Tab` / `Ctrl+Shift+Tab` / `Ctrl+←` / `Ctrl+→` → `Message::Navigate(±1)`；`navigation::cycle()` 按模式在 6 / 10 屏间首尾环绕；3 例纯逻辑单测（不构造 `App`）。i18n 门禁新增「代码引用 key 必须已登记」检查（117 key）；语义门禁新增「每屏必须有 `screen:<id>` 容器 + 10 屏均出现在侧栏 `nav:<id>`」。**偏差**：键盘只做逻辑单测，未做真实窗口按键注入（CI 无交互桌面），GUI 冒烟仍属 `PR-14`。
+- **标识统一**：`Screen::id()` 的 `DiskCleanup` 由 `disk-cleanup` 改为 `disk_cleanup`，与 `screen:disk_cleanup` / `screen-root:*` / `nav:*` / i18n key 同源；`docs/current/03-features.md` 同步。
+
+**版本**：权威版本 `1.8.222` → **`1.8.223`**（10 展示位 + 双 `Cargo.lock` + `CHANGELOG.md` / `docs/docs-changelog.md` 新小节 + `docs/build/ci-cd.md` 版本头）。
+
+**门禁结果（本机，2026-12-02）**：版本一致性 10/10 = v1.8.223 ✅；200 行门禁 93 文件 0 超限 ✅（新增 `app/keyboard.rs` 41 行、`navigation.rs` 105 行）；文档契约 13/13 + 7/7 ✅；i18n 120 词条 / 117 引用 key ✅；语义 id（原型 113 / Rust 10 屏 + `screen:<id>` + nav 覆盖）✅；两 workflow YAML 解析通过（PyYAML）。
+
+**CI 结论（已回填）**：run [`46854171978`](https://github.com/sutchan/SysMaster-Pro/actions/runs/46854171978)（commit `c4acc5ce`）四 job 全 success：`Rust gates` / `sm-ui (Iced) gates` / `Build Windows app` / `Auto release`（`RELEASE_READY=none`，按设计跳过发布）。首轮 run `46852637701`（`19479d1d`）`sm-ui` Clippy 因 `keyboard.rs` 文档列表缺空行触发 `doc_lazy_continuation`（`-D warnings` 下为 error）而失败，已补空行并复推。**边界**：CI 全绿只证明编译、Clippy、单测与 Workflow 语法/执行通过；`release.yml` 的 PR-06/07 与打包步骤尚未真实触发（未打 tag），GUI 键盘行为未做真实按键注入。
+
+**同日补充（第 91 轮续）**：
+- **README 精简**（`95c628d0`）：17.7KB / 299 行 → 4.4KB / 约 100 行，合并四处重复能力清单，删 FAQ / 界面语言 / 版本历史等重复章节；保留版本位、10 屏状态、过渡宿主与 MSRV 事实。
+- **windows-app 权限收紧**（`99dceaa0`）：`upload-artifact` 走 Actions 运行时令牌，不需要 `actions: write`，job 权限降为 `contents: read`；同时订正 `auto-release` 注释中的旧「tag push 触发 release.yml」表述。
+- **Windows 产物实测**：run [`46861577799`](https://github.com/sutchan/SysMaster-Pro/actions/runs/46861577799)（`99dceaa0`）四 job 全 success；下载 artifact 校验 `sysmaster-tauri.exe`：PE machine `0x8664`（x64）、9.55MB、`ProductVersion` / `FileVersion` = `1.8.223`、`ProductName` = `SysMaster-Pro`。**未做启动冒烟**（本机缺 x64 SDK，且 GUI 需交互桌面）。
+
+**未完成 / 限制**：
+- 本机仍缺 x64 Windows SDK 导入库，Rust 编译 / 单测只能由 CI 判定；键盘按键注入未做。
+- `release.yml` 的发版门只在本轮 YAML 解析层面验证，未实际触发一次发布（`RELEASE_READY=none`，且 G-1 未解）；exe 版本资源检查依赖 Tauri `tauri-build` 写入，首次真实发版时才会被执行到。
+- 其余 PR（02~04 / 08~11 / 13~29 / 31~33）未完成，原因见 §B 各行 DoD 与依赖（产物切换需迁移托盘 / 单实例 / 窗口状态，提权需真实 UAC 环境，覆盖率 / GUI / 签名 / 安装器需外部条件）。
+
+### 🆕 第 90 轮（2026-12-02）性能与规范对齐：采集异步化 + 屏根语义 Id 补齐 + 版本 1.8.222
+
+**本轮范围**：`crates/sm-ui`（`app.rs` / `app/update.rs` / `dashboard.rs` / `network.rs` / `network/rows.rs` / `startup.rs` / `disk_cleanup.rs` / `memory.rs` / `optimize.rs` / `settings.rs`）；版本 10 展示位与双 `Cargo.lock`。审查基线取 `docs/standards/` 的 `ui-component-spec.md` §5.2、`naming-conventions.md` §4、`error-handling.md` §2、`module-design-spec.md` §4。
+
+**审查发现（4 项，按性质分级）**：
+1. **UI 线程阻塞（真实性能缺陷）**：`dashboard::update` 与 `network::update` 在 Iced 主循环内同步调用 `collection::{collect_metrics, list_connections, probe_network_latency}`。`collect_metrics` 内部要枚举进程 / 网络 / 磁盘，`probe_network_latency` 的等待上限是 1500ms ⇒ 刷新期间窗口完全无响应。与 `ui-component-spec.md` §5.2「view 内禁止 IO / 重计算」、`naming-conventions.md` §4「禁止在 UI 线程阻塞」直接冲突。
+2. **屏根语义 Id 覆盖缺口**：`screen:<name>` 容器 Id 原本只有 4 屏（process / network / logs / maintenance）；dashboard / startup / disk_cleanup / memory / optimize / settings 六屏缺失，只能靠 `app.rs` 外层 `screen-root:<id>` 定位，屏内元素层级不可寻址。
+3. **`network.rs` 203 行**：异步化后触达 200 行门禁。
+4. **同类阻塞仍存于 7 屏**：process / startup / disk_cleanup / memory / optimize / maintenance / logs 的重度操作仍是同步调用；其中 `process.rs` 已 199 行，必须先拆模块才能加 `Task` 返回类型。本轮不强行落盘，登记为 `PR-25`。
+
+**修复（3 项，已落盘待 CI）**：
+1. **两个屏改为异步采集**：`dashboard` 与 `network` 的 `update` 返回 `Task<Message>`，刷新走 `Task::perform(async { collection::… }, Message::Loaded / ProbeLoaded)`，结果回填后不再阻塞主循环。空目标测速仍即时返回 `Task::none()` + 本地失败提示（保持原语义）。
+2. **根分发拆分**：新增 `crates/sm-ui/src/app/update.rs`（`app.rs` 已贴 200 行上限），承接原 `update` 全部分支；异步屏经 `Task::map` 映射回根消息，同步屏以 `Task::none()` 收口，根返回类型统一。
+3. **network 行渲染外移 + 六屏 Id 补齐**：`connection_row` 迁至 `network/rows.rs`（原文件回落到 182 行）；`screen:dashboard` / `screen:startup` / `screen:disk_cleanup` / `screen:memory` / `screen:optimize` / `screen:settings` 全部补上，与既有 `nav:*` / `btn:<screen>:<action>` Tooltip 标识构成完整定位体系。
+
+**版本**：权威版本 `1.8.221` → **`1.8.222`**（10 展示位 + 双 `Cargo.lock` 成员版本 + `CHANGELOG.md` / `docs/docs-changelog.md` 新小节）。
+
+**门禁结果（本机，2026-12-02）**：版本一致性 10/10 = v1.8.222 ✅；200 行门禁 92 文件 0 超限 ✅；文档契约 13/13 + 7/7 ✅；i18n 120 词条 ✅；语义 id 门禁 ✅；`cargo fmt --all` ✅（格式化本身即证明语法可解析）。
+
+**CI 结论（事实）**：`Windows Build` run `46818390833`（commit `657ab14a`）四个 job 全 success —— `sm-ui (Iced) gates`（clippy / build / test）、`Rust gates`、`Build Windows app`、`Auto release`（`RELEASE_READY=none` 正常跳过）。首次推送 `de1d8187`（run `46817637563`）在 `sm-ui` clippy 报 `large_enum_variant`（`dashboard::Message::Loaded(PlatformCall<SystemMetric>)` ≥ 320 字节 vs 无载荷变体），改为 `Box<PlatformCall<SystemMetric>>` 后复跑转绿。
+
+**未完成 / 限制**：
+- 本机仍缺 x64 Windows SDK 导入库（`LNK1181`），`cargo check` / `test` / `clippy` 与 GUI 冒烟均不可执行 ⇒ 本轮「功能完整性 / 鲁棒性」结论只能由 CI（`Rust gates` / `sm-ui (Iced) gates`）判定，未声称已验证。
+- 其余 7 屏同步阻塞（`PR-25`）与原型 JS / HTML 超 200 行（`interactions.js` 605 行等，属设计稿、`check_large_files` 明确豁免、拆 ES Module 会破坏 `file://` 预览）本轮未动。
+- `RELEASE_READY` 仍为 `none`；G-1 / G-3 / G-5 / G-7 未解，发布准入维持 🔴。
+
+
+> **§2 通用验证口径（每轮例行，不再逐轮复述全量）**：① 本机门禁 `scripts/check_version_consistency.mjs` 10/10、`scripts/check_large_files.mjs` 0 超限、`code-reviewer` 扫 `site/` 0 严重 / 0 一般 / 57 优化（长行·零依赖落地页设计例外，不 churn）；② 标准安全 sink 复核（范围：`crates/` + `site/` + `scripts/`）——0 命中 `shell:true` / `exec` / `eval` / `innerHTML` / `document.write` / `todo!` / `unimplemented!` / `unreachable!` / 裸 `panic!`（生产路径；`#[cfg(test)]` 内的 `unwrap`/`expect` 不计），`unsafe` 仅合法 FFI；`docs/design/prototype/` 为高保真设计稿，其中静态表格 / 图示构造的 `innerHTML` 为已知例外（非交付运行时代码）。各轮仅记录相对上轮的增量发现与版本 / 文件数信号。
+
+### 🆕 第 89 轮（2026-12-01）宿主依赖升版：消除 glib 非健全公告（Dependabot #12）+ 版本 1.8.221
+
+**本轮范围**：第 88 轮遗留的唯一 open 安全告警（`/security/dependabot/12`，moderate）。改动面仅 `src-tauri/Cargo.lock`（宿主过渡层锁文件），`crates/` 主线源码零改动。
+
+**告警事实（GitHub REST 实查）**：`alert 12` / `GHSA-wrw7-89jp-8q8g` / RustSec `RUSTSEC-2024-0429` / severity `medium` / package `glib` / manifest `src-tauri/Cargo.lock`；漏洞范围 `>= 0.15.0, < 0.20.0`，修复版 `0.20.0`。缺陷为 `glib::VariantStrIter` 的 `Iterator` / `DoubleEndedIterator` 实现把 `&p`（`*mut c_char` 的不可变引用）交给会就地改写指针的 C 函数，`CStr::from_ptr` 可能收到 NULL ⇒ 优化构建下 UB / 崩溃。
+
+**根因与死路取证**：锁内 `glib 0.18.5` 由 `gtk ^0.18`（`tauri 2.12.5` 的 **Linux 专属 target 依赖**，`cfg(any(target_os="linux", dragonfly, freebsd, openbsd, netbsd))`）钉住。实测 `cargo update -p glib --precise 0.20.0` 失败：`failed to select a version for the requirement glib = "^0.18" ... required by package gtk v0.18.2 ... of package tauri v2.12.5`，锁文件未被改动。
+
+**处置（真实升版，非 dismiss）**：crates.io 依赖链取证 `tauri 2.13.0 → gtk ^0.19 → glib ^0.22`，故 `cargo update -p tauri --precise 2.13.0` 成功：`tauri 2.12.5 → 2.13.0`、`tao 0.37.2 → 0.38.0`、`wry 0.57.1 → 0.58.2`、`tray-icon 0.25.1 → 0.27.0`、`tauri-build 2.7.4 → 2.8.0`、`webkit2gtk 2.0.2 → 3.0.0`、`gtk 0.18.2 → 0.19.0`、**`glib 0.18.5 → 0.22.11`**（已越过修复线 0.20.0）；`src-tauri/Cargo.toml` 仍为 `tauri = "2"`，无清单变更；diff 规模 `+221 / −348`。
+
+**二次验证（与生成路径不同的通道）**：把 `HEAD` 与当前 `src-tauri/Cargo.lock` 解析为 `name@version` 集合求差，得 73 个新增 / 变更包，提交 OSV `POST /v1/querybatch` 批量查询 ⇒ **0 命中**，升级未引入新公告。MSRV 核验（crates.io `rust_version`）：`tauri 2.13.0` / `wry 0.58.2` / `tao 0.38.0` / `gtk 0.19.0` / `glib 0.22.11` / `tray-icon 0.27.0` / `tauri-build 2.8.0` 均为 **1.92** ≤ 工作区 `rust-version = "1.99"`，无冲突。
+
+**版本**：权威版本 `1.8.220` → **`1.8.221`**（10 展示位 + 双 `Cargo.lock` 成员版本 + `docs/current/` 版本头 + `CHANGELOG.md` / `docs/docs-changelog.md` 新小节；本轮无 `.rs` 改动，故无源码头注释变更）。
+
+**门禁结果（本机，2026-12-01）**：版本一致性 10/10 = v1.8.221 ✅；200 行门禁 0 超限 ✅；文档契约 13/13 + 7/7 ✅；i18n 120 词条 ✅；语义 id 门禁 ✅；`cargo fmt --all -- --check` ✅（rustc 1.99.0）。
+
+**未完成 / 限制**：
+- 宿主 `cargo check` 在本机仍不可执行（`link.exe` 不在 PATH 且 Windows SDK 缺 x64 `kernel32.lib`，历史 `LNK1181`）⇒ `tauri 2.12 → 2.13` 是否触及 `src-tauri/src/` 的 API 变更**只能由 CI「Tauri host gates」判定**，本轮不声称已验证。
+- 告警关闭依赖 Dependabot 在推送后对默认分支重新评估；本轮**未在 GitHub 上做 dismiss 等任何安全状态写入**。
+- 产品为 Windows-only（ROADMAP §5 明确跨平台非目标，`sm-sys` 全量 Win32 FFI）且 `src-tauri` 按 `docs/ARCHIVE.md §5.1` 属退役过渡宿主 ⇒ 该漏洞在现行发布产物中实际不可达，升版是纵深防御与清账，不改变发布准入结论。
+
+**补充（第 89 轮 · CI 红灯修复，版本不变）**：推送后查 GitHub Actions 日志，`c8a67c77` 之后 `Windows Build` 的 `Rust gates` / `sm-ui (Iced) gates` / `Build Windows app` 三 job 连续失败（第 87 / 88 轮同为红），根因两处、均与依赖升级无关：
+1. `crates/sm-sys/src/metrics.rs` L47-48：`thread::scope` 并发采样把 `cpu::sample_cpu()` / `network::sample_network()` 的**调用结果**当闭包传入 `s.spawn` ⇒ `E0277 expected an FnOnce() closure, found Result<(Option<f64>, Vec<f64>), String>`；改为传函数项 `s.spawn(cpu::sample_cpu)` / `s.spawn(network::sample_network)`。
+2. `crates/sm-sys/src/metrics/ping.rs` L14：`pub use probe::{probe_network_latency, validate_ping_target}` 中 `validate_ping_target` 在私有模块内无外部使用者 ⇒ `-D warnings` 下 `unused_imports` 报错；收敛为只再导出 `probe_network_latency`，`ping/tests.rs` 改 `use super::probe::validate_ping_target;`。
+本机仍无法编译（VS 18 Community 的 `link.exe` 已定位，但全盘 `kernel32.lib` 0 命中，x64 SDK 导入库缺失）⇒ 修复结论以重新推送后的 CI 复跑为准；版本维持 1.8.221。
+
+**补充（第 89 轮 · CI 红灯修复收尾，2026-12-01 19:12）**：按 CI 日志逐轮推进，共 6 次修复推送（`7a5df5e5` → `7b88d439` → `fc0a2991` → `44a70103` → `09f2da72` → `0581dd23` → `603812b6`），每轮修完即复跑本机五项门禁 + `cargo fmt --check` 并回读 CI 日志的下一条错误：
+1. `sm-app/src/collection.rs`：`PlatformCall::failed(&str.into())` 的 `E0283`（实参已是 `impl Into<String>`，多余 `.into()` 让推断无解）。
+2. `sm-ui/` 43 处 `iced 0.14` API 对齐（14 文件）：`Space::with_width/height` → `Space::new().width/height`（34 处）；`container::Id::new` → `.id(..)`（6 处）；10 屏 `scrollable` 未转 `Element`（`E0308`）收敛为**单个** `scrollable(match self.screen {..}).into()`（顺带让 `app.rs` 从 203 行回到 200 行门禁内）；`button(<String>)` → `button(text(label))`。
+3. `sm-ui` clippy `-D warnings` 5 项：`needless_lifetimes`（`i18n::t`）、`doc_lazy_continuation`（`maintenance.rs` 文档续行）、`derivable_impls` ×2（`AppMode` / `AppTheme` 改 `derive(Default)` + `#[default]`）、`enum_variant_names`（`settings::Message` 的 `Set*` 前缀局部豁免并写理由）。
+4. `sm-core` 单测 `window_state_io::tests::save_carries_schema_version_and_legacy_file_loads`：测试自身夹具缺陷（写回的历史文件坐标 `(1,2)` 与断言基线 `(10,20)` 不符），CI 首次真正执行测试即暴露；改为同值仅缺 `schema_version` 字段。
+5. `cargo-deny` 新公告（`Tauri host dependency audit`）：`cookie 0.18.2 → 0.18.3`（RUSTSEC-2026-0594）、`url 2.5.8 → 2.5.9`（RUSTSEC-2026-0592，带 `form_urlencoded 1.2.3`）——均为升版后才发布的新公告，只落在宿主过渡层锁。
+6. 门禁转绿后暴露的发布 job 缺陷：`build.yml` 版本解析 `awk` 的 `gsub(/.*"|"$/)` 贪婪吞整行 ⇒ 报「无法解析 `[workspace.package].version`」；改 `awk -F'"'` 取第 2 列。同时清掉 `.gitattributes` 首行的 UTF-8 BOM（git 报 `is not a valid attribute name`）。**未触碰** `.github/RELEASE_READY`（值仍为 `none`），自动发布按设计跳过。
+
+**CI 结论（事实）**：`Windows Build` run `46632328985`（commit `603812b6`，2026-12-01 19:01 → 19:11 UTC+8）**四个 job 全 success** —— `Rust gates`、`sm-ui (Iced) gates`、`Build Windows app`、`Auto release (all gates green)`（就绪门未置位 → 正常 skip + `exit 0`）。这是第 87 轮以来首次全绿；`tauri 2.13.0` 宿主编译与产物上传均通过，故上文「宿主 API 变更待 CI 判定」的限制解除。
+
+**补充（第 89 轮 · DoD 复核与归档，2026-12-01 19:45）**：CI 全绿解锁了第 87 轮起标记为 🟡「代码已落盘、待 CI 验证」的三张卡，逐项对 DoD 复核后归档（明细见 [`tasks-done.md`](./tasks-done.md)「第 89 轮任务治理」）：
+- **PR-21**（原子写 + schema）✅：`fs_atomic` 的「临时文件 + `sync_all` + rename + `.bak` 回滚」+ `CONFIG_SCHEMA_VERSION` 门 + 主文件损坏回退 `.bak`；单测 `prefs` 8 例 / `window_state_io` 8 例全过。**偏差已如实记录**：未用 `MoveFileEx(MOVEFILE_REPLACE_EXISTING)`，机制等价但两次 rename 间有极短窗口（靠 `.bak` 回退覆盖）。
+- **PR-23**（ping 防御）✅，本轮补齐 DoD 最后一项：把截止时间等待抽为 `probe::wait_with_deadline(&mut Child, Duration)`，新增 `wait_with_deadline_kills_hanging_child`（`ping -t 127.0.0.1` 造稳定挂起，断言 400ms 后返回 `None` 且子进程已回收）；前缀注入由既有 2 例覆盖，`ping/tests.rs` 现 13 例。
+- **PR-24**（终止身份复核）✅：`verify_identity` 空名 ⇒ `Unknown`、名字不符 ⇒ `Reused`，均拒绝终止；3 例覆盖含大小写等价断言。
+
+版本仍维持 **1.8.221**（按「CI 全绿 + 功能完整」双条件才切版本的口径，功能侧仍有 G-1/G-3/G-5/G-6/G-7 门控）。
+
+**补充（第 89 轮 · 发布准入 G-6 复评转 ✅，2026-12-01 20:05）**：`PR-21` 归档后回到 §A.1 逐条对账，发现 **G-6 的关键证据已过时**——表中原引 `prefs.rs` L94-96 / `window_state_io.rs` L67-69「删旧文件 → `rename`」是 **v1.8.218 之前**的写法；现行两条写入路径均已走 `fs_atomic::write_replacing`（临时文件 + `sync_all` → 旧文件挪 `.bak` → rename，失败回滚），并统一过 `schema_version` 门与 legacy 迁移，主文件损坏回退 `.bak`（CI 已验证 `prefs` 8 例 + `window_state_io` 8 例）。
+- **全仓核查范围**：`crates/*/src/**` 与 `src-tauri/src/*.rs` 的 `fs::write` / `File::create` 命中点全部落在 `fs_atomic.rs` 内部与测试夹具，**不存在第二处绕过原子写的用户数据落盘**。
+- **结论**：G-6 判 ✅；八项 Gate 未达标数 **5 → 4**（余 G-1 / G-3 / G-5 / G-7）。本次仅订正准入判定与证据，未新增功能代码。
+- **不随之改动的口径**：`RELEASE_READY` 仍为 `none`；G-1（发布产物仍是 `src-tauri` 过渡宿主）未解前不得置位。
 
 ---
 

@@ -34,6 +34,12 @@
 - **RUSTSEC-2026-0649 / 0650**：`serde_json` 1.0.154 存在 RawValue 校验绕过与栈溢出风险；根工作区与 `src-tauri` 两个 `Cargo.lock` 同步升至 **1.0.157**（校验和经 crates.io 下载实测一致）。
 - **CI 首次推送**：run `47865692684` 的 `Rust gates` 在 `Dependency audit` 步骤命中上述两条新公告；更新后复推 run `47868668097` 整体 success（`Auto release` 按 `RELEASE_READY=none` 跳过）。
 
+### 宿主能力（第 96 轮，2026-12-07）
+- **PR-02 sm-ui 可执行产物**：新增仅 Windows 目标依赖 `tray-icon 0.27`（`default-features = false`）与 `windows 0.62`、构建依赖 `embed-resource 3.0`；根 `Cargo.lock` 经离线 `cargo metadata` 更新。
+- **版本与图标资源**：`build.rs` 生成资源脚本，嵌入 `src-tauri/icons/app.ico` 与 `VERSIONINFO`（版本来自 `CARGO_PKG_VERSION`）；`icons.rs` 解析 32bpp ICO 为 RGBA 供窗口 / 托盘共用；窗口标题含版本号 `SysMaster-Pro vX.Y.Z`。
+- **宿主能力**：单实例命名互斥锁（二次启动唤回既有窗口并退出）；系统托盘（打开 / 退出 / 左键唤回，三语文案，退出前落盘并移除图标）；窗口状态（恢复可见性判定 / 越界回退、500ms 防抖、关闭先落盘后隐藏到托盘、退出前同步落盘）。能力迁移自 `src-tauri` 过渡宿主。
+- **验证**：五项 Node 门禁通过（版本 56/56、109 源码文件 0 超限、文档契约 13/13 + L2 7/7、i18n 127/124、语义 ID）；本机无法链接（`link: extra operand`），Rust 编译 / clippy / 单测与 GUI 冒烟待 CI 验证；`RELEASE_READY=none` 未改，未发 Release。
+
 ## [1.8.224] - 2026-12-02
 
 ### 运行时闭环（第 92 轮）

@@ -100,6 +100,7 @@ export const LIVING_DOC_DIRS = [
 
 export const LIVING_DOC_FILES = [
   'CONTRIBUTING.md',
+  'docs/STATE.md',
   'docs/INDEX.md',
   'docs/ROADMAP.md',
   'docs/security-regression.md',

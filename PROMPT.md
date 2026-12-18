@@ -30,9 +30,9 @@
 1. 先跑 `git log -5 --oneline` 与 `git status --short --branch --ignored`，并实查根
    `VERSION`（会话间隙仓库可能被并行流程改动，旧快照不可信）；读 `docs/tasks.md`，
    按 §B 的依赖与状态取第一条「未完成且未被阻塞」的任务。
-2. 本项目没有 `docs/STATE.md`，不另建并行状态清单；上轮停在哪、有哪些已知坑，读
-   `docs/tasks.md` §2 最近轮次摘要、`docs/tasks-done.md` 归档与
-   `.codebuddy/memory/MEMORY.md`（含已失效清单）；同时遵守
+2. 上轮停在哪、有哪些已知坑，先读 `docs/STATE.md`（跨轮状态与已知坑唯一入口）；
+   任务与轮次口径仍以 `docs/tasks.md` §2 最近轮次摘要、`docs/tasks-done.md` 归档与
+   `.codebuddy/memory/MEMORY.md` 为准，同时遵守
    `.codebuddy/rules/project_rules.md`、`CONTRIBUTING.md` 与涉及模块的
    `docs/standards/` 细则。
 3. 跑下方验收命令，确认可执行基线是绿的。基线红了先修基线，不接新任务；本机不可执行的
@@ -55,8 +55,9 @@
 1. 更新 `docs/tasks.md`：完成项按项目规则迁入 `docs/tasks-done.md`（保持完整字段与归档
    顺序），受阻项写明原因；按现行惯例维护最近轮次摘要，不在活跃清单保留已完成条目或
    重复维护历史日志。
-2. 更新跨轮状态与已知坑：本轮做了什么、下一步是什么、新增的坑写入 `docs/tasks.md` §2
-   摘要，稳定结论 / 新坑同步 `.codebuddy/memory/MEMORY.md`；不新建第二份状态文件。
+2. 更新跨轮状态与已知坑：修订 `docs/STATE.md`（本轮做了什么、下一步是什么、新增的
+   坑与限制），并在 `docs/tasks.md` §2 维护最近轮次摘要；稳定结论 / 新坑同步
+   `.codebuddy/memory/MEMORY.md`；不新建第二份状态文件。
 3. 跑验收命令，贴出真实输出（失败就贴失败与原因）；涉及版本 / 变更登记时按项目规范
    处理：版本唯一源为根 `VERSION`，升版用 `node scripts/version_sync.mjs --set X.Y.Z`
    并补 `CHANGELOG.md` 当前小节，再跑版本一致性门禁；仅文档改动按

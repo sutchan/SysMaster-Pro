@@ -1,7 +1,7 @@
 # 规范文档总览（Standards Index）
 
 **文档版本**: 1.8.225
-**更新日期**: 2026-12-06
+**更新日期**: 2026-12-07
 **作者**: Sut
 **对应应用版本**: 1.8.225
 
@@ -39,7 +39,7 @@
 | 8 | [ui-component-spec.md](ui-component-spec.md) | Iced UI 组件层次与目录 | UI 开发者 | 10 屏（6 基础 + 4 专家）；主题令牌 `theme.rs`；`Tooltip` 文本稳定标识（Iced 0.14 无 `id()` API） | 🟡 | 组件增删或主题变更 |
 | 9 | [module-design-spec.md](module-design-spec.md) | 各功能模块设计契约（Rust 映射） | 系统层 / 用例层 | 模块以 `sm-sys/src/<domain>` / `sm-ui/src/<screen>` 归属；契约稳定 | 🟡 | 模块接口或模型变更 |
 | 10 | [l10n-standard.md](l10n-standard.md) | 国际化（F-4：三语已接入） | 全体 / 文案维护者 | 文案集中于 `sm-ui/src/i18n/`（`mod.rs` + `table.rs`）三语表（zh-CN 默认 → zh-TW → en）；新增文案三语必须齐全 | 🔴 | i18n 表或语言策略变更 |
-| 11 | [versioning.md](versioning.md) | 版本唯一源、槽位同步与一致性门禁 | 全体 / 发布负责人 | 根 `VERSION` 唯一权威；`version_sync.mjs` 同步 54 个槽位；禁止手改消费者、禁止降版、历史归档冻结 | 🔴 | 版本流程 / 槽位清单 / 发布链路变更 |
+| 11 | [versioning.md](versioning.md) | 版本唯一源、槽位同步与一致性门禁 | 全体 / 发布负责人 | 根 `VERSION` 唯一权威；`version_sync.mjs` 同步 56 个槽位（以脚本输出为准）；禁止手改消费者、禁止降版、历史归档冻结 | 🔴 | 版本流程 / 槽位清单 / 发布链路变更 |
 | 12 | [github-seo.md](github-seo.md) | GitHub 仓库 SEO / GEO 页面口径与验收 | 维护者 / 发布负责人 | About 80–120 字；Topics 18–20 个；README 13 个必备章节；Release 不指向旧仓库；体检脚本总分 100 | 🟡 | 仓库描述 / Topics / README 结构 / Release / Wiki 变更 |
 
 **上游文档（不在本目录，但属于规范体系）**
@@ -50,6 +50,7 @@
 | [`.codebuddy/rules/project_rules.md`](../../.codebuddy/rules/project_rules.md) | 项目级规则入口（优先级、硬约束、规范地图、废止约定） |
 | [`docs/ARCHIVE.md`](../ARCHIVE.md) | 三层文档模型、L3 归档清单、冻结规则、统一横幅模板 |
 | [`docs/INDEX.md`](../INDEX.md) | 文档总导航（§2.0 登记 L2 现行文档集） |
+| [`docs/STATE.md`](../STATE.md) | 跨轮状态与已知坑唯一入口（当前任务、待 CI 验证项、下一步与已知坑） |
 | [`docs/current/README.md`](../current/README.md) | **L2 现行用户与接口文档集**：概述 / 安装 / 功能 / API + OpenAPI / 用户指南 / FAQ / 优化建议；以代码与 CI 为事实来源 |
 | [`docs/current/01-overview.md`](../current/01-overview.md) | L2 概述：背景、目标 / 非目标、技术栈选型、架构设计 |
 | [`docs/current/02-installation.md`](../current/02-installation.md) | L2 安装部署：依赖、配置、多环境、验证 |
