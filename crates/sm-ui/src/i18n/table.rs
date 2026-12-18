@@ -1,4 +1,4 @@
-//! crates/sm-ui/src/i18n/table.rs v1.8.204 — F-4 三语字符串表（数据与逻辑分离）
+//! crates/sm-ui/src/i18n/table.rs v1.8.225 — F-4 三语字符串表（数据与逻辑分离）
 //!
 //! 每行 `(key, [zh-CN, zh-TW, en])`；**新增文案三语必须齐全**（单测保证非空）。
 //! `#[rustfmt::skip]` 保持一行一键的数据表形态（key 按屏/模块分组，点分小写命名）。
@@ -143,4 +143,8 @@ pub(super) const STRINGS: &[(&str, [&str; 3])] = &[
     ("set.dark", ["暗色", "深色", "Dark"]),
     ("set.language", ["语言", "語言", "Language"]),
     ("set.mode_hint", ["模式切换后侧边栏显示对应屏幕；语言、主题等偏好会跨重启记忆。", "模式切換後側邊欄顯示對應畫面；語言、主題等偏好會跨重新啟動記憶。", "Switching mode updates the screens in the sidebar; language and theme preferences persist across restarts."]),
+    // ── 托盘（PR-02） ──
+    ("tray.open", ["打开", "開啟", "Open"]),
+    ("tray.quit", ["退出", "結束", "Quit"]),
+    ("tray.tooltip", ["SysMaster-Pro", "SysMaster-Pro", "SysMaster-Pro"]),
 ];

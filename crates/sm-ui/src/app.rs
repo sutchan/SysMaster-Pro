@@ -1,4 +1,4 @@
-//! crates/sm-ui/src/app.rs v1.8.218 — 应用根 Model（Elm 架构）：根状态、消息枚举、update / view
+//! crates/sm-ui/src/app.rs v1.8.225 — 应用根 Model（Elm 架构）：根状态、消息枚举、update / view
 //!
 //! 从 `main.rs` 拆分而来（保持单文件 ≤200 行）。偏好（模式 / 主题 / 语言）在此持有、
 //! 屏内不自持：F-1 经 `prefs.rs` 落盘，F-4 语言载入后即设全局并随偏好持久化；
@@ -99,6 +99,8 @@ impl App {
             prefs_notice,
         };
         scheduler::log("应用启动");
+        // PR-02：主线程装配窗口状态防抖落盘通道并创建系统托盘（失败写入日志）。
+        crate::window_host::init();
         app
     }
 
@@ -107,9 +109,13 @@ impl App {
         update::handle(self, message)
     }
 
-    /// 根订阅：键盘导航（PR-30）+ 空闲调度周期检查（PR-20，每分钟）。
+    /// 根订阅：键盘导航（PR-30）+ 空闲调度周期检查（PR-20，每分钟）+ 宿主窗口事件 / 托盘轮询（PR-02）。
     pub fn subscription(&self) -> iced::Subscription<Message> {
-        iced::Subscription::batch([keyboard::subscription(), scheduler::subscription()])
+        iced::Subscription::batch([
+            keyboard::subscription(),
+            scheduler::subscription(),
+            crate::window_host::subscription(),
+        ])
     }
     /// 根视图：侧栏 + 顶栏 + 屏内容。
     pub fn view(&self) -> Element<'_, Message> {

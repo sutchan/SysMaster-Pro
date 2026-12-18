@@ -9,11 +9,19 @@ use iced::Task;
 use super::{navigation, scheduler, App, Message};
 use crate::screen::Screen;
 use crate::settings::{AppMode, Message as SettingsMessage};
+use crate::window_host;
 
 /// 根 `update`：先改根状态 / 屏内状态，再返回需要调度到后台的任务。
 pub(super) fn handle(app: &mut App, message: Message) -> Task<Message> {
-    // 任何用户/界面消息都重置空闲基准；Tick 与后台完成不是「用户活动」。
-    if !matches!(&message, Message::Tick | Message::IdleMaintenanceDone(_)) {
+    // 任何用户/界面消息都重置空闲基准；Tick、后台完成与窗口/托盘后台事件不是「用户活动」。
+    if !matches!(
+        &message,
+        Message::Tick
+            | Message::IdleMaintenanceDone(_)
+            | Message::WindowEvent(..)
+            | Message::WindowRawId(_)
+            | Message::TrayPolled
+    ) {
         app.idle.note_activity(scheduler::now_ms());
     }
     match message {
@@ -66,6 +74,7 @@ pub(super) fn handle(app: &mut App, message: Message) -> Task<Message> {
                     // 各屏提示是操作时按旧语言生成的成品字符串，静态文案会随
                     // t() 即时更新但缓存不会 ⇒ 必须一并失效，否则界面语言混杂。
                     navigation::clear_transient(app);
+                    window_host::refresh_tray_labels();
                     app.persist_prefs();
                 }
             }
@@ -85,5 +94,12 @@ pub(super) fn handle(app: &mut App, message: Message) -> Task<Message> {
             Task::none()
         }
         Message::Maintenance(m) => app.maintenance.update(m).map(Message::Maintenance),
+        // PR-02 宿主窗口能力：窗口事件 / 原始句柄绑定 / 托盘动作轮询。
+        Message::WindowEvent(id, event) => window_host::on_window_event(id, &event),
+        Message::WindowRawId(raw) => {
+            window_host::attach_main_window(raw);
+            Task::none()
+        }
+        Message::TrayPolled => window_host::on_tray_poll(),
     }
 }
