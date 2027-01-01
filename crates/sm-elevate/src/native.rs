@@ -45,7 +45,7 @@ pub(super) fn spawn(
         .encode_utf16()
         .chain(Some(0))
         .collect();
-    let info = SHELLEXECUTEINFOW {
+    let mut info = SHELLEXECUTEINFOW {
         cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
         fMask: SEE_MASK_NOASYNC,
         hwnd: Default::default(),
@@ -53,10 +53,10 @@ pub(super) fn spawn(
         lpFile: windows::core::PCWSTR(exe_wide.as_ptr()),
         lpParameters: windows::core::PCWSTR(wide.as_mut_ptr()),
         lpDirectory: windows::core::PCWSTR(dir_wide.as_ptr()),
-        nShow: SW_SHOWNORMAL.0 as i32,
+        nShow: SW_SHOWNORMAL.0,
         ..Default::default()
     };
-    let ok = unsafe { ShellExecuteExW(&info) };
+    let ok = unsafe { ShellExecuteExW(&mut info) };
     if let Err(error) = ok {
         handshake::discard(&handshake);
         let code = error.code().0 as u32;

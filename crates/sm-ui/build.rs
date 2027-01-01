@@ -21,9 +21,22 @@ fn main() {
 
     let version = env::var("CARGO_PKG_VERSION").expect("CARGO_PKG_VERSION 缺失");
     let rc_path = write_resource_script(&version, &icon);
-    embed_resource::compile(&rc_path, embed_resource::NONE)
-        .manifest_required()
-        .unwrap_or_else(|e| panic!("嵌入 Windows 资源失败（rc.exe / 资源脚本）：{e:?}"));
+    // 仅本机缺 rc.exe 时用于 `cargo check` 类型检查的旁路（CI 不设置该变量，资源失败照旧报错）。
+    if std::env::var_os("SM_UI_SKIP_RESOURCE").is_none() {
+        embed_resource::compile(&rc_path, embed_resource::NONE)
+            .manifest_required()
+            .unwrap_or_else(|e| panic!("嵌入 Windows 资源失败（rc.exe / 资源脚本）：{e:?}"));
+    }
+}
+
+/// RC 字符串内的图标路径：剥掉 `\\?\` 前缀、统一反斜杠，并把每个 `\` 转义成 `\\`。
+///
+/// rc.exe 按 C 转义解析引号内路径，`\app.ico` 会被读成 `pp.ico` ⇒ RC2135 file not found。
+fn rc_icon_path(raw: &str) -> String {
+    raw.strip_prefix(r"\\?\")
+        .unwrap_or(raw)
+        .replace('/', "\\")
+        .replace('\\', r"\\")
 }
 
 /// 生成资源脚本到 `OUT_DIR`：图标 + `VERSIONINFO`（数值段 x,y,z,0；字符串段 x.y.z）。
@@ -34,7 +47,9 @@ fn write_resource_script(version: &str, icon: &Path) -> PathBuf {
     let resolved = icon.canonicalize().unwrap_or_else(|_| icon.to_path_buf());
     let raw = resolved.display().to_string();
     // canonicalize 在 Windows 上返回 `\\?\E:\...` 前缀；rc.exe 不识别该前缀，剥掉并统一反斜杠。
-    let icon_path = raw.strip_prefix(r"\\?\").unwrap_or(&raw).replace('/', "\\");
+    // RC 字符串内 `\a` 等会被当作 C 转义（`\app.ico` → `pp.ico`，RC2135 file not found），
+    // 故路径中的反斜杠必须成对转义后再写入资源脚本。
+    let icon_path = rc_icon_path(&raw);
 
     let rc = format!(
         "1 ICON \"{icon}\"\n\
@@ -100,5 +115,17 @@ mod tests {
     fn numeric_version_pads_fourth_component() {
         assert_eq!(numeric_version("1.8.225"), "1,8,225,0");
         assert_eq!(numeric_version("2.0.0-rc.1"), "2,0,0,0");
+    }
+
+    #[test]
+    fn rc_icon_path_escapes_backslash_and_strips_verbatim_prefix() {
+        assert_eq!(
+            rc_icon_path(r"\\?\D:\a\SysMaster-Pro\src-tauri\icons\app.ico"),
+            r"D:\\a\\SysMaster-Pro\\src-tauri\\icons\\app.ico"
+        );
+        assert_eq!(
+            rc_icon_path("E:/repo/icons/app.ico"),
+            r"E:\\repo\\icons\\app.ico"
+        );
     }
 }

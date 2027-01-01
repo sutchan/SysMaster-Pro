@@ -55,8 +55,8 @@ fn dispatch(args: &[String]) -> Result<(), String> {
     let rest = &args[4..];
     validate_args(op, rest)?;
     match op {
-        WhitelistedOp::CleanJunk => sm_sys::clean_junk().map(|_| ()).map_err(|e| e),
-        WhitelistedOp::TrimMemory => sm_sys::trim_memory().map(|_| ()).map_err(|e| e),
+        WhitelistedOp::CleanJunk => sm_sys::clean_junk().map(|_| ()),
+        WhitelistedOp::TrimMemory => sm_sys::trim_memory().map(|_| ()),
         WhitelistedOp::DisableStartupItem => {
             let result = sm_sys::toggle_startup_item(&rest[0], false);
             if result.ok {

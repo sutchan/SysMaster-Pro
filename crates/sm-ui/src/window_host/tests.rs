@@ -3,6 +3,8 @@
 //! 仅覆盖不依赖 Win32 的判定分支：恢复期 / 不可见 / 最小化跳过，正常态原样写入，
 //! 最大化时保留正常态几何并置标记（无正常态记录时以当前几何兜底）。
 
+use sm_core::window_state::WindowStateData;
+
 use super::state::snapshot;
 use super::WindowMetrics;
 

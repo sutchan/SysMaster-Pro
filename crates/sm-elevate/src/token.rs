@@ -54,6 +54,8 @@ impl ElevationToken {
         &self.value
     }
 
+    /// 剩余有效期（仅 `feature = "native"` 的握手写入使用）。
+    #[cfg_attr(not(feature = "native"), allow(dead_code))]
     pub(crate) fn remaining(&self) -> Duration {
         MAX_AGE.saturating_sub(self.issued_at.elapsed())
     }
@@ -168,7 +170,11 @@ mod tests {
                     })
                 })
                 .collect();
-            handles.into_iter().filter(|h| h.join().unwrap()).count()
+            handles
+                .into_iter()
+                .map(|h| h.join().unwrap())
+                .filter(|won| *won)
+                .count()
         });
         assert_eq!(wins, 1);
     }

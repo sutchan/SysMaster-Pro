@@ -109,8 +109,9 @@ mod tests {
         let (rgba, width, height) = decode_ico_32bpp(APP_ICO).expect("内嵌图标应可解码");
         assert_eq!((width, height), (32, 32));
         assert_eq!(rgba.len(), (width * height * 4) as usize);
-        assert!(rgba.chunks_exact(4).any(|p| p[3] > 0), "应含不透明像素");
-        assert!(rgba.chunks_exact(4).any(|p| p[3] == 0), "应含透明像素");
+        let pixels = rgba.as_chunks::<4>().0;
+        assert!(pixels.iter().any(|p| p[3] > 0), "应含不透明像素");
+        assert!(pixels.iter().any(|p| p[3] == 0), "应含透明像素");
     }
 
     #[test]

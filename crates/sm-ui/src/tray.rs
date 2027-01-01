@@ -80,7 +80,7 @@ pub fn init() -> Result<(), String> {
         _ => {}
     });
     let _ = MenuEvent::set_event_handler(Some(handler));
-    let _ = TrayIconEvent::set_event_handler(Some(|event: TrayIconEvent| {
+    TrayIconEvent::set_event_handler(Some(|event: TrayIconEvent| {
         if let TrayIconEvent::Click {
             button: MouseButton::Left,
             button_state: MouseButtonState::Up,

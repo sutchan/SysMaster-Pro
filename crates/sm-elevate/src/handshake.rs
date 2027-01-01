@@ -19,6 +19,10 @@ fn dir() -> Result<PathBuf, String> {
 }
 
 /// 父进程写入握手文件；create_new 防止复用/预置文件，权限继承用户目录 ACL。
+///
+/// 仅在 `feature = "native"` 下由 `native::spawn` 调用；非 native 构建保留 API 但标
+/// `allow(dead_code)`，以免 `clippy -D warnings` 把未启用的接线判成死代码。
+#[cfg_attr(not(feature = "native"), allow(dead_code))]
 pub fn prepare(token: &ElevationToken) -> Result<PathBuf, String> {
     let dir = dir()?;
     fs::create_dir_all(&dir).map_err(|e| format!("创建提权目录失败：{e}"))?;
@@ -67,7 +71,7 @@ pub fn consume(expected_path: &Path) -> Result<ElevationToken, String> {
 fn read_claimed(path: &Path) -> Result<ElevationToken, String> {
     let mut file = fs::File::open(path).map_err(|e| format!("读取提权握手失败：{e}"))?;
     let mut bytes = Vec::new();
-    file.by_ref()
+    (&mut file)
         .take(MAX_FILE + 1)
         .read_to_end(&mut bytes)
         .map_err(|e| format!("读取提权握手失败：{e}"))?;
@@ -92,6 +96,8 @@ fn read_claimed(path: &Path) -> Result<ElevationToken, String> {
     ))
 }
 
+/// 父进程侧清理残留握手文件（`native::spawn` 失败/结束后调用）。
+#[cfg_attr(not(feature = "native"), allow(dead_code))]
 pub fn discard(path: &Path) {
     let _ = fs::remove_file(path);
 }

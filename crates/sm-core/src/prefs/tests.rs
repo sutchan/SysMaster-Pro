@@ -154,7 +154,6 @@ fn concurrent_saves_never_leave_partial_json() {
     let path = dir.join(FILE_NAME);
     std::thread::scope(|scope| {
         for i in 0..8 {
-            let store = store.clone();
             let path = path.clone();
             scope.spawn(move || {
                 for round in 0..20 {

@@ -85,7 +85,7 @@ fn ensure_whitelisted_path(p: &str) -> Result<(), String> {
         // 恰等于白名单目录本身不得放行，必须保留至少一个具体条目。
         target
             .strip_prefix(&pre)
-            .is_some_and(|rest| !rest.as_os_str().is_empty())
+            .is_ok_and(|rest| !rest.as_os_str().is_empty())
     });
     if !allowed {
         return Err(format!("路径越出白名单：{p}"));

@@ -1,13 +1,10 @@
 //! 服务启动类型修改；仅限提权白名单入口调用。
 
 #[cfg(feature = "native")]
-use windows::Win32::Foundation::{CloseHandle, HANDLE};
-#[cfg(feature = "native")]
-use windows::Win32::Security::SC_HANDLE;
-#[cfg(feature = "native")]
 use windows::Win32::System::Services::{
-    ChangeServiceConfigW, OpenSCManagerW, OpenServiceW, SC_MANAGER_CONNECT, SERVICE_CHANGE_CONFIG,
-    SERVICE_NO_CHANGE, SERVICE_START_AUTO, SERVICE_START_DISABLED,
+    ChangeServiceConfigW, CloseServiceHandle, OpenSCManagerW, OpenServiceW, ENUM_SERVICE_TYPE,
+    SC_MANAGER_CONNECT, SERVICE_AUTO_START, SERVICE_CHANGE_CONFIG, SERVICE_DISABLED, SERVICE_ERROR,
+    SERVICE_NO_CHANGE,
 };
 
 /// `enabled` 为 true 时自动启动，否则禁用。名称由上层白名单校验。
@@ -19,44 +16,38 @@ pub fn set_start(name: &str, enabled: bool) -> Result<(), String> {
         s.encode_utf16().chain(Some(0)).collect()
     }
     let name = wide(name);
-    let database = [0u16];
     unsafe {
-        let manager: SC_HANDLE = OpenSCManagerW(
-            PCWSTR::null(),
-            PCWSTR(database.as_ptr()),
-            SC_MANAGER_CONNECT,
-        )
-        .map_err(|e| format!("打开服务管理器失败：{e}"))?;
+        let manager = OpenSCManagerW(PCWSTR::null(), PCWSTR::null(), SC_MANAGER_CONNECT)
+            .map_err(|e| format!("打开服务管理器失败：{e}"))?;
         let service = match OpenServiceW(manager, PCWSTR(name.as_ptr()), SERVICE_CHANGE_CONFIG) {
             Ok(handle) => handle,
             Err(e) => {
-                let _ = CloseHandle(HANDLE(manager.0));
+                let _ = CloseServiceHandle(manager);
                 return Err(format!("打开服务失败：{e}"));
             }
         };
+        // windows-rs 0.62：类型 / 错误控制均为 newtype，`SERVICE_NO_CHANGE` 为裸 u32。
         let start = if enabled {
-            SERVICE_START_AUTO
+            SERVICE_AUTO_START
         } else {
-            SERVICE_START_DISABLED
+            SERVICE_DISABLED
         };
         let result = ChangeServiceConfigW(
             service,
-            SERVICE_NO_CHANGE,
+            ENUM_SERVICE_TYPE(SERVICE_NO_CHANGE),
             start,
-            SERVICE_NO_CHANGE,
+            SERVICE_ERROR(SERVICE_NO_CHANGE),
             PCWSTR::null(),
             PCWSTR::null(),
-            PCWSTR::null(),
+            None,
             PCWSTR::null(),
             PCWSTR::null(),
             PCWSTR::null(),
             PCWSTR::null(),
         );
-        let _ = CloseHandle(HANDLE(service.0));
-        let _ = CloseHandle(HANDLE(manager.0));
-        result
-            .map(|_| ())
-            .map_err(|e| format!("修改服务启动类型失败：{e}"))
+        let _ = CloseServiceHandle(service);
+        let _ = CloseServiceHandle(manager);
+        result.map_err(|e| format!("修改服务启动类型失败：{e}"))
     }
 }
 

@@ -50,7 +50,7 @@ impl Default for UiPrefs {
 }
 
 /// 偏好存储服务（无状态；路径与读写分离，便于测试注入临时目录）。
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone, Copy)]
 pub struct PrefsStore;
 
 impl PrefsStore {

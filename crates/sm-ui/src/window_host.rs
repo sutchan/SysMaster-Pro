@@ -6,8 +6,7 @@
 //! - 窗口状态：启动恢复（多显示器可见性判定 / 越界回退居中 / 最大化保留正常态）、
 //!   移动缩放 500ms 防抖落盘、关闭主窗口先落盘再隐藏到托盘、退出前同步落盘。
 //!
-//! 观测 / 快照 / 落盘状态见 `window_host/state.rs`，启动恢复与防抖线程见
-//! `window_host/persist.rs`（按 200 行门禁拆分）。所有失败写入维护日志，不静默吞。
+//! 观测 / 快照 / 落盘状态见 `window_host/state.rs`，启动恢复与防抖线程见 `window_host/persist.rs`。
 
 mod persist;
 mod state;
@@ -27,14 +26,11 @@ const TITLE_PREFIX: &str = "SysMaster-Pro";
 /// 单实例互斥锁名（`Local\` 会话级命名空间）。
 const INSTANCE_LOCK_NAME: &str = "Local\\SysMaster-Pro.SingleInstance";
 
-/// 托盘触发的宿主动作（托盘线程写入队列 → 主线程取出处理）。
+/// 托盘触发的宿主动作（托盘线程写入队列 → 主线程取出处理）：打开 / 退出 / 左键唤回。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TrayAction {
-    /// 菜单「打开」：唤回主窗口。
     Open,
-    /// 菜单「退出」：落盘并退出进程。
     Quit,
-    /// 左键单击托盘图标：唤回主窗口。
     LeftClick,
 }
 
@@ -96,10 +92,18 @@ pub fn on_window_event(id: iced::window::Id, event: &iced::window::Event) -> Tas
             }
             iced::window::raw_id::<Message>(id).map(Message::WindowRawId)
         }
-        // 关闭主窗口 → 先同步落盘再隐藏到托盘（不退出进程）。
+        // 关闭主窗口 → 落盘后隐藏到托盘（不退出）；托盘不可用必须退出，否则再无入口存活。
         iced::window::Event::CloseRequested => {
             save_now();
-            iced::window::set_mode::<Message>(id, iced::window::Mode::Hidden)
+            #[cfg(windows)]
+            let tray_ok = crate::tray::is_available();
+            #[cfg(not(windows))]
+            let tray_ok = false;
+            if tray_ok {
+                iced::window::set_mode::<Message>(id, iced::window::Mode::Hidden)
+            } else {
+                iced::exit()
+            }
         }
         iced::window::Event::Moved(_) | iced::window::Event::Resized(_) => {
             state::on_geometry_changed();
@@ -130,7 +134,7 @@ pub fn on_tray_poll() -> Task<Message> {
     if actions.is_empty() {
         return Task::none();
     }
-    if actions.iter().any(|a| *a == TrayAction::Quit) {
+    if actions.contains(&TrayAction::Quit) {
         save_now();
         #[cfg(windows)]
         crate::tray::shutdown();

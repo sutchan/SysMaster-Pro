@@ -34,7 +34,7 @@ fn sec005_traversal_and_exact_whitelist_root_are_rejected() {
         return;
     };
     assert!(validate_args(WhitelistedOp::DeleteFile, &[format!("{temp}\\..\\x")]).is_err());
-    assert!(validate_args(WhitelistedOp::DeleteFile, &[temp.clone()]).is_err());
+    assert!(validate_args(WhitelistedOp::DeleteFile, std::slice::from_ref(&temp)).is_err());
     assert!(validate_args(
         WhitelistedOp::DeleteFile,
         &[format!("{temp}\\sub\\file.tmp")]
