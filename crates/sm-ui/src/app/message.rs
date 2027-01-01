@@ -34,6 +34,7 @@ pub enum Message {
     WindowRawId(u64),
     /// 托盘动作轮询（PR-02，150ms 一次；后台心脏消息，不重置空闲计时）。
     TrayPolled,
+    DiagnosticsExported(Result<std::path::PathBuf, String>),
     ToggleTheme,
     Go(Screen),
     Dashboard(DashMessage),

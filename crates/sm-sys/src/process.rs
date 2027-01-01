@@ -54,6 +54,8 @@ pub(super) const PROTECTED: &[&str] = &[
     "spoolsv.exe",
     "MsMpEng.exe",
     "sm-app.exe",
+    "sm-ui.exe",
+    "sysmaster-tauri.exe",
     "sysmaster_pro.exe",
     "conhost.exe",
     "taskhostw.exe",
@@ -142,15 +144,15 @@ pub fn end_process(
 }
 
 /// 受保护进程判定：系统进程（pid ≤ 4）或命中 `PROTECTED` 白名单（防御性纵深，防误杀，T-21 红线）。
+/// 枚举失败必须 fail-closed：无法确认目标身份时不得执行终止。
 #[cfg(feature = "native")]
-fn is_protected_pid(pid: u32) -> bool {
+fn is_protected_pid(pid: u32) -> Result<bool, String> {
     if pid <= 4 {
-        return true;
+        return Ok(true);
     }
-    if let Ok(items) = enum_processes_native() {
-        if let Some(p) = items.into_iter().find(|p| p.pid == pid as i64) {
-            return PROTECTED.iter().any(|n| p.name.eq_ignore_ascii_case(n));
-        }
-    }
-    false
+    let items = enum_processes_native().map_err(|e| format!("无法确认进程保护状态：{e}"))?;
+    Ok(items
+        .into_iter()
+        .find(|p| p.pid == pid as i64)
+        .is_some_and(|p| PROTECTED.iter().any(|n| p.name.eq_ignore_ascii_case(n))))
 }

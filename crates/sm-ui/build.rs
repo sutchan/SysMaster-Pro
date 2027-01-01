@@ -12,9 +12,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 fn main() {
-    let manifest_dir = PathBuf::from(
-        env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR 缺失"),
-    );
+    let manifest_dir =
+        PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR 缺失"));
     let icon = manifest_dir.join("../../src-tauri/icons/app.ico");
     // 图标变更或版本变更都须重新生成资源脚本。
     println!("cargo:rerun-if-changed={}", icon.display());
@@ -32,9 +31,7 @@ fn write_resource_script(version: &str, icon: &Path) -> PathBuf {
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR 缺失"));
     let rc_path = out_dir.join("sm_ui.rc");
     let numeric = numeric_version(version);
-    let resolved = icon
-        .canonicalize()
-        .unwrap_or_else(|_| icon.to_path_buf());
+    let resolved = icon.canonicalize().unwrap_or_else(|_| icon.to_path_buf());
     let raw = resolved.display().to_string();
     // canonicalize 在 Windows 上返回 `\\?\E:\...` 前缀；rc.exe 不识别该前缀，剥掉并统一反斜杠。
     let icon_path = raw.strip_prefix(r"\\?\").unwrap_or(&raw).replace('/', "\\");
@@ -88,7 +85,11 @@ fn numeric_version(version: &str) -> String {
 fn parse_part(part: Option<&str>) -> u16 {
     let raw = part.unwrap_or("");
     let digits: String = raw.chars().take_while(|c| c.is_ascii_digit()).collect();
-    digits.parse::<u16>().ok().filter(|_| !digits.is_empty()).unwrap_or(0)
+    digits
+        .parse::<u16>()
+        .ok()
+        .filter(|_| !digits.is_empty())
+        .unwrap_or(0)
 }
 
 #[cfg(test)]

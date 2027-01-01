@@ -10,6 +10,7 @@
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
@@ -29,6 +30,13 @@ const MENU_OPEN_ID: &str = "tray.open";
 const MENU_QUIT_ID: &str = "tray.quit";
 /// 托盘事件轮询周期：缓冲区取出，不跨线程触碰 Iced 状态。
 const POLL_INTERVAL: Duration = Duration::from_millis(150);
+
+static AVAILABLE: AtomicBool = AtomicBool::new(false);
+
+/// 托盘是否可用；不可用时关闭窗口必须退出，避免应用无入口存活。
+pub fn is_available() -> bool {
+    AVAILABLE.load(Ordering::Acquire)
+}
 
 /// 托盘存活状态（仅主线程持有；退出时整体 drop 以移除任务栏图标）。
 struct TrayState {
@@ -63,8 +71,8 @@ pub fn init() -> Result<(), String> {
     let open = MenuItem::with_id(MENU_OPEN_ID, t("tray.open"), true, None);
     let quit = MenuItem::with_id(MENU_QUIT_ID, t("tray.quit"), true, None);
     let items: [&dyn tray_icon::menu::IsMenuItem; 2] = [&open, &quit];
-    let menu = Menu::with_items(&items)
-        .map_err(|e| format!("托盘初始化失败：菜单创建失败（{e}）"))?;
+    let menu =
+        Menu::with_items(&items).map_err(|e| format!("托盘初始化失败：菜单创建失败（{e}）"))?;
 
     let handler: MenuEventHandler = Arc::new(|event: MenuEvent| match event.id.0.as_str() {
         MENU_OPEN_ID => push(TrayAction::Open),

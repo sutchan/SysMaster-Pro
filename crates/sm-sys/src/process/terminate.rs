@@ -60,19 +60,31 @@ pub(super) fn end_process_native(
             message: format!("非法 PID：{pid}（允许范围 4~65535）"),
         });
     }
-    // 受保护进程在触达终止调用前即拒绝（绝不 OpenProcess/TerminateProcess）。
-    if is_protected_pid(pid as u32) {
+    // 受保护进程在触达终止调用前即拒绝；身份枚举失败同样 fail-closed。
+    match is_protected_pid(pid as u32) {
+        Ok(true) => {
+            return Ok(ProcessTerminateResult {
+                pid,
+                ok: false,
+                message: format!("PID {pid} 为受保护进程，已拒绝终止"),
+            });
+        }
+        Ok(false) => {}
+        Err(e) => return Err(e),
+    }
+    // 底层也强制身份凭证，避免其他 crate 绕过门面直接调用时 fail-open。
+    let Some(exp) = expected_name.filter(|n| !n.trim().is_empty()) else {
         return Ok(ProcessTerminateResult {
             pid,
             ok: false,
-            message: format!("PID {pid} 为受保护进程，已拒绝终止"),
+            message: "缺少预期进程名，已拒绝终止".into(),
         });
-    }
+    };
     let handle = unsafe { OpenProcess(PROCESS_TERMINATE, false, pid as u32) }
         .map_err(|e| format!("OpenProcess 失败（PID {pid}，可能权限不足）：{e}"))?;
     // 进程身份复核（消弭 PID 复用竞态）：OpenProcess 成功后、TerminateProcess 前，
     // 重新查询该 PID 当前进程名，与前端预期名比对。不一致 ⇒ PID 已被复用，拒绝终止。
-    if let Some(exp) = expected_name {
+    {
         let live = super::super::query_process_name(pid).name;
         // 复核失败（空名）时必须 fail-closed：旧实现跳过复核直接终止，
         // PID 复用或进程枚举失败时会误杀无关进程。

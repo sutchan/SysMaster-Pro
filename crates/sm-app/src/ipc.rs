@@ -101,14 +101,6 @@ pub const INVOKE_COMMANDS: &[&str] = &[
     "end_process",
 ];
 
-/// event 事件面（`domain:event`，与 TS `EVENT_CHANNELS` 一一对应）。
-pub const EVENT_CHANNELS: &[&str] = &[
-    "metrics:sample",
-    "clean:progress",
-    "largefile:progress",
-    "system:notify",
-];
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -160,19 +152,12 @@ mod tests {
     }
 
     #[test]
-    fn command_and_event_lists_lock_to_ts_contract() {
-        // 与 src/ipc/contract.ts 的 INVOKE_COMMANDS / EVENT_CHANNELS 锁定；
-        // 任一侧增删必须同步修改，否则本测试失败（防静默漂移）。
+    fn command_list_locks_to_host_contract() {
+        // Iced 主线通过返回值 / 回调更新 UI，没有事件总线；禁止声明无法发送的事件。
         assert_eq!(INVOKE_COMMANDS.len(), 13);
-        assert_eq!(EVENT_CHANNELS.len(), 4);
         assert_eq!(INVOKE_COMMANDS[0], "collect_metrics");
-        assert_eq!(EVENT_CHANNELS[0], "metrics:sample");
-        // 命名口径：命令 snake_case；事件 domain:event
         for c in INVOKE_COMMANDS {
             assert!(c.chars().all(|ch| ch.is_ascii_lowercase() || ch == '_'));
-        }
-        for e in EVENT_CHANNELS {
-            assert_eq!(e.split(':').count(), 2, "事件须为 domain:event: {e}");
         }
     }
 }

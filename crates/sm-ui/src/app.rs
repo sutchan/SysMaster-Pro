@@ -13,6 +13,9 @@ mod navigation;
 mod scheduler;
 mod update;
 
+#[cfg(test)]
+mod tests;
+
 pub use message::Message;
 
 use crate::dashboard::State as DashState;

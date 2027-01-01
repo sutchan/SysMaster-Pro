@@ -13,6 +13,7 @@
 /// crate 名占位常量（M-01 骨架锚点）。
 pub const CRATE_NAME: &str = "sm-core";
 
+pub mod diagnostics;
 mod fs_atomic;
 mod fs_lock;
 pub mod list_result;

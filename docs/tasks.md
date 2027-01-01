@@ -2,7 +2,7 @@
 
 **文档版本**: 1.8.225（与产品版本对齐）
 **更新日期**: 2026-12-07
-**最新轮次**: 第 96 轮（2026-12-07 · PR-02 sm-ui 宿主能力：托盘 / 单实例 / 窗口状态 / 版本资源，代码已落盘待 CI 验证）
+**最新轮次**: 第 97 轮（2026-12-21 · 全量静态审查、发布链路切换、提权接线与安全修复；Rust 运行验证受本机 SDK 缺失阻塞）
 **本次评估时间戳**: 2026-12-07 00:30（UTC+8）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-1 / G-3 / G-5 / G-7 未达标；G-8 已于第 84 轮转 ✅，**G-6 已于第 89 轮复评转 ✅**）
 
@@ -20,13 +20,13 @@
 
 **成熟度判定：不可投入生产（内部验证 / Pre-release 阶段）**。纯 Rust 主线（`crates/` workspace + Iced 0.14 的 10 屏 UI + 三语 i18n）已成形，但发布准入八项中仍有 **4 项未达标（G-1 / G-3 / G-5 / G-7）**；其中 G-2（WIP 误发）已缓解、G-4（发版 commit 过门禁）已基本达成、**G-8（文档承诺）已于第 84 轮核实转 ✅**、**G-6（用户数据原子写 / 备份 / 迁移）已于第 89 轮复评转 ✅**（`prefs` 与 `window_state_io` 均已改走 `fs_atomic::write_replacing`，含 `schema_version` 门与 legacy 迁移，`prefs` 8 例 / `window_state_io` 8 例单测在 CI 通过）。本轮（第 84 轮，2026-11-28）实读 `Cargo.toml` / `build.yml` / `release.yml` / `README.md` / `.github/RELEASE_READY` 后确认：权威版本 `1.8.217`、`RELEASE_READY=none`、发布产物仍为 `src-tauri` 过渡宿主。第 85 轮（2026-11-29）复核实读：本机已装 VS 2026 Community 且 `link.exe` 可用，但 Windows SDK 仅有 `arm64` 导入库、缺 `x64/kernel32.lib`（链接报 `LNK1181`）⇒ `sm-ui` / `sm-app` 本机仍不可编译；`V-01` 已于第 92 轮由 CI 全绿归档，`V-02` 仍门控。
 
-**最致命的错配（G-1，仍未解决）**：`release.yml` L118-121 与 `build.yml` `windows-app` job L253-265 构建 / 打包的始终是过渡宿主 `src-tauri/sysmaster-tauri.exe`——一个 Tauri 2 宿主，其 WebView2 前端是静态 `site/` HTML 落地页（`src-tauri/src/main.rs` L109-124 注册的 13 个 IPC 命令 + L59-89 系统托盘）。而真正的产品 UI（`crates/sm-ui`，Iced 原生 10 屏）是**与之互斥的另一套独立二进制**，从未进入发布链路 ⇒ **用户拿到的永远是过渡宿主的 HTML 落地页，而非 10 屏主线**。这是发布阻断的源头，须先于任何发版解决。
+**第 71 轮历史结论（G-1 发布对象错配；第 97 轮已改代码、待 CI 验证）**：`release.yml` L118-121 与 `build.yml` `windows-app` job L253-265 构建 / 打包的始终是过渡宿主 `src-tauri/sysmaster-tauri.exe`——一个 Tauri 2 宿主，其 WebView2 前端是静态 `site/` HTML 落地页（`src-tauri/src/main.rs` L109-124 注册的 13 个 IPC 命令 + L59-89 系统托盘）。而真正的产品 UI（`crates/sm-ui`，Iced 原生 10 屏）是**与之互斥的另一套独立二进制**，从未进入发布链路 ⇒ **用户拿到的永远是过渡宿主的 HTML 落地页，而非 10 屏主线**。这是发布阻断的源头，须先于任何发版解决。
 
 | Gate | 发布准入条件 | 当前 | 关键证据 |
 |------|--------------|------|----------|
-| G-1 | 发布产物 = 主线 `sm-ui` 二进制，且可启动 | ❌ | `release.yml` L118-121 `working-directory: src-tauri` + `cargo build --release`；L138 `sysmaster-tauri.exe`；`build.yml` `windows-app` job L253-265 同源；`sm-ui` 从未被打包 |
+| G-1 | 发布产物 = 主线 `sm-ui` 二进制，且可启动 | 🟡 代码已切，待 CI | 第 97 轮 `build.yml` / `release.yml` 已构建、冒烟、打包 `sm-ui.exe`；尚无本轮 CI / 解压启动实证，故不转 ✅ |
 | G-2 | WIP 状态不会被自动推成正式 Release | ⚠️ 已缓解 | `.github/RELEASE_READY` 存在且值 = `none`；`auto-release` L315-327 仅当该文件首行 = 权威版本才推 tag；置位须经 PR 评审（PR-05 已落地） |
-| G-3 | 提权链路端到端可用，且无「虚假成功」 | ❌ | `crates/sm-elevate/src/lib.rs` `run_elevated` 占位返回「宿主尚未实现 `--elevated` 分发模式」（`src-tauri` 侧未接线） |
+| G-3 | 提权链路端到端可用，且无「虚假成功」 | 🟡 代码已接线，待 CI / 实机 | 第 97 轮已实现 `--elevated`、一次性文件握手、`runas` 与错误映射；UAC、ACL、超时和全链路回归尚未实测 |
 | G-4 | 发版 commit 已过 fmt / clippy / test / audit | ✅ 基本达成 | `build.yml` rust + sm-ui 双 job 全套门禁，`auto-release` 需 `needs:[rust,sm-ui,windows-app]` 全绿才推 tag；`release.yml` 自带 cargo-deny + 构建（L79-80 复用声明）；tag 取自根 `VERSION` 权威版本 |
 | G-5 | 覆盖率与屏级回归达标 | ❌ | 无 coverage 门禁（R-08 进行中）；`sm-ui` 屏模块仅有少量单测，无 GUI 冒烟 / E2E |
 | G-6 | 用户数据写入具备原子性 / 备份 / 迁移 | ✅ 已达成（第 89 轮复评） | 旧描述（`prefs.rs` L94-96 / `window_state_io.rs` L67-69「删旧文件 → `rename`」）为 **v1.8.218 之前**的状态。现两条写入路径均改走 `crates/sm-core/src/fs_atomic.rs::write_replacing`：临时文件 `write_all` + `sync_all` 落盘 → 旧文件挪为 `.bak` → rename 到目标，替换失败回滚 `.bak`；`schema_version` 门（缺失=v0 兼容 / 非整数=fail-closed / 高于当前=fail-closed）与 legacy 迁移在两条路径统一，主文件损坏回退 `.bak`。单测 `prefs` 8 例 + `window_state_io` 8 例在 CI `Rust gates` 通过。用户数据写入面经全仓核查仅此两处（其余 `fs::write` / `File::create` 均在 `fs_atomic` 内与测试夹具） |
@@ -87,12 +87,12 @@
 | 编号 | 最小模块 | 依赖 | 涉及文件 / 模块 | 验收口径（DoD） | 来源 |
 |------|----------|------|-----------------|-----------------|------|
 | 🟡 PR-02 | `sm-ui` 可执行产物可构建 | PR-01 | `crates/sm-ui/Cargo.toml`、`src/main.rs` | `cargo build -p sm-ui --release --locked` 在 windows-latest 产出可启动 exe，窗口标题 / 版本资源可读；若 PR-01 决议保留托盘 / 单实例 / 窗口状态，产物须自带这些能力（代码已落盘，待 CI 验证） | G-1 |
-| PR-03 | CI 构建与 artifact 切换 | PR-02 | `.github/workflows/build.yml` L253-265 | `windows-app` 改为构建并上传 `sm-ui` 主线 exe，artifact 名与 `release.yml` 期望一致，`if-no-files-found: error` 仍生效 | G-1 |
-| PR-04 | Release 打包切换 | PR-03 | `.github/workflows/release.yml` L109-173 | zip 内为 `sm-ui` 新 exe（含 `src-tauri` 退役后迁移来的托盘 / 单实例 / 窗口状态），产物清单 / SHA256 / Release notes 同步；解压启动冒烟通过 | G-1 |
-| PR-08 | 宿主 `--elevated` 分发入口 | — | `crates/sm-ui/src/main.rs`、宿主参数解析 | 解析 `--elevated <op> <token> <args>`；非白名单 op / 无 token 立即失败，不残留占位分支（交付二进制 = sm-ui，故入口在 sm-ui） | G-3 |
-| PR-09 | 提权 token 一次性语义 | PR-08 | `crates/sm-elevate/src/{token,lib}.rs` | 生成→校验→消费原子化，含过期与重放拒绝、落盘权限；重放 / 过期 / 篡改各有单测 | G-3 |
-| PR-10 | `runas` 拉起与错误映射 | PR-09 | `crates/sm-elevate/src/lib.rs` | 真实拉起；UAC 取消 / 超时 / 失败返回可区分错误，删除占位 Err，无「虚假成功」 | G-3 |
-| PR-11 | 提权端到端回归 | PR-10 | `crates/sm-elevate/tests/`、CI 手动作业 | 白名单 op 全链路最小权限实测；无提权环境可测握手，runas 路径由 CI 作业覆盖 | G-3 |
+| 🟡 PR-03 | CI 构建与 artifact 切换 | PR-02 | `.github/workflows/build.yml` | 已改为构建 / 上传 `target/release/sm-ui.exe`（`sysmaster-ui-<sha>`），冒烟与 `if-no-files-found: error` 保留；待 CI | G-1 |
+| 🟡 PR-04 | Release 打包切换 | PR-03 | `.github/workflows/release.yml` | 已切换 `sm-ui.exe`，依赖审计 / 启动冒烟 / 版本资源 / SHA256 保留；待 CI 解压验证 | G-1 |
+| 🟡 PR-08 | 宿主 `--elevated` 分发入口 | — | `crates/sm-ui/src/{main,elevated_entry}.rs` | 已在 UI 初始化前解析 `--elevated <op> <handshake> <args>`，白名单与参数复核后分发；待 CI | G-3 |
+| 🟡 PR-09 | 提权 token 一次性语义 | PR-08 | `crates/sm-elevate/src/{token,handshake}.rs` | CSPRNG token、过期 / 重放拒绝、禁止克隆、Debug 脱敏、跨进程握手原子改名消费已实现；落盘 ACL 依赖用户目录继承，待 CI / 安全复核 | G-3 |
+| 🟡 PR-10 | `runas` 拉起与错误映射 | PR-09 | `crates/sm-elevate/src/native.rs` | `ShellExecuteExW(runas)` 已接线，参数数组化，UAC 取消 / Win32 失败区分；待 CI / 实机验证 | G-3 |
+| 🟡 PR-11 | 提权端到端回归 | PR-10 | `crates/sm-elevate/tests/`、`crates/sm-ui/src/elevated_entry.rs` | 握手 / 解析回归已补；真实 UAC 与服务修改不得在自动化无人环境执行，仍待人工 / CI 手动作业 | G-3 |
 
 ### B.2 P1 · 高（PR-13~PR-22）
 
@@ -101,9 +101,9 @@
 
 | 编号 | 最小模块 | 依赖 | 涉及文件 / 模块 | 验收口径（DoD） | 来源 |
 |------|----------|------|-----------------|-----------------|------|
-| PR-13 | 覆盖率门禁落地 | PR-12 | `build.yml`、`docs/testing/` | `cargo llvm-cov` 输出行覆盖率 ≥80% 并作为必需 job，低于阈值 CI 红 | R-08 |
-| PR-14 | 屏级单测与 GUI 冒烟 | PR-12 | `crates/sm-ui/src/*.rs`、CI | 10 屏各有渲染 / 消息处理单测；新增「启动→切屏→退出」自动化冒烟 | §0 ① |
-| PR-15 | SEC-001~013 回归固化 | PR-12 | `docs/security-regression.md`、`crates/sm-sys/tests/` | 13 条各对应可执行回归用例且在 CI 运行，缺一即失败 | R-03 |
+| 🟡 PR-13 | 覆盖率门禁落地 | PR-12 | `build.yml`、`docs/testing/` | 已新增必需 `coverage` job（行覆盖率 ≥80%，上传 lcov）；真实覆盖率尚未取得，待 CI | R-08 |
+| 🟡 PR-14 | 屏级单测与 GUI 冒烟 | PR-12 | `crates/sm-ui/src/*.rs`、`scripts/smoke_sm_ui.ps1` | 已补 10 屏视图 / 导航单测与窗口启动冒烟；切屏自动化和屏内消息覆盖仍不足，待 CI | §0 ① |
+| 🟡 PR-15 | SEC-001~013 回归固化 | PR-12 | `docs/security-regression.md`、`crates/sm-{sys,elevate}/tests/` | 已补 ping / 进程终止 / token / 参数边界回归；13 条尚未逐条映射齐备，待补测 | R-03 |
 | PR-16 | 代码签名 | PR-04 | `release.yml`、证书 / CDP | 产物带 Authenticode 签名且 CI 校验有效；无证书时显式标 prerelease 并写入 Release notes | 新增 |
 | PR-17 | 安装器 / 卸载器 | PR-04, PR-16 | `installer/`、`release.yml` | 支持静默安装、卸载项与回滚；卸载后无残留服务 / 计划任务 / 自启项 | §0 ⑤ |
 
@@ -113,9 +113,9 @@
 
 | 编号 | 最小模块 | 依赖 | 涉及文件 / 模块 | 验收口径（DoD） | 来源 |
 |------|----------|------|-----------------|-----------------|------|
-| PR-27 | 崩溃捕获与诊断导出 | PR-18 | `crates/sm-ui/src/main.rs`、`sm-core` | panic hook 写崩溃摘要（可选 minidump），用户可一键导出诊断包 | 新增 |
+| 🟡 PR-27 | 崩溃捕获与诊断导出 | PR-18 | `crates/sm-ui/src/main.rs`、`sm-core` | panic 摘要 / 脱敏 / 一键导出 / 空诊断目录处理已实现；待 CI | 新增 |
 | PR-28 | 自动更新通道 | PR-16 | `docs/build/ci-cd.md`、更新器 | 增量包 + 签名 / 哈希校验 + 失败回滚，更新失败不破坏现有安装 | R-09 |
-| PR-29 | 性能基线 | PR-12 | `scripts/`、CI | 冷启动 / 大目录扫描耗时 / 内存峰值基线入 CI，超阈值告警；长扫描支持取消 | 新增 |
+| 🟡 PR-29 | 性能基线 | PR-12 | `scripts/`、CI | 大文件扫描已支持条目级取消 / 超时并如实标部分完成；性能基线脚本与阈值尚未落地 | 新增 |
 
 ### B.4 P3 · 低（PR-31~PR-34）
 
@@ -124,7 +124,7 @@
 | 编号 | 最小模块 | 依赖 | 涉及文件 / 模块 | 验收口径（DoD） | 来源 |
 |------|----------|------|-----------------|-----------------|------|
 | PR-31 | `src-tauri` 死代码清理 | PR-01, PR-12 | `src-tauri/` | 在可编译环境识别并移除死代码，CI 仍全绿；产物契约同步更新 | §0 ⑥ |
-| PR-32 | `native` feature 默认化 | PR-12 | `crates/sm-ui/Cargo.toml`、`sm-sys` | windows-latest 切 `default = ["native"]` 后全门禁复跑通过 | §0 ⑦ |
+| 🟡 PR-32 | `native` feature 默认化 | PR-12 | `crates/sm-ui/Cargo.toml`、`sm-sys` | 已切 `default = ["native"]` 并移除 UI 重复显式开启；全门禁待 CI | §0 ⑦ |
 | PR-33 | v2.0.0 切换与发版 | PR-01~PR-17 | 根 `VERSION` + 全部登记槽位、双 `Cargo.lock`、CHANGELOG | SemVer MAJOR bump 完成，版本门禁 54/54，Release 产物与 G-1~G-8 全部对账通过 | §0 ⑤ |
 
 ### B.5 既有看板映射（全覆盖核对）
@@ -160,11 +160,10 @@
 
 ### C.1 未完成文档任务（D-xx）
 
-> **归档说明（第 84 轮）**：`D-01` / `D-02` / `D-03` / `D-04` / `D-06` 已完成，明细见 [`tasks-done.md`](./tasks-done.md)「D/V/O 完成项归档」。本表仅列未完成项。
+> **归档说明（第 84 / 97 轮）**：`D-01`~`D-04` / `D-06` 已完成；第 97 轮 `D-05` 采用「移除无发送点的 `metrics:sample` / `system:notify`」决策，事件面收敛为 0 项（`EVENT_CHANNELS` 移除），`ipc.rs` 契约测试锁定 13 项命令；进度仅通过可选回调传递。明细见 [`tasks-done.md`](./tasks-done.md) 与 [`04-api.md`](current/04-api.md)。
 
 | 编号 | 任务 | 优先级 | 状态 | 责任人 | 计划完成 | 验收口径 / 关联 |
 |------|------|--------|------|--------|----------|-----------------|
-| D-05 | 事件载荷定义与决策记录 | P2 | ⬜ 门控 | Sut | 2026-12-19 | `metrics:sample` / `system:notify` 二选一（接线或移除），契约测试锁定；关联 O-06 |
 
 ### C.2 待验证技术细节（V-xx）
 
@@ -192,10 +191,10 @@
 | O-04 | 覆盖率门禁与屏级回归 | P1 | 🟢 规划中 | Sut | 2026-12-14 | PR-13~15；G-5 |
 | O-07 | 硬件透视与日志闭环 | P1 | 🔵 进行中（日志 / 空闲闭环已上线，硬件磁盘与 S.M.A.R.T. 待数据源） | Sut | 2026-12-21 | PR-18~20；G-8 |
 | O-05 | 长任务与采样性能约束（含 ping 超时） | P1 | 🟢 规划中 | Sut | 2026-12-21 | PR-23、PR-29 |
-| O-06 | 事件面契约收敛 | P2 | ⬜ 门控 | Sut | 2026-12-26 | 新增工程项；D-05 |
 | O-09 | 专家屏可发现性与空态引导 | P2 | 🟢 规划中 | Sut | 2026-12-26 | PR-14、PR-30 |
 | O-12 | 门禁覆盖面补强（头注释 / L2 索引 / 语义化标识） | P2 | 🔵 部分完成 | Sut | 2027-01-09 | 头注释已收口（PR-26）、L2 索引已收口（D-04 / `check_docs_contracts.mjs`）、语义化标识扫描已落地（第 86 轮 `check_semantic_ids.mjs`）；无障碍扫描与键盘导航冒烟未落地（PR-30） |
 
+> 第 97 轮：`O-06` 随 `D-05` 完成收敛（事件声明 4→0，命令契约测试锁定）。
 > 背景 / 实施方案 / 预期效果 / 优先级的标准化卡片见 [`current/07-optimization.md`](current/07-optimization.md) §2；阶段出口判据见本文 §A.4。所有优化项在未取得 CI / 实测证据前保持「规划中」。
 
 ## 📑 状态图例
@@ -272,6 +271,14 @@
 > **归档说明（第 91 轮）**：第 88 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 88 轮摘要（自 `tasks.md` §2 迁入）」；本区现保留第 91 / 90 / 89 轮。
 > **归档说明（第 93 轮）**：第 93 轮摘要已由 CI run `47004159372` 复核并迁入 [`tasks-done.md`](./tasks-done.md)「第 93 轮代码治理」；本区保留第 91 / 90 / 89 轮。
 > **归档说明（第 96 轮）**：第 91 / 90 / 89 轮摘要已迁入 [`tasks-done.md`](./tasks-done.md)「第 91~89 轮摘要（自 `tasks.md` §2 迁入 · 第 96 轮）」；本区现保留第 96 / 95 / 94 轮。
+
+### 🆕 第 97 轮（2026-12-21）全量静态审查、安全修复与发布 / 提权接线
+
+- 审查范围：`crates/` 全部 Rust 源码、两套 workflow、`docs/tasks.md` 与安全回归。通用静态脚本不支持 `.rs`（扫描 0 文件），因此**不采纳其 0 问题结果**；采用人工规则扫描、Win32 API 签名核对和可执行门禁，报告见 `reports/code-review-2026-12-21.md`。
+- 已修复：`ElevationToken` 的 `Debug` 明文泄露与 `Clone` 分裂消费状态；诊断目录不存在时无法导出；大文件取消 / 超时仍报完整成功；缺失 `PathBuf` 导入；发布 workflow 残留 Tauri 产物说明。
+- 已接线：`sm-ui` 发布构建 / 冒烟 / 打包；覆盖率必需 job；`--elevated` 子进程、CSPRNG 文件握手、原子改名消费、`ShellExecuteExW(runas)`、UAC 错误映射、五类白名单操作分发（含原生服务启动类型修改）；`native` 默认开启；诊断导出与并发配置写测试。
+- 已验证：`cargo fmt --all --check` 通过；版本一致性 56/56；大文件门禁 118 文件无超限；依赖锁可离线解析。**未通过项 / 未执行项**：本机仅 arm64 SDK，缺 x64 `kernel32.lib`，MSVC 无 `link.exe`；GNU 缺 `dlltool.exe` ⇒ clippy / build / test / 覆盖率 / GUI / UAC 均待 CI，不标记 ✅。
+- 仍未完成：PR-11 实机 UAC、PR-13 真实覆盖率、PR-14 切屏冒烟、PR-15 全 13 条映射、PR-16 证书、PR-17 安装器、PR-28 更新器、PR-29 性能阈值、PR-31 宿主清理、PR-33 正式发版。`RELEASE_READY` 必须继续为 `none`。
 
 ### 🆕 第 96 轮（2026-12-07）PR-02：`sm-ui` 可执行产物宿主能力（托盘 / 单实例 / 窗口状态 / 版本资源）
 

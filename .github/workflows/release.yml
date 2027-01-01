@@ -158,27 +158,20 @@ jobs:
           $exe.DirectoryName >> $env:GITHUB_PATH
           & $exe.FullName --version
 
-      # ── Tauri 宿主构建（过渡期发布产物）───────────────────────────────────
-      # ⚠️ 发布产物契约（PR-01 定版，唯一权威处 = docs/ARCHIVE.md §5.1）：
-      # 交付二进制目标态 = `sm-ui`（Iced 原生桌面应用）；过渡期产物仍 =
-      # sysmaster-tauri.exe（src-tauri 过渡宿主，G-1 未达标状态），切换属
-      # PR-02 → PR-03 → PR-04。Flutter 构建已随 Dart 栈移除。
-      # 临时以 `cargo build --release` 产出可执行文件打包（Tauri bundle 待接入 M-24 收尾）。
-      #
-      # ⚠️ --features custom-protocol 必须显式开启：Tauri v2 中该 feature 由
-      # `tauri build` CLI 自动注入，裸 `cargo build --release` 不带它时，
-      # release 二进制的 webview 仍回退加载 devUrl（http://localhost:5173），
-      # 用户机器上无 dev server ⇒ 窗口白屏（tauri issue #85 同款症状）。
-      # 开启后 release 走 frontendDist（../site 已由 tauri-build 嵌入）自包含加载。
-      - name: Build Tauri host (release)
+      # ── Iced 主线构建（PR-02/03/04）───────────────────────────────────────
+      # 交付对象唯一为 sm-ui.exe；src-tauri 过渡宿主不再进入发布产物。
+      # 构建后依次执行依赖审计、窗口启动冒烟和版本资源校验，任一失败即阻断。
+      - name: Build sm-ui (release)
         shell: pwsh
-        working-directory: src-tauri
-        run: cargo build --release --features custom-protocol --locked
+        run: cargo build -p sm-ui --release --locked
 
-      - name: Dependency audit (Tauri host)
+      - name: Dependency audit (root workspace)
         # 发布链路自包含依赖审计：tag 可能指向历史 commit，不假设 build.yml 已审计。
-        working-directory: src-tauri
         run: cargo-deny check
+
+      - name: Startup smoke (sm-ui)
+        shell: pwsh
+        run: ./scripts/smoke_sm_ui.ps1 -ExePath ./target/release/sm-ui.exe
 
       - name: Package artifact & checksum
         id: package
@@ -186,15 +179,13 @@ jobs:
         env:
           APP_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          $src = 'src-tauri\target\release'
-          # 产物 exe 名 = src-tauri/Cargo.toml [package].name（无 [[bin]] 覆盖）⇒ sysmaster-tauri.exe。
-          # 历史遗留的 sysmaster_pro.exe 为 Flutter 时代产物名，迁移 Rust 后未同步，
-          # 曾致本步骤必 throw「未找到主程序」、发布链路彻底中断。
-          $exe = Join-Path $src 'sysmaster-tauri.exe'
+          $src = 'target\release'
+          # 交付对象 = Iced 主线 sm-ui（PR-03/04），不再打包 Tauri 过渡宿主。
+          $exe = Join-Path $src 'sm-ui.exe'
           if (-not (Test-Path $exe)) { throw "未找到主程序 $exe，构建产物不完整。" }
 
-          # 三方一致之三：exe 版本资源必须等于权威版本（PR-06）。Tauri 由
-          # tauri-build 依据 tauri.conf.json 写入；资源缺失或漂移一律拒绝打包。
+          # 三方一致之三：exe 版本资源必须等于权威版本（PR-06）。sm-ui 由
+          # build.rs/embed-resource 写入；资源缺失或漂移一律拒绝打包。
           $vi = (Get-Item $exe).VersionInfo
           $expected = @($env:APP_VERSION, "$($env:APP_VERSION).0")
           $matched = @($vi.ProductVersion, $vi.FileVersion) |
@@ -240,7 +231,7 @@ jobs:
 
       - name: Extract release notes
         # 从 CHANGELOG.md 抽取本版本小节（PowerShell，无需 Node）；
-        # 缺失时生成降级说明，不阻断发布。frontendDist=../site 已静态嵌入宿主。
+        # 缺失时生成降级说明，不阻断发布；Iced 主线不依赖 WebView/frontendDist。
         env:
           APP_VERSION: ${{ steps.version.outputs.version }}
         shell: pwsh

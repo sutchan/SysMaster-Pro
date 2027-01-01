@@ -2797,6 +2797,7 @@ version = "1.8.225"
 dependencies = [
  "chrono",
  "sm-core",
+ "tempfile",
  "windows 0.62.2",
 ]
 
@@ -2808,6 +2809,7 @@ dependencies = [
  "iced",
  "sm-app",
  "sm-core",
+ "sm-elevate",
  "sm-sys",
  "tray-icon",
  "windows 0.62.2",

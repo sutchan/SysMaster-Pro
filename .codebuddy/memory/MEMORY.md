@@ -1,7 +1,7 @@
 # SysMaster-Pro 长期记忆（MEMORY.md）
 
 > **定位**：跨会话稳定事实、用户偏好与核心决策；短期过程见 `YYYY-MM-DD.md` 历史档案（§6 索引）。
-> **更新**：2026-12-07 ｜ **权威版本**：v1.8.225（以根 `VERSION` 为准，实查；由脚本自动同步全部槽位）
+> **更新**：2026-12-21 ｜ **权威版本**：v1.8.225（以根 `VERSION` 为准，实查；由脚本自动同步全部槽位）
 >
 > **标记图例**（每条结论均标注，便于判断可否直接采用）：
 > - 时效：`[现行]` 当前有效 ｜ `[规划]` 已决策未执行 ｜ `[历史]` 仅回溯 ｜ `[失效]` 已被推翻，勿引用
@@ -28,14 +28,14 @@
 
 - **定位**：Windows 10/11 64 位专属系统性能优化工具。
 - **实现**：纯 Rust 工作区——Iced 0.14 UI（`crates/sm-ui`，10 屏：6 基础 + 4 专家）+ `crates/{sm-core,sm-sys,sm-app,sm-elevate}` + `windows-rs` 原生 API。`[代码核实]`
-- **宿主**：`src-tauri/`（Tauri 2，独立 workspace，过渡宿主，CI 仍构建交付，待 P3 移植后弃用）；`site/` 纯 HTML 介绍页（非应用前端）。`[代码核实]`
+- **宿主 / 发布**：第 97 轮起 CI / Release 已切至构建、冒烟、打包 `sm-ui.exe`；`src-tauri/`（Tauri 2，独立 workspace）降为待清理过渡宿主，不再进入发布产物；`site/` 纯 HTML 介绍页（非应用前端）。切换代码已落盘，待 CI 验证。`[代码核实]`
 - **已移除**：React/TS/Node/Vite/Zustand 前端、`src/`、根 `package.json`、Flutter/Dart/`lib/`/`pubspec.yaml`、`windows/`、`web/`——根 `package.json`/`src`/`lib`/`pubspec.yaml` 实测均不存在；`no_frontend_drift.rs` 守卫防回流。`[实测]`
 - **版本**：权威源 = 仓库根 `VERSION`（当前 **1.8.225**）；`Cargo.toml` / 双锁文件 / 站点 / 原型 / 现行文档头由 `scripts/version_sync.mjs` 自动同步，`scripts/check_version_consistency.mjs` 校验全部槽位；MSRV 1.99。`[实测]`
 - **现行文档**：`docs/current/`（L2，7 份 + 索引 + `openapi.yaml`）是用户与接口文档入口，覆盖安装配置、10 屏操作、FAQ、API 契约与优化建议；权威链 `CONTRIBUTING.md` → `docs/ARCHIVE.md` → `docs/INDEX.md`，历史 Flutter / React 文档为 L3 冻结档案。`[实测]`
 - **许可证**：**GPL-2.0-only**（旧记载 MIT 已作废）。`[代码核实]`
 - **仓库**：`https://github.com/sutchan/SysMaster-Pro.git`，`main` 为唯一活跃主干。`[实测]`
-- **CI**：`build.yml` 四 job（`rust` / `sm-ui` / `windows-app` / `auto-release`）+ `release.yml`；前一轮 28 项修复的编译结论以 CI 为准。`[代码核实]`
-- **跨轮状态**：[`docs/STATE.md`](../../docs/STATE.md) 为跨轮状态与已知坑唯一入口（当前第 96 轮 PR-02 待 CI 验证）；任务仍以 `docs/tasks.md` 为准，不建第二份状态文件。`[实测]`
+- **CI**：`build.yml` 五 job（`rust` / `sm-ui` / `coverage` / `windows-app` / `auto-release`）+ `release.yml`；覆盖率 job 已配置但真实覆盖率未知，全部编译结论以 CI 为准。`[代码核实]`
+- **跨轮状态**：[`docs/STATE.md`](../../docs/STATE.md) 为跨轮状态与已知坑唯一入口（当前第 97 轮，多项代码已落盘待 CI）；任务仍以 `docs/tasks.md` 为准，不建第二份状态文件。`[实测]`
 
 ## 2. 用户偏好与协作纪律（长期有效）
 
@@ -58,14 +58,14 @@
 - **i18n**：简中（默认）→ 繁中 → 英文三语齐全，文案集中 `sm-ui/src/i18n/table.rs`，占位符用 `tf()` 单趟插值。`[代码核实]`
 - **三态如实**：`PlatformCall<T>`（`Ok`/`Fallback`/`Failed`）如实透传；指标缺测返回 `None`、UI 标「无数据」，禁止编 0。`[用户决策]`
 - **执行安全**：结束进程须 `expected_name` 身份复核 + 失败 fail-closed；PID 越界（≤0 或 >u32::MAX）拒绝；核心进程白名单按**完整进程名常量判定，禁前缀/子串匹配**（防 `lsass2.exe` 伪装）；回收站软删/清理禁 shell 拼接；`ping` 目标独立传参。`[用户决策 + 代码核实]`
-- **提权**：白名单 op + CSPRNG 一次性 token + 参数空串/超长/控制字符校验 + 路径前缀**边界校验**（禁删整个 Temp）；`runas` 拉起与 `--elevated` 分发**当前未接线（M-12）**，UI 须如实提示不可用。`[代码核实]`
+- **提权**：白名单 op + CSPRNG 一次性 token + 参数空串/超长/控制字符校验 + 路径前缀**边界校验**（禁删整个 Temp）。第 97 轮已接线文件握手、`--elevated` 分发与 `ShellExecuteExW(runas)`；token 禁克隆且 Debug 脱敏。代码已落盘，编译 / UAC / ACL 仍待 CI 与实机验证，不得提前宣称可用。`[代码核实]`
 - **验证纪律**：未评估 ≠ 未测得；枚举/状态判断须有 else 兜底；验证护栏有级别缺口（语法级抓不住语义级缺陷）。源于第 5/9 轮审查。`[用户决策]`
 
 ## 4. 工程事实与门禁 `[现行]`
 
 - **门禁命令**：`cargo fmt --all --check` → `cargo clippy --workspace --all-targets --locked -- -D warnings` → `cargo test --workspace --locked --exclude sm-ui`（UI 另测 `-p sm-ui`）→ `cargo deny check` → `node scripts/check_version_consistency.mjs` → `node scripts/check_large_files.mjs`（≤200 行）。`[实测]`
 - **本机环境（2026-11-22 实测）**：`cargo`/`rustc`/`git`/`node` 可执行，`cargo fmt --all --check` 实跑通过；**缺 Windows SDK（`kernel32.lib`）**，链接类编译/单测结论须以 CI 为准。历史日志中「有/无工具链」反复翻转的结论**一律以此条为准**。`[实测]`
-- **工具链补充（2026-12-07 实测）**：`cargo.exe` 1.99.0 存在，但链接阶段报 `link: extra operand ...rcgu.o`（缺 x64 Windows SDK 导入库）；`Cargo.lock` 新增依赖以 `cargo metadata --offline` 验证可解析。`[实测]`
+- **工具链补充（2026-12-21 实测）**：固定 `cargo +1.99.0-x86_64-pc-windows-msvc fmt` 可用；MSVC 无 `link.exe`，GNU 无 `dlltool.exe`，SDK 仅 arm64 导入库、缺 x64 `kernel32.lib`。clippy / build / test / 覆盖率均不可在本机执行；`cargo metadata --offline` 可解析锁文件。`[实测]`
 - **`.codebuddy` 与 `.workbuddy`**：`.codebuddy` 为真实目录，`.workbuddy` 是指向它的符号链接；只写 `.codebuddy/`，勿双写。`[实测]`
 - **大文件门禁**：`scripts/check_large_files.mjs` 扫描 `crates/` + `src-tauri/src/` + `src/`，阈值 200 行；`site/app.js` 等零依赖静态页豁免。`[代码核实]`
 - **临时文件约定**：`.tmp/` 常驻（已固化于 HEAD `e0aae15a`）；一次性脚本用完即删或移入 `scripts/` 规范化。`[代码核实]`
@@ -87,6 +87,7 @@
 | 2026-11-30 | 第 86 轮代码审查整改：ping 1.5s 超时 + 拒绝 `-` 前缀、PID 4~65535、`.bak` 可回滚替换写、日志去 `unwrap`、10 屏 `screen-root` 标识、新增 `check_semantic_ids.mjs`；版本 bump 1.8.218 | `[历史]` 已被后续版本取代 |
 | 2026-12-06 | 建立单一版本源机制：根 `VERSION` 唯一权威，`version_sync.mjs` 同步构建元数据 / 双锁文件 / 站点 / 原型 / 现行文档头，`check_version_consistency.mjs` 全槽位门禁；规范落 `docs/standards/versioning.md`；CI run `47631695913` 四 job 全绿 | `[现行]` `[实测]` |
 | 2026-12-07 | 第 96 轮 PR-02：`sm-ui` 宿主能力落盘（托盘 / 单实例 / 窗口状态 / exe 图标与版本资源）；根 `Cargo.lock` 离线更新；新建 `docs/STATE.md` 为跨轮状态唯一入口 | `[现行]` `[代码核实]`（Rust 待 CI） |
+| 2026-12-21 | 第 97 轮：全量静态审查（code-reviewer 对 Rust 扫描 0 文件，结果作废）；发布切 `sm-ui`、提权接线、覆盖率 job、token / 诊断 / 取消语义修复；报告 `reports/code-review-2026-12-21.md` | `[现行]` `[代码核实]`（Rust / GUI / UAC 待 CI） |
 
 ## 6. 历史档案索引（按时间线，可检索）
 

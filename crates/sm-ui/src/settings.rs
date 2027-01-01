@@ -47,6 +47,8 @@ pub enum Message {
     SetTheme(AppTheme),
     /// F-4：切换界面语言（根 Model 设置全局 `i18n::set_lang` 并持久化）。
     SetLanguage(Lang),
+    /// PR-27：导出诊断文件夹。
+    ExportDiagnostics,
 }
 
 /// 设置屏：偏好由根 Model 传入，本屏仅渲染 + 发消息。
@@ -89,6 +91,7 @@ pub fn view(mode: AppMode, theme: AppTheme, lang: Lang) -> Element<'static, Mess
             lang_row,
             Space::new().height(12.0),
             text(t("set.mode_hint")).size(12.0),
+            button(t("set.export_diagnostics")).on_press(Message::ExportDiagnostics),
         ]
         .spacing(8.0),
     )

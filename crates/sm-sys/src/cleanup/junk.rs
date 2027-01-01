@@ -15,10 +15,12 @@ pub fn clean_junk_native() -> Result<CleanResult, String> {
     let mut total_count = 0i64;
     let mut total_bytes = 0u64;
     let mut categories = Vec::new();
+    let mut failures = Vec::new();
 
     for raw in JUNK_DIRS {
         let resolved = expand_env(raw);
         if resolved.is_empty() {
+            failures.push(format!("{raw}：环境变量缺失"));
             continue;
         }
         let dir = std::path::Path::new(&resolved);
@@ -31,7 +33,10 @@ pub fn clean_junk_native() -> Result<CleanResult, String> {
         // `entry_size` 精确累计，不影响如实计数）。
         let is_empty = match std::fs::read_dir(dir) {
             Ok(mut it) => it.next().is_none(),
-            Err(_) => continue,
+            Err(e) => {
+                failures.push(format!("{}：{e}", dir.display()));
+                continue;
+            }
         };
         if is_empty {
             continue;
@@ -42,15 +47,31 @@ pub fn clean_junk_native() -> Result<CleanResult, String> {
         // 移动失败也如实反映已移动量，绝不把已清理的内容报成「0 文件 / 0 字节」（如实原则）。
         let mut moved_count: i64 = 0;
         let mut moved_bytes: u64 = 0;
-        if let Ok(entries) = std::fs::read_dir(dir) {
-            for e in entries.flatten() {
-                let p = e.path();
-                let (c, b) = entry_size(&p);
-                if recycle_move(p.to_string_lossy().as_ref()) {
-                    moved_count += c as i64;
-                    moved_bytes += b;
+        match std::fs::read_dir(dir) {
+            Ok(entries) => {
+                for e in entries {
+                    let e = match e {
+                        Ok(v) => v,
+                        Err(err) => {
+                            failures.push(format!("{}：{err}", dir.display()));
+                            continue;
+                        }
+                    };
+                    let p = e.path();
+                    // 不跟随 junction/symlink，避免移动或统计白名单外的目标。
+                    if is_reparse_point(&p) {
+                        continue;
+                    }
+                    let (c, b) = entry_size(&p);
+                    if recycle_move(p.to_string_lossy().as_ref()) {
+                        moved_count += c as i64;
+                        moved_bytes = moved_bytes.saturating_add(b);
+                    } else {
+                        failures.push(format!("回收站移动失败：{}", p.display()));
+                    }
                 }
             }
+            Err(e) => failures.push(format!("{}：{e}", dir.display())),
         }
         if moved_count > 0 {
             total_count += moved_count;
@@ -59,6 +80,13 @@ pub fn clean_junk_native() -> Result<CleanResult, String> {
         }
     }
 
+    if !failures.is_empty() {
+        return Err(format!(
+            "垃圾清理未完整完成：已移动 {total_count} 个文件 / {total_bytes} 字节；{} 项失败；{}",
+            failures.len(),
+            failures.join("；")
+        ));
+    }
     Ok(CleanResult {
         file_count: total_count,
         cleaned_bytes: total_bytes,
@@ -68,6 +96,22 @@ pub fn clean_junk_native() -> Result<CleanResult, String> {
             total_count, total_bytes
         ),
     })
+}
+
+#[cfg(feature = "native")]
+fn is_reparse_point(path: &std::path::Path) -> bool {
+    let Ok(meta) = std::fs::symlink_metadata(path) else {
+        return true; // 无法确认类型时跳过，fail-closed。
+    };
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        meta.file_attributes() & 0x400 != 0
+    }
+    #[cfg(not(windows))]
+    {
+        meta.file_type().is_symlink()
+    }
 }
 
 #[cfg(feature = "native")]
@@ -103,6 +147,9 @@ fn walk_bytes(dir: &std::path::Path) -> (usize, u64) {
                 Err(_) => continue,
             };
             let p = e.path();
+            if is_reparse_point(&p) {
+                continue;
+            }
             if ft.is_dir() && !ft.is_symlink() {
                 stack.push(p);
             } else if !ft.is_dir() {
@@ -119,7 +166,10 @@ fn walk_bytes(dir: &std::path::Path) -> (usize, u64) {
 #[cfg(feature = "native")]
 fn entry_size(path: &std::path::Path) -> (usize, u64) {
     // 单条目准确体积：文件取自身 len，目录递归 walk_bytes；其余（设备/不可访问）记 0。
-    match path.metadata() {
+    if is_reparse_point(path) {
+        return (0, 0);
+    }
+    match std::fs::symlink_metadata(path) {
         Ok(m) if m.is_file() => (1, m.len()),
         Ok(m) if m.is_dir() => walk_bytes(path),
         _ => (0, 0),
@@ -144,5 +194,5 @@ fn recycle_move(path: &str) -> bool {
         ..Default::default()
     };
     let r = unsafe { SHFileOperationW(&mut op) };
-    r == 0
+    r == 0 && !op.fAnyOperationsAborted.as_bool()
 }

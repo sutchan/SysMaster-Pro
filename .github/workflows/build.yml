@@ -212,6 +212,35 @@ jobs:
       # ------------------------------------------------------------------
 
   # ============================================================================
+  # PR-13：全工作区行覆盖率必需门禁（80%）
+  # ============================================================================
+  coverage:
+    name: Coverage (80% lines)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt, llvm-tools-preview
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@cargo-llvm-cov
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+      - name: Coverage gate
+        run: cargo llvm-cov --workspace --all-features --locked --fail-under-lines 80 --lcov --output-path lcov.info
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: lcov.info
+          if-no-files-found: warn
+          retention-days: 7
+
+  # ============================================================================
   # sm-ui（Iced）独立门禁
   #
   # sm-ui 引入 iced/wgpu，编译极重且需 GPU 构建环境；与纯 Rust 后端门禁隔离，
@@ -251,21 +280,10 @@ jobs:
   # ============================================================================
   # Windows 应用构建（产出可下载二进制）
   #
-  # ⚠️ 发布产物契约（PR-01 定版，唯一权威处 = docs/ARCHIVE.md §5.1）：
-  # 交付二进制目标态 = `sm-ui`（Iced 原生桌面应用）。本 job 过渡期构建对象仍
-  # = Rust/Tauri 宿主代码（src-tauri/），产物 = sysmaster-tauri.exe（过渡宿主，
-  # G-1 未达标状态）；切换到 sm-ui 属 PR-02 → PR-03 → PR-04，届时本注释与
-  # 构建步骤同步更新。
-  #
+  # 发布产物契约：构建、冒烟并上传 sm-ui.exe（Iced 主线），不再交付 Tauri 宿主。
+  # site/ 是独立静态介绍页，不进入应用产物，也不参与本 job 构建。
   # 上面的 `rust` job 仅做 debug 编译门禁，不交付产物；本 job 以 release
   # 配置构建真实可用的 Windows 应用。
-  #
-  # ⚠️ 关键澄清（避免误解）：site/ 是纯静态前端落地页（HTML/JS），
-  # **不是**被编译成应用程序的对象。它经 `tauri-build`（Rust 编译期）作为
-  # 资源内嵌进 sysmaster-tauri.exe（类似于把图标嵌入 exe），`--features
-  # custom-protocol` 即开启「内嵌 frontendDist（../site）自包含加载」。
-  # 这与「把落地页构建成 app」无关；本工作流**不编译、不打包 site/**，
-  # 只构建 Rust 应用代码为 Windows 应用程序。
   # 正式发布版仍由 release.yml 在打 tag 时构建并发布 GitHub Release。
   # ============================================================================
   windows-app:
@@ -286,17 +304,19 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
 
-      - name: Build Tauri host (release)
+      - name: Build sm-ui (release)
         shell: pwsh
-        working-directory: src-tauri
-        # 与 release.yml 保持一致的 release 构建，产出自包含 Windows 应用。
-        run: cargo build --release --features custom-protocol --locked
+        run: cargo build -p sm-ui --release --locked
+
+      - name: Startup smoke (sm-ui)
+        shell: pwsh
+        run: ./scripts/smoke_sm_ui.ps1 -ExePath ./target/release/sm-ui.exe
 
       - name: Upload Windows app artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sysmaster-tauri-${{ github.sha }}
-          path: src-tauri/target/release/sysmaster-tauri.exe
+          name: sysmaster-ui-${{ github.sha }}
+          path: target/release/sm-ui.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -323,7 +343,7 @@ jobs:
   # ============================================================================
   auto-release:
     name: Auto release (all gates green)
-    needs: [rust, sm-ui, windows-app]
+    needs: [rust, sm-ui, windows-app, coverage]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     # 仅做版本解析与 git tag 推送，无需 Windows 工具链，用最快最省的 runner。
     runs-on: ubuntu-latest

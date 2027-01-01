@@ -5,7 +5,7 @@
 **作者**: Sut
 **对应应用版本**: 1.8.225
 
-> 本项目是**本地桌面应用，不提供 HTTP 服务**。所谓「API」指 Tauri IPC 命令面（13 项）与事件面（4 项）。本文用 OpenAPI 3.1 的**结构约定**描述该 IPC 契约，机器可读定义见 [`openapi.yaml`](openapi.yaml)。`servers.url = ipc://tauri` 是概念标识，**不代表可网络访问**。事实来源：`src-tauri/src/commands.rs`、`crates/sm-app/src/{ipc,collection}.rs`、`crates/sm-core/src/models/*`。
+> 本项目是**本地桌面应用，不提供 HTTP 服务**。所谓「API」指宿主命令面（13 项）。Iced 主线直接使用方法返回值与进度回调，没有事件总线。本文用 OpenAPI 3.1 的**结构约定**描述该 IPC 契约，机器可读定义见 [`openapi.yaml`](openapi.yaml)。`servers.url = ipc://tauri` 是概念标识，**不代表可网络访问**。事实来源：`src-tauri/src/commands.rs`、`crates/sm-app/src/{ipc,collection}.rs`、`crates/sm-core/src/models/*`。
 
 ## 1. 通用约定
 
@@ -20,7 +20,7 @@
 
 - 命令名：`snake_case`，与 `INVOKE_COMMANDS` 一一对应，由契约测试锁定（13 项）。
 - 参数：按命令定义逐项传入；无参数命令传空对象。
-- 事件：`domain:event`，由宿主 `AppHandle::emit` 推送；前端订阅后消费。
+- 进度：通过函数参数中的回调同步传递；当前不存在可订阅事件，也不声明 `EVENT_CHANNELS`。
 
 ### 1.2 统一返回封装 `PlatformCall<T>`
 
@@ -123,7 +123,7 @@
 
 - 参数：无；返回：`PlatformCall<CleanResult>`
 - `CleanResult`：`fileCount:int`、`cleanedBytes:int`、`categories:string[]`、`message`
-- 进度事件：`clean:progress`，载荷 `{ phase: "done", ok: boolean, bytes: number }`
+- 进度：最终结果一次返回 `CleanResult`；当前没有独立进度事件。
 - 范围：系统与用户 `Temp` 两类白名单目录，回收站软删。
 
 ### 2.10 `trim_memory`
@@ -135,7 +135,7 @@
 
 - 参数：无；返回：`PlatformCall<CollectList<LargeFileItem>>`
 - `LargeFileItem`：`name`、`path`、`sizeGB`、`category`、`lastModified`（ISO-8601）、`isSelected`
-- 进度事件：`largefile:progress`，载荷 `{ phase: "scanning", scanned: number }`（每约 1000 文件一次）。
+- 进度：底层每约 1000 个文件调用一次可选回调；Iced 当前调用未传回调，进度不会上屏。
 
 ### 2.12 `collect_hardware`
 
@@ -151,14 +151,9 @@
 
 ## 3. 事件契约
 
-| 事件名 | 载荷 | 当前状态 |
-|--------|------|----------|
-| `clean:progress` | `{ phase, ok, bytes }` | ✅ 有 emit |
-| `largefile:progress` | `{ phase, scanned }` | ✅ 有 emit |
-| `metrics:sample` | 未定义 | 🚧 无发送点 |
-| `system:notify` | 未定义 | 🚧 无发送点 |
+**当前事件数为 0。** 第 97 轮决策：移除全部无实际发送点的声明，包括 `metrics:sample`、`system:notify` 与仅保留名称的 `clean:progress` / `largefile:progress`。Iced 通过返回值和可选回调更新界面，不提供事件订阅。
 
-> 事件名由 `EVENT_CHANNELS` 锁定为 4 项。未定义载荷的事件**不得被前端当作稳定契约使用**；补齐前请在 `docs/tasks.md` 跟踪。
+契约测试锁定 `INVOKE_COMMANDS` 为 13 项；未来新增事件必须先定义载荷、实现真实发送点、接入消费者并补契约测试。
 
 ## 4. 兼容性与变更
 

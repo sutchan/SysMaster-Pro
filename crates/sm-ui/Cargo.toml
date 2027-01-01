@@ -18,7 +18,8 @@ publish = false
 iced = { version = "0.14", features = ["tokio"] }
 sm-core = { path = "../sm-core" }
 sm-app = { path = "../sm-app" }
-sm-sys = { path = "../sm-sys", features = ["native"] }
+sm-sys = { path = "../sm-sys" }
+sm-elevate = { path = "../sm-elevate", features = ["native"] }
 
 # PR-02（v1.8.225）：宿主窗口能力——系统托盘 + 单实例 + 窗口状态持久化。
 # tray-icon 默认 feature（libappindicator）仅 Linux/BSD 使用，Windows 上显式关闭；

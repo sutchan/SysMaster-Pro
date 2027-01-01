@@ -22,6 +22,7 @@ windows = { version = "0.62", features = [
   "Win32_System_ProcessStatus",
   "Win32_System_IO",
   "Win32_System_Registry",
+  "Win32_System_Services",
   "Win32_NetworkManagement_IpHelper",
   "Win32_Networking_WinSock",
   "Win32_UI_Shell",
@@ -36,5 +37,9 @@ windows = { version = "0.62", features = [
 ], optional = true }
 
 [features]
-# 原生采集开关：宿主开启后启用 windows-rs 实采；关闭时所有函数返回 unavailable/failed。
+# PR-32：Windows 产品默认启用原生实采；非 Windows 验证仍可 --no-default-features。
+default = ["native"]
 native = ["dep:windows"]
+
+[dev-dependencies]
+tempfile = "3"

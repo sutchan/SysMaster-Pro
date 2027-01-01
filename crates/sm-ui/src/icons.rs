@@ -68,8 +68,7 @@ fn decode_ico_32bpp(data: &[u8]) -> Option<RgbaIcon> {
         let better = match chosen {
             None => true,
             Some((current, _, _)) => {
-                (width == 32 && current != 32)
-                    || (width != 32 && current != 32 && width > current)
+                (width == 32 && current != 32) || (width != 32 && current != 32 && width > current)
             }
         };
         if better {
@@ -126,7 +125,7 @@ mod tests {
         let image_size = 40 + 16;
         data.extend_from_slice(&(image_size as u32).to_le_bytes());
         data.extend_from_slice(&22u32.to_le_bytes()); // offset
-        // BITMAPINFOHEADER
+                                                      // BITMAPINFOHEADER
         data.extend_from_slice(&40u32.to_le_bytes());
         data.extend_from_slice(&2i32.to_le_bytes());
         data.extend_from_slice(&4i32.to_le_bytes()); // 2× (XOR + AND)

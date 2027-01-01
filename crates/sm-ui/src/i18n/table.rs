@@ -43,6 +43,9 @@ pub(super) const STRINGS: &[(&str, [&str; 3])] = &[
     ("app.prefs_load_failed", ["界面偏好读取失败（已用默认偏好）：{msg}", "介面偏好讀取失敗（已用預設偏好）：{msg}", "Failed to load UI preferences (defaults applied): {msg}"]),
     ("app.prefs_no_userdir", ["未找到用户目录，界面偏好无法持久化", "找不到使用者目錄，介面偏好無法跨重新啟動保存", "User directory not found; UI preferences cannot be persisted"]),
     ("app.prefs_save_failed", ["界面偏好保存失败：{msg}", "介面偏好儲存失敗：{msg}", "Failed to save UI preferences: {msg}"]),
+    ("set.export_diagnostics", ["导出诊断文件夹", "匯出診斷資料夾", "Export diagnostics folder"]),
+    ("app.diagnostics_exported", ["诊断已导出：{path}", "診斷已匯出：{path}", "Diagnostics exported: {path}"]),
+    ("app.diagnostics_failed", ["诊断导出失败：{msg}", "診斷匯出失敗：{msg}", "Diagnostics export failed: {msg}"]),
     ("nav.expert_section", ["专家版", "專家版", "Expert"]),
     ("nav.more_in_expert", ["更多屏位在专家版中提供", "更多畫面在專家版中提供", "More screens are available in Expert mode"]),
     // ── 系统概览 ──

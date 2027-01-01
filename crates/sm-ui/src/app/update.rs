@@ -45,6 +45,25 @@ pub(super) fn handle(app: &mut App, message: Message) -> Task<Message> {
             navigation::cycle(app, delta);
             Task::none()
         }
+        Message::DiagnosticsExported(result) => {
+            match result {
+                Ok(path) => {
+                    app.prefs_notice = Some(crate::i18n::tf(
+                        "app.diagnostics_exported",
+                        &[("path", &path.display().to_string())],
+                    ));
+                    #[cfg(windows)]
+                    let _ = std::process::Command::new("explorer.exe")
+                        .arg(&path)
+                        .spawn();
+                }
+                Err(e) => {
+                    app.prefs_notice =
+                        Some(crate::i18n::tf("app.diagnostics_failed", &[("msg", &e)]))
+                }
+            }
+            Task::none()
+        }
         Message::ToggleTheme => {
             app.theme = app.theme.toggle();
             app.persist_prefs();
@@ -67,6 +86,21 @@ pub(super) fn handle(app: &mut App, message: Message) -> Task<Message> {
                 SettingsMessage::SetTheme(t) => {
                     app.theme = t;
                     app.persist_prefs();
+                }
+                SettingsMessage::ExportDiagnostics => {
+                    return Task::perform(
+                        async {
+                            let source =
+                                sm_core::diagnostics::default_dir().ok_or("未找到 LOCALAPPDATA")?;
+                            let documents = std::env::var_os("USERPROFILE")
+                                .map(std::path::PathBuf::from)
+                                .map(|p| p.join("Documents"))
+                                .ok_or("未找到 USERPROFILE")?;
+                            sm_core::diagnostics::export_diagnostics(&source, &documents)
+                                .map_err(|e| e.to_string())
+                        },
+                        Message::DiagnosticsExported,
+                    );
                 }
                 SettingsMessage::SetLanguage(l) => {
                     app.language = l;

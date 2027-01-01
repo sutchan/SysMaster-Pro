@@ -17,9 +17,7 @@ pub use monitor::{primary_work_area, work_areas};
 
 use sm_core::WindowStateData;
 use windows::core::PCWSTR;
-use windows::Win32::Foundation::{
-    CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HANDLE, HWND,
-};
+use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS, HANDLE, HWND};
 use windows::Win32::System::Threading::{AttachThreadInput, CreateMutexW, GetCurrentThreadId};
 use windows::Win32::UI::WindowsAndMessaging::{
     BringWindowToTop, FindWindowW, GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId,
@@ -62,8 +60,7 @@ impl Drop for SingleInstanceLock {
 /// 按窗口标题查找顶层窗口；找到则显示 / 还原并尝试激活到前台。
 pub fn focus_window_by_title(title: &str) -> bool {
     let wide = wide_string(title);
-    let Ok(hwnd) = (unsafe { FindWindowW(PCWSTR::null(), PCWSTR::from_raw(wide.as_ptr())) })
-    else {
+    let Ok(hwnd) = (unsafe { FindWindowW(PCWSTR::null(), PCWSTR::from_raw(wide.as_ptr())) }) else {
         return false;
     };
     if hwnd.is_invalid() {
@@ -139,8 +136,16 @@ pub fn apply_window_state(raw_hwnd: u64, state: &WindowStateData) -> Result<(), 
     let width = dim(state.width);
     let height = dim(state.height);
     unsafe {
-        SetWindowPos(hwnd, None, x, y, width, height, SWP_NOZORDER | SWP_NOACTIVATE)
-            .map_err(|e| format!("恢复窗口位置 / 尺寸失败：{e}"))?;
+        SetWindowPos(
+            hwnd,
+            None,
+            x,
+            y,
+            width,
+            height,
+            SWP_NOZORDER | SWP_NOACTIVATE,
+        )
+        .map_err(|e| format!("恢复窗口位置 / 尺寸失败：{e}"))?;
         let cmd = if state.is_maximized {
             SW_SHOWMAXIMIZED
         } else {

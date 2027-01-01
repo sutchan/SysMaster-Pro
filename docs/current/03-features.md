@@ -59,7 +59,7 @@
 | 硬件 | `collect_hardware` | — | `HardwareInfo` |
 | 维护 | `run_maintenance` | `action: String` | `MaintenanceResult` |
 
-事件面 `EVENT_CHANNELS` 共 4 项：`metrics:sample`、`clean:progress`、`largefile:progress`、`system:notify`。**当前仅后两者中的 `clean:progress` / `largefile:progress` 有真实 emit**；其余两项 🚧 无发送点。详细契约见 [`04-api.md`](04-api.md) 与 [`openapi.yaml`](openapi.yaml)。
+Iced 主线没有事件订阅总线（事件数 0）；命令结果通过 `PlatformCall<T>` 返回，进度使用可选回调。第 97 轮已移除全部无真实发送点的事件声明。详细契约见 [`04-api.md`](04-api.md) 与 [`openapi.yaml`](openapi.yaml)。
 
 ## 4. 业务流程图
 
@@ -118,7 +118,7 @@ flowchart TD
 
 - `collect_hardware`：`disks` 为空、`smart.status` 恒为「未接入」；CPU 温度、GPU 指标、ping 延迟恒 `None`。
 - `sm-elevate`：`run_elevated` 返回「宿主尚未实现 `--elevated` 分发模式」；宿主参数解析未接线。
-- 日志读取与空闲调度已接入 UI；`metrics:sample` / `system:notify` 仍无发送点。
+- 日志读取与空闲调度已接入 UI；事件契约仅保留已接线的两项。
 - 系统优化屏无独立 IPC 契约；相关能力范围以代码为准，见 `tasks.md §A.1 G-8` 的过度承诺清单。
 
 未完成任务与改进项见 [`../tasks.md`](../tasks.md) 与 [`07-optimization.md`](07-optimization.md)。

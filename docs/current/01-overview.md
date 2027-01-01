@@ -45,7 +45,7 @@ flowchart TB
 
 - `sm-core`：`CollectList<T>` 等数据契约、`SystemMetric` 等模型、`PrefsStore` / `WindowStateService`、维护编排与空闲触发器。
 - `sm-sys`：`metrics` / `process` / `connections` / `startup` / `cleanup` / `hardware` 等原生采集与写操作，`native` feature 门控。
-- `sm-app`：`collection` 门面统一返回 `PlatformCall<T>`；`ipc.rs` 定义 `INVOKE_COMMANDS`（13 项）与 `EVENT_CHANNELS`（4 项）。
+- `sm-app`：`collection` 门面统一返回 `PlatformCall<T>`；`ipc.rs` 定义 `INVOKE_COMMANDS`（13 项）与 `EVENT_CHANNELS`（2 项）。
 - `sm-ui`：10 屏（6 基础 + 4 专家），三语 i18n；为 binary crate，不提供公共库 API。
 - `src-tauri`：系统托盘、单实例锁、窗口状态持久化、13 个 IPC 命令注册；**仍为当前 CI 发布产物**（G-1 待解）。
 
@@ -54,5 +54,5 @@ flowchart TB
 - `PlatformCall<T>` 定义 `ok` / `fallback` / `failed` 三态，但门面实际产出以 `ok` / `failed` 为主；`neutral()` 表示**未执行**，不等于成功读到数据。
 - `collect_hardware` 的 `disks` 为空、`smart.status` 恒为「未接入」；日志读取与空闲调度未接入 UI。
 - `sm-elevate` 的原生分支仍为占位错误（宿主 `--elevated` 分发未实现），**不可视作可用提权能力**。
-- `EVENT_CHANNELS` 中 `metrics:sample` / `system:notify` 未见发送点；实际仅 `clean:progress` / `largefile:progress` 有 emit。
+- `EVENT_CHANNELS` 仅保留有真实 emit 的 `clean:progress` / `largefile:progress`。
 - 发布链路仍构建 `src-tauri/sysmaster-tauri.exe`，Iced 主线 `sm-ui` 从未进入发布包（G-1，P0）。

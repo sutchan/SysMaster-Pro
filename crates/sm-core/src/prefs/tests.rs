@@ -145,3 +145,38 @@ fn corrupt_file_falls_back_to_backup() {
     assert_eq!(store.load_from(&p).unwrap(), Some(good));
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn concurrent_saves_never_leave_partial_json() {
+    let store = PrefsStore::new();
+    let dir = scratch("concurrent");
+    fs::create_dir_all(&dir).unwrap();
+    let path = dir.join(FILE_NAME);
+    std::thread::scope(|scope| {
+        for i in 0..8 {
+            let store = store.clone();
+            let path = path.clone();
+            scope.spawn(move || {
+                for round in 0..20 {
+                    let prefs = UiPrefs {
+                        mode: if (i + round) % 2 == 0 {
+                            "expert"
+                        } else {
+                            "simple"
+                        }
+                        .into(),
+                        theme: if i % 2 == 0 { "light" } else { "dark" }.into(),
+                        language: "zh-CN".into(),
+                    };
+                    store.save_to(&path, &prefs).expect("并发保存不得失败");
+                    let raw = fs::read_to_string(&path).expect("主文件必须可读");
+                    let value: serde_json::Value =
+                        serde_json::from_str(&raw).expect("不得有半截 JSON");
+                    assert_eq!(value["schema_version"], 1);
+                }
+            });
+        }
+    });
+    assert!(store.load_from(&path).unwrap().is_some());
+    let _ = fs::remove_dir_all(&dir);
+}

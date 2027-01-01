@@ -4,6 +4,13 @@
 
 ## [1.8.225] - 2026-12-02
 
+### 代码审查与安全修复（第 97 轮）
+
+- **提权闭环接线**：新增 `sm-ui --elevated` 白名单子进程、CSPRNG 一次性文件握手与 `ShellExecuteExW(runas)`；token 禁止克隆、`Debug` 脱敏，UAC 取消与 Win32 失败区分；新增原生服务启动类型修改。
+- **如实性与性能**：诊断目录不存在时可导出空诊断包；大文件扫描取消 / 超时返回真实部分结果（`ok=false`），不再冒充完整成功。
+- **发布与门禁**：CI / Release 统一构建、冒烟、校验并打包 `sm-ui.exe`；新增覆盖率必需 job，`sm-sys native` 默认开启。
+- **验证边界**：本机 fmt、版本 56/56、200 行、文档契约、i18n、语义 ID、YAML 与 diff 检查通过；缺 x64 SDK / 链接工具，Rust 编译测试、覆盖率、GUI 与 UAC 待 CI。`RELEASE_READY=none`，未发布。
+
 ### 代码审查与治理（第 93 轮）
 - **网络连接字节序（高置信缺陷）**：`connections_native::format_addr` 原按主机序高位优先解析、端口按 u32 整体转序，`127.0.0.1:80` 会被显示成 `1.0.0.127:5242880`。改为按内存字节 `to_le_bytes()` + `u16::from_be`；表缓冲改 `Vec<u32>` 保证 4 字节对齐，`ERROR_INSUFFICIENT_BUFFER` 扩容重试，API 失败不再伪装成「0 条连接」。补 3 例字节序回归测试。
 - **自启项写回误判**：`registry_write` 原跨 hive 取「首个命中值」再过滤，另一个 hive 存在同名项时会误报「本 hive 找不到」。新增 `read_run_value_in_hive` 按指定 hive 精确读取。

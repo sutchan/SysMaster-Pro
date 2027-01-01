@@ -67,30 +67,54 @@ fn ensure_whitelisted_path(p: &str) -> Result<(), String> {
         Some(e) => e,
         None => return Err(format!("环境变量缺失，无法展开路径，拒绝：{p}")),
     };
+    // 仅做字符串前缀校验无法识别 junction / symlink。解析现存目标（不存在则解析
+    // 最近现存父目录）后再比较，链接指向白名单外时 fail-closed。
+    let target = resolve_existing_target(std::path::Path::new(&expanded))
+        .ok_or_else(|| format!("无法解析目标路径，拒绝：{p}"))?;
     let allowed = ALLOWED_PATH_PREFIXES.iter().any(|pre| {
         // 前缀同样取不到变量 ⇒ 该前缀不参与放行（失败即拒）。
         let pre = match expand_env(pre) {
             Some(e) => e,
             None => return false,
         };
-        // ⚠️ v1.8.178（第 22 轮审查 S-2·安全）：旧实现是裸 `starts_with`，
-        // 会把 `...\TempEvil\x` 误判为 `...\Temp` 之内（目录名同前缀即可越界），
-        // 违反「白名单按名称精确匹配、不得用前缀/子串匹配」的安全边界铁律。
-        // 现追加分隔符边界校验：命中前缀后，下一个字符必须是分隔符或字符串结束。
-        if !expanded.starts_with(&pre) {
-            return false;
-        }
-        match expanded.as_bytes().get(pre.len()) {
-            // 目标恰等于白名单**目录本身**时不得放行：DeleteFile 会以管理员
-            // 权限删除整个 Temp 目录；必须是目录下的具体文件。
-            None => false,
-            Some(&c) => c == b'\\' || c == b'/',
-        }
+        // canonicalize 后按路径组件比较，不再使用裸字符串前缀。
+        let pre = match std::fs::canonicalize(&pre) {
+            Ok(v) => v,
+            Err(_) => return false,
+        };
+        // 恰等于白名单目录本身不得放行，必须保留至少一个具体条目。
+        target
+            .strip_prefix(&pre)
+            .is_some_and(|rest| !rest.as_os_str().is_empty())
     });
     if !allowed {
         return Err(format!("路径越出白名单：{p}"));
     }
     Ok(())
+}
+
+/// 解析目标路径；允许末级不存在，但其最近现存父目录必须可解析。
+fn resolve_existing_target(path: &std::path::Path) -> Option<std::path::PathBuf> {
+    if path.is_absolute() {
+        if let Ok(resolved) = std::fs::canonicalize(path) {
+            return Some(resolved);
+        }
+    }
+    let mut ancestor = path.to_path_buf();
+    let mut suffix = Vec::new();
+    loop {
+        if ancestor.exists() {
+            let mut resolved = std::fs::canonicalize(&ancestor).ok()?;
+            for part in suffix.iter().rev() {
+                resolved.push(part);
+            }
+            return Some(resolved);
+        }
+        suffix.push(ancestor.file_name()?.to_os_string());
+        if !ancestor.pop() {
+            return None;
+        }
+    }
 }
 
 fn ensure_service_name(s: &str) -> Result<(), String> {

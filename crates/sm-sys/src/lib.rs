@@ -24,6 +24,7 @@ pub mod large_file;
 pub mod maintenance_probe;
 pub mod metrics;
 pub mod process;
+pub mod service;
 pub mod startup;
 
 pub use cleanup::{clean_junk, trim_memory};
@@ -33,4 +34,5 @@ pub use hardware::collect_hardware;
 pub use large_file::list_large_files;
 pub use metrics::{collect_metrics, probe_network_latency};
 pub use process::{end_process, list_processes, query_process_name};
+pub use service::set_start as set_service_start;
 pub use startup::{list_startup_items, toggle_startup_item};

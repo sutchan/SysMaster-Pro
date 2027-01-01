@@ -1,57 +1,92 @@
-//! crates/sm-elevate/src/token.rs v1.8.184
+//! 一次性提权 token：256-bit CSPRNG、5 分钟有效期、原子消费（PR-09）。
 //!
-//! 一次性 token 握手载荷（防重放/越权）。
-//! 从原 `lib.rs` 拆分（v1.8.179，单一职责：一次性握手）。
-//!
-//! v1.8.184（SEC-012）：token 熵源由「时间戳纳秒 + 进程号」更换为 **OS CSPRNG**
-//! （`getrandom`，Windows 底层 BCryptGenRandom/RtlGenRandom）——旧构造可被
-//! 同机攻击者按启动时序枚举预测，不满足握手 nonce 强度。现为 256-bit 随机数
-//! 十六进制编码（64 字符）。
-//!
-//! ⚠️ 失败即拒绝（fail-closed）：CSPRNG 不可用时 [`issue_token`] 返回**空 token**，
-//! [`ElevationToken::verify`] 对空 token / 空入参一律判 false，握手必然失败，
-//! 绝不回退到可预测构造（宁可拒绝提权，也不发弱 token）。
+//! `verify` 仅用于非破坏性检查；提权执行路径必须调用 `consume`，
+//! 并发重放只有一个调用能成功。CSPRNG 失败签发的空 token 恒被拒绝。
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 use getrandom::fill as csprng_fill;
 
-/// token 随机字节数（256-bit，超出暴力枚举可行性）。
 const TOKEN_BYTES: usize = 32;
+const MAX_AGE: Duration = Duration::from_secs(5 * 60);
 
-/// 一次性 token 握手载荷（防重放/越权）。
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ElevationToken(pub String);
+/// 一次性握手载荷。禁止克隆：共享消费状态是防重放契约的一部分。
+pub struct ElevationToken {
+    value: String,
+    issued_at: Instant,
+    consumed: AtomicBool,
+}
 
-/// 签发一次性 token（256-bit CSPRNG 随机，十六进制编码）。
-///
-/// CSPRNG 不可用时返回空 token（fail-closed）：空 token 无法通过
-/// [`ElevationToken::verify`]，提权握手随之失败，不会发出可预测弱 token。
+impl std::fmt::Debug for ElevationToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // token 属于认证材料；即使意外打印结构体也不得泄露明文。
+        f.debug_struct("ElevationToken")
+            .field("value", &"<REDACTED>")
+            .field("consumed", &self.consumed.load(Ordering::Acquire))
+            .finish_non_exhaustive()
+    }
+}
+
+/// 签发 token；熵源失败时返回空 token，所有校验均失败关闭。
 pub fn issue_token() -> ElevationToken {
     let mut buf = [0u8; TOKEN_BYTES];
-    if csprng_fill(&mut buf).is_err() {
-        // 如实失败：空 token 使 verify 恒 false（见 verify 判空逻辑）。
-        return ElevationToken(String::new());
+    let value = if csprng_fill(&mut buf).is_ok() {
+        let mut s = String::with_capacity(TOKEN_BYTES * 2);
+        for b in buf {
+            use std::fmt::Write as _;
+            let _ = write!(s, "{b:02x}");
+        }
+        s
+    } else {
+        String::new()
+    };
+    ElevationToken {
+        value,
+        issued_at: Instant::now(),
+        consumed: AtomicBool::new(false),
     }
-    let mut s = String::with_capacity(TOKEN_BYTES * 2);
-    for b in buf {
-        use std::fmt::Write as _;
-        // write! 到 String 不会失败（Display 格式化无 IO 错误）。
-        let _ = write!(s, "{b:02x}");
-    }
-    ElevationToken(s)
 }
 
 impl ElevationToken {
-    /// 校验传入 token 与签发一致（一次性：校验后调用方应作废）。
-    ///
-    /// 空 token 或空入参一律拒绝：CSPRNG 失败签发出的空 token 不得被
-    /// 空入参意外放行（fail-closed）。
+    /// 原始值仅供构造提权命令行；不得记录到日志。
+    pub fn value(&self) -> &str {
+        &self.value
+    }
+
+    pub(crate) fn remaining(&self) -> Duration {
+        MAX_AGE.saturating_sub(self.issued_at.elapsed())
+    }
+
+    pub(crate) fn from_remaining(value: String, remaining: Duration) -> Self {
+        Self {
+            value,
+            // 反推签发时间，避免跨进程恢复时重新获得完整 5 分钟窗口。
+            issued_at: Instant::now() - MAX_AGE.saturating_sub(remaining),
+            consumed: AtomicBool::new(false),
+        }
+    }
+
+    /// 非破坏性校验（空值、过期、错误值均拒绝）。
     pub fn verify(&self, provided: &str) -> bool {
-        if self.0.is_empty() || provided.is_empty() || self.0.len() != provided.len() {
+        self.valid(provided)
+    }
+
+    /// 原子校验并消费；过期、篡改与并发重放均返回 false。
+    pub fn consume(&self, provided: &str) -> bool {
+        self.valid(provided) && !self.consumed.swap(true, Ordering::AcqRel)
+    }
+
+    fn valid(&self, provided: &str) -> bool {
+        if self.value.is_empty()
+            || provided.is_empty()
+            || self.value.len() != provided.len()
+            || self.issued_at.elapsed() > MAX_AGE
+        {
             return false;
         }
-        // 常量时间比较：逐字节异或累计，不因前缀匹配长度提前返回。
         let mut diff = 0u8;
-        for (a, b) in self.0.as_bytes().iter().zip(provided.as_bytes()) {
+        for (a, b) in self.value.as_bytes().iter().zip(provided.as_bytes()) {
             diff |= a ^ b;
         }
         diff == 0
@@ -65,31 +100,76 @@ mod tests {
     #[test]
     fn issued_token_is_64_hex_chars() {
         let t = issue_token();
-        assert_eq!(t.0.len(), TOKEN_BYTES * 2);
-        assert!(t.0.chars().all(|c| c.is_ascii_hexdigit()));
+        assert_eq!(t.value().len(), TOKEN_BYTES * 2);
+        assert!(t.value().chars().all(|c| c.is_ascii_hexdigit()));
     }
 
     #[test]
     fn successive_tokens_differ() {
-        // CSPRNG 下两次签发碰撞概率可忽略；若相等说明熵源退化。
-        assert_ne!(issue_token().0, issue_token().0);
+        assert_ne!(issue_token().value(), issue_token().value());
+    }
+
+    #[test]
+    fn debug_output_redacts_secret() {
+        let token = issue_token();
+        let rendered = format!("{token:?}");
+        assert!(rendered.contains("<REDACTED>"));
+        assert!(!rendered.contains(token.value()));
     }
 
     #[test]
     fn verify_accepts_exact_match_only() {
         let t = issue_token();
-        assert!(t.verify(&t.0));
+        assert!(t.verify(t.value()));
         assert!(!t.verify("not-the-token"));
-        assert!(!t.verify(&format!("{}-x", t.0)));
+        assert!(!t.verify(&format!("{}-x", t.value())));
     }
 
     #[test]
     fn empty_token_and_empty_input_are_rejected() {
-        // fail-closed：CSPRNG 失败路径不得被空入参放行。
-        let empty = ElevationToken(String::new());
+        let empty = ElevationToken {
+            value: String::new(),
+            issued_at: Instant::now(),
+            consumed: AtomicBool::new(false),
+        };
         assert!(!empty.verify(""));
-        assert!(!empty.verify("anything"));
+        assert!(!empty.consume("anything"));
         let t = issue_token();
-        assert!(!t.verify(""));
+        assert!(!t.consume(""));
+    }
+
+    #[test]
+    fn consume_is_one_time_even_for_correct_token() {
+        let t = issue_token();
+        assert!(t.consume(t.value()));
+        assert!(!t.consume(t.value()));
+        assert!(!t.verify("forged"));
+    }
+
+    #[test]
+    fn expired_token_is_rejected() {
+        let t = ElevationToken {
+            value: issue_token().value().to_string(),
+            issued_at: Instant::now() - MAX_AGE - Duration::from_secs(1),
+            consumed: AtomicBool::new(false),
+        };
+        assert!(!t.consume(&t.value));
+    }
+
+    #[test]
+    fn concurrent_replay_has_exactly_one_winner() {
+        let shared = issue_token();
+        let wins = std::thread::scope(|scope| {
+            let handles: Vec<_> = (0..8)
+                .map(|_| {
+                    scope.spawn(|| {
+                        let provided = shared.value().to_string();
+                        shared.consume(&provided)
+                    })
+                })
+                .collect();
+            handles.into_iter().filter(|h| h.join().unwrap()).count()
+        });
+        assert_eq!(wins, 1);
     }
 }

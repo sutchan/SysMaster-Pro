@@ -1,7 +1,7 @@
 # SysMaster-Pro 项目状态（STATE）
 
 **文档版本**: 1.8.225
-**更新日期**: 2026-12-07
+**更新日期**: 2026-12-21
 **作者**: Sut
 **对应应用版本**: 1.8.225
 
@@ -21,49 +21,20 @@
   HTML 介绍页（不是应用前端）。
 - **权威版本**：仓库根 `VERSION` = **1.8.225**（本轮未 bump 产品版本）。
 
-## 2. 当前进度（最新：第 96 轮 · 2026-12-07）
+## 2. 当前进度（最新：第 97 轮 · 2026-12-21）
 
-- **本轮任务**：`PR-02`（`sm-ui` 可执行产物可被构建）——代码已落盘并提交
-  （`3affbd5f` 含源码与 `Cargo.lock`，本轮文档补齐另行提交），**Rust 编译 /
-  clippy / test 结论待 CI 验证**。
-- **PR-02 已落盘内容**：
-  - `crates/sm-ui/Cargo.toml`：新增仅 Windows 目标的 `tray-icon 0.27`
-    （`default-features = false`）、`windows 0.62`（5 个 Win32 feature），以及
-    构建依赖 `embed-resource 3.0`；根 `Cargo.lock` 已离线更新。
-  - `crates/sm-ui/build.rs`：构建期生成资源脚本并嵌入 exe 图标与 `VERSIONINFO`
-    （版本取自 `CARGO_PKG_VERSION`，不写死；`manifest_required()` 失败即断构建）。
-  - `crates/sm-ui/src/icons.rs`：内嵌 `src-tauri/icons/app.ico`，解析 32bpp DIB
-    输出 RGBA，供窗口图标与托盘共用。
-  - `crates/sm-ui/src/win32.rs` + `win32/{monitor,util}.rs`：单实例命名互斥锁、
-    按标题唤回窗口、窗口几何观测与应用、多显示器工作区与主显示器回退。
-  - `crates/sm-ui/src/window_host.rs` + `window_host/{state,persist,tests}.rs`：
-    单实例、托盘事件、窗口状态恢复（可见性判定 / 越界回退 / 最大化保留）、
-    500ms 防抖落盘、关闭先落盘后隐藏到托盘、退出前同步落盘；含 4 例纯逻辑单测。
-  - `crates/sm-ui/src/tray.rs`：托盘图标 / 菜单（打开 / 退出）/ 左键唤回；
-    三语文案 `tray.open` / `tray.quit` / `tray.tooltip` 已入 `i18n/table.rs`。
-  - `crates/sm-ui/src/{main,app,app/message,app/update}.rs`：窗口标题带版本号
-    （`SysMaster-Pro vX.Y.Z`）、窗口图标与最小尺寸、关闭请求拦截、窗口事件与
-    托盘轮询订阅、语言切换刷新托盘菜单文案。
-- **已完成并验证**：
-  - 五项 Node 门禁全绿（本轮实测）：版本一致性 **56/56 = v1.8.225**；200 行
-    门禁扫描 109 个源码文件 0 超限；文档契约 13/13 + L2 7/7；i18n 127 词条 /
-    124 引用 key 全部已登记；语义 ID 校验通过。
-  - `cargo metadata --offline` 成功（依赖解析与 `Cargo.lock` 更新通过）。
-- **待 CI 验证（不可视为通过）**：
-  - `cargo fmt --all --check`、`cargo clippy -p sm-ui --all-targets -D warnings`、
-    `cargo build -p sm-ui --locked`、`cargo test -p sm-ui --locked`。
-  - 托盘 / 单实例 / 窗口状态 GUI 行为冒烟。
+- **审查报告**：`reports/code-review-2026-12-21.md`。通用 code-reviewer 脚本不支持 Rust（扫描 0 文件），已改用人工静态审查、Win32 签名核对和门禁；不得引用其“0 问题”结果。
+- **已落盘（均待 CI）**：CI / Release 切至 `sm-ui.exe` 并加启动冒烟；覆盖率必需 job；`native` 默认开启；`--elevated` 子进程、一次性文件握手、`runas`、五类白名单分发与服务启动类型修改；诊断导出、大文件取消语义、token 脱敏与防克隆；10 屏视图 / 导航、并发配置写、握手与参数回归。
+- **本机已验证**：固定 MSVC 工具链 fmt 通过；版本一致性 56/56；200 行门禁 118 文件无超限；文档契约 13/13 + L2 7/7；i18n 130 词条 / 123 引用 key；语义 ID、YAML、`git diff --check` 通过。
+- **本机未执行**：clippy / build / test / 覆盖率 / GUI / UAC。MSVC 无 `link.exe`，GNU 无 `dlltool.exe`，SDK 缺 x64 `kernel32.lib`；不得以 Node 门禁替代 Rust 运行证据。
+- **任务口径**：PR-02~04、PR-08~10、PR-13~15、PR-27、PR-29、PR-32 保持 🟡；PR-11 实机、PR-16 证书、PR-17 安装器、PR-28 更新器、PR-29 性能阈值、PR-31 清理、PR-33 发版仍未完成。
 
 ## 3. 下一步
 
-1. 推送后查看 CI：`sm-ui (Iced) gates` 及相关 job 是否全绿；若失败按日志修复
-   （重点：`iced` 与 `windows 0.62` / `tray-icon 0.27` 的 API 兼容、`build.rs`
-   资源脚本语法、clippy `-D warnings`）。
-2. PR-02 CI 通过后：把 `docs/tasks.md` 中 `PR-02` 的 🟡 改为 ✅ 并迁入
-   `docs/tasks-done.md`，回填 CI run 编号，再继续 `PR-03`（CI 构建与 artifact
-   切换，依赖 PR-02）。
-3. `RELEASE_READY` 保持 `none`；G-1 / G-3 / G-5 / G-7 未解，不得发版。
-
+1. 推送后查看 `windows-latest` CI：先修新增 Win32 API / 服务 / 握手 / 工作流的编译错误，再确认五 job 全绿与真实覆盖率。
+2. 取得 run 编号与日志后再把对应 🟡 转 ✅；PR-11 需人工 / CI 手动作业验证真实 UAC，禁止在无人自动化中执行提权写操作。
+3. PR-13~15 未达 DoD 前不得关闭 G-5；PR-16 证书未就绪前不得关闭 G-7。
+4. `RELEASE_READY` 保持 `none`；G-1 / G-3 / G-5 / G-7 未解，不得发版或切 v2.0.0。
 ## 4. 已知坑与限制
 
 - **本机 Rust 工具链不可链接**：`cargo.exe` 1.99.0 存在，但本机缺 x64 Windows

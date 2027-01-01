@@ -20,10 +20,14 @@
 /// crate 名占位常量（M-01 骨架锚点）。
 pub const CRATE_NAME: &str = "sm-elevate";
 
+mod handshake;
+#[cfg(feature = "native")]
+mod native;
 mod ops;
 mod token;
 mod validate;
 
+pub use handshake::consume as consume_handshake;
 pub use ops::*;
 pub use token::*;
 pub use validate::*;
@@ -41,26 +45,13 @@ pub fn run_elevated(
     validate_args(op, args)?;
     #[cfg(feature = "native")]
     {
-        spawn_elevated_native(op, token, args)
+        native::spawn(op, token, args)
     }
     #[cfg(not(feature = "native"))]
     {
         let _ = (op, token, args);
         Err("native 提权未启用（feature=native 未开启）".into())
     }
-}
-
-#[cfg(feature = "native")]
-fn spawn_elevated_native(
-    op: WhitelistedOp,
-    token: &ElevationToken,
-    args: &[String],
-) -> Result<String, String> {
-    // ⚠️ 宿主 --elevated 分发模式尚未实现：本函数占位返回未接线提示，
-    // 不真正发起 `runas`。待宿主在 `main.rs` 解析 `--elevated <op> <token> <args>` 并
-    // 转发给 `sm-sys` 对应实采函数后，这里改为 `ShellExecuteExW(verb="runas")` 拉起自身。
-    let _ = (op, token, args);
-    Err("宿主尚未实现 --elevated 分发模式：runas 拉起待接线（M-12 🟡 待 CI）".into())
 }
 
 #[cfg(test)]
@@ -115,7 +106,7 @@ mod tests {
     #[test]
     fn token_roundtrip() {
         let t = issue_token();
-        assert!(t.verify(&t.0));
+        assert!(t.verify(t.value()));
         assert!(!t.verify("forged"));
     }
 

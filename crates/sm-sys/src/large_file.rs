@@ -13,7 +13,11 @@
 #[cfg(feature = "native")]
 use std::path::PathBuf;
 #[cfg(feature = "native")]
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+mod scan;
+#[cfg(feature = "native")]
+use scan::scan_dir;
+#[cfg(feature = "native")]
+use std::time::{Duration, Instant};
 
 use sm_core::list_result::CollectList;
 use sm_core::models::LargeFileItem;
@@ -30,32 +34,45 @@ const BUDGET: Duration = Duration::from_secs(420);
 
 /// 枚举全机大文件；`progress` 回调每扫若干个文件通知一次（用于 largefile:progress 事件）。
 pub fn list_large_files(progress: Option<&dyn Fn(usize)>) -> CollectList<LargeFileItem> {
+    list_large_files_with_cancel(progress, &std::sync::atomic::AtomicBool::new(false))
+}
+
+/// 支持调用方取消的大文件枚举；取消后返回已找到的真实条目，不伪造完成。
+pub fn list_large_files_with_cancel(
+    progress: Option<&dyn Fn(usize)>,
+    cancel: &std::sync::atomic::AtomicBool,
+) -> CollectList<LargeFileItem> {
     #[cfg(feature = "native")]
     {
-        match list_large_files_native(progress) {
-            Ok(items) => {
+        match list_large_files_native(progress, cancel) {
+            Ok((items, incomplete)) => {
                 let n = items.len();
-                CollectList::ok(
-                    items,
-                    format!(
-                        "本机大文件（>1GB）：共 {} 条（上限 {MAX_ITEMS}，超时预算 {}s）",
-                        n,
-                        BUDGET.as_secs()
-                    ),
-                )
+                let detail = format!(
+                    "本机大文件（>1GB）：已找到 {} 条（上限 {MAX_ITEMS}，超时预算 {}s）",
+                    n,
+                    BUDGET.as_secs()
+                );
+                if incomplete {
+                    CollectList::partial(items, format!("{detail}；扫描已取消或超时，结果不完整"))
+                } else {
+                    CollectList::ok(items, detail)
+                }
             }
             Err(e) => CollectList::unavailable(format!("大文件枚举失败：{e}")),
         }
     }
     #[cfg(not(feature = "native"))]
     {
-        let _ = progress;
+        let _ = (progress, cancel);
         CollectList::unavailable("native 大文件枚举未启用（feature=native 未开启）")
     }
 }
 
 #[cfg(feature = "native")]
-fn list_large_files_native(progress: Option<&dyn Fn(usize)>) -> Result<Vec<LargeFileItem>, String> {
+fn list_large_files_native(
+    progress: Option<&dyn Fn(usize)>,
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<(Vec<LargeFileItem>, bool), String> {
     use std::os::windows::ffi::OsStrExt;
     use windows::Win32::Storage::FileSystem::GetDriveTypeW;
     use windows::Win32::System::WindowsProgramming::DRIVE_FIXED;
@@ -84,6 +101,7 @@ fn list_large_files_native(progress: Option<&dyn Fn(usize)>) -> Result<Vec<Large
             &mut found,
             &mut scanned,
             progress,
+            cancel,
         );
         if found.len() >= MAX_ITEMS {
             break;
@@ -96,104 +114,6 @@ fn list_large_files_native(progress: Option<&dyn Fn(usize)>) -> Result<Vec<Large
             .unwrap_or(std::cmp::Ordering::Equal)
     });
     found.truncate(MAX_ITEMS);
-    Ok(found)
-}
-
-#[cfg(feature = "native")]
-fn scan_dir(
-    dir: PathBuf,
-    start: &Instant,
-    found: &mut Vec<LargeFileItem>,
-    scanned: &mut usize,
-    progress: Option<&dyn Fn(usize)>,
-) {
-    let mut stack = vec![dir];
-    while let Some(d) = stack.pop() {
-        if start.elapsed() > BUDGET || found.len() >= MAX_ITEMS {
-            return;
-        }
-        let Ok(entries) = std::fs::read_dir(&d) else {
-            continue;
-        };
-        for e in entries.flatten() {
-            // 单个超大目录（数十万条目）也必须在条目级检查预算/上限，
-            // 否则一次 `for` 可能远超 420s 并阻塞调用线程。
-            if start.elapsed() > BUDGET || found.len() >= MAX_ITEMS {
-                return;
-            }
-            // 用 file_type()（不跟随符号链接）：跳过 junction/符号链接类目录，
-            // 避免 Windows 自指 junction（如 AppData\Local\Application Data → 自身父目录）
-            // 导致的无限递归 / 栈溢出 / OOM。
-            let ft = match e.file_type() {
-                Ok(ft) => ft,
-                Err(_) => continue,
-            };
-            let p = e.path();
-            if ft.is_dir() && !ft.is_symlink() {
-                stack.push(p);
-            } else if !ft.is_dir() {
-                *scanned += 1;
-                if (*scanned).is_multiple_of(1000) {
-                    if let Some(cb) = progress {
-                        cb(*scanned);
-                    }
-                }
-                if let Ok(meta) = p.metadata() {
-                    let len = meta.len();
-                    if len >= MIN_BYTES {
-                        found.push(to_item(&p, len, &meta));
-                    }
-                }
-            }
-        }
-    }
-}
-
-#[cfg(feature = "native")]
-fn to_item(path: &std::path::Path, len: u64, meta: &std::fs::Metadata) -> LargeFileItem {
-    let size_gb = len as f64 / (1024.0 * 1024.0 * 1024.0);
-    let category = categorize(path);
-    let last_modified = meta
-        .modified()
-        .ok()
-        .and_then(to_iso8601)
-        .unwrap_or_default();
-    LargeFileItem {
-        name: path
-            .file_name()
-            .and_then(|s| s.to_str())
-            .unwrap_or("")
-            .to_string(),
-        path: path.to_string_lossy().to_string(),
-        size_gb,
-        category,
-        last_modified,
-        is_selected: false,
-    }
-}
-
-#[cfg(feature = "native")]
-fn categorize(path: &std::path::Path) -> String {
-    match path
-        .extension()
-        .and_then(|s| s.to_str())
-        .unwrap_or("")
-        .to_ascii_lowercase()
-        .as_str()
-    {
-        "mp4" | "mkv" | "avi" | "mov" | "wmv" | "flv" | "m4v" => "视频媒体",
-        "exe" | "msi" | "iso" | "cab" => "安装包",
-        "vmdk" | "vdi" | "vhdx" | "vhd" | "qcow2" => "虚拟机镜像",
-        "zip" | "rar" | "7z" | "tar" | "gz" => "压缩归档",
-        "db" | "mdf" | "bak" | "sqlite" => "数据库缓存",
-        _ => "其他大文件",
-    }
-    .to_string()
-}
-
-#[cfg(feature = "native")]
-fn to_iso8601(t: SystemTime) -> Option<String> {
-    let secs = t.duration_since(UNIX_EPOCH).ok()?.as_secs() as i64;
-    let dt = chrono::DateTime::<chrono::Utc>::from_timestamp(secs, 0)?;
-    Some(dt.to_rfc3339())
+    let incomplete = cancel.load(std::sync::atomic::Ordering::Relaxed) || start.elapsed() > BUDGET;
+    Ok((found, incomplete))
 }

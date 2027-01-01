@@ -32,6 +32,15 @@ impl<T> CollectList<T> {
         }
     }
 
+    /// 部分完成：保留真实条目，但 ok=false，调用方必须展示未完成原因。
+    pub fn partial(items: Vec<T>, message: impl Into<String>) -> Self {
+        Self {
+            items,
+            ok: false,
+            message: message.into(),
+        }
+    }
+
     /// 采集失败：空列表 + 可展示中文原因（绝不用空列表冒充「本机无数据」）。
     pub fn unavailable(message: impl Into<String>) -> Self {
         Self {

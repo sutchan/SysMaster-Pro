@@ -21,6 +21,7 @@
 mod app;
 mod dashboard;
 mod disk_cleanup;
+mod elevated_entry;
 mod i18n;
 mod icons;
 mod logs;
@@ -45,6 +46,12 @@ mod win32;
 use app::App;
 
 fn main() -> iced::Result {
+    // 提权子进程必须在单实例锁 / UI 初始化之前退出，避免误唤回普通实例。
+    if let Some(code) = elevated_entry::run_if_elevated(std::env::args()) {
+        std::process::exit(code);
+    }
+    // PR-27：panic 落盘后仍交给默认 hook，保留原始诊断输出。
+    sm_core::diagnostics::install_panic_hook(env!("CARGO_PKG_VERSION"));
     // PR-02：单实例——已有实例运行时唤回其主窗口并退出当前进程；
     // 首个实例的互斥锁句柄保活到 main 结束（随进程退出由系统回收）。
     #[cfg(windows)]
