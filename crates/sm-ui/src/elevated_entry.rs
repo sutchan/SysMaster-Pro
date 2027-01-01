@@ -5,8 +5,9 @@ use std::path::PathBuf;
 use sm_elevate::{consume_handshake, validate_args, WhitelistedOp};
 
 fn handshake_path(args: &[String]) -> Result<PathBuf, String> {
-    match args {
-        [flag, op, path, rest @ ..] if flag == "--elevated" => {
+    // `args` 含 argv[0]（可执行文件路径），提权参数从下标 1 起解析。
+    match args.get(1..) {
+        Some([flag, op, path, rest @ ..]) if flag == "--elevated" => {
             let op = WhitelistedOp::parse(op).ok_or("拒绝非白名单提权操作")?;
             validate_args(op, rest)?;
             Ok(PathBuf::from(path))

@@ -99,7 +99,8 @@ mod tests {
         let path = write_panic_report(
             dir.path(),
             "test",
-            "user=C:\\Users\\alice token=abcdefghijklmnopqrstuvwx",
+            // 用户路径与 token 分属两行：脱敏按行边界终止，二者都应可见各自的脱敏结果。
+            "user=C:\\Users\\alice\ntoken=abcdefghijklmnopqrstuvwx",
         )
         .unwrap();
         let text = fs::read_to_string(path).unwrap();

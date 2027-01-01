@@ -40,7 +40,9 @@ fn redact_users(s: &str) -> String {
             let mut j = i + 6;
             while j < s.len() {
                 let c = bytes[j] as char;
-                if c == '\\' || c == '/' {
+                // 行边界也要终止：崩溃摘要 / 日志是多行文本，吞掉后续行会丢失
+                // 「脱敏后仍能定位」的信息（且让 `<REDACTED>` 等后续规则无从生效）。
+                if c == '\\' || c == '/' || c == '\n' || c == '\r' {
                     break;
                 }
                 j += 1;

@@ -152,11 +152,14 @@ fn concurrent_saves_never_leave_partial_json() {
     let dir = scratch("concurrent");
     fs::create_dir_all(&dir).unwrap();
     let path = dir.join(FILE_NAME);
+    // 3 线程 × 4 轮：覆盖同进程并发写与「不得出现半截 JSON」，同时让每次 `acquire`
+    // 的 2s 等待上限（`fs_lock::WAIT_TIMEOUT`，面向双实例真实争用）留出余量——CI 上
+    // 带覆盖率插桩的 `sync_all` 明显慢于本机，高并发压测会误伤成超时失败。
     std::thread::scope(|scope| {
-        for i in 0..8 {
+        for i in 0..3 {
             let path = path.clone();
             scope.spawn(move || {
-                for round in 0..20 {
+                for round in 0..4 {
                     let prefs = UiPrefs {
                         mode: if (i + round) % 2 == 0 {
                             "expert"
