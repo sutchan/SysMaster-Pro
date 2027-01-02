@@ -100,3 +100,6 @@ pub(super) fn toggle_service_item(name: &str, enabled: bool) -> Result<String, S
     }
     Ok("ok".into())
 }
+
+#[cfg(all(test, feature = "native"))]
+mod tests;

@@ -34,7 +34,12 @@ fn roundtrip_prepare_then_consume_once() {
     assert_eq!(path.file_name().unwrap(), "elevation-handshake");
     let consumed = consume(&path).expect("子进程应能消费一次");
     assert_eq!(consumed.value(), token.value());
-    assert_eq!(consumed.remaining().as_secs(), token.remaining().as_secs());
+    // 期限按整秒写入再折算回剩余时间：允许亚秒截断带来的 ≤2s 偏差。
+    let drift = consumed
+        .remaining()
+        .as_secs()
+        .abs_diff(token.remaining().as_secs());
+    assert!(drift <= 2, "剩余期限偏差过大：{drift}s");
     assert!(!path.exists(), "消费后原文件必须消失");
     assert!(consume(&path).is_err(), "握手必须一次性");
 }
