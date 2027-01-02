@@ -193,3 +193,6 @@ pub(super) fn utf16_to_string(buf: &[u16], len_bytes: u32) -> String {
         .trim_end_matches('\0')
         .to_string()
 }
+
+#[cfg(all(test, feature = "native"))]
+mod tests;

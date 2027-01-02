@@ -148,3 +148,6 @@ pub fn save_now() {
         log(&format!("窗口状态保存失败：{e}"));
     }
 }
+
+#[cfg(test)]
+mod tests;
