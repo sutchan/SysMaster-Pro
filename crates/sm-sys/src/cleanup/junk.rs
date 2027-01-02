@@ -28,9 +28,8 @@ pub fn clean_junk_native() -> Result<CleanResult, String> {
             continue;
         }
         // ⚠️ v1.8.201 性能修复（S-5）：旧实现先 `walk_bytes(dir)` 整树遍历一遍只为判断
-        // 是否非空，随后 `entry_size` 又对子目录递归 `walk_bytes` 一遍 ⇒ 整树至少遍历两次。
-        // 现改用轻量「目录是否含条目」判定，避免这次冗余全树遍历（实际移动体积仍由
-        // `entry_size` 精确累计，不影响如实计数）。
+        // 是否非空，随后 `entry_size` 又递归 `walk_bytes` 一遍 ⇒ 整树至少遍历两次。
+        // 现改用轻量「目录是否含条目」判定，避免冗余全树遍历（实际体积仍由 `entry_size` 累计）。
         let is_empty = match std::fs::read_dir(dir) {
             Ok(mut it) => it.next().is_none(),
             Err(e) => {
@@ -41,10 +40,9 @@ pub fn clean_junk_native() -> Result<CleanResult, String> {
         if is_empty {
             continue;
         }
-        // 回收站软删：逐个移动目录内条目（FOF_ALLOWUNDO 可还原），
-        // 严禁移动目录本身——否则会把 %TEMP% 根目录整体移入回收站，破坏系统临时目录。
-        // 逐条累计「实际已移动」条目数与体积（按 entry_size 取准确量），即使部分条目
-        // 移动失败也如实反映已移动量，绝不把已清理的内容报成「0 文件 / 0 字节」（如实原则）。
+        // 回收站软删：逐个移动目录内条目（FOF_ALLOWUNDO 可还原），严禁移动目录本身
+        // （否则会把 %TEMP% 根目录整体移入回收站，破坏系统临时目录）。逐条累计「实际已移动」
+        // 条目数与体积（按 entry_size 取准确量），部分失败也如实反映已移动量。
         let mut moved_count: i64 = 0;
         let mut moved_bytes: u64 = 0;
         match std::fs::read_dir(dir) {
@@ -97,6 +95,9 @@ pub fn clean_junk_native() -> Result<CleanResult, String> {
         ),
     })
 }
+
+#[cfg(all(test, feature = "native"))]
+mod tests;
 
 #[cfg(feature = "native")]
 fn is_reparse_point(path: &std::path::Path) -> bool {

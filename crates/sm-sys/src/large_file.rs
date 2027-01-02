@@ -22,6 +22,9 @@ use std::time::{Duration, Instant};
 use sm_core::list_result::CollectList;
 use sm_core::models::LargeFileItem;
 
+#[cfg(all(test, feature = "native"))]
+mod tests;
+
 /// 大文件体积阈值（1 GiB）。
 #[cfg(feature = "native")]
 const MIN_BYTES: u64 = 1024 * 1024 * 1024;

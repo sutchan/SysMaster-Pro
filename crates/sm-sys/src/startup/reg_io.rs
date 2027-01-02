@@ -17,6 +17,9 @@ use windows::Win32::System::Registry::{
     RegCloseKey, RegDeleteValueW, RegOpenKeyExW, RegSetValueExW, HKEY, KEY_WRITE, REG_DWORD, REG_SZ,
 };
 
+#[cfg(test)]
+mod tests;
+
 /// 写字符串值（REG_SZ）。
 pub(super) fn set_string_value(hive: HKEY, sub: &str, value: &str, data: &str) -> bool {
     let mut key = HKEY::default();

@@ -105,25 +105,4 @@ fn to_iso8601(t: SystemTime) -> Option<String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use std::sync::atomic::AtomicBool;
-
-    #[test]
-    fn cancellation_stops_before_scanning() {
-        let dir = tempfile::tempdir().unwrap();
-        std::fs::write(dir.path().join("large.bin"), vec![0u8; 8]).unwrap();
-        let mut found = Vec::new();
-        let mut scanned = 0;
-        scan_dir(
-            dir.path().to_path_buf(),
-            &Instant::now(),
-            &mut found,
-            &mut scanned,
-            None,
-            &AtomicBool::new(true),
-        );
-        assert!(found.is_empty());
-        assert_eq!(scanned, 0);
-    }
-}
+mod tests;

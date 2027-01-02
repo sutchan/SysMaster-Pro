@@ -8,6 +8,9 @@
 //! `read_run_value_with_hive`（见 `startup/registry.rs`），故此处降回模块私有，
 //! 避免「无 hive 参数的读法」再次被跨模块复用。
 
+#[cfg(all(test, feature = "native"))]
+mod tests;
+
 /// 字符串 → UTF-16LE + null 结尾（windows-rs 宽字符 API 入参）。
 #[cfg(feature = "native")]
 fn wide(s: &str) -> Vec<u16> {
