@@ -69,3 +69,24 @@ fn maximized_without_history_falls_back_to_current() {
         (-1920.0, 0.0, 1920.0, 1040.0)
     );
 }
+
+// ── 宿主入口（不建窗、不触碰托盘硬件） ──
+
+#[test]
+fn window_title_carries_prefix_and_crate_version() {
+    let t = super::window_title();
+    assert!(t.starts_with("SysMaster-Pro v"), "实际：{t}");
+    assert!(t.ends_with(env!("CARGO_PKG_VERSION")));
+}
+
+#[test]
+fn tray_poll_without_actions_is_noop() {
+    let _ = super::on_tray_poll();
+    assert!(crate::tray::take_actions().is_empty(), "空队列不应残留动作");
+}
+
+#[test]
+fn attach_main_window_without_state_file_is_safe() {
+    super::attach_main_window(0);
+    super::refresh_tray_labels();
+}
