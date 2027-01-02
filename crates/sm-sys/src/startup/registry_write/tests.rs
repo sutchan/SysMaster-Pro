@@ -3,10 +3,75 @@
 
 use super::super::reg_io::{delete_value, set_string_value};
 use super::super::run_hive::RunHive;
+use super::super::wide;
 use super::{backup_value_name, read_backup, split_run_id, toggle_registry_run};
-use windows::Win32::System::Registry::HKEY_CURRENT_USER;
+use windows::core::PCWSTR;
+use windows::Win32::System::Registry::{
+    RegCloseKey, RegCreateKeyExW, RegOpenKeyExW, HKEY, HKEY_CURRENT_USER, KEY_ALL_ACCESS,
+    KEY_SET_VALUE, REG_OPTION_NON_VOLATILE,
+};
 
 const RUN: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+
+/// CI 上备份键可能从未被创建：写侧测试必须先把目录键建好（生产侧由首次禁用时创建）。
+fn ensure_backup_key() {
+    let mut key = HKEY::default();
+    let sub = super::BACKUP_KEY;
+    let r = unsafe {
+        RegCreateKeyExW(
+            HKEY_CURRENT_USER,
+            PCWSTR::from_raw(wide(sub).as_ptr()),
+            None,
+            PCWSTR::null(),
+            REG_OPTION_NON_VOLATILE,
+            KEY_ALL_ACCESS,
+            None,
+            &mut key,
+            None,
+        )
+    };
+    assert!(r.is_ok(), "前置：需能创建备份键");
+    unsafe {
+        let _ = RegCloseKey(key);
+    };
+}
+
+fn ensure_run_key() {
+    let mut key = HKEY::default();
+    let r = unsafe {
+        RegOpenKeyExW(
+            HKEY_CURRENT_USER,
+            PCWSTR::from_raw(wide(RUN).as_ptr()),
+            None,
+            KEY_SET_VALUE,
+            &mut key,
+        )
+    };
+    if r.is_ok() {
+        unsafe {
+            let _ = RegCloseKey(key);
+        };
+        return;
+    }
+    let mut created = HKEY::default();
+    let r = unsafe {
+        RegCreateKeyExW(
+            HKEY_CURRENT_USER,
+            PCWSTR::from_raw(wide(RUN).as_ptr()),
+            None,
+            PCWSTR::null(),
+            REG_OPTION_NON_VOLATILE,
+            KEY_ALL_ACCESS,
+            None,
+            &mut created,
+            None,
+        )
+    };
+    assert!(r.is_ok(), "前置：需能创建 HKCU Run 键");
+    unsafe {
+        let _ = RegCloseKey(created);
+    };
+}
 
 fn scratch(tag: &str) -> String {
     format!("SysMasterTestCoverage-{}-{tag}", std::process::id())
@@ -59,6 +124,8 @@ fn backup_value_name_is_hive_scoped() {
 
 #[test]
 fn disable_then_enable_restores_same_hive_value() {
+    ensure_backup_key();
+    ensure_run_key();
     let name = scratch("roundtrip");
     cleanup(RunHive::CurrentUser, &name);
     let cmd = "C:\\Windows\\System32\\cmd.exe /c exit 0";
@@ -97,6 +164,8 @@ fn disable_and_enable_report_missing_targets() {
 
 #[test]
 fn read_backup_tolerates_absent_key_and_wrong_hive_prefix() {
+    ensure_backup_key();
+    ensure_run_key();
     assert!(read_backup(RunHive::CurrentUser, &scratch("none")).is_none());
     let name = scratch("wronghive");
     cleanup(RunHive::CurrentUser, &name);
