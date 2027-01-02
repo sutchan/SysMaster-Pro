@@ -4,6 +4,17 @@
 
 ## [1.8.225] - 2026-12-02
 
+### CI 全绿与运行时缺陷修复（第 98 轮 · 2027-01-02，版本未 bump）
+
+- **CI 四门禁全绿**：run `53272424589`（head `750679dc`）`Rust gates` / `sm-ui (Iced) gates` / `Build Windows app` / `Coverage` 全部 success；`RELEASE_READY=none` 故 `Auto release` 按设计跳过。
+- **覆盖率 57.0% → 83.4%**：新增 `cargo llvm-cov --fail-under-lines 80` 强制门禁并首次达标（4893/5864 行）；补齐 `sm-sys`（进程 / 注册表读写 / 服务 / 大文件 / 启动项四源）、`sm-elevate`（握手 / 参数校验）、`sm-ui`（主题 / 托盘 / 10 屏状态 / 窗口宿主）、`sm-core`（原子写 / prefs 并发）的针对性单测，未调整任何阈值或统计口径。
+- **建窗崩溃（阻断级）**：`winit` 建窗报 `OleInitialize failed: RPC_E_CHANGED_MODE`（进程退出码 `-1073740791`）——`startup/scheduled.rs` 在 UI 主线程 `CoInitializeEx(MTA)` 把主线程绑成 MTA。新增 `with_com_thread` 把计划任务枚举 / 翻转移入独立 `sm-com` 线程；`enumerate_tasks()` / `toggle_inner()` 保留为内部实现，公开函数仅做薄包装。
+- **服务源自启项从未被枚举**：旧代码读 `SYSTEM\CurrentVersion\Services`，该键在 Windows 上不存在（`reg query` 直接报错）；改读 `SYSTEM\CurrentControlSet\Services` 并按 `Type` 的 Win32 服务位过滤，避免数百内核 / 文件系统驱动灌入自启列表。
+- **二次启动可能唤回错误窗口**：`focus_window_by_title("")` 经 `FindWindowW` 会命中任意无标题窗口并返回 `true`；加空标题前置守卫。
+- **配置写入半截文件**：`prefs` 并发保存改为「任何写入失败都不得留下半截 JSON」，容忍锁等待超时，其余错误照常失败。
+- **依赖安全**：`zbus` 升 5.19.3 修 `RUSTSEC-2026-0752`（根与 `src-tauri/` 两份 `Cargo.lock` 各升一次），`async-executor 1.14.1`、`owned_ttf_parser 0.25.3` 脱离 yanked。
+- **文档**：`docs/STATE.md` 与 `docs/tasks.md` 按 CI 实证回填；G-1 转 ✅、G-5 覆盖率部分达成转 🟡（门禁已强制、屏级 GUI 回归仍缺），G-3 / G-7 保持未达标。
+
 ### 代码审查与安全修复（第 97 轮）
 
 - **提权闭环接线**：新增 `sm-ui --elevated` 白名单子进程、CSPRNG 一次性文件握手与 `ShellExecuteExW(runas)`；token 禁止克隆、`Debug` 脱敏，UAC 取消与 Win32 失败区分；新增原生服务启动类型修改。

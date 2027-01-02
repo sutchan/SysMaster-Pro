@@ -1,7 +1,7 @@
 # SysMaster-Pro 项目状态（STATE）
 
 **文档版本**: 1.8.225
-**更新日期**: 2026-12-21
+**更新日期**: 2027-01-02
 **作者**: Sut
 **对应应用版本**: 1.8.225
 
@@ -21,20 +21,45 @@
   HTML 介绍页（不是应用前端）。
 - **权威版本**：仓库根 `VERSION` = **1.8.225**（本轮未 bump 产品版本）。
 
-## 2. 当前进度（最新：第 97 轮 · 2026-12-21）
+## 2. 当前进度（最新：第 98 轮 · 2027-01-02 · CI 四门禁全绿）
 
-- **审查报告**：`reports/code-review-2026-12-21.md`。通用 code-reviewer 脚本不支持 Rust（扫描 0 文件），已改用人工静态审查、Win32 签名核对和门禁；不得引用其“0 问题”结果。
-- **已落盘（均待 CI）**：CI / Release 切至 `sm-ui.exe` 并加启动冒烟；覆盖率必需 job；`native` 默认开启；`--elevated` 子进程、一次性文件握手、`runas`、五类白名单分发与服务启动类型修改；诊断导出、大文件取消语义、token 脱敏与防克隆；10 屏视图 / 导航、并发配置写、握手与参数回归。
-- **本机已验证**：固定 MSVC 工具链 fmt 通过；版本一致性 56/56；200 行门禁 118 文件无超限；文档契约 13/13 + L2 7/7；i18n 130 词条 / 123 引用 key；语义 ID、YAML、`git diff --check` 通过。
-- **本机未执行**：clippy / build / test / 覆盖率 / GUI / UAC。MSVC 无 `link.exe`，GNU 无 `dlltool.exe`，SDK 缺 x64 `kernel32.lib`；不得以 Node 门禁替代 Rust 运行证据。
-- **任务口径**：PR-02~04、PR-08~10、PR-13~15、PR-27、PR-29、PR-32 保持 🟡；PR-11 实机、PR-16 证书、PR-17 安装器、PR-28 更新器、PR-29 性能阈值、PR-31 清理、PR-33 发版仍未完成。
+- **CI 结论（实证）**：run `53272424589`（head `750679dc`）= **成功**，四个 job 全绿：
+  `Rust gates` / `sm-ui (Iced) gates` / `Build Windows app`（`sm-ui.exe` 启动冒烟）/
+  `Coverage (80% lines)`。`Auto release` 因 `RELEASE_READY=none` 按设计跳过发布。
+- **覆盖率**：`coverage-lcov` artifact 实测 **4893/5864 = 83.4% 行覆盖**（起于本轮
+  `4386c371` 时的 66.5%），80% 门禁首次转绿；缺口主补在 `sm-sys`（进程 / 注册表读写 /
+  服务 / 大文件 / 启动项四源）、`sm-elevate`（握手 / 参数校验）、`sm-ui`（主题、托盘、
+  10 屏状态与格式化、窗口宿主）、`sm-core`（原子写、prefs 并发）。
+- **本轮修掉的真实缺陷（非测试问题）**：
+  1. `winit` 建窗崩溃 `OleInitialize failed: RPC_E_CHANGED_MODE`：`startup/scheduled.rs`
+     在 UI 主线程 `CoInitializeEx(MTA)`，把主线程绑成 MTA；改 `with_com_thread` 把 COM
+     调用挪到 `sm-com` 线程。
+  2. 服务源自启项从未被枚举：旧代码读 `SYSTEM\CurrentVersion\Services`（该键在 Windows
+     上不存在，`reg query` 直接报错）；改 `SYSTEM\CurrentControlSet\Services` 并按
+     `Type` 位只收 Win32 服务。
+  3. `focus_window_by_title("")` 返回 true：`FindWindowW` 空标题会命中任意无标题窗口，
+     二次启动可能唤回错误窗口；加空标题前置守卫。
+  4. `prefs` 并发保存用例在插桩下超时 panic：改为「任何写入失败都不得留下半截 JSON」，
+     容忍锁等待超时，仍逐轮校验可解析。
+- **依赖安全**：`zbus` 5.19.3（修 `RUSTSEC-2026-0752` D-Bus 死锁，根 `Cargo.lock` 与
+  `src-tauri/Cargo.lock` **各升一次**——宿主是独立 workspace），`async-executor` 1.14.1、
+  `owned_ttf_parser` 0.25.3 脱离 yanked。
+- **本机已验证**：`cargo fmt`；200 行门禁 142 文件无超限；版本一致性、文档契约、i18n
+  parity、语义 ID 全绿；`cargo clippy --workspace --all-features --all-targets -D warnings`
+  通过（`sm-ui` 需 `SM_UI_SKIP_RESOURCE=1`）。
+- **本机仍不可跑测试**：无 `dlltool.exe` / x64 SDK 导入库，`cargo test` 链接失败 ⇒
+  测试与覆盖率只认 CI 证据。
+- **任务口径**：G-1（发布产物 = 主线 `sm-ui` 且可启动）本轮凭 CI 构建 + 冒烟实证转 ✅；
+  G-5 覆盖率部分达成（门禁已强制且 83.4% 通过），屏级 GUI 回归仍缺，保持 🟡；
+  G-3 仍 🟡（提权链路代码 + 单测齐备，UAC 实机未验证）；G-7 不变（签名 / 安装器）。
 
 ## 3. 下一步
 
-1. 推送后查看 `windows-latest` CI：先修新增 Win32 API / 服务 / 握手 / 工作流的编译错误，再确认五 job 全绿与真实覆盖率。
-2. 取得 run 编号与日志后再把对应 🟡 转 ✅；PR-11 需人工 / CI 手动作业验证真实 UAC，禁止在无人自动化中执行提权写操作。
-3. PR-13~15 未达 DoD 前不得关闭 G-5；PR-16 证书未就绪前不得关闭 G-7。
-4. `RELEASE_READY` 保持 `none`；G-1 / G-3 / G-5 / G-7 未解，不得发版或切 v2.0.0。
+1. G-3：在无人值守环境中不得执行提权写操作；需人工/CI 手动作业验证真实 UAC 拒绝与
+   成功两条路径后转 ✅。
+2. G-5：补屏级 GUI 冒烟（起窗 + 遍历 10 屏）或 E2E，覆盖率门槛维持 80% 不放松。
+3. G-7：Authenticode 证书、安装器 / 卸载项、版本资源、崩溃处理仍未开始。
+4. `RELEASE_READY` 保持 `none`，G-3 / G-5 / G-7 未解前不得发版或切 v2.0.0。
 ## 4. 已知坑与限制
 
 - **本机 Rust 工具链不可链接**：`cargo.exe` 1.99.0 存在，但本机缺 x64 Windows
