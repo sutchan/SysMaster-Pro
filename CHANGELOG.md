@@ -14,6 +14,8 @@
 - **配置写入半截文件**：`prefs` 并发保存改为「任何写入失败都不得留下半截 JSON」，容忍锁等待超时，其余错误照常失败。
 - **依赖安全**：`zbus` 升 5.19.3 修 `RUSTSEC-2026-0752`（根与 `src-tauri/` 两份 `Cargo.lock` 各升一次），`async-executor 1.14.1`、`owned_ttf_parser 0.25.3` 脱离 yanked。
 - **文档**：`docs/STATE.md` 与 `docs/tasks.md` 按 CI 实证回填；G-1 转 ✅、G-5 覆盖率部分达成转 🟡（门禁已强制、屏级 GUI 回归仍缺），G-3 / G-7 保持未达标。
+- **屏级冒烟（G-5 补强）**：`scripts/smoke_sm_ui.ps1` 增加 12×Ctrl+Tab 逐屏导航（覆盖简单版 6 屏 / 专家版 10 屏并回绕）与 `WM_NULL` 响应性断言，任一步崩溃或窗口卡死即 fail；run `53276694215` 实测 `PASS: screen navigation smoke (12 x Ctrl+Tab), window responsive.`。
+- **偶发失败修正**：`startup/registry::tests` 的 HKCU Run 写入前置改为重试 5 次，最终失败时输出 Win32 错误码（并发用例竞争而非实现缺陷）。
 
 ### 代码审查与安全修复（第 97 轮）
 

@@ -23,7 +23,7 @@
 
 ## 2. 当前进度（最新：第 98 轮 · 2027-01-02 · CI 四门禁全绿）
 
-- **CI 结论（实证）**：run `53272424589`（head `750679dc`）= **成功**，四个 job 全绿：
+- **CI 结论（实证）**：run `53276694215`（head `9b28b1d9`）= **成功**（`750679dc` 首次全绿），四个 job 全绿：
   `Rust gates` / `sm-ui (Iced) gates` / `Build Windows app`（`sm-ui.exe` 启动冒烟）/
   `Coverage (80% lines)`。`Auto release` 因 `RELEASE_READY=none` 按设计跳过发布。
 - **覆盖率**：`coverage-lcov` artifact 实测 **4893/5864 = 83.4% 行覆盖**（起于本轮
@@ -49,7 +49,7 @@
   通过（`sm-ui` 需 `SM_UI_SKIP_RESOURCE=1`）。
 - **本机仍不可跑测试**：无 `dlltool.exe` / x64 SDK 导入库，`cargo test` 链接失败 ⇒
   测试与覆盖率只认 CI 证据。
-- **任务口径**：G-1（发布产物 = 主线 `sm-ui` 且可启动）本轮凭 CI 构建 + 冒烟实证转 ✅；
+- **屏级冒烟**：`scripts/smoke_sm_ui.ps1` 在原有「建窗 + 版本资源」之上新增 **12×Ctrl+Tab 逐屏导航**（覆盖简单版 6 屏 / 专家版 10 屏两套屏位并回绕）与 `WM_NULL` 响应性断言，任一屏切换崩溃或窗口卡死即 fail；CI 实测输出 `PASS: screen navigation smoke (12 x Ctrl+Tab), window responsive.`。仍不能断言屏内容正确渲染，故 G-5 不转 ✅。\n- **偶发失败修正**：`startup/registry::tests` 的「需能写入 HKCU Run」前置偶发失败（同 crate 并发用例同时增删 Run 值），改为重试 5 次并在最终失败时带 Win32 错误码，不再只剩一句无信息断言。\n- **任务口径**：G-1（发布产物 = 主线 `sm-ui` 且可启动）本轮凭 CI 构建 + 冒烟实证转 ✅；
   G-5 覆盖率部分达成（门禁已强制且 83.4% 通过），屏级 GUI 回归仍缺，保持 🟡；
   G-3 仍 🟡（提权链路代码 + 单测齐备，UAC 实机未验证）；G-7 不变（签名 / 安装器）。
 
