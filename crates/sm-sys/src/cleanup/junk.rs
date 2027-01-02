@@ -1,6 +1,5 @@
 //! crates/sm-sys/src/cleanup/junk.rs v1.8.201
-//!
-//! 垃圾清理（回收站软删）原生实现：遍历白名单 Temp 目录，逐个软删至回收站（FOF_ALLOWUNDO 可还原）。
+//! 垃圾清理（回收站软删）：遍历白名单 Temp 目录，逐条目软删至回收站（FOF_ALLOWUNDO 可还原）。
 
 #[cfg(feature = "native")]
 use sm_core::models::CleanResult;
@@ -12,12 +11,18 @@ const JUNK_DIRS: &[&str] = &["%TEMP%", "%WINDIR%\\Temp"];
 /// 遍历白名单目录（用户/系统 Temp），统计文件数 + 体积，整体软删至回收站。
 #[cfg(feature = "native")]
 pub fn clean_junk_native() -> Result<CleanResult, String> {
+    clean_junk_in(JUNK_DIRS)
+}
+
+/// 清理指定目录清单（生产入口传 [`JUNK_DIRS`]；单测传临时目录，避免动真实 %TEMP%）。
+#[cfg(feature = "native")]
+fn clean_junk_in(dirs: &[&str]) -> Result<CleanResult, String> {
     let mut total_count = 0i64;
     let mut total_bytes = 0u64;
     let mut categories = Vec::new();
     let mut failures = Vec::new();
 
-    for raw in JUNK_DIRS {
+    for raw in dirs {
         let resolved = expand_env(raw);
         if resolved.is_empty() {
             failures.push(format!("{raw}：环境变量缺失"));
@@ -27,9 +32,8 @@ pub fn clean_junk_native() -> Result<CleanResult, String> {
         if !dir.exists() {
             continue;
         }
-        // ⚠️ v1.8.201 性能修复（S-5）：旧实现先 `walk_bytes(dir)` 整树遍历一遍只为判断
-        // 是否非空，随后 `entry_size` 又递归 `walk_bytes` 一遍 ⇒ 整树至少遍历两次。
-        // 现改用轻量「目录是否含条目」判定，避免冗余全树遍历（实际体积仍由 `entry_size` 累计）。
+        // ⚠️ v1.8.201 性能修复（S-5）：旧实现先用 `walk_bytes` 整树遍历判断非空、再用
+        // `entry_size` 递归一遍 ⇒ 整树两遍；现改用轻量「目录是否含条目」判定。
         let is_empty = match std::fs::read_dir(dir) {
             Ok(mut it) => it.next().is_none(),
             Err(e) => {
@@ -41,8 +45,7 @@ pub fn clean_junk_native() -> Result<CleanResult, String> {
             continue;
         }
         // 回收站软删：逐个移动目录内条目（FOF_ALLOWUNDO 可还原），严禁移动目录本身
-        // （否则会把 %TEMP% 根目录整体移入回收站，破坏系统临时目录）。逐条累计「实际已移动」
-        // 条目数与体积（按 entry_size 取准确量），部分失败也如实反映已移动量。
+        // （否则会把 %TEMP% 根目录整体移入回收站）。逐条累计已移动量，部分失败也如实反映。
         let mut moved_count: i64 = 0;
         let mut moved_bytes: u64 = 0;
         match std::fs::read_dir(dir) {
@@ -140,9 +143,8 @@ fn walk_bytes(dir: &std::path::Path) -> (usize, u64) {
             continue;
         };
         for e in entries.flatten() {
-            // 用 file_type()（不跟随符号链接）：跳过 junction/符号链接类目录，
-            // 避免 Windows 自指 junction（如 AppData\Local\Application Data → 自身父目录）
-            // 导致的无限递归 / 栈溢出。
+            // 用 file_type()（不跟随符号链接）：跳过 junction/符号链接目录，避免 Windows
+            // 自指 junction（如 AppData\Local\Application Data → 父目录）导致无限递归。
             let ft = match e.file_type() {
                 Ok(ft) => ft,
                 Err(_) => continue,
@@ -186,8 +188,7 @@ fn recycle_move(path: &str) -> bool {
         SHFILEOPSTRUCTW,
     };
     let mut from: Vec<u16> = std::ffi::OsStr::new(path).encode_wide().collect();
-    from.push(0);
-    from.push(0); // 双 null 结尾（SHFileOperationW 要求）
+    from.extend_from_slice(&[0, 0]); // 双 null 结尾（SHFileOperationW 要求）
     let mut op = SHFILEOPSTRUCTW {
         wFunc: FO_DELETE,
         pFrom: PCWSTR::from_raw(from.as_ptr()),

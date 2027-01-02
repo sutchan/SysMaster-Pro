@@ -137,3 +137,6 @@ pub(super) fn handle(app: &mut App, message: Message) -> Task<Message> {
         Message::TrayPolled => window_host::on_tray_poll(),
     }
 }
+
+#[cfg(test)]
+mod tests;
