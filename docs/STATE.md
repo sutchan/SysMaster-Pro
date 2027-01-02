@@ -63,6 +63,10 @@
   因此把「画面变化」当门禁等于在断言 runner 环境而不是产品，且会诱导后来者放宽阈值。
   按键→导航映射改由 `crates/sm-ui/src/app/keyboard/tests.rs` 单测钉死 5 例：Ctrl+→ / Ctrl+← /
   Ctrl+Tab / Ctrl+Shift+Tab 各得 `Navigate(±1)`，无 Ctrl 与 `repeat: true` 一律 `Noop`。
+- **屏内容深链证据（G-5 补强）**：`sm-ui.exe --screen=<id>` 深链启动（`Screen::from_id` 与
+  `id()` 互逆，未知 id fail-closed 退出 2；专家屏自动切专家模式）。`scripts/smoke_screen_deeplink.ps1`
+  分别以 `--screen=dashboard` 与 `--screen=logs` 启动并抓像素，断言两屏非空白**且签名不同**——
+  这是绕开按键注入的屏级内容证据（不同屏 ⇒ 不同像素），文案 / 布局正确性仍未断言。
 - **维护锁用例竞态（真实缺陷）**：`sm-app collection::tests::maintenance_refuses_reentrance_while_locked`
   曾偶发 panic——同 crate 的 poison 恢复用例故意让持锁线程 panic，锁被污染后本用例
   `lock().expect("前置：应能持锁")` 直接炸，**把别的用例的故意行为记成自己的失败**。现改为

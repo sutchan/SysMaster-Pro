@@ -57,6 +57,16 @@ fn main() -> iced::Result {
     #[cfg(windows)]
     let _instance_lock = window_host::acquire_single_instance();
 
+    // 深链启动：`--screen=<id>` 直接落在指定屏（CI 用它逐屏抓图，验证各屏真的渲染出不同内容）。
+    // 未知 id 一律 fail-closed 退出 2：静默回落到概览屏会让「指定屏却看到概览」被误读成该屏正常。
+    let boot_screen = match screen_arg_from(std::env::args()) {
+        Ok(s) => s,
+        Err(bad) => {
+            eprintln!("--screen 取值无效：{bad}（可选：dashboard / startup / settings / disk_cleanup / memory / optimize / process / network / logs / maintenance）");
+            std::process::exit(2);
+        }
+    };
+
     let settings = iced::window::Settings {
         size: iced::Size::new(1280.0, 800.0),
         min_size: Some(iced::Size::new(640.0, 400.0)),
@@ -66,11 +76,37 @@ fn main() -> iced::Result {
         ..Default::default()
     };
 
-    iced::application(App::new, App::update, App::view)
-        .title(|_app: &App| window_host::window_title())
-        .window(settings)
-        .theme(|app: &App| app.theme.to_iced())
-        // PR-30 键盘导航 + PR-20 空闲调度 + PR-02 窗口事件 / 托盘轮询。
-        .subscription(|app: &App| app.subscription())
-        .run()
+    iced::application(
+        move || App::new_with_screen(boot_screen),
+        App::update,
+        App::view,
+    )
+    .title(|_app: &App| window_host::window_title())
+    .window(settings)
+    .theme(|app: &App| app.theme.to_iced())
+    // PR-30 键盘导航 + PR-20 空闲调度 + PR-02 窗口事件 / 托盘轮询。
+    .subscription(|app: &App| app.subscription())
+    .run()
+}
+
+/// 解析 `--screen=<id>`（也接受 `--screen <id>`）：`None` = 未指定，`Some(None)`-风格用
+/// `Ok(None)` 表达；`Err(原文)` 表示给了但取值非法（调用方 fail-closed）。
+fn screen_arg_from<I: Iterator<Item = String>>(args: I) -> Result<Option<screen::Screen>, String> {
+    let mut args = args.skip(1).peekable();
+    while let Some(arg) = args.next() {
+        let raw = if let Some(v) = arg.strip_prefix("--screen=") {
+            Some(v.to_string())
+        } else if arg == "--screen" {
+            args.next()
+        } else {
+            None
+        };
+        if let Some(v) = raw {
+            return match screen::Screen::from_id(&v) {
+                Some(s) => Ok(Some(s)),
+                None => Err(v),
+            };
+        }
+    }
+    Ok(None)
 }

@@ -63,4 +63,27 @@ impl Screen {
             Screen::Process | Screen::Network | Screen::Logs | Screen::Maintenance
         )
     }
+
+    /// 由稳定 id 反解屏位（`--screen=<id>` 深链启动用，如 `sm-ui.exe --screen=logs`）。
+    ///
+    /// 与 [`Screen::id`] 严格互逆；未知 id 返回 `None`，由调用方 fail-closed（不静默落到概览，
+    /// 否则「指定了屏却看到概览」会被误读成该屏渲染正常）。
+    pub fn from_id(id: &str) -> Option<Screen> {
+        match id.trim() {
+            "dashboard" => Some(Screen::Dashboard),
+            "startup" => Some(Screen::Startup),
+            "settings" => Some(Screen::Settings),
+            "disk_cleanup" => Some(Screen::DiskCleanup),
+            "memory" => Some(Screen::Memory),
+            "optimize" => Some(Screen::Optimize),
+            "process" => Some(Screen::Process),
+            "network" => Some(Screen::Network),
+            "logs" => Some(Screen::Logs),
+            "maintenance" => Some(Screen::Maintenance),
+            _ => None,
+        }
+    }
 }
+
+#[cfg(test)]
+mod tests;

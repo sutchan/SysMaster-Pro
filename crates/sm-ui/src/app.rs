@@ -7,6 +7,7 @@
 use iced::widget::{button, column, container, row, scrollable, text, Space};
 use iced::{Element, Length, Task};
 
+mod boot;
 mod keyboard;
 mod message;
 mod navigation;
@@ -20,7 +21,7 @@ pub use message::Message;
 
 use crate::dashboard::State as DashState;
 use crate::disk_cleanup::State as DiskState;
-use crate::i18n::{self, t, tf, Lang};
+use crate::i18n::{t, tf, Lang};
 use crate::logs::State as LogsState;
 use crate::maintenance::State as MaintState;
 use crate::memory::State as MemState;
@@ -64,29 +65,28 @@ pub struct App {
 }
 
 impl App {
-    /// 构造根 Model：读取已持久化偏好（缺失/损坏 ⇒ 默认偏好，读失败原因如实提示）。
+    /// 构造根 Model（仅测试用；产品入口走 [`App::new_with_screen`]）：读取已持久化偏好
+    /// （缺失/损坏 ⇒ 默认偏好，读失败原因如实提示）。
+    #[cfg(test)]
     pub fn new() -> Self {
-        let prefs = PrefsService::new();
-        let (loaded, prefs_notice) = match prefs.default_path() {
-            Some(path) => match prefs.load_from(&path) {
-                Ok(Some(p)) => (Some(p), None),
-                Ok(None) => (None, None),
-                Err(e) => (
-                    None,
-                    Some(tf("app.prefs_load_failed", &[("msg", &e.to_string())])),
-                ),
-            },
-            None => (None, Some(t("app.prefs_no_userdir").to_string())),
-        };
-        let d = loaded.unwrap_or_default();
-        // F-4：先设置全局语言，再构建任何文案（提示语按已载入语言呈现）。
-        i18n::set_lang(d.language);
+        Self::new_with_screen(None)
+    }
 
+    /// 深链启动：`--screen=<id>` 指定的初始屏位（`None` = 概览屏，与 `new()` 等价）。
+    ///
+    /// 指定专家屏时强制切到专家模式——简单版下专家屏不可达，否则会渲染出「侧栏没有该项、
+    /// 内容却是专家屏」的自相矛盾界面，且让人误以为该屏在简单版下可达。
+    pub fn new_with_screen(initial: Option<Screen>) -> Self {
+        let boot = boot::load();
         let app = Self {
-            theme: d.theme,
-            mode: d.mode,
-            language: d.language,
-            screen: Screen::Dashboard,
+            theme: boot.theme,
+            // 深链到专家屏时模式必须跟着切，否则屏不可达（见 new_with_screen 文档）。
+            mode: match initial {
+                Some(s) if s.is_expert() => AppMode::Expert,
+                _ => boot.mode,
+            },
+            language: boot.language,
+            screen: initial.unwrap_or(Screen::Dashboard),
             dashboard: DashState::new(),
             startup: StartupState::new(),
             disk_cleanup: DiskState::new(),
@@ -98,8 +98,8 @@ impl App {
             maintenance: MaintState::new(),
             idle: scheduler::new_trigger(),
             idle_running: false,
-            prefs,
-            prefs_notice,
+            prefs: boot.service,
+            prefs_notice: boot.notice,
         };
         scheduler::log("应用启动");
         // PR-02：主线程装配窗口状态防抖落盘通道并创建系统托盘（失败写入日志）。

@@ -316,6 +316,10 @@ jobs:
         shell: pwsh
         run: ./scripts/smoke_screen_render.ps1 -ExePath ./target/release/sm-ui.exe
 
+      - name: Screen content smoke (sm-ui, deep link)
+        shell: pwsh
+        run: ./scripts/smoke_screen_deeplink.ps1 -ExePath ./target/release/sm-ui.exe
+
       - name: CLI contract smoke (sm-ui)
         shell: pwsh
         run: ./scripts/smoke_cli_contract.ps1 -ExePath ./target/release/sm-ui.exe
