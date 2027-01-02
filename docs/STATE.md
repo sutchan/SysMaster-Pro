@@ -65,7 +65,7 @@
   Ctrl+Tab / Ctrl+Shift+Tab 各得 `Navigate(±1)`，无 Ctrl 与 `repeat: true` 一律 `Noop`。
 - **屏内容深链证据（G-5 补强）**：`sm-ui.exe --screen=<id>` 深链启动（`Screen::from_id` 与
   `id()` 互逆，未知 id fail-closed 退出 2；专家屏自动切专家模式）。`scripts/smoke_screen_deeplink.ps1`
-  默认逐屏启动全部 10 屏并抓像素，断言每屏非空白**且任意两屏签名不同**（run `53303054687`：`dashboard` 227 色 / `logs` 246 色，签名不同）——
+  默认逐屏启动全部 10 屏并抓像素，断言每屏非空白**且任意两屏签名不同**（run `53305071527` / head `20c796bf`：10 屏 228 / 283 / 205 / 172 / 172 / 199 / 272 / 265 / 275 / 247 色，签名两两不同）——
   这是绕开按键注入的屏级内容证据（不同屏 ⇒ 不同像素），文案 / 布局正确性仍未断言。
 - **维护锁用例竞态（真实缺陷）**：`sm-app collection::tests::maintenance_refuses_reentrance_while_locked`
   曾偶发 panic——同 crate 的 poison 恢复用例故意让持锁线程 panic，锁被污染后本用例
