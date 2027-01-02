@@ -160,3 +160,6 @@ pub fn apply_window_state(raw_hwnd: u64, state: &WindowStateData) -> Result<(), 
 fn dim(value: f64) -> i32 {
     value.round().clamp(1.0, i32::MAX as f64) as i32
 }
+
+#[cfg(test)]
+mod tests;
