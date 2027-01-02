@@ -1,37 +1,68 @@
 <#
 .SYNOPSIS
-  SysMaster-Pro 用户级卸载脚本（与 install_sm_ui.ps1 成对，安装时被复制进安装目录）。
+  SysMaster-Pro 卸载脚本（与 install_sm_ui.ps1 成对，安装时被复制进安装目录）。
 
 .DESCRIPTION
-  删除 exe / 清单 / 开始菜单快捷方式 / HKCU 卸载项，**幂等**：
-  缺项不报错，重复执行仍成功。默认保留用户数据（%LOCALAPPDATA%\SysMaster-Pro\*.json 等），
-  `-PurgeUserData` 才连同用户数据一并删除。正在运行的实例不被强杀，而是如实报错退出。
+  删除 exe / 清单 / 开始菜单快捷方式 / 卸载注册项，**幂等**：缺项不报错，重复执行仍成功。
+  默认保留用户数据（%LOCALAPPDATA%\SysMaster-Pro\*.json 等），`-PurgeUserData` 才一并删除。
+  正在运行的实例不被强杀，而是如实报错退出。
+
+  两种作用域与安装脚本一一对应：默认用户级（HKCU + 用户目录），`-Machine` 系统级
+  （HKLM + Program Files + 公共开始菜单，**需管理员**，否则 fail-closed exit 3 且不删任何东西）。
 
 .PARAMETER InstallRoot
-  安装目录，默认 %LOCALAPPDATA%\SysMaster-Pro\bin。
+  安装目录；用户级默认 `%LOCALAPPDATA%\SysMaster-Pro\bin`，`-Machine` 默认
+  `%ProgramFiles%\SysMaster-Pro`。
+
+.PARAMETER Machine
+  卸载系统级安装（需管理员）。
 
 .PARAMETER PurgeUserData
-  连用户数据目录（%LOCALAPPDATA%\SysMaster-Pro）一并删除。
+  连用户数据目录一并删除（默认 %LOCALAPPDATA%\SysMaster-Pro）。
+
+.PARAMETER UserDataRoot
+  用户数据目录（默认 %LOCALAPPDATA%\SysMaster-Pro）；仅供测试指向沙箱。
+  故意**不**用「安装目录的父目录」推断：系统级安装时父目录是 Program Files，
+  自定义 InstallRoot 时更可能误删无关目录。
 
 .PARAMETER Quiet
   少输出（供 QuietUninstallString / 自动化使用）。
 #>
 param(
-    [string]$InstallRoot = (Join-Path $env:LOCALAPPDATA 'SysMaster-Pro\bin'),
+    [string]$InstallRoot,
+    [switch]$Machine,
     [switch]$PurgeUserData,
+    [string]$UserDataRoot,
     [switch]$Quiet
 )
 
 $ErrorActionPreference = 'Stop'
 
-$UNINSTALL_KEY = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SysMaster-Pro'
-$SHORTCUT = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\SysMaster-Pro.lnk'
-$InstallRoot = [System.IO.Path]::GetFullPath($InstallRoot)
-$target = Join-Path $InstallRoot 'sm-ui.exe'
-
 function Say([string]$msg) {
     if (-not $Quiet) { Write-Output $msg }
 }
+
+if ($Machine) {
+    $scope = 'machine'
+    $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+    ).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    if (-not $isAdmin) {
+        [Console]::Error.WriteLine('拒绝卸载：-Machine 需要管理员权限（当前进程未提权）。未删除任何文件或注册表，请以管理员身份重跑。')
+        exit 3
+    }
+    if (-not $InstallRoot) { $InstallRoot = Join-Path $env:ProgramFiles 'SysMaster-Pro' }
+    $UNINSTALL_KEY = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SysMaster-Pro'
+    $SHORTCUT = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\SysMaster-Pro.lnk'
+}
+else {
+    $scope = 'user'
+    if (-not $InstallRoot) { $InstallRoot = Join-Path $env:LOCALAPPDATA 'SysMaster-Pro\bin' }
+    $UNINSTALL_KEY = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SysMaster-Pro'
+    $SHORTCUT = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\SysMaster-Pro.lnk'
+}
+
+$InstallRoot = [System.IO.Path]::GetFullPath($InstallRoot)
+$target = Join-Path $InstallRoot 'sm-ui.exe'
 
 # 正在运行的实例：从安装目录启动的进程必须先退出，否则 exe 被占用（不静默强杀）。
 $running = @(Get-Process -Name 'sm-ui' -ErrorAction SilentlyContinue | Where-Object {
@@ -66,7 +97,8 @@ if ((Test-Path -LiteralPath $InstallRoot) -and
 }
 
 if ($PurgeUserData) {
-    $userData = Split-Path -Parent $InstallRoot
+    $userData = if ($UserDataRoot) { [System.IO.Path]::GetFullPath($UserDataRoot) }
+    else { Join-Path $env:LOCALAPPDATA 'SysMaster-Pro' }
     if ((Test-Path -LiteralPath $userData) -and
         (Split-Path -Leaf $userData) -eq 'SysMaster-Pro') {
         Remove-Item -LiteralPath $userData -Recurse -Force
@@ -74,4 +106,4 @@ if ($PurgeUserData) {
     }
 }
 
-Say 'UNINSTALL: 完成'
+Say "UNINSTALL[$scope]: 完成"

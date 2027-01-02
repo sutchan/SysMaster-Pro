@@ -1,15 +1,19 @@
 <#
 .SYNOPSIS
-  SysMaster-Pro 用户级安装脚本（G-7 第一步：可安装 / 可卸载 / 可回滚）。
+  SysMaster-Pro 安装脚本（G-7：可安装 / 可卸载 / 可回滚；用户级默认，`-Machine` 为系统级）。
 
 .DESCRIPTION
-  只写 HKCU 与用户目录，不需要管理员，不写系统服务、不改系统 PATH。
+  用户级（默认）：只写 HKCU 与用户目录，不需要管理员，不写系统服务、不改系统 PATH。
+  系统级（`-Machine`）：写 `%ProgramFiles%\SysMaster-Pro`、HKLM 卸载项与公共开始菜单，
+  **必须先提权**——非管理员调用一律 fail-closed（exit 3）且不写任何东西，
+  不允许「写了一半才发现权限不够」这种半装状态。
+
   安装结果：
     <InstallRoot>\sm-ui.exe        主线二进制
-    <InstallRoot>\install.json    版本 / SHA256 / 安装时间清单
+    <InstallRoot>\install.json    版本 / SHA256 / 安装时间 / 作用域清单
     <InstallRoot>\uninstall.ps1   自带的卸载脚本（卸载注册项直接引用它）
     开始菜单快捷方式 SysMaster-Pro.lnk
-    HKCU\...\Uninstall\SysMaster-Pro 卸载项（含 DisplayVersion / DisplayIcon）
+    <HKCU|HKLM>\...\Uninstall\SysMaster-Pro 卸载项（含 DisplayVersion / DisplayIcon）
 
   升级时若目标 exe 内容不同，先把旧文件保留为 sm-ui.exe.prev；
   `-Rollback` 用该备份回滚一次（回滚后备份被消费）。
@@ -18,7 +22,11 @@
   待安装的 sm-ui.exe 路径。
 
 .PARAMETER InstallRoot
-  安装目录，默认 %LOCALAPPDATA%\SysMaster-Pro\bin。
+  安装目录；用户级默认 `%LOCALAPPDATA%\SysMaster-Pro\bin`，`-Machine` 时默认
+  `%ProgramFiles%\SysMaster-Pro`。
+
+.PARAMETER Machine
+  系统级安装（需管理员，写 HKLM + Program Files + 公共开始菜单）。
 
 .PARAMETER Rollback
   回滚到 sm-ui.exe.prev（无备份时报错，不静默成功）。
@@ -28,15 +36,37 @@
 #>
 param(
     [Parameter(Mandatory = $true)][string]$ExePath,
-    [string]$InstallRoot = (Join-Path $env:LOCALAPPDATA 'SysMaster-Pro\bin'),
+    [string]$InstallRoot,
+    [switch]$Machine,
     [switch]$Rollback,
     [switch]$NoShortcut
 )
 
 $ErrorActionPreference = 'Stop'
 
-$UNINSTALL_KEY = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SysMaster-Pro'
-$APPDATA_PROGRAMS = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+
+if ($Machine) {
+    $scope = 'machine'
+    if (-not $InstallRoot) { $InstallRoot = Join-Path $env:ProgramFiles 'SysMaster-Pro' }
+    $UNINSTALL_KEY = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SysMaster-Pro'
+    $APPDATA_PROGRAMS = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs'
+    $scopeArgs = '-Machine'
+    # 先判权限，再碰任何路径：非管理员不得留下半个安装。
+    if (-not $isAdmin) {
+        [Console]::Error.WriteLine('拒绝安装：-Machine 需要管理员权限（当前进程未提权）。未写入任何文件或注册表，请以管理员身份重跑。')
+        exit 3
+    }
+}
+else {
+    $scope = 'user'
+    if (-not $InstallRoot) { $InstallRoot = Join-Path $env:LOCALAPPDATA 'SysMaster-Pro\bin' }
+    $UNINSTALL_KEY = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SysMaster-Pro'
+    $APPDATA_PROGRAMS = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+    $scopeArgs = ''
+}
+
 $SHORTCUT = Join-Path $APPDATA_PROGRAMS 'SysMaster-Pro.lnk'
 
 $source = (Resolve-Path -LiteralPath $ExePath).Path
@@ -68,15 +98,16 @@ function Write-Shortcut([string]$linkPath, [string]$targetPath, [string]$workDir
 function Write-UninstallEntry([string]$version, [int]$sizeKb) {
     New-Item -Path $UNINSTALL_KEY -Force | Out-Null
     $quotedRoot = '"' + $InstallRoot + '"'
+    $tail = if ($scopeArgs) { " -InstallRoot $quotedRoot $scopeArgs" } else { " -InstallRoot $quotedRoot" }
     Set-ItemProperty -Path $UNINSTALL_KEY -Name 'DisplayName' -Value 'SysMaster-Pro'
     Set-ItemProperty -Path $UNINSTALL_KEY -Name 'DisplayVersion' -Value $version
     Set-ItemProperty -Path $UNINSTALL_KEY -Name 'Publisher' -Value 'Sut'
     Set-ItemProperty -Path $UNINSTALL_KEY -Name 'InstallLocation' -Value $InstallRoot
     Set-ItemProperty -Path $UNINSTALL_KEY -Name 'DisplayIcon' -Value "$target,0"
     Set-ItemProperty -Path $UNINSTALL_KEY -Name 'UninstallString' -Value (
-        "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$uninstallCopy`" -InstallRoot $quotedRoot")
+        "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$uninstallCopy`"$tail")
     Set-ItemProperty -Path $UNINSTALL_KEY -Name 'QuietUninstallString' -Value (
-        "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$uninstallCopy`" -InstallRoot $quotedRoot -Quiet")
+        "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$uninstallCopy`"$tail -Quiet")
     Set-ItemProperty -Path $UNINSTALL_KEY -Name 'NoModify' -Value 1 -Type DWord
     Set-ItemProperty -Path $UNINSTALL_KEY -Name 'NoRepair' -Value 1 -Type DWord
     Set-ItemProperty -Path $UNINSTALL_KEY -Name 'EstimatedSize' -Value $sizeKb -Type DWord
@@ -94,16 +125,17 @@ if ($Rollback) {
     $sha = Get-Sha256 $target
     $sizeKb = [int]((Get-Item -LiteralPath $target).Length / 1KB)
     [pscustomobject]@{
-        action     = 'rollback'
-        install    = $InstallRoot
-        exe        = $target
-        version    = $version
-        sha256     = $sha
+        action      = 'rollback'
+        scope       = $scope
+        install     = $InstallRoot
+        exe         = $target
+        version     = $version
+        sha256      = $sha
         installedAt = (Get-Date).ToString('o')
     } | ConvertTo-Json -Compress | Out-File -LiteralPath $manifestPath -Encoding utf8
     if (-not $NoShortcut) { Write-Shortcut $SHORTCUT $target $InstallRoot }
     Write-UninstallEntry $version $sizeKb
-    Write-Output "ROLLBACK: $target -> version $version (sha256 $($sha.Substring(0,12)))"
+    Write-Output "ROLLBACK[$scope]: $target -> version $version (sha256 $($sha.Substring(0,12)))"
     exit 0
 }
 
@@ -131,6 +163,7 @@ Write-UninstallEntry $version $sizeKb
 
 [pscustomobject]@{
     action          = if ($previousVersion) { 'upgrade' } else { 'install' }
+    scope           = $scope
     install         = $InstallRoot
     exe             = $target
     version         = $version
@@ -140,4 +173,4 @@ Write-UninstallEntry $version $sizeKb
     installedAt     = (Get-Date).ToString('o')
 } | ConvertTo-Json -Compress | Out-File -LiteralPath $manifestPath -Encoding utf8
 
-Write-Output "INSTALL: $target -> version $version (sha256 $($sha.Substring(0,12)))$(if ($previousVersion) { ", 上一版本 $previousVersion 已备份" })"
+Write-Output "INSTALL[$scope]: $target -> version $version (sha256 $($sha.Substring(0,12)))$(if ($previousVersion) { ", 上一版本 $previousVersion 已备份" })"

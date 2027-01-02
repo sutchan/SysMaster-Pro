@@ -328,6 +328,10 @@ jobs:
         shell: pwsh
         run: ./scripts/smoke_install_cycle.ps1 -ExePath ./target/release/sm-ui.exe
 
+      - name: Machine-scope install smoke (sm-ui)
+        shell: pwsh
+        run: ./scripts/smoke_install_machine.ps1 -ExePath ./target/release/sm-ui.exe
+
       - name: Upload Windows app artifact
         uses: actions/upload-artifact@v4
         with:

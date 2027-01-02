@@ -90,7 +90,7 @@ try {
 
     # 6) -PurgeUserData：连用户数据一并删除
     & $installScript -ExePath $source -InstallRoot $installRoot | Write-Output
-    & $uninstallScript -InstallRoot $installRoot -PurgeUserData -Quiet | Write-Output
+    & $uninstallScript -InstallRoot $installRoot -UserDataRoot $userData -PurgeUserData -Quiet | Write-Output
     Assert-Gone $userData '用户数据目录（-PurgeUserData）'
 
     Write-Output "PASS: install lifecycle smoke (install/upgrade/rollback/uninstall/purge), version $($manifest.version)."

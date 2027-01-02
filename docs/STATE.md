@@ -63,7 +63,16 @@
   因此把「画面变化」当门禁等于在断言 runner 环境而不是产品，且会诱导后来者放宽阈值。
   按键→导航映射改由 `crates/sm-ui/src/app/keyboard/tests.rs` 单测钉死 5 例：Ctrl+→ / Ctrl+← /
   Ctrl+Tab / Ctrl+Shift+Tab 各得 `Navigate(±1)`，无 Ctrl 与 `repeat: true` 一律 `Noop`。
-- **屏内容深链证据（G-5 补强）**：`sm-ui.exe --screen=<id>` 深链启动（`Screen::from_id` 与
+- **系统级安装（G-7 第二步）**：`install_sm_ui.ps1` / `uninstall_sm_ui.ps1` 新增 `-Machine`
+  （`%ProgramFiles%\SysMaster-Pro` + HKLM 卸载项 + 公共开始菜单），**先判权限再碰路径**：
+  非管理员一律 `exit 3` 并说明「未写入任何文件或注册表」，不留半装状态。新增
+  `scripts/smoke_install_machine.ps1` 按 runner 实际提权状态**分支断言**并打印走了哪条路径
+  （未提权验 fail-closed 且 Program Files / HKLM 零残留；已提权验
+  install → HKLM 项 + 清单 `scope=machine` → uninstall → 幂等复卸）。本机（提权会话）实测全链路
+  通过，`Program Files` / HKLM / 公共开始菜单三处均无残留。
+- **顺带修真实缺陷**：`-PurgeUserData` 原先删「安装目录的父目录」，系统级安装时那是
+  `Program Files`，自定义 `InstallRoot` 时更可能误删无关目录。现改为显式 `UserDataRoot`
+  （默认 `%LOCALAPPDATA%\SysMaster-Pro`，仅测试指向沙箱）。- **屏内容深链证据（G-5 补强）**：`sm-ui.exe --screen=<id>` 深链启动（`Screen::from_id` 与
   `id()` 互逆，未知 id fail-closed 退出 2；专家屏自动切专家模式）。`scripts/smoke_screen_deeplink.ps1`
   默认逐屏启动全部 10 屏并抓像素，断言每屏非空白**且任意两屏签名不同**（run `53305071527` / head `20c796bf`：10 屏 228 / 283 / 205 / 172 / 172 / 199 / 272 / 265 / 275 / 247 色，签名两两不同）——
   这是绕开按键注入的屏级内容证据（不同屏 ⇒ 不同像素），文案 / 布局正确性仍未断言。
