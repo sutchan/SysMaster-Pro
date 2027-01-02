@@ -174,3 +174,6 @@ impl State {
         container(body).id("screen:logs").width(Length::Fill).into()
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -59,6 +59,10 @@ impl Drop for SingleInstanceLock {
 
 /// 按窗口标题查找顶层窗口；找到则显示 / 还原并尝试激活到前台。
 pub fn focus_window_by_title(title: &str) -> bool {
+    // 空标题会命中系统里任何一个无标题窗口（FindWindowW 的匹配语义），必须提前拒绝。
+    if title.trim().is_empty() {
+        return false;
+    }
     let wide = wide_string(title);
     let Ok(hwnd) = (unsafe { FindWindowW(PCWSTR::null(), PCWSTR::from_raw(wide.as_ptr())) }) else {
         return false;

@@ -156,3 +156,6 @@ fn run_action(action: &'static str) -> Task<Message> {
         |call| Message::Done(Box::new(call)),
     )
 }
+
+#[cfg(test)]
+mod tests;
