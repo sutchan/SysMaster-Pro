@@ -1,22 +1,25 @@
 <#
 .SYNOPSIS
-  G-5 屏渲染冒烟：主窗口必须真的画出内容（不是空白 / 纯色 / 黑窗），且逐屏切换后仍非空白。
+  G-5 屏渲染冒烟：主窗口必须真的画出内容（不是空白 / 纯色 / 黑窗），且 Ctrl+Tab 切屏后画面必须真的变化。
 
 .DESCRIPTION
-  用 GetWindowDC + BitBlt 抓窗口像素（不依赖桌面合成、窗口被遮挡也有效），
-  对采样点统计「不同颜色数」与「主色占比」。断言口径写死为**非空白**：
-  颜色数 ≥ 4 且主色占比 ≤ 0.98。**不冒充**「内容正确」——文案 / 布局正确性仍需人工或 E2E。
+  用 GetWindowDC + BitBlt 抓窗口像素（不依赖桌面合成，窗口被遮挡也有效），
+  对采样点统计「不同颜色数」「主色占比」并记像素签名。
+  断言口径写死为**非空白**（颜色数 ≥ 4 且主色占比 ≤ 0.98）并且**切屏画面确实变化**
+  （至少一次签名不同）；**不冒充**「内容正确」——文案 / 布局正确性仍需人工或 E2E。
 
 .PARAMETER ExePath
   待测 sm-ui.exe。
 
 .PARAMETER Steps
-  切屏次数（默认 3，覆盖概览之外的若干屏）。
+  切屏次数（默认 3）。
+
+.PARAMETER TitlePattern
+  主窗口标题片段；本地校准抓图机制时可指向任意应用。
 #>
 param(
     [Parameter(Mandatory = $true)][string]$ExePath,
     [int]$Steps = 3,
-    # 主窗口标题片段（默认产品标题；本地校准抓图机制时可指向任意应用）。
     [string]$TitlePattern = 'SysMaster-Pro'
 )
 
@@ -35,18 +38,38 @@ if (-not ('SmRender.Native' -as [type])) {
 [System.Runtime.InteropServices.DllImport("gdi32.dll")] public static extern int GetPixel(System.IntPtr hdc, int x, int y);
 [System.Runtime.InteropServices.DllImport("gdi32.dll")] public static extern bool DeleteObject(System.IntPtr obj);
 [System.Runtime.InteropServices.DllImport("gdi32.dll")] public static extern bool DeleteDC(System.IntPtr hdc);
-[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool PostMessage(System.IntPtr hWnd, uint msg, System.IntPtr wParam, System.IntPtr lParam);
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
 public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
 '@
 }
 
-$WM_KEYDOWN = 0x0100
-$WM_KEYUP = 0x0101
+if (-not ('SmRender.Input' -as [type])) {
+    Add-Type -Namespace SmRender -Name Input -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr hWnd);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr hWnd, int cmd);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, System.UIntPtr dwExtraInfo);
+'@
+}
+
 $VK_CONTROL = 0x11
 $VK_TAB = 0x09
 
 function Assert-True([bool]$cond, [string]$what) { if (-not $cond) { throw "断言失败：$what" } }
+
+# 合成真实按键：keybd_event 会更新全局键盘状态，iced 才能读到 Ctrl 修饰位。
+function Invoke-CtrlTab([IntPtr]$hwnd) {
+    [void][SmRender.Input]::ShowWindow($hwnd, 9)
+    [void][SmRender.Input]::SetForegroundWindow($hwnd)
+    Start-Sleep -Milliseconds 400
+    $u = [UIntPtr]::Zero
+    [SmRender.Input]::keybd_event([byte]$VK_CONTROL, 0, 0, $u)
+    Start-Sleep -Milliseconds 60
+    [SmRender.Input]::keybd_event([byte]$VK_TAB, 0, 0, $u)
+    Start-Sleep -Milliseconds 60
+    [SmRender.Input]::keybd_event([byte]$VK_TAB, 0, 2, $u)
+    Start-Sleep -Milliseconds 60
+    [SmRender.Input]::keybd_event([byte]$VK_CONTROL, 0, 2, $u)
+}
 
 function Get-WindowSample([IntPtr]$hwnd, [string]$label) {
     $rect = New-Object SmRender.Native+RECT
@@ -64,22 +87,25 @@ function Get-WindowSample([IntPtr]$hwnd, [string]$label) {
         Assert-True ([SmRender.Native]::BitBlt($mem, 0, 0, $w, $h, $src, 0, 0, 0x00CC0020)) 'BitBlt 抓取失败'
         $colors = @{}
         $total = 0
+        $sig = New-Object System.Text.StringBuilder
         for ($y = 4; $y -lt $h - 4; $y += 8) {
             for ($x = 4; $x -lt $w - 4; $x += 8) {
                 $c = [SmRender.Native]::GetPixel($mem, $x, $y)
                 if ($c -eq -1) { continue }
                 $colors[$c] = 1 + $colors[$c]
+                [void]$sig.Append($c).Append('|')
                 $total++
             }
         }
         Assert-True ($total -gt 0) '未采到任何像素'
         $dominant = ($colors.Values | Measure-Object -Maximum).Maximum
         return [pscustomobject]@{
-            label    = $label
-            size     = "${w}x${h}"
-            sampled  = $total
-            distinct = $colors.Count
-            ratio    = [math]::Round($dominant / $total, 4)
+            label     = $label
+            size      = "${w}x${h}"
+            sampled   = $total
+            distinct  = $colors.Count
+            ratio     = [math]::Round($dominant / $total, 4)
+            signature = $sig.ToString()
         }
     }
     finally {
@@ -111,23 +137,23 @@ try {
 
     $hwnd = $proc.MainWindowHandle
     Assert-True ($hwnd -ne [IntPtr]::Zero) '拿不到主窗口句柄'
-    Assert-NotBlank (Get-WindowSample $hwnd '概览屏')
+    $prev = Get-WindowSample $hwnd '概览屏'
+    Assert-NotBlank $prev
 
-    [void][SmRender.Native]::PostMessage($hwnd, $WM_KEYDOWN, [IntPtr]$VK_CONTROL, [IntPtr]::Zero)
-    try {
-        for ($i = 1; $i -le $Steps; $i++) {
-            [void][SmRender.Native]::PostMessage($hwnd, $WM_KEYDOWN, [IntPtr]$VK_TAB, [IntPtr]::Zero)
-            [void][SmRender.Native]::PostMessage($hwnd, $WM_KEYUP, [IntPtr]$VK_TAB, [IntPtr]::Zero)
-            Start-Sleep -Milliseconds 700
-            $proc.Refresh()
-            Assert-True (-not $proc.HasExited) "切屏第 $i 步后进程退出（exit $($proc.ExitCode)）"
-            Assert-NotBlank (Get-WindowSample $hwnd "第 $i 次切屏后")
-        }
+    # 切屏必须真的换画面：像素签名不变即说明快捷键未生效或渲染未刷新。
+    $changed = 0
+    for ($i = 1; $i -le $Steps; $i++) {
+        Invoke-CtrlTab $hwnd
+        Start-Sleep -Milliseconds 900
+        $proc.Refresh()
+        Assert-True (-not $proc.HasExited) "切屏第 $i 步后进程退出（exit $($proc.ExitCode)）"
+        $cur = Get-WindowSample $hwnd "第 $i 次切屏后"
+        Assert-NotBlank $cur
+        if ($cur.signature -ne $prev.signature) { $changed++ }
+        $prev = $cur
     }
-    finally {
-        [void][SmRender.Native]::PostMessage($hwnd, $WM_KEYUP, [IntPtr]$VK_CONTROL, [IntPtr]::Zero)
-    }
-    Write-Output "PASS: 屏渲染冒烟（$($Steps + 1) 次抓图全部非空白）"
+    Assert-True ($changed -ge 1) "连按 $Steps 次 Ctrl+Tab 后画面像素完全没变（$changed/$Steps 次变化）——快捷键未切屏或渲染未刷新"
+    Write-Output "PASS: 屏渲染冒烟（$($Steps + 1) 次抓图非空白，$changed/$Steps 次切屏画面确实变化）"
 }
 finally {
     if ($null -ne $proc -and -not $proc.HasExited) {
