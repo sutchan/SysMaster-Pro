@@ -2,7 +2,6 @@
 
 use super::{validate_args, ALLOWED_PATH_PREFIXES};
 use crate::ops::WhitelistedOp;
-use std::path::Path;
 
 fn v(op: WhitelistedOp, args: &[&str]) -> Result<(), String> {
     let owned: Vec<String> = args.iter().map(|s| s.to_string()).collect();
@@ -77,7 +76,7 @@ fn whitelist_prefixes_are_the_documented_three() {
 
 #[test]
 fn relative_path_without_parent_resolution_is_rejected() {
-    // 相对路径不会被当作绝对白名单命中；解析后仍落在白名单外 ⇒ 拒绝。
-    assert!(super::resolve_existing_target(Path::new("sm-validate-rel")).is_some());
+    // 相对路径不可能落在白名单根下：解析后一律拒绝（fail-closed）。
     assert!(v(WhitelistedOp::DeleteFile, &["sm-validate-rel"]).is_err());
+    assert!(v(WhitelistedOp::DeleteFile, &[".\\a.tmp"]).is_err());
 }

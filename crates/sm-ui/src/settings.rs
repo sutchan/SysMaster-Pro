@@ -114,3 +114,33 @@ fn choice_button<'a, T: Copy + PartialEq>(
     };
     button(text(label)).on_press(to_message(target)).into()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{view, AppMode};
+    use crate::i18n::Lang;
+    use crate::theme::AppTheme;
+
+    #[test]
+    fn mode_key_roundtrip_rejects_unknown() {
+        assert_eq!(AppMode::default(), AppMode::Simple);
+        assert_eq!(AppMode::Simple.key(), "simple");
+        assert_eq!(AppMode::Expert.key(), "expert");
+        for m in [AppMode::Simple, AppMode::Expert] {
+            assert_eq!(AppMode::from_key(m.key()), Some(m));
+        }
+        assert_eq!(AppMode::from_key("SIMPLE"), None);
+        assert_eq!(AppMode::from_key(""), None);
+    }
+
+    #[test]
+    fn view_renders_every_mode_theme_and_language() {
+        for mode in [AppMode::Simple, AppMode::Expert] {
+            for theme in [AppTheme::Light, AppTheme::Dark] {
+                for lang in Lang::ALL {
+                    let _ = view(mode, theme, lang);
+                }
+            }
+        }
+    }
+}

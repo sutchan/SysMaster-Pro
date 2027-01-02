@@ -121,3 +121,6 @@ fn write_and_sync(tmp: &Path, body: &str) -> io::Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests;
