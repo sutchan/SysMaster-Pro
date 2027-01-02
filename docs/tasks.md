@@ -2,7 +2,7 @@
 
 **文档版本**: 1.8.225（与产品版本对齐）
 **更新日期**: 2027-01-02
-**最新轮次**: 第 98 轮（2027-01-02 · CI 四门禁全绿：覆盖率 83.4%、`sm-ui.exe` 启动冒烟通过；修 COM MTA 崩溃、服务源注册表路径、空标题唤回三处真实缺陷）
+**最新轮次**: 第 98 轮（2027-01-02 · CI 四门禁全绿：覆盖率 83.7%、`sm-ui.exe` 启动冒烟通过；修 COM MTA 崩溃、服务源注册表路径、空标题唤回三处真实缺陷）
 **本次评估时间戳**: 2026-12-07 00:30（UTC+8，§A 基线未重评；§B 状态按第 98 轮 CI 实证更新）
 **发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-3 / G-5 / G-7 未达标（G-7 已从上轮 ❌ 推进为 🟡）；**G-1 已于第 98 轮凭 CI 实证转 ✅**；G-8 第 84 轮、G-6 第 89 轮已转 ✅）
 
@@ -28,7 +28,7 @@
 | G-2 | WIP 状态不会被自动推成正式 Release | ⚠️ 已缓解 | `.github/RELEASE_READY` 存在且值 = `none`；`auto-release` L315-327 仅当该文件首行 = 权威版本才推 tag；置位须经 PR 评审（PR-05 已落地） |
 | G-3 | 提权链路端到端可用，且无「虚假成功」 | 🟡 失败路径已自动断言，待实机 UAC | `--elevated` 的三条拒绝路径已在 run `53284659189` 由 `smoke_cli_contract.ps1` 实测：非白名单操作 exit 1 + `拒绝非白名单提权操作`、握手文件缺失 exit 1 + `提权握手路径无效`、多余参数 exit 1 + `CleanJunk 不接受参数`，均落盘 `last-result.log`；真实 UAC 弹窗的成功 / 取消两条路径仍未实测 |
 | G-4 | 发版 commit 已过 fmt / clippy / test / audit | ✅ 基本达成 | `build.yml` rust + sm-ui 双 job 全套门禁，`auto-release` 需 `needs:[rust,sm-ui,windows-app]` 全绿才推 tag；`release.yml` 自带 cargo-deny + 构建（L79-80 复用声明）；tag 取自根 `VERSION` 权威版本 |
-| G-5 | 覆盖率与屏级回归达标 | 🟡 覆盖率达标，屏级 GUI 回归缺 | 第 98 轮已建强制 coverage job 并以 **4893/5864 = 83.4%** 通过 `--fail-under-lines 80`（run `53272424589`）；10 屏有状态 / 格式化单测 + 启动冒烟 + 12×Ctrl+Tab 逐屏导航冒烟（窗口响应性断言），但无屏内容渲染校验 / E2E |
+| G-5 | 覆盖率与屏级回归达标 | 🟡 覆盖率达标，屏级 GUI 回归缺 | 第 98 轮已建强制 coverage job 并以 **4909/5867 = 83.7%** 通过 `--fail-under-lines 80`（run `53272424589`）；10 屏有状态 / 格式化单测 + 启动冒烟 + 12×Ctrl+Tab 逐屏导航冒烟（窗口响应性断言），但无屏内容渲染校验 / E2E |
 | G-6 | 用户数据写入具备原子性 / 备份 / 迁移 | ✅ 已达成（第 89 轮复评） | 旧描述（`prefs.rs` L94-96 / `window_state_io.rs` L67-69「删旧文件 → `rename`」）为 **v1.8.218 之前**的状态。现两条写入路径均改走 `crates/sm-core/src/fs_atomic.rs::write_replacing`：临时文件 `write_all` + `sync_all` 落盘 → 旧文件挪为 `.bak` → rename 到目标，替换失败回滚 `.bak`；`schema_version` 门（缺失=v0 兼容 / 非整数=fail-closed / 高于当前=fail-closed）与 legacy 迁移在两条路径统一，主文件损坏回退 `.bak`。单测 `prefs` 8 例 + `window_state_io` 8 例在 CI `Rust gates` 通过。用户数据写入面经全仓核查仅此两处（其余 `fs::write` / `File::create` 均在 `fs_atomic` 内与测试夹具） |
 | G-7 | 产物可验证、可安装、可卸载、可回滚 | 🟡 安装 / 回滚链路已具备并 CI 验证，签名缺 | 第 98 轮新增用户级 `install_sm_ui.ps1` / `uninstall_sm_ui.ps1`（HKCU 卸载项 + 开始菜单快捷方式 + `install.json` 版本/SHA256 清单 + `sm-ui.exe.prev` 单步回滚）；`smoke_install_cycle.ps1` 在 run `53280831618` 实测 安装→升级→回滚→卸载→幂等复卸→`-PurgeUserData` 全通过；仍缺 Authenticode 签名与系统级安装器（PR-16 / PR-17） |
 | G-8 | 文档承诺与代码现实一致 | ✅ 已达成（第 84 轮） | `README.md` L28 显式列出「尚未接入」项（GPU / 温度 / 频率 / 页面文件 / 读写活动等）；L77 标注提权为「骨架，`runas` 与 `--elevated` 未接线，不可视为已可用」；L264 明确「没有『清空回收站』勾选项」；功能表逐项 ✅/🚧 |

@@ -16,6 +16,7 @@
 - **文档**：`docs/STATE.md` 与 `docs/tasks.md` 按 CI 实证回填；G-1 转 ✅、G-5 覆盖率部分达成转 🟡（门禁已强制、屏级 GUI 回归仍缺），G-3 / G-7 保持未达标。
 - **屏级冒烟（G-5 补强）**：`scripts/smoke_sm_ui.ps1` 增加 12×Ctrl+Tab 逐屏导航（覆盖简单版 6 屏 / 专家版 10 屏并回绕）与 `WM_NULL` 响应性断言，任一步崩溃或窗口卡死即 fail；run `53276694215` 实测 `PASS: screen navigation smoke (12 x Ctrl+Tab), window responsive.`。
 - **偶发失败修正**：`startup/registry::tests` 的 HKCU Run 写入前置改为重试 5 次，最终失败时输出 Win32 错误码（并发用例竞争而非实现缺陷）。
+- **启动文件夹源自测（覆盖率 83.4% → 83.7%）**：`sm-sys/startup/folder.rs` 把开关逻辑下沉为可测 `toggle_in_dir(dir, …)`，新增 `folder/tests.rs` 覆盖 `.lnk` 枚举 / 非 lnk 跳过 / id 作用域区分（`lnk:user:` vs `lnk:all:`）/ 缺失目录容忍 / 禁用移入 `Disabled` 与启用移回的真实文件往返 / 两侧都缺时的幂等，并只读校验真实启动文件夹 id 形态。run `53288238132` 四门禁全绿。
 - **提权入口失败路径自动断言（G-3 补强）**：新增 `scripts/smoke_cli_contract.ps1`，CI 直接跑真 exe：非白名单操作、握手文件缺失、多余参数三条路径都必须 exit 1 且 `last-result.log` 落盘真实原因（`拒绝非白名单提权操作` / `提权握手路径无效` / `CleanJunk 不接受参数`），并断言单实例第二次启动唤回首启后以 0 退出、首启仍在运行。run `53284659189` 实测通过。UAC 弹窗成功 / 取消仍需人工实机。
 - **安装 / 卸载 / 回滚（G-7 第一步）**：新增用户级 `scripts/install_sm_ui.ps1` / `scripts/uninstall_sm_ui.ps1`——只写 HKCU 与用户目录，不申请管理员；安装落 `sm-ui.exe`、`install.json`（版本 / SHA256 / 安装时间）、自带 `uninstall.ps1`、开始菜单快捷方式与 `HKCU\...\Uninstall\SysMaster-Pro` 卸载项；升级备份旧构建为 `sm-ui.exe.prev` 并支持 `-Rollback` 单步回滚；卸载幂等、默认保留用户数据、`-PurgeUserData` 才清理。新增 `scripts/smoke_install_cycle.ps1` 做全链路冒烟，CI run `53280831618` 实测通过（`PASS: install lifecycle smoke (install/upgrade/rollback/uninstall/purge), version 1.8.225.`）；release zip 同步附带两个脚本。仍缺 Authenticode 签名与系统级安装器，G-7 记 🟡。
 
