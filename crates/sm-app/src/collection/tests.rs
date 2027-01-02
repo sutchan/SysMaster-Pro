@@ -58,7 +58,9 @@ fn maintenance_rejects_unknown_action_without_running() {
 #[test]
 fn maintenance_refuses_reentrance_while_locked() {
     let executor = MAINTENANCE_EXECUTOR.get_or_init(|| Mutex::new(MaintenanceExecutor::new()));
-    let _held = executor.lock().expect("前置：应能持锁");
+    // 并行用例会故意污染该锁（poison 恢复用例）⇒ 这里必须自己从中毒状态取回内部值，
+    // 否则「前置：应能持锁」会把别的用例的行为当成本用例失败。
+    let _held = executor.lock().unwrap_or_else(|e| e.into_inner());
     let r = run_maintenance("trim_memory".into());
     let res = r.value.expect("重入也要给出结构化结果");
     assert!(!res.ok);
@@ -76,8 +78,9 @@ fn maintenance_runs_real_action_and_recovers_from_poison() {
         panic!("poison");
     })
     .join();
-    let r = run_maintenance("clean_junk".into());
+    // 用 trim_memory（轻量、可重复）验证 poison 恢复；clean_junk 会真扫临时目录，CI 上代价高。
+    let r = run_maintenance("trim_memory".into());
     let res = r.value.expect("应返回维护结果");
-    assert_eq!(res.action, "clean_junk");
-    assert!(res.freed_disk_gb >= 0.0);
+    assert_eq!(res.action, "trim_memory");
+    assert!(res.freed_ram_gb >= 0.0);
 }

@@ -48,6 +48,8 @@ if (-not ('SmRender.Input' -as [type])) {
 [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr hWnd);
 [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr hWnd, int cmd);
 [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, System.UIntPtr dwExtraInfo);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern void mouse_event(uint dwFlags, int dx, int dy, uint dwData, System.UIntPtr dwExtraInfo);
 '@
 }
 
@@ -60,8 +62,19 @@ function Assert-True([bool]$cond, [string]$what) { if (-not $cond) { throw "断�
 # 合成真实按键：keybd_event 会更新全局键盘状态，iced 才能读到 Ctrl 修饰位。
 function Invoke-CtrlKey([IntPtr]$hwnd, [byte]$vk) {
     [void][SmRender.Input]::ShowWindow($hwnd, 9)
+    # SetForegroundWindow 在非前台进程里常被系统拒绝；先点标题栏激活窗口（真正的用户动作），再发键。
+    $rect = New-Object SmRender.Native+RECT
+    if ([SmRender.Native]::GetWindowRect($hwnd, [ref]$rect)) {
+        $cx = [int](($rect.Left + $rect.Right) / 2)
+        $cy = $rect.Top + 6
+        [void][SmRender.Input]::SetCursorPos($cx, $cy)
+        Start-Sleep -Milliseconds 120
+        [SmRender.Input]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+        Start-Sleep -Milliseconds 60
+        [SmRender.Input]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+    }
     [void][SmRender.Input]::SetForegroundWindow($hwnd)
-    Start-Sleep -Milliseconds 400
+    Start-Sleep -Milliseconds 500
     $u = [UIntPtr]::Zero
     [SmRender.Input]::keybd_event([byte]$VK_CONTROL, 0, 0, $u)
     Start-Sleep -Milliseconds 60
