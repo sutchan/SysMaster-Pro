@@ -155,3 +155,6 @@ fn map_collect<T>(cl: CollectList<T>) -> PlatformCall<CollectList<T>> {
         PlatformCall::failed(cl.message)
     }
 }
+
+#[cfg(test)]
+mod tests;

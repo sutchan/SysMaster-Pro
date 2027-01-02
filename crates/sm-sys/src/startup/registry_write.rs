@@ -142,43 +142,4 @@ fn read_string_value(hive: HKEY, sub: &str, value: &str) -> Option<String> {
 // ⚠️ 本测试模块依赖 `run_hive`（native 门控的 windows-rs 类型），须随 `native` 一起编译；
 // 默认 feature 下 `run_hive` 不存在 ⇒ 整模块排除，避免 `cargo test --workspace`（默认 feature）编译失败。
 #[cfg(all(test, feature = "native"))]
-mod tests {
-    use super::super::run_hive::RunHive;
-    use super::{backup_value_name, split_run_id};
-
-    #[test]
-    fn splits_hive_prefixed_id() {
-        let (hive, name) = split_run_id("HKCU\\SomeApp").unwrap();
-        assert_eq!(hive, RunHive::CurrentUser);
-        assert_eq!(name, "SomeApp");
-        assert_eq!(
-            split_run_id("HKLM64\\Other").unwrap(),
-            (RunHive::LocalMachineWow6432, "Other".to_string())
-        );
-    }
-
-    #[test]
-    fn keeps_backslashes_inside_value_name() {
-        // 名称本身可能含 `\`（少见但合法）⇒ 只按第一个分隔符切分。
-        let (hive, name) = split_run_id("HKLM\\Dir\\App.exe").unwrap();
-        assert_eq!(hive, RunHive::LocalMachine);
-        assert_eq!(name, "Dir\\App.exe");
-    }
-
-    #[test]
-    fn rejects_malformed_id() {
-        assert!(split_run_id("NoPrefix").is_err());
-        assert!(split_run_id("BOGUS\\App").is_err());
-        assert!(split_run_id("HKCU\\").is_err());
-    }
-
-    #[test]
-    fn backup_value_name_is_hive_scoped() {
-        assert_eq!(backup_value_name(RunHive::CurrentUser, "App"), "HKCU\\App");
-        // 跨 hive 同名项的备份键值名必须不同，否则互相覆盖。
-        assert_ne!(
-            backup_value_name(RunHive::CurrentUser, "App"),
-            backup_value_name(RunHive::LocalMachine, "App")
-        );
-    }
-}
+mod tests;
