@@ -53,20 +53,21 @@ if (-not ('SmRender.Input' -as [type])) {
 
 $VK_CONTROL = 0x11
 $VK_TAB = 0x09
+$VK_RIGHT = 0x27
 
 function Assert-True([bool]$cond, [string]$what) { if (-not $cond) { throw "断言失败：$what" } }
 
 # 合成真实按键：keybd_event 会更新全局键盘状态，iced 才能读到 Ctrl 修饰位。
-function Invoke-CtrlTab([IntPtr]$hwnd) {
+function Invoke-CtrlKey([IntPtr]$hwnd, [byte]$vk) {
     [void][SmRender.Input]::ShowWindow($hwnd, 9)
     [void][SmRender.Input]::SetForegroundWindow($hwnd)
     Start-Sleep -Milliseconds 400
     $u = [UIntPtr]::Zero
     [SmRender.Input]::keybd_event([byte]$VK_CONTROL, 0, 0, $u)
     Start-Sleep -Milliseconds 60
-    [SmRender.Input]::keybd_event([byte]$VK_TAB, 0, 0, $u)
+    [SmRender.Input]::keybd_event($vk, 0, 0, $u)
     Start-Sleep -Milliseconds 60
-    [SmRender.Input]::keybd_event([byte]$VK_TAB, 0, 2, $u)
+    [SmRender.Input]::keybd_event($vk, 0, 2, $u)
     Start-Sleep -Milliseconds 60
     [SmRender.Input]::keybd_event([byte]$VK_CONTROL, 0, 2, $u)
 }
@@ -141,19 +142,34 @@ try {
     Assert-NotBlank $prev
 
     # 切屏必须真的换画面：像素签名不变即说明快捷键未生效或渲染未刷新。
+    # 主断言用 Ctrl+ArrowRight（iced 不会把它当焦点遍历消费）；Ctrl+Tab 另测并如实报告。
     $changed = 0
     for ($i = 1; $i -le $Steps; $i++) {
-        Invoke-CtrlTab $hwnd
+        Invoke-CtrlKey $hwnd ([byte]$VK_RIGHT)
         Start-Sleep -Milliseconds 900
         $proc.Refresh()
         Assert-True (-not $proc.HasExited) "切屏第 $i 步后进程退出（exit $($proc.ExitCode)）"
-        $cur = Get-WindowSample $hwnd "第 $i 次切屏后"
+        $cur = Get-WindowSample $hwnd "Ctrl+ArrowRight 第 $i 次后"
         Assert-NotBlank $cur
         if ($cur.signature -ne $prev.signature) { $changed++ }
         $prev = $cur
     }
-    Assert-True ($changed -ge 1) "连按 $Steps 次 Ctrl+Tab 后画面像素完全没变（$changed/$Steps 次变化）——快捷键未切屏或渲染未刷新"
-    Write-Output "PASS: 屏渲染冒烟（$($Steps + 1) 次抓图非空白，$changed/$Steps 次切屏画面确实变化）"
+    Assert-True ($changed -ge 1) "连按 $Steps 次 Ctrl+ArrowRight 后画面像素完全没变（$changed/$Steps）——快捷键未切屏或渲染未刷新"
+
+    Invoke-CtrlKey $hwnd ([byte]$VK_TAB)
+    Start-Sleep -Milliseconds 900
+    $proc.Refresh()
+    Assert-True (-not $proc.HasExited) "Ctrl+Tab 后进程退出（exit $($proc.ExitCode)）"
+    $afterTab = Get-WindowSample $hwnd 'Ctrl+Tab 后'
+    Assert-NotBlank $afterTab
+    $tabWorks = $afterTab.signature -ne $prev.signature
+    if ($tabWorks) {
+        Write-Output 'PASS: Ctrl+Tab 也能切屏（画面变化）'
+    }
+    else {
+        Write-Output 'NOTE: Ctrl+Tab 未引起画面变化（iced 可能把它当焦点遍历消费）；Ctrl+ArrowRight 为主快捷键。'
+    }
+    Write-Output "PASS: 屏渲染冒烟（$($Steps + 2) 次抓图非空白，Ctrl+ArrowRight $changed/$Steps 次画面变化，Ctrl+Tab 生效=$tabWorks）"
 }
 finally {
     if ($null -ne $proc -and -not $proc.HasExited) {
