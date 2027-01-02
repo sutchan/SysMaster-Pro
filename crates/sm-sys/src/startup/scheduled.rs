@@ -13,12 +13,38 @@
 #[cfg(feature = "native")]
 use sm_core::models::StartupItem;
 
+/// 在独立线程（自带 COM MTA 初始化）执行 `f`。
+///
+/// COM 的 `CoInitializeEx(MTA)` 会**绑定在调用线程上**：若在 UI 主线程执行，winit 创建
+/// 窗口时的 `OleInitialize`（STA）会以 `RPC_E_CHANGED_MODE` 失败并 panic（CI 实机已复现
+/// `exit -1073740791`）。故所有 Task Scheduler COM 调用都隔离到工作线程，主线程保持
+/// 未初始化 COM。
+#[cfg(feature = "native")]
+fn with_com_thread<T, F>(f: F) -> Result<T, String>
+where
+    T: Send + 'static,
+    F: FnOnce() -> Result<T, String> + Send + 'static,
+{
+    let handle = std::thread::Builder::new()
+        .name("sm-com".into())
+        .spawn(f)
+        .map_err(|e| format!("COM 工作线程启动失败：{e}"))?;
+    handle
+        .join()
+        .map_err(|_| "COM 工作线程异常终止".to_string())?
+}
+
 /// 枚举计划任务（只读，第四源）。
 ///
 /// - `Ok(tasks)`：枚举成功（可为空——确无任务）。
 /// - `Err(reason)`：COM 初始化/连接/取夹/枚举任一环节失败；调用方须如实呈现，不得当作 0 条。
 #[cfg(feature = "native")]
 pub(super) fn scheduled_task_items() -> Result<Vec<StartupItem>, String> {
+    with_com_thread(enumerate_tasks)
+}
+
+#[cfg(feature = "native")]
+fn enumerate_tasks() -> Result<Vec<StartupItem>, String> {
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED,
     };
@@ -84,6 +110,13 @@ pub(super) fn scheduled_task_items() -> Result<Vec<StartupItem>, String> {
 /// ⚠️ 运行时未验证（COM）；任一环节失败返回 `Err`（调用方如实透传为失败），不谎报成功。
 #[cfg(feature = "native")]
 pub(super) fn toggle_scheduled_task(path: &str, enabled: bool) -> Result<String, String> {
+    // 路径与开关量需移入工作线程（`'static`）：先转成 owned。
+    let path = path.to_string();
+    with_com_thread(move || toggle_inner(&path, enabled))
+}
+
+#[cfg(feature = "native")]
+fn toggle_inner(path: &str, enabled: bool) -> Result<String, String> {
     use windows::Win32::Foundation::VARIANT_BOOL;
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED,
