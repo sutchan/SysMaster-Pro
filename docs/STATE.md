@@ -49,7 +49,7 @@
   通过（`sm-ui` 需 `SM_UI_SKIP_RESOURCE=1`）。
 - **本机仍不可跑测试**：无 `dlltool.exe` / x64 SDK 导入库，`cargo test` 链接失败 ⇒
   测试与覆盖率只认 CI 证据。
-- **屏级冒烟**：`scripts/smoke_sm_ui.ps1` 在原有「建窗 + 版本资源」之上新增 **12×Ctrl+Tab 逐屏导航**（覆盖简单版 6 屏 / 专家版 10 屏两套屏位并回绕）与 `WM_NULL` 响应性断言，任一屏切换崩溃或窗口卡死即 fail；CI 实测输出 `PASS: screen navigation smoke (12 x Ctrl+Tab), window responsive.`。仍不能断言屏内容正确渲染，故 G-5 不转 ✅。\n- **偶发失败修正**：`startup/registry::tests` 的「需能写入 HKCU Run」前置偶发失败（同 crate 并发用例同时增删 Run 值），改为重试 5 次并在最终失败时带 Win32 错误码，不再只剩一句无信息断言。\n- **任务口径**：G-1（发布产物 = 主线 `sm-ui` 且可启动）本轮凭 CI 构建 + 冒烟实证转 ✅；
+- **屏级冒烟**：`scripts/smoke_sm_ui.ps1` 在原有「建窗 + 版本资源」之上新增 **12×Ctrl+Tab 逐屏导航**（覆盖简单版 6 屏 / 专家版 10 屏两套屏位并回绕）与 `WM_NULL` 响应性断言，任一屏切换崩溃或窗口卡死即 fail；CI 实测输出 `PASS: screen navigation smoke (12 x Ctrl+Tab), window responsive.`。仍不能断言屏内容正确渲染，故 G-5 不转 ✅。\n- **偶发失败修正**：`startup/registry::tests` 的「需能写入 HKCU Run」前置偶发失败（同 crate 并发用例同时增删 Run 值），改为重试 5 次并在最终失败时带 Win32 错误码，不再只剩一句无信息断言。\n- **安装 / 卸载 / 回滚（G-7 第一步）**：新增 `scripts/install_sm_ui.ps1`、`scripts/uninstall_sm_ui.ps1` 与 `scripts/smoke_install_cycle.ps1`，全部只写 HKCU 与用户目录（不申请管理员、不写系统服务）：安装落 `sm-ui.exe` + `install.json`（版本 / SHA256 / 安装时间）+ `uninstall.ps1` + 开始菜单快捷方式 + `HKCU\...\Uninstall\SysMaster-Pro` 卸载项；升级时旧构建备份为 `sm-ui.exe.prev`，`-Rollback` 单步回滚；卸载幂等并默认保留用户数据，`-PurgeUserData` 才清。run `53280831618` 实测全链路通过：`PASS: install lifecycle smoke (install/upgrade/rollback/uninstall/purge), version 1.8.225.`。release zip 同步附带两个脚本。缺 Authenticode 签名与系统级安装器，G-7 仍 🟡。\n- **任务口径**：G-1（发布产物 = 主线 `sm-ui` 且可启动）本轮凭 CI 构建 + 冒烟实证转 ✅；
   G-5 覆盖率部分达成（门禁已强制且 83.4% 通过），屏级 GUI 回归仍缺，保持 🟡；
   G-3 仍 🟡（提权链路代码 + 单测齐备，UAC 实机未验证）；G-7 不变（签名 / 安装器）。
 
@@ -59,7 +59,7 @@
    成功两条路径后转 ✅。
 2. G-5：补屏级 GUI 冒烟（起窗 + 遍历 10 屏）或 E2E，覆盖率门槛维持 80% 不放松。
 3. G-7：Authenticode 证书、安装器 / 卸载项、版本资源、崩溃处理仍未开始。
-4. `RELEASE_READY` 保持 `none`，G-3 / G-5 / G-7 未解前不得发版或切 v2.0.0。
+4. G-7 剩余：Authenticode 证书（需外部凭据）、系统级安装器、崩溃处理；`RELEASE_READY` 保持 `none`，G-3 / G-5 / G-7 未解前不得发版或切 v2.0.0。
 ## 4. 已知坑与限制
 
 - **本机 Rust 工具链不可链接**：`cargo.exe` 1.99.0 存在，但本机缺 x64 Windows

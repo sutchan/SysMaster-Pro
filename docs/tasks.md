@@ -4,7 +4,7 @@
 **更新日期**: 2027-01-02
 **最新轮次**: 第 98 轮（2027-01-02 · CI 四门禁全绿：覆盖率 83.4%、`sm-ui.exe` 启动冒烟通过；修 COM MTA 崩溃、服务源注册表路径、空标题唤回三处真实缺陷）
 **本次评估时间戳**: 2026-12-07 00:30（UTC+8，§A 基线未重评；§B 状态按第 98 轮 CI 实证更新）
-**发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-3 / G-5 / G-7 未达标；**G-1 已于第 98 轮凭 CI 实证转 ✅**；G-8 第 84 轮、G-6 第 89 轮已转 ✅）
+**发布准入**: 🔴 未达标（§A.1 八项 Gate 中 G-3 / G-5 / G-7 未达标（G-7 已从上轮 ❌ 推进为 🟡）；**G-1 已于第 98 轮凭 CI 实证转 ✅**；G-8 第 84 轮、G-6 第 89 轮已转 ✅）
 
 > 本文件**仅记录未完成任务清单**（任务看板的「活跃」视图）。
 > 已完成任务明细与第 1~61 轮审查史见 [`tasks-done.md`](./tasks-done.md)；§2 仅保留最近三轮轮次摘要，其余摘要迁入 `tasks-done.md`。
@@ -18,7 +18,7 @@
 
 ### A.1 结论与发布准入
 
-**成熟度判定：不可投入生产（内部验证 / Pre-release 阶段）**。纯 Rust 主线（`crates/` workspace + Iced 0.14 的 10 屏 UI + 三语 i18n）已成形，第 98 轮 CI 四门禁全绿（run `53272424589`，覆盖率 83.4%），发布准入八项中剩余 **3 项未达标（G-3 / G-5 / G-7）**，**G-1（发布产物错配）已于第 98 轮凭 `sm-ui.exe` 构建 + 启动冒烟实证转 ✅**；其中 G-2（WIP 误发）已缓解、G-4（发版 commit 过门禁）已基本达成、**G-8（文档承诺）已于第 84 轮核实转 ✅**、**G-6（用户数据原子写 / 备份 / 迁移）已于第 89 轮复评转 ✅**（`prefs` 与 `window_state_io` 均已改走 `fs_atomic::write_replacing`，含 `schema_version` 门与 legacy 迁移，`prefs` 8 例 / `window_state_io` 8 例单测在 CI 通过）。第 85 轮（2026-11-29）复核实读：本机已装 VS 2026 Community 且 `link.exe` 可用，但 Windows SDK 仅有 `arm64` 导入库、缺 `x64/kernel32.lib`（链接报 `LNK1181`）⇒ `sm-ui` / `sm-app` 本机仍不可编译；`V-01` 已于第 92 轮由 CI 全绿归档，`V-02` 仍门控。
+**成熟度判定：不可投入生产（内部验证 / Pre-release 阶段）**。纯 Rust 主线（`crates/` workspace + Iced 0.14 的 10 屏 UI + 三语 i18n）已成形，第 98 轮 CI 四门禁全绿（run `53272424589`，覆盖率 83.4%），发布准入八项中剩余 **3 项未达标（G-3 / G-5 / G-7，其中 G-7 已由「无安装链路」推进到「安装/卸载/回滚齐备、仅缺签名」）**，**G-1（发布产物错配）已于第 98 轮凭 `sm-ui.exe` 构建 + 启动冒烟实证转 ✅**；其中 G-2（WIP 误发）已缓解、G-4（发版 commit 过门禁）已基本达成、**G-8（文档承诺）已于第 84 轮核实转 ✅**、**G-6（用户数据原子写 / 备份 / 迁移）已于第 89 轮复评转 ✅**（`prefs` 与 `window_state_io` 均已改走 `fs_atomic::write_replacing`，含 `schema_version` 门与 legacy 迁移，`prefs` 8 例 / `window_state_io` 8 例单测在 CI 通过）。第 85 轮（2026-11-29）复核实读：本机已装 VS 2026 Community 且 `link.exe` 可用，但 Windows SDK 仅有 `arm64` 导入库、缺 `x64/kernel32.lib`（链接报 `LNK1181`）⇒ `sm-ui` / `sm-app` 本机仍不可编译；`V-01` 已于第 92 轮由 CI 全绿归档，`V-02` 仍门控。
 
 **第 71 轮历史结论（G-1 发布对象错配；第 97 轮已改代码、待 CI 验证）**：`release.yml` L118-121 与 `build.yml` `windows-app` job L253-265 构建 / 打包的始终是过渡宿主 `src-tauri/sysmaster-tauri.exe`——一个 Tauri 2 宿主，其 WebView2 前端是静态 `site/` HTML 落地页（`src-tauri/src/main.rs` L109-124 注册的 13 个 IPC 命令 + L59-89 系统托盘）。而真正的产品 UI（`crates/sm-ui`，Iced 原生 10 屏）是**与之互斥的另一套独立二进制**，从未进入发布链路 ⇒ **用户拿到的永远是过渡宿主的 HTML 落地页，而非 10 屏主线**。这是发布阻断的源头，须先于任何发版解决。
 
@@ -30,7 +30,7 @@
 | G-4 | 发版 commit 已过 fmt / clippy / test / audit | ✅ 基本达成 | `build.yml` rust + sm-ui 双 job 全套门禁，`auto-release` 需 `needs:[rust,sm-ui,windows-app]` 全绿才推 tag；`release.yml` 自带 cargo-deny + 构建（L79-80 复用声明）；tag 取自根 `VERSION` 权威版本 |
 | G-5 | 覆盖率与屏级回归达标 | 🟡 覆盖率达标，屏级 GUI 回归缺 | 第 98 轮已建强制 coverage job 并以 **4893/5864 = 83.4%** 通过 `--fail-under-lines 80`（run `53272424589`）；10 屏有状态 / 格式化单测 + 启动冒烟 + 12×Ctrl+Tab 逐屏导航冒烟（窗口响应性断言），但无屏内容渲染校验 / E2E |
 | G-6 | 用户数据写入具备原子性 / 备份 / 迁移 | ✅ 已达成（第 89 轮复评） | 旧描述（`prefs.rs` L94-96 / `window_state_io.rs` L67-69「删旧文件 → `rename`」）为 **v1.8.218 之前**的状态。现两条写入路径均改走 `crates/sm-core/src/fs_atomic.rs::write_replacing`：临时文件 `write_all` + `sync_all` 落盘 → 旧文件挪为 `.bak` → rename 到目标，替换失败回滚 `.bak`；`schema_version` 门（缺失=v0 兼容 / 非整数=fail-closed / 高于当前=fail-closed）与 legacy 迁移在两条路径统一，主文件损坏回退 `.bak`。单测 `prefs` 8 例 + `window_state_io` 8 例在 CI `Rust gates` 通过。用户数据写入面经全仓核查仅此两处（其余 `fs::write` / `File::create` 均在 `fs_atomic` 内与测试夹具） |
-| G-7 | 产物可验证、可安装、可卸载、可回滚 | ❌ | 仅 zip + SHA256；无 Authenticode 签名、无安装器 / 卸载项、无版本资源、无崩溃处理 |
+| G-7 | 产物可验证、可安装、可卸载、可回滚 | 🟡 安装 / 回滚链路已具备并 CI 验证，签名缺 | 第 98 轮新增用户级 `install_sm_ui.ps1` / `uninstall_sm_ui.ps1`（HKCU 卸载项 + 开始菜单快捷方式 + `install.json` 版本/SHA256 清单 + `sm-ui.exe.prev` 单步回滚）；`smoke_install_cycle.ps1` 在 run `53280831618` 实测 安装→升级→回滚→卸载→幂等复卸→`-PurgeUserData` 全通过；仍缺 Authenticode 签名与系统级安装器（PR-16 / PR-17） |
 | G-8 | 文档承诺与代码现实一致 | ✅ 已达成（第 84 轮） | `README.md` L28 显式列出「尚未接入」项（GPU / 温度 / 频率 / 页面文件 / 读写活动等）；L77 标注提权为「骨架，`runas` 与 `--elevated` 未接线，不可视为已可用」；L264 明确「没有『清空回收站』勾选项」；功能表逐项 ✅/🚧 |
 
 **当前版本策略**：权威版本 = 仓库根 `VERSION`，当前 **v1.8.225**；由 `scripts/version_sync.mjs` 同步 54 个登记槽位，`check_version_consistency.mjs` 校验。第 71 / 72 轮因「bump + CHANGELOG 小节即可触发自动发布」而暂缓 bump；`PR-05` 落地后 `RELEASE_READY` 默认 `none`，写小节不再等于放行，故恢复常规 bump 节奏。**G-1 未解前 `RELEASE_READY` 不得置位**；§0 的「不切 v2.0.0、不发布」约束继续优先。

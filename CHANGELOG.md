@@ -16,6 +16,7 @@
 - **文档**：`docs/STATE.md` 与 `docs/tasks.md` 按 CI 实证回填；G-1 转 ✅、G-5 覆盖率部分达成转 🟡（门禁已强制、屏级 GUI 回归仍缺），G-3 / G-7 保持未达标。
 - **屏级冒烟（G-5 补强）**：`scripts/smoke_sm_ui.ps1` 增加 12×Ctrl+Tab 逐屏导航（覆盖简单版 6 屏 / 专家版 10 屏并回绕）与 `WM_NULL` 响应性断言，任一步崩溃或窗口卡死即 fail；run `53276694215` 实测 `PASS: screen navigation smoke (12 x Ctrl+Tab), window responsive.`。
 - **偶发失败修正**：`startup/registry::tests` 的 HKCU Run 写入前置改为重试 5 次，最终失败时输出 Win32 错误码（并发用例竞争而非实现缺陷）。
+- **安装 / 卸载 / 回滚（G-7 第一步）**：新增用户级 `scripts/install_sm_ui.ps1` / `scripts/uninstall_sm_ui.ps1`——只写 HKCU 与用户目录，不申请管理员；安装落 `sm-ui.exe`、`install.json`（版本 / SHA256 / 安装时间）、自带 `uninstall.ps1`、开始菜单快捷方式与 `HKCU\...\Uninstall\SysMaster-Pro` 卸载项；升级备份旧构建为 `sm-ui.exe.prev` 并支持 `-Rollback` 单步回滚；卸载幂等、默认保留用户数据、`-PurgeUserData` 才清理。新增 `scripts/smoke_install_cycle.ps1` 做全链路冒烟，CI run `53280831618` 实测通过（`PASS: install lifecycle smoke (install/upgrade/rollback/uninstall/purge), version 1.8.225.`）；release zip 同步附带两个脚本。仍缺 Authenticode 签名与系统级安装器，G-7 记 🟡。
 
 ### 代码审查与安全修复（第 97 轮）
 
