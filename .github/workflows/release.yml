@@ -207,6 +207,10 @@ jobs:
           Get-ChildItem -Path $src -File | Where-Object { $_.Extension -in '.exe', '.dll' } | Copy-Item -Destination $stage -Force
           # 剔除调试符号（*.pdb 体积大且终端用户无需），缩小发布产物。
           Get-ChildItem $stage -Recurse -Filter *.pdb -ErrorAction SilentlyContinue | Remove-Item -Force
+          # G-7：随包提供用户级安装 / 卸载脚本（HKCU，无需管理员）。
+          foreach ($s in @('install_sm_ui.ps1', 'uninstall_sm_ui.ps1')) {
+            Copy-Item -Path (Join-Path 'scripts' $s) -Destination $stage -Force
+          }
 
           $zip = Join-Path $dist "SysMaster-Pro-$env:APP_VERSION-windows-x64.zip"
           if (Test-Path $zip) { Remove-Item $zip -Force }
