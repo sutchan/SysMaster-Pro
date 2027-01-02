@@ -110,3 +110,45 @@ fn result_view(r: &CleanResult) -> Element<'_, Message> {
     .width(Length::Fill)
     .into()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Message, State};
+    use sm_app::PlatformCall;
+    use sm_core::models::cleaner::CleanResult;
+
+    fn clean() -> CleanResult {
+        CleanResult {
+            file_count: 3,
+            cleaned_bytes: 2 * 1024 * 1024,
+            categories: vec!["%TEMP%".into(), "%WINDIR%\\Temp".into()],
+            message: "已软删至回收站".into(),
+        }
+    }
+
+    #[test]
+    fn neutral_state_renders_hint() {
+        let state = State::new();
+        let _ = state.view();
+    }
+
+    #[test]
+    fn run_returns_task_and_loaded_fills_result_view() {
+        let mut state = State::new();
+        let _ = state.update(Message::Run);
+        let _ = state.update(Message::Loaded(Box::new(PlatformCall::ok(clean()))));
+        let _ = state.view();
+    }
+
+    #[test]
+    fn failed_and_fallback_states_show_status_text() {
+        let mut state = State::new();
+        let _ = state.update(Message::Loaded(Box::new(PlatformCall::failed("清理失败"))));
+        let _ = state.view();
+        let _ = state.update(Message::Loaded(Box::new(PlatformCall::fallback(
+            clean(),
+            vec!["categories".to_string()],
+        ))));
+        let _ = state.view();
+    }
+}

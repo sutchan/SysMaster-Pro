@@ -180,3 +180,6 @@ impl State {
             .into()
     }
 }
+
+#[cfg(test)]
+mod tests;

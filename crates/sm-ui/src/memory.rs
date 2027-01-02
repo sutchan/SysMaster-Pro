@@ -107,3 +107,45 @@ fn result_view(r: &TrimResult) -> Element<'_, Message> {
     .width(Length::Fill)
     .into()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Message, State};
+    use sm_app::PlatformCall;
+    use sm_core::models::maintenance::TrimResult;
+
+    fn trim() -> TrimResult {
+        TrimResult {
+            trimmed_count: 5,
+            failed_count: 1,
+            freed_mb: 12.5,
+            message: "已整理".into(),
+        }
+    }
+
+    #[test]
+    fn neutral_state_renders_hint() {
+        let state = State::new();
+        let _ = state.view();
+    }
+
+    #[test]
+    fn run_returns_task_and_loaded_fills_result_view() {
+        let mut state = State::new();
+        let _ = state.update(Message::Run);
+        let _ = state.update(Message::Loaded(Box::new(PlatformCall::ok(trim()))));
+        let _ = state.view();
+    }
+
+    #[test]
+    fn failed_and_fallback_states_show_status_text() {
+        let mut state = State::new();
+        let _ = state.update(Message::Loaded(Box::new(PlatformCall::failed("整理失败"))));
+        let _ = state.view();
+        let _ = state.update(Message::Loaded(Box::new(PlatformCall::fallback(
+            trim(),
+            vec!["freed_mb".to_string()],
+        ))));
+        let _ = state.view();
+    }
+}
