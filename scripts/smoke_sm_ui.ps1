@@ -29,6 +29,47 @@ function Show-CrashDiagnostics {
     }
 }
 
+function Invoke-ScreenNavigationSmoke {
+    param($Proc)
+    if (-not ('Smoke.Native' -as [type])) {
+        Add-Type -Namespace Smoke -Name Native -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+public static extern bool PostMessage(System.IntPtr hWnd, uint msg, System.IntPtr wParam, System.IntPtr lParam);
+[System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint msg, System.IntPtr wParam, System.IntPtr lParam, uint flags, uint timeout, out System.IntPtr result);
+'@
+    }
+    $Proc.Refresh()
+    $hwnd = $Proc.MainWindowHandle
+    if ($hwnd -eq [IntPtr]::Zero) { throw 'sm-ui main window handle unavailable for navigation smoke.' }
+    $WM_KEYDOWN = 0x0100
+    $WM_KEYUP = 0x0101
+    $VK_CONTROL = 0x11
+    $VK_TAB = 0x09
+    # 简单版 6 屏 / 专家版 10 屏：12 次 Ctrl+Tab 覆盖两种模式的全部屏位并回绕一轮。
+    $steps = 12
+    [void][Smoke.Native]::PostMessage($hwnd, $WM_KEYDOWN, [IntPtr]$VK_CONTROL, [IntPtr]::Zero)
+    try {
+        for ($i = 0; $i -lt $steps; $i++) {
+            [void][Smoke.Native]::PostMessage($hwnd, $WM_KEYDOWN, [IntPtr]$VK_TAB, [IntPtr]::Zero)
+            [void][Smoke.Native]::PostMessage($hwnd, $WM_KEYUP, [IntPtr]$VK_TAB, [IntPtr]::Zero)
+            Start-Sleep -Milliseconds 200
+            $Proc.Refresh()
+            if ($Proc.HasExited) {
+                Show-CrashDiagnostics
+                throw "sm-ui crashed during screen navigation (step $($i + 1)/$steps, exit $($Proc.ExitCode))."
+            }
+        }
+    }
+    finally {
+        [void][Smoke.Native]::PostMessage($hwnd, $WM_KEYUP, [IntPtr]$VK_CONTROL, [IntPtr]::Zero)
+    }
+    $result = [IntPtr]::Zero
+    $ok = [Smoke.Native]::SendMessageTimeout($hwnd, 0, [IntPtr]::Zero, [IntPtr]::Zero, 0x0002, 5000, [ref]$result)
+    if ($ok -eq [IntPtr]::Zero) { throw 'sm-ui window stopped responding after screen navigation.' }
+    Write-Output "PASS: screen navigation smoke ($steps x Ctrl+Tab), window responsive."
+}
+
 $proc = $null
 try {
     $proc = Start-Process -FilePath $exe -PassThru -RedirectStandardOutput $outLog -RedirectStandardError $errLog
@@ -53,6 +94,7 @@ try {
         throw "sm-ui version resource mismatch: expected $expected, got $($version.ProductVersion)."
     }
     Write-Output "PASS: sm-ui window '$title', version $($version.ProductVersion)."
+    Invoke-ScreenNavigationSmoke -Proc $proc
 }
 finally {
     if ($null -ne $proc -and -not $proc.HasExited) {
