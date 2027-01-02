@@ -103,11 +103,4 @@ pub fn discard(path: &Path) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn rejects_non_standard_path() {
-        assert!(consume(Path::new("elsewhere")).is_err());
-    }
-}
+mod tests;

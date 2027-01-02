@@ -156,3 +156,6 @@ fn is_protected_pid(pid: u32) -> Result<bool, String> {
         .find(|p| p.pid == pid as i64)
         .is_some_and(|p| PROTECTED.iter().any(|n| p.name.eq_ignore_ascii_case(n))))
 }
+
+#[cfg(all(test, feature = "native"))]
+mod tests;
