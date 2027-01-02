@@ -4,22 +4,26 @@
 
 .DESCRIPTION
   键盘注入在无人值守会话里送不进 iced 窗口（见 `smoke_screen_render.ps1` 的实测结论），
-  但「不同屏渲染出不同内容」这件事可以绕开输入注入来验证：用 `--screen=<id>` 分别启动两次，
-  各抓一次窗口像素并比签名。签名相同 ⇒ 要么 `--screen` 没生效，要么屏内容根本没差异，
-  两者都是真实缺陷，必须 fail。
+  但「不同屏渲染出不同内容」可以绕开输入注入来验证：用 `--screen=<id>` 逐屏启动，
+  各抓一次窗口像素。任一屏空白、或两屏签名相同 ⇒ 真实缺陷（`--screen` 没生效 / 屏内容没差异）。
 
   仍然**不冒充**「内容正确」：这里证的是「不同屏 ⇒ 不同像素」，文案 / 布局正确性不做断言。
 
 .PARAMETER ExePath
   待测 sm-ui.exe。
 
-.PARAMETER ScreenA / ScreenB
-  两次启动的屏 id（默认 `dashboard` 与 `logs`：一个简单屏、一个专家屏，内容结构差异最大）。
+.PARAMETER Screens
+  要逐屏比对的屏 id 列表，默认全部 10 屏（简单版 6 + 专家版 4）。
+
+.PARAMETER TitlePattern
+  主窗口标题片段。
 #>
 param(
     [Parameter(Mandatory = $true)][string]$ExePath,
-    [string]$ScreenA = 'dashboard',
-    [string]$ScreenB = 'logs',
+    [string[]]$Screens = @(
+        'dashboard', 'startup', 'settings', 'disk_cleanup', 'memory',
+        'optimize', 'process', 'network', 'logs', 'maintenance'
+    ),
     [string]$TitlePattern = 'SysMaster-Pro'
 )
 
@@ -89,7 +93,7 @@ function Get-WindowSample([IntPtr]$hwnd, [string]$label) {
     }
 }
 
-# 启动一次并抓图；窗口建好后关掉，避免两次启动抢单实例锁。
+# 启动一次并抓图；建窗后立刻关掉，避免下一次启动抢单实例锁。
 function Get-ScreenShot([string]$screenId) {
     $proc = $null
     try {
@@ -118,10 +122,20 @@ function Get-ScreenShot([string]$screenId) {
     }
 }
 
-$a = Get-ScreenShot $ScreenA
-Write-Output "PASS: $($a.label) 非空白（$($a.size)，$($a.distinct) 色，主色占比 $($a.ratio)）"
-$b = Get-ScreenShot $ScreenB
-Write-Output "PASS: $($b.label) 非空白（$($b.size)，$($b.distinct) 色，主色占比 $($b.ratio)）"
+$samples = @()
+foreach ($id in $Screens) {
+    $s = Get-ScreenShot $id
+    Write-Output "PASS: --screen=$id 非空白（$($s.size)，$($s.distinct) 色，主色占比 $($s.ratio)）"
+    $samples += $s
+}
 
-Assert-True ($a.signature -ne $b.signature) "「$ScreenA」与「$ScreenB」两屏像素完全相同——--screen 未生效或两屏渲染同一内容"
-Write-Output "PASS: 屏内容冒烟（--screen=$ScreenA 与 --screen=$ScreenB 像素不同，$ScreenA $($a.distinct) 色 / $ScreenB $($b.distinct) 色）"
+# 逐对比签名：任意两屏像素完全相同 ⇒ --screen 未生效或两屏渲染同一内容。
+for ($i = 0; $i -lt $samples.Count; $i++) {
+    for ($j = $i + 1; $j -lt $samples.Count; $j++) {
+        Assert-True ($samples[$i].signature -ne $samples[$j].signature) `
+            "$($samples[$i].label) 与 $($samples[$j].label) 像素完全相同——--screen 未生效或两屏渲染同一内容"
+    }
+}
+
+$summary = ($samples | ForEach-Object { "$($_.label)=$($_.distinct) 色" }) -join ' / '
+Write-Output "PASS: 屏内容冒烟（$($samples.Count) 屏互不相同：$summary）"
