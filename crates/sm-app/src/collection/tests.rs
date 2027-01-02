@@ -16,8 +16,7 @@ fn read_only_use_cases_pass_through_as_ok() {
     assert!(matches!(hw.status, PlatformCallStatus::Ok));
     assert!(hw.value.is_some());
 
-    let files = list_large_files(None);
-    assert!(matches!(files.status, PlatformCallStatus::Ok));
+    // 注意：list_large_files 会全盘扫描（CI 上数分钟），不放在单测里。
 
     let name = query_process_name(4);
     assert!(name.value.as_ref().is_some_and(|q| !q.name.is_empty()));
