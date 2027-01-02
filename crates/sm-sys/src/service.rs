@@ -55,3 +55,19 @@ pub fn set_start(name: &str, enabled: bool) -> Result<(), String> {
 pub fn set_start(_name: &str, _enabled: bool) -> Result<(), String> {
     Err("native 服务操作未启用".into())
 }
+
+// 仅覆盖「服务不存在」的 fail-closed 路径：真实改服务启动类型需提权，绝不能出现在单测里。
+#[cfg(all(test, feature = "native"))]
+mod tests {
+    use super::set_start;
+
+    const ABSENT: &str = "SysMasterNoSuchService-9f3c";
+
+    #[test]
+    fn rejects_absent_service_without_changing_anything() {
+        let e = set_start(ABSENT, true).unwrap_err();
+        assert!(e.contains("打开服务失败"), "实际：{e}");
+        let e = set_start(ABSENT, false).unwrap_err();
+        assert!(e.contains("打开服务失败"), "实际：{e}");
+    }
+}
