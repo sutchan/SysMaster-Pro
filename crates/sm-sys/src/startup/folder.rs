@@ -6,6 +6,9 @@
 
 use sm_core::models::StartupItem;
 
+#[cfg(test)]
+mod tests;
+
 /// 枚举用户 + 全局启动文件夹中的 `.lnk` 自启项。
 ///
 /// ⚠️ id 必须带来源作用域（`lnk:user:` / `lnk:all:`），否则 `toggle_folder_item`
@@ -58,6 +61,11 @@ pub(super) fn toggle_folder_item(scope: &str, name: &str, enabled: bool) -> Resu
         "all" => allusers_startup_dir().ok_or("找不到全局启动文件夹")?,
         _ => user_startup_dir().ok_or("找不到用户启动文件夹")?,
     };
+    toggle_in_dir(&dir, name, enabled)
+}
+
+/// `lnk:` 开关的实际动作（目录由调用方给定，便于用临时目录单测）。
+fn toggle_in_dir(dir: &str, name: &str, enabled: bool) -> Result<String, String> {
     let active = format!("{dir}\\{name}.lnk");
     let disabled_dir = format!("{dir}\\Disabled");
     let disabled = format!("{disabled_dir}\\{name}.lnk");
