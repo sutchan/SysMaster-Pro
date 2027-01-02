@@ -194,3 +194,6 @@ fn status_text<T>(call: &PlatformCall<T>) -> String {
         PlatformCallStatus::Ok => t("opt.idle").to_string(),
     }
 }
+
+#[cfg(test)]
+mod tests;

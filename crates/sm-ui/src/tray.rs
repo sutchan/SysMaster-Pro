@@ -139,3 +139,39 @@ pub fn take_actions() -> Vec<TrayAction> {
 pub fn subscription() -> Subscription<Message> {
     iced::time::every(POLL_INTERVAL).map(|_| Message::TrayPolled)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 队列是进程级全局量，测试间互相可见 ⇒ 各用例只断言「自己压入的相对顺序」。
+    #[test]
+    fn queued_actions_are_drained_in_order() {
+        let _ = take_actions(); // 清掉其他用例残留
+        push(TrayAction::Open);
+        push(TrayAction::LeftClick);
+        push(TrayAction::Quit);
+        assert_eq!(
+            take_actions(),
+            vec![TrayAction::Open, TrayAction::LeftClick, TrayAction::Quit]
+        );
+        assert!(take_actions().is_empty(), "取出后队列应清空");
+    }
+
+    #[test]
+    fn actions_are_global_across_threads() {
+        let _ = take_actions();
+        let handle = std::thread::spawn(|| push(TrayAction::Quit));
+        handle.join().unwrap();
+        assert_eq!(take_actions(), vec![TrayAction::Quit]);
+    }
+
+    #[test]
+    fn lifecycle_calls_are_harmless_without_init() {
+        // 未调用 init ⇒ 托盘不可用；shutdown/refresh_labels 必须是无害空操作。
+        assert!(!is_available(), "未初始化前托盘应不可用");
+        shutdown();
+        refresh_labels();
+        let _ = subscription();
+    }
+}

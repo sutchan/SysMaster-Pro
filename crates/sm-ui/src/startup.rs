@@ -193,3 +193,6 @@ fn load_items() -> Task<Message> {
         Message::Loaded(Box::new(call))
     })
 }
+
+#[cfg(test)]
+mod tests;

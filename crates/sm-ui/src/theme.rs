@@ -115,3 +115,63 @@ impl AppTheme {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_is_dark_and_key_roundtrips() {
+        assert_eq!(AppTheme::default(), AppTheme::Dark);
+        for theme in [AppTheme::Light, AppTheme::Dark] {
+            assert_eq!(AppTheme::from_key(theme.key()), Some(theme));
+        }
+    }
+
+    #[test]
+    fn unknown_key_is_rejected() {
+        assert_eq!(AppTheme::from_key(""), None);
+        assert_eq!(AppTheme::from_key("LIGHT"), None);
+        assert_eq!(AppTheme::from_key("solarized"), None);
+    }
+
+    #[test]
+    fn toggle_switches_both_ways() {
+        assert_eq!(AppTheme::Light.toggle(), AppTheme::Dark);
+        assert_eq!(AppTheme::Dark.toggle(), AppTheme::Light);
+    }
+
+    #[test]
+    fn iced_theme_mapping_matches_app_theme() {
+        assert_eq!(AppTheme::Light.to_iced(), Theme::Light);
+        assert_eq!(AppTheme::Dark.to_iced(), Theme::Dark);
+    }
+
+    #[test]
+    fn tokens_differ_between_light_and_dark() {
+        let (l, d) = (AppTheme::Light, AppTheme::Dark);
+        for (name, lc, dc) in [
+            ("accent", l.accent(), d.accent()),
+            ("accent_soft", l.accent_soft(), d.accent_soft()),
+            ("muted", l.muted(), d.muted()),
+            ("border", l.border(), d.border()),
+        ] {
+            assert_ne!(lc, dc, "亮暗 {name} 应不同");
+        }
+    }
+
+    #[test]
+    fn nav_styles_follow_theme_tokens() {
+        for theme in [AppTheme::Light, AppTheme::Dark] {
+            let active = theme.nav_active_style();
+            assert_eq!(active.text_color, theme.accent());
+            assert!(active.background.is_some(), "选中态应有底色");
+            assert_eq!(active.border.color, theme.accent());
+
+            let idle = theme.nav_idle_style();
+            assert_eq!(idle.text_color, theme.muted());
+            assert!(idle.background.is_none(), "未选中态应无底色");
+            assert_eq!(idle.border.color, theme.border());
+        }
+    }
+}

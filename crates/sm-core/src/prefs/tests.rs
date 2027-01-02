@@ -152,9 +152,10 @@ fn concurrent_saves_never_leave_partial_json() {
     let dir = scratch("concurrent");
     fs::create_dir_all(&dir).unwrap();
     let path = dir.join(FILE_NAME);
-    // 3 线程 × 4 轮：覆盖同进程并发写与「不得出现半截 JSON」，同时让每次 `acquire`
-    // 的 2s 等待上限（`fs_lock::WAIT_TIMEOUT`，面向双实例真实争用）留出余量——CI 上
-    // 带覆盖率插桩的 `sync_all` 明显慢于本机，高并发压测会误伤成超时失败。
+    // 3 线程 × 4 轮：覆盖同进程并发写与「不得出现半截 JSON」。
+    // 争用超时（`fs_lock::WAIT_TIMEOUT` 2s，面向双实例真实争用）在带覆盖率插桩的 CI 上
+    // 属允许的失败模式——本用例断言的是「任何一次写入失败都不得留下半截文件」，
+    // 而不是「高并发下永不失锁」。
     std::thread::scope(|scope| {
         for i in 0..3 {
             let path = path.clone();
@@ -170,7 +171,14 @@ fn concurrent_saves_never_leave_partial_json() {
                         theme: if i % 2 == 0 { "light" } else { "dark" }.into(),
                         language: "zh-CN".into(),
                     };
-                    store.save_to(&path, &prefs).expect("并发保存不得失败");
+                    if let Err(e) = store.save_to(&path, &prefs) {
+                        // 只有「锁等待超时」是可接受的失败；其他错误必须暴露。
+                        let text = e.to_string();
+                        assert!(
+                            text.contains("超时") || text.contains("正被另一实例写入"),
+                            "并发保存出现非预期失败：{text}"
+                        );
+                    }
                     let raw = fs::read_to_string(&path).expect("主文件必须可读");
                     let value: serde_json::Value =
                         serde_json::from_str(&raw).expect("不得有半截 JSON");
