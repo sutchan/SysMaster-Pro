@@ -165,3 +165,6 @@ fn metric_card<'a>(label: &'a str, value: String) -> Element<'a, Message> {
     .width(Length::Fill)
     .into()
 }
+
+#[cfg(test)]
+mod tests;

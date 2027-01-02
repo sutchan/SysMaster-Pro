@@ -30,11 +30,9 @@ fn sibling_paths_keep_full_file_name() {
         sibling_path(Path::new("C:\\cfg\\a.json"), ".tmp"),
         sibling_path(Path::new("C:\\cfg\\a.toml"), ".tmp")
     );
-    // 无文件名时以 config 兜底。
-    assert_eq!(
-        sibling_path(Path::new("C:\\cfg\\"), ".bak"),
-        Path::new("C:\\cfg\\config.bak")
-    );
+    // 驱动根路径没有文件名：以 config 兜底，绝不 panic。
+    let root = sibling_path(Path::new("C:\\"), ".bak");
+    assert_eq!(root.file_name().unwrap(), "config.bak");
 }
 
 #[test]

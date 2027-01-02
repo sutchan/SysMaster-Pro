@@ -22,10 +22,11 @@ fn query_process_name_rejects_out_of_range_pid() {
 }
 
 #[test]
-fn query_process_name_resolves_system_pid_and_misses_absent_pid() {
-    let system = query_process_name(4);
-    assert_eq!(system.pid, 4);
-    assert!(!system.name.is_empty(), "PID 4 应可解析出名称");
+fn query_process_name_resolves_self_and_misses_absent_pid() {
+    let me = std::process::id() as i64;
+    let selfq = query_process_name(me);
+    assert_eq!(selfq.pid, me);
+    assert!(!selfq.name.is_empty(), "本进程必须能解析出镜像名");
 
     let absent = query_process_name(4_294_967_294);
     assert!(
