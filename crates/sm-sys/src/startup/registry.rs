@@ -155,3 +155,6 @@ pub(super) fn read_run_value_in_hive(hive: RunHive, name: &str) -> Option<String
     v.map(|s| s.trim_end_matches('\0').to_string())
         .filter(|s| !s.is_empty())
 }
+
+#[cfg(all(test, feature = "native"))]
+mod tests;

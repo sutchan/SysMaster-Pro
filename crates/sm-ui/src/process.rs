@@ -155,3 +155,6 @@ impl State {
 }
 
 // 单行进程渲染已迁至 `process/rows.rs`（保持单文件 ≤200 行）。
+
+#[cfg(test)]
+mod tests;

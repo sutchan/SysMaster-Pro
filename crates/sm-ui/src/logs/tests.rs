@@ -37,11 +37,13 @@ fn filter_is_case_insensitive_and_trimmed() {
 #[test]
 fn sanitize_preview_clears_on_new_sample() {
     let mut st = with_lines(&[]);
-    st.update(Message::SampleChanged("密码=abc123".into()));
+    st.update(Message::SampleChanged(
+        r"C:\Users\alice\AppData\log.txt".into(),
+    ));
     assert!(st.preview.is_none(), "改样本必须清空旧预览");
     st.update(Message::Sanitize);
     let preview = st.preview.clone().expect("应生成脱敏预览");
-    assert!(!preview.contains("abc123"), "预览不得泄漏明文：{preview}");
+    assert!(!preview.contains("alice"), "预览不得泄漏用户名：{preview}");
     st.update(Message::SampleChanged("换一条".into()));
     assert!(st.preview.is_none());
 }

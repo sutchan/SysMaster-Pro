@@ -153,3 +153,6 @@ fn expand_env(s: &str) -> Option<String> {
     }
     Some(out)
 }
+
+#[cfg(test)]
+mod tests;
