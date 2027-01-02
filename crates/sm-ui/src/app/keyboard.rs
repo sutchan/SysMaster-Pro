@@ -47,3 +47,6 @@ fn shortcut(event: Event) -> Message {
     }
     Message::Noop
 }
+
+#[cfg(test)]
+mod tests;

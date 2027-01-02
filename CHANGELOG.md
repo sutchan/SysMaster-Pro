@@ -14,7 +14,11 @@
 - **配置写入半截文件**：`prefs` 并发保存改为「任何写入失败都不得留下半截 JSON」，容忍锁等待超时，其余错误照常失败。
 - **依赖安全**：`zbus` 升 5.19.3 修 `RUSTSEC-2026-0752`（根与 `src-tauri/` 两份 `Cargo.lock` 各升一次），`async-executor 1.14.1`、`owned_ttf_parser 0.25.3` 脱离 yanked。
 - **文档**：`docs/STATE.md` 与 `docs/tasks.md` 按 CI 实证回填；G-1 转 ✅、G-5 覆盖率部分达成转 🟡（门禁已强制、屏级 GUI 回归仍缺），G-3 / G-7 保持未达标。
-- **屏级冒烟（G-5 补强）**：`scripts/smoke_sm_ui.ps1` 增加 12×Ctrl+Tab 逐屏导航（覆盖简单版 6 屏 / 专家版 10 屏并回绕）与 `WM_NULL` 响应性断言，任一步崩溃或窗口卡死即 fail；run `53276694215` 实测 `PASS: screen navigation smoke (12 x Ctrl+Tab), window responsive.`。
+- **屏渲染冒烟（G-5 补强）**：新增 `scripts/smoke_screen_render.ps1`，`GetWindowDC` + `BitBlt` 抓窗口像素、8px 步长采样，门禁口径写死为**非空白**（颜色数 ≥ 4 且主色占比 ≤ 0.98，防止空窗 / 纯色 / 黑窗被当成「已渲染」）；CI run `53293893883` 实测 4 次抓图均 `228 色 / 主色 0.9084`。
+- **如实收口：合成按键在无人值守会话送不进窗口**：曾尝试把「切屏后画面必须变化」设成门禁，实测三条注入路径（`PostMessage(WM_KEYDOWN/UP)`、`keybd_event` 合成真实按键、点击标题栏激活后再发键）在 GitHub Actions 的 Windows 会话里全部无效——四次抓图签名恒定。该断言已降级为观测并如实 NOTE，理由写进脚本注释：把「画面变化」当门禁等于在断言 runner 环境而不是产品。按键→导航映射改由新增 `crates/sm-ui/src/app/keyboard/tests.rs` 单测钉死（Ctrl+→ / Ctrl+← / Ctrl+Tab / Ctrl+Shift+Tab 各得 `Navigate(±1)`；无 Ctrl 或 `repeat: true` 一律 `Noop`）。
+- **维护锁用例竞态（真实缺陷）**：`sm-app collection::tests::maintenance_refuses_reentrance_while_locked` 偶发 panic——同 crate 的 poison 用例故意让持锁线程 panic 污染锁，本用例的 `lock().expect("前置：应能持锁")` 随即炸，**把别的用例的故意行为记成自己的失败**。现改为 `unwrap_or_else(|e| e.into_inner())` 自解中毒；同时把 poison 用例的动作由 `clean_junk`（真扫临时目录）换成轻量 `trim_memory`，减少 CI 长耗时与磁盘副作用。
+- **文档**：`docs/STATE.md` 与 `docs/tasks.md` 按 CI 实证回填；G-1 转 ✅、G-5 覆盖率部分达成转 🟡（门禁已强制、屏级 GUI 回归仍缺），G-3 / G-7 保持未达标。STATE 里那段字面 `\n` 一并还原成真实换行。
+- **屏级冒烟（G-5 补强）**：`scripts/smoke_sm_ui.ps1` 增加 12×Ctrl+Tab 逐屏导航（覆盖简单版 6 屏 / 专家版 10 屏并回绕）与 `WM_NULL` 响应性断言，任一步崩溃或窗口卡死即 fail；run `53276694215` 实测 `PASS: screen navigation smoke (12 x Ctrl+Tab), window responsive.`。**注意该输出只证「不崩溃 + 仍响应」，不证画面确实换屏**。
 - **偶发失败修正**：`startup/registry::tests` 的 HKCU Run 写入前置改为重试 5 次，最终失败时输出 Win32 错误码（并发用例竞争而非实现缺陷）。
 - **启动文件夹源自测（覆盖率 83.4% → 83.7%）**：`sm-sys/startup/folder.rs` 把开关逻辑下沉为可测 `toggle_in_dir(dir, …)`，新增 `folder/tests.rs` 覆盖 `.lnk` 枚举 / 非 lnk 跳过 / id 作用域区分（`lnk:user:` vs `lnk:all:`）/ 缺失目录容忍 / 禁用移入 `Disabled` 与启用移回的真实文件往返 / 两侧都缺时的幂等，并只读校验真实启动文件夹 id 形态。run `53288238132` 四门禁全绿。
 - **提权入口失败路径自动断言（G-3 补强）**：新增 `scripts/smoke_cli_contract.ps1`，CI 直接跑真 exe：非白名单操作、握手文件缺失、多余参数三条路径都必须 exit 1 且 `last-result.log` 落盘真实原因（`拒绝非白名单提权操作` / `提权握手路径无效` / `CleanJunk 不接受参数`），并断言单实例第二次启动唤回首启后以 0 退出、首启仍在运行。run `53284659189` 实测通过。UAC 弹窗成功 / 取消仍需人工实机。

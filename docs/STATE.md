@@ -49,7 +49,26 @@
   通过（`sm-ui` 需 `SM_UI_SKIP_RESOURCE=1`）。
 - **本机仍不可跑测试**：无 `dlltool.exe` / x64 SDK 导入库，`cargo test` 链接失败 ⇒
   测试与覆盖率只认 CI 证据。
-- **屏级冒烟**：`scripts/smoke_sm_ui.ps1` 在原有「建窗 + 版本资源」之上新增 **12×Ctrl+Tab 逐屏导航**（覆盖简单版 6 屏 / 专家版 10 屏两套屏位并回绕）与 `WM_NULL` 响应性断言，任一屏切换崩溃或窗口卡死即 fail；CI 实测输出 `PASS: screen navigation smoke (12 x Ctrl+Tab), window responsive.`。仍不能断言屏内容正确渲染，故 G-5 不转 ✅。\n- **偶发失败修正**：`startup/registry::tests` 的「需能写入 HKCU Run」前置偶发失败（同 crate 并发用例同时增删 Run 值），改为重试 5 次并在最终失败时带 Win32 错误码，不再只剩一句无信息断言。\n- **安装 / 卸载 / 回滚（G-7 第一步）**：新增 `scripts/install_sm_ui.ps1`、`scripts/uninstall_sm_ui.ps1` 与 `scripts/smoke_install_cycle.ps1`，全部只写 HKCU 与用户目录（不申请管理员、不写系统服务）：安装落 `sm-ui.exe` + `install.json`（版本 / SHA256 / 安装时间）+ `uninstall.ps1` + 开始菜单快捷方式 + `HKCU\...\Uninstall\SysMaster-Pro` 卸载项；升级时旧构建备份为 `sm-ui.exe.prev`，`-Rollback` 单步回滚；卸载幂等并默认保留用户数据，`-PurgeUserData` 才清。run `53280831618` 实测全链路通过：`PASS: install lifecycle smoke (install/upgrade/rollback/uninstall/purge), version 1.8.225.`。release zip 同步附带两个脚本。缺 Authenticode 签名与系统级安装器，G-7 仍 🟡。\n- **提权入口失败路径（G-3 补强）**：新增 `scripts/smoke_cli_contract.ps1`，在 CI 直接跑真 exe 断言三条拒绝路径均 **exit 1 + 落盘真实原因**（非白名单操作 / 握手文件缺失 / 多余参数），并断言单实例下第二个进程唤回首启后以 0 退出、首启仍存活（run `53284659189` 实测通过）。UAC 弹窗的成功与取消两条路径仍需人工实机，故 G-3 仍 🟡。\n- **任务口径**：G-1（发布产物 = 主线 `sm-ui` 且可启动）本轮凭 CI 构建 + 冒烟实证转 ✅；
+- **屏级冒烟**：`scripts/smoke_sm_ui.ps1` 在原有「建窗 + 版本资源」之上新增 **12×Ctrl+Tab 逐屏导航**（覆盖简单版 6 屏 / 专家版 10 屏两套屏位并回绕）与 `WM_NULL` 响应性断言，任一屏切换崩溃或窗口卡死即 fail；CI 实测输出 `PASS: screen navigation smoke (12 x Ctrl+Tab), window responsive.`。**口径更正**：该冒烟只证「连按 12 次不崩溃 + 窗口仍响应」，**不证画面确实换屏**——同一脚本里的抓图证据显示签名恒定。仍不能断言屏内容正确渲染，故 G-5 不转 ✅。
+- **偶发失败修正**：`startup/registry::tests` 的「需能写入 HKCU Run」前置偶发失败（同 crate 并发用例同时增删 Run 值），改为重试 5 次并在最终失败时带 Win32 错误码，不再只剩一句无信息断言。
+- **安装 / 卸载 / 回滚（G-7 第一步）**：新增 `scripts/install_sm_ui.ps1`、`scripts/uninstall_sm_ui.ps1` 与 `scripts/smoke_install_cycle.ps1`，全部只写 HKCU 与用户目录（不申请管理员、不写系统服务）：安装落 `sm-ui.exe` + `install.json`（版本 / SHA256 / 安装时间）+ `uninstall.ps1` + 开始菜单快捷方式 + `HKCU\...\Uninstall\SysMaster-Pro` 卸载项；升级时旧构建备份为 `sm-ui.exe.prev`，`-Rollback` 单步回滚；卸载幂等并默认保留用户数据，`-PurgeUserData` 才清。run `53280831618` 实测全链路通过：`PASS: install lifecycle smoke (install/upgrade/rollback/uninstall/purge), version 1.8.225.`。release zip 同步附带两个脚本。缺 Authenticode 签名与系统级安装器，G-7 仍 🟡。
+- **提权入口失败路径（G-3 补强）**：新增 `scripts/smoke_cli_contract.ps1`，在 CI 直接跑真 exe 断言三条拒绝路径均 **exit 1 + 落盘真实原因**（非白名单操作 / 握手文件缺失 / 多余参数），并断言单实例下第二个进程唤回首启后以 0 退出、首启仍存活（run `53284659189` 实测通过）。UAC 弹窗的成功与取消两条路径仍需人工实机，故 G-3 仍 🟡。
+- **屏渲染冒烟（G-5 补强）**：新增 `scripts/smoke_screen_render.ps1`，用 `GetWindowDC` + `BitBlt`
+  抓窗口像素（8px 步长采样，不依赖桌面合成、被遮挡也有效），门禁口径写死为**非空白**
+  （颜色数 ≥ 4 且主色占比 ≤ 0.98）；CI run `53293893883` 实测 `228 色 / 主色 0.9084`
+  连续 4 次抓图通过。
+- **合成按键在无人值守会话失效（已定性，不再是「待查」）**：切屏后「画面必须变化」**不作为门禁**。
+  三条注入路径全部实测无效——`PostMessage(WM_KEYDOWN/UP)`、`keybd_event` 合成真实按键、
+  点击标题栏激活窗口后再发键——四次抓图签名恒定。**没人能证明按键到了 iced 的键盘订阅**，
+  因此把「画面变化」当门禁等于在断言 runner 环境而不是产品，且会诱导后来者放宽阈值。
+  按键→导航映射改由 `crates/sm-ui/src/app/keyboard/tests.rs` 单测钉死 5 例：Ctrl+→ / Ctrl+← /
+  Ctrl+Tab / Ctrl+Shift+Tab 各得 `Navigate(±1)`，无 Ctrl 与 `repeat: true` 一律 `Noop`。
+- **维护锁用例竞态（真实缺陷）**：`sm-app collection::tests::maintenance_refuses_reentrance_while_locked`
+  曾偶发 panic——同 crate 的 poison 恢复用例故意让持锁线程 panic，锁被污染后本用例
+  `lock().expect("前置：应能持锁")` 直接炸，**把别的用例的故意行为记成自己的失败**。现改为
+  `unwrap_or_else(|e| e.into_inner())` 自解中毒，并把 poison 用例的动作从 `clean_junk`（真扫临时目录）
+  换成轻量 `trim_memory`，避免 CI 上制造无谓的长耗时与副作用。
+- **任务口径**：G-1（发布产物 = 主线 `sm-ui` 且可启动）本轮凭 CI 构建 + 冒烟实证转 ✅；
   G-5 覆盖率部分达成（门禁已强制且 83.7% 通过），屏级 GUI 回归仍缺，保持 🟡；
   G-3 仍 🟡（提权链路代码 + 单测齐备，UAC 实机未验证）；G-7 不变（签名 / 安装器）。
 
