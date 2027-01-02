@@ -20,8 +20,15 @@ fn rejects_non_standard_path() {
     assert!(consume(Path::new("elsewhere")).is_err());
 }
 
+fn dir_guard() -> std::sync::MutexGuard<'static, ()> {
+    // 握手文件是全局单例：并行用例必须先串行，否则 remove 与 create_new 竞争。
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 #[test]
 fn roundtrip_prepare_then_consume_once() {
+    let _g = dir_guard();
     let token = issue_token();
     let path = prepare(&token).expect("父进程应能写入握手文件");
     assert_eq!(path.file_name().unwrap(), "elevation-handshake");
@@ -34,6 +41,7 @@ fn roundtrip_prepare_then_consume_once() {
 
 #[test]
 fn prepare_overwrites_stale_leftovers() {
+    let _g = dir_guard();
     let first = prepare(&issue_token()).unwrap();
     let second = prepare(&issue_token()).expect("重复准备应清理上次残留");
     assert_eq!(first, second);
@@ -87,6 +95,7 @@ fn read_accepts_well_formed_file_and_legacy_duration() {
     let body = format!("{}\n42", "ab".repeat(32));
     let token = read_claimed(&write(&dir, body.as_bytes())).expect("合法握手应被解析");
     assert_eq!(token.value(), "ab".repeat(32));
-    assert_eq!(token.remaining().as_secs(), 42);
+    // 期限按剩余秒数折算，创建与读取间有亚秒级消耗 ⇒ 允许 1s 抖动。
+    assert!((41..=42).contains(&token.remaining().as_secs()));
     let _ = fs::remove_dir_all(&dir);
 }
